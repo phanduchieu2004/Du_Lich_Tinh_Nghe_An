@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#142820" />
+    <title>Thư viện số xứ Nghệ | Atlas</title>
+    <style>
+      :root {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #23332d;
+        background: #f5f2e9;
+        font-synthesis: none;
+        --ink: #142820;
+        --green: #2f6d54;
+        --muted: #78827a;
+        --line: #e5e2d9;
+        --paper: #fffefa;
+        --gold: #d7a64b;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .topbar { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(16px, 5vw, 72px); background: var(--ink); color: #fff; }
+      .brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; }
+      .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #70917d; border-radius: 50%; color: #e8c479; font-size: 19px; }
+      .brand-name { font-size: 12px; font-weight: 800; letter-spacing: 1.1px; }
+      .brand-name small { display: block; margin-top: 3px; color: #aeb9ae; font-size: 9px; font-weight: 600; letter-spacing: 1.4px; }
+      .top-links { display: flex; align-items: center; gap: 18px; }
+      .top-links a { color: #e7ece5; font-size: 11px; font-weight: 700; text-decoration: none; }
+      .top-links a:hover { color: #e8c479; }
+      .hero { position: relative; overflow: hidden; padding: 55px clamp(18px, 8vw, 112px) 42px; background: radial-gradient(ellipse at 82% 15%, #54745a 0, transparent 34%), linear-gradient(115deg, #142820, #1d3b2d 66%, #294b39); color: #fff; }
+      .hero::after { position: absolute; right: 9%; bottom: -180px; width: 410px; height: 410px; border: 1px solid #ffffff20; border-radius: 50%; content: ""; box-shadow: 0 0 0 28px #ffffff08, 0 0 0 58px #ffffff06; pointer-events: none; }
+      .eyebrow { margin: 0 0 14px; color: #e7c77f; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
+      h1 { max-width: 650px; margin: 0; font-size: clamp(32px, 5vw, 55px); font-weight: 500; letter-spacing: -.9px; line-height: 1.05; }
+      .hero-copy { max-width: 570px; margin: 14px 0 27px; color: #d2dbd1; font-size: 13px; line-height: 1.75; }
+      .hero-stats { display: flex; flex-wrap: wrap; gap: 22px; }
+      .hero-stat { display: flex; align-items: baseline; gap: 8px; }
+      .hero-stat strong { color: #f1d48e; font-size: 25px; font-weight: 500; }
+      .hero-stat span { color: #d3ddd2; font-size: 10px; }
+      .content { width: min(1190px, calc(100% - 36px)); margin: 0 auto; padding: 32px 0 64px; }
+      .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+      .search-wrap { position: relative; width: min(490px, 100%); }
+      .search-icon { position: absolute; top: 50%; left: 14px; color: #78827a; font-size: 16px; transform: translateY(-50%); pointer-events: none; }
+      .search { width: 100%; height: 45px; padding: 0 14px 0 42px; border: 1px solid #deded3; border-radius: 8px; outline: 0; background: var(--paper); color: var(--ink); font-size: 12px; }
+      .search:focus { border-color: #6b9a7a; box-shadow: 0 0 0 3px #dce8dc; }
+      .result-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+      .result-count strong { color: var(--ink); font-size: 14px; }
+      .library-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 26px; align-items: start; }
+      .filters { padding: 18px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+      .filter-heading { margin: 0 0 5px; color: var(--ink); font-size: 12px; font-weight: 800; }
+      .filter-caption { margin: 0 0 15px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+      .category-list { display: grid; gap: 4px; }
+      .category-button { display: flex; justify-content: space-between; gap: 7px; width: 100%; padding: 9px 10px; border: 0; border-radius: 6px; background: transparent; color: #5b6860; text-align: left; font-size: 10px; line-height: 1.35; }
+      .category-button:hover, .category-button.active { background: #edf2e8; color: #285d43; }
+      .category-button.active { font-weight: 800; }
+      .category-count { flex: none; color: #8c958c; font-variant-numeric: tabular-nums; }
+      .collection-head { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 2px 0 14px; }
+      .collection-head h2 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 500; }
+      .collection-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+      .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+      .place-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); transition: transform .18s ease, box-shadow .18s ease; }
+      .place-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px #1a332012; }
+      .card-art { position: relative; display: flex; align-items: flex-end; justify-content: space-between; height: 125px; overflow: hidden; padding: 13px 15px; background: linear-gradient(135deg, #244734, #78906a); color: #fff; }
+      .card-art::before, .card-art::after { position: absolute; border: 1px solid #ffffff35; border-radius: 50%; content: ""; }
+      .card-art::before { top: -56px; right: -15px; width: 190px; height: 190px; }
+      .card-art::after { top: -31px; right: 10px; width: 140px; height: 140px; }
+      .card-art.tone-1 { background: linear-gradient(135deg, #465b52, #9b895d); }
+      .card-art.tone-2 { background: linear-gradient(135deg, #345569, #779c9a); }
+      .card-art.tone-3 { background: linear-gradient(135deg, #6a493c, #be9864); }
+      .card-art.has-image::before { display: none; }
+      .card-art.has-image::after { top: 0; right: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: linear-gradient(180deg, #14282020, #142820b8); }
+      .card-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .art-label, .art-index { position: relative; z-index: 1; }
+      .art-label { max-width: 75%; color: #f7f3e8; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+      .art-index { color: #ffffffc7; font-size: 23px; }
+      .card-body { padding: 15px 15px 14px; }
+      .card-category { display: block; margin-bottom: 8px; color: #72816e; font-size: 9px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+      .card-title { min-height: 42px; margin: 0; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3; }
+      .card-location { display: block; margin-top: 8px; overflow: hidden; color: #77827a; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+      .card-period { display: block; margin-top: 5px; color: #9a6f2d; font-size: 9px; }
+      .card-summary { display: -webkit-box; min-height: 52px; overflow: hidden; margin: 10px 0 13px; color: #5e6b62; font-size: 10px; line-height: 1.65; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+      .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #eeece4; }
+      .card-code { overflow: hidden; color: #8c938b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+      .detail-button { flex: none; padding: 5px 8px; border: 0; border-radius: 5px; background: #edf2e8; color: #285d43; font-size: 9px; font-weight: 800; }
+      .detail-button:hover { background: #dfeadd; }
+      .empty-state, .error-state { grid-column: 1 / -1; padding: 34px 20px; border: 1px dashed #d7d9cd; border-radius: 8px; color: var(--muted); text-align: center; font-size: 12px; line-height: 1.6; }
+      .error-state { border-color: #e5c4b8; color: #8f4936; }
+      .pager { display: flex; align-items: center; justify-content: center; gap: 13px; margin-top: 22px; color: var(--muted); font-size: 10px; }
+      .pager button { padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font-size: 10px; font-weight: 700; }
+      .pager button:disabled { cursor: default; opacity: .45; }
+      dialog { width: min(650px, calc(100% - 28px)); max-height: 86vh; padding: 0; overflow: auto; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 22px 80px #10271d55; }
+      dialog::backdrop { background: #10251dc9; }
+      .detail-head { display: flex; justify-content: space-between; gap: 16px; padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+      .detail-head h2 { margin: 0; font-size: 23px; font-weight: 500; line-height: 1.25; }
+      .detail-head p { margin: 6px 0 0; color: var(--muted); font-size: 10px; }
+      .close-button { align-self: flex-start; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); }
+      .detail-content { padding: 19px 24px 24px; }
+      .detail-photo { display: block; width: 100%; max-height: 270px; margin-bottom: 17px; border-radius: 7px; object-fit: cover; }
+      .detail-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 20px; }
+      .meta-item { padding: 10px 11px; border-radius: 6px; background: #f3f2eb; }
+      .meta-item span { display: block; margin-bottom: 5px; color: #7d877f; font-size: 9px; }
+      .meta-item strong { display: block; overflow-wrap: anywhere; color: #34443b; font-size: 11px; font-weight: 700; line-height: 1.5; }
+      .detail-section { margin-top: 17px; }
+      .detail-section h3 { margin: 0 0 6px; color: #48614f; font-size: 10px; letter-spacing: .4px; text-transform: uppercase; }
+      .detail-section p { margin: 0; color: #4f5c53; font-size: 12px; line-height: 1.8; white-space: pre-wrap; }
+      .loading { color: var(--muted); font-size: 11px; }
+      footer { padding: 20px; border-top: 1px solid var(--line); color: #8a928a; text-align: center; font-size: 9px; }
+      @media (max-width: 920px) {
+        .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 650px) {
+        .topbar { height: 58px; padding: 0 14px; }
+        .top-links { gap: 12px; }
+        .top-links a { font-size: 10px; }
+        .hero { padding: 42px 20px 34px; }
+        .hero::after { right: -150px; }
+        .content { width: calc(100% - 26px); padding-top: 22px; }
+        .toolbar { align-items: flex-start; flex-direction: column; }
+        .library-layout { grid-template-columns: 1fr; gap: 16px; }
+        .filters { padding: 13px; }
+        .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .collection-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 430px) {
+        .brand-name { font-size: 10px; }
+        .brand-name small { font-size: 8px; }
+        .top-links { gap: 9px; }
+        .cards { grid-template-columns: 1fr; }
+        .card-art { height: 112px; }
+        .detail-meta { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+  </head>
+  <body>
+    <header class="site-header atlas-navigation" data-site-navigation>
+      <a class="brand" href="/" aria-label="Atlas Nghệ An - Trang chủ"><span class="brand-mark">A</span><span>Atlas <small>Nghệ An</small></span></a>
+      <nav class="main-nav" id="mainNav" aria-label="Điều hướng chính">
+        <a href="/kham-pha?section=destinations">Điểm đến</a>
+        <a href="/kham-pha?section=events">Sự kiện</a>
+        <a href="/kham-pha?section=services">Tour &amp; dịch vụ</a>
+        <a href="/kham-pha?section=media">Thư viện</a>
+        <a href="/vr360">VR 360°</a>
+        <a href="/admin">Quản trị hệ thống</a>
+        <a href="/media">Quản lý media</a>
+        <a href="/cam-nang/quan-ly">Quản lý cẩm nang</a>
+        <a href="/admin/database">Bảng CSDL</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-map" href="/ban-do" aria-label="Mở bản đồ">Mở bản đồ</a>
+        <label class="site-language-switch"><select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ"><option value="vi">VI</option><option value="en">EL</option></select></label>
+        <button id="adminLogoutButton" class="header-logout" type="button" aria-label="Đăng xuất" title="Đăng xuất">Đăng xuất</button>
+        <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Mở menu" aria-controls="mainNav" aria-expanded="false">
+          <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <svg class="menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+    </header>
+    <p class="site-navigation-error" id="siteNavigationError" role="alert" hidden></p>
+    <script src="/js/site-language.js" defer></script>
+    <script src="/js/site-navigation.js" defer></script>
+    <script src="/js/admin-navigation.js" defer></script>
+    <section class="hero">
+      <p class="eyebrow">DI SẢN · CẢNH QUAN · KÝ ỨC ĐỊA PHƯƠNG</p>
+      <h1>Mỗi miền đất<br />lưu một câu chuyện.</h1>
+      <p class="hero-copy">Khám phá hồ sơ điểm đến, di tích, lễ hội và sự kiện được lưu trong cơ sở dữ liệu. Tìm theo tên, địa chỉ, mã hồ sơ hoặc nội dung giới thiệu.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong id="recordCount">—</strong><span>hồ sơ phù hợp</span></div>
+        <div class="hero-stat"><strong id="categoryCount">—</strong><span>nhóm tư liệu</span></div>
+      </div>
+    </section>
+    <main class="content">
+      <div class="toolbar">
+        <label class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="searchInput" class="search" type="search" placeholder="Ví dụ: Làng Sen, di tích, Kim Liên..." aria-label="Tìm trong thư viện số" />
+        </label>
+        <div id="resultCount" class="result-count" aria-live="polite">Đang tải dữ liệu...</div>
+      </div>
+      <div class="library-layout">
+        <aside class="filters">
+          <h2 class="filter-heading">Bộ sưu tập</h2>
+          <p class="filter-caption">Lọc hồ sơ theo hạng mục tư liệu.</p>
+          <nav id="categoryList" class="category-list" aria-label="Lọc theo hạng mục tư liệu"></nav>
+        </aside>
+        <section aria-label="Hồ sơ điểm đến, lễ hội và sự kiện">
+          <div class="collection-head">
+            <div>
+              <h2 id="collectionTitle">Toàn bộ tư liệu</h2>
+              <p id="collectionCaption">Nội dung được đọc trực tiếp từ PostgreSQL.</p>
+            </div>
+            <span id="loadingState" class="loading" role="status"></span>
+          </div>
+          <div id="cards" class="cards"></div>
+          <div class="pager">
+            <button id="previousPage" type="button" disabled>Trước</button>
+            <span id="pageLabel">Trang 1</span>
+            <button id="nextPage" type="button" disabled>Tiếp</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="detailDialog" aria-labelledby="detailTitle">
+      <div class="detail-head">
+        <div>
+          <h2 id="detailTitle"></h2>
+          <p id="detailSubtitle"></p>
+        </div>
+        <button id="closeDialog" class="close-button" type="button" aria-label="Đóng chi tiết">Đóng</button>
+      </div>
+      <div id="detailContent" class="detail-content"></div>
+    </dialog>
+    <footer>Thư viện số thử nghiệm · Dữ liệu hiển thị lấy từ cơ sở dữ liệu của dự án.</footer>
+    <script>
+      const state = {
+        page: 1,
+        pageSize: 12,
+        total: 0,
+        search: '',
+        category: '',
+        categories: [],
+        requestId: 0
+      };
+      const element = (id) => document.getElementById(id);
+      const make = (tag, className, value) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (value !== undefined) node.textContent = value;
+        return node;
+      };
+
+      function displayCode(entry) {
+        const apiCode = /^API-VHTTDL-(LH|SK)-(.+)$/i.exec(entry.code || '');
+        if (apiCode) {
+          const prefix = apiCode[1].toUpperCase() === 'LH' ? 'LH' : 'SK';
+          return `${prefix}-${apiCode[2].padStart(4, '0')}`;
+        }
+        if (/^API-VHTTDL-/i.test(entry.code || '')) {
+          return `HS-${String(entry.id).padStart(4, '0')}`;
+        }
+        return entry.code || `HS-${String(entry.id).padStart(4, '0')}`;
+      }
+
+      function renderCategories() {
+        const list = element('categoryList');
+        list.replaceChildren();
+        const all = make('button', `category-button${state.category ? '' : ' active'}`);
+        all.type = 'button';
+        all.append(make('span', '', 'Tất cả tư liệu'), make('span', 'category-count', String(state.categories.reduce((sum, item) => sum + item.count, 0))));
+        all.addEventListener('click', () => selectCategory(''));
+        list.append(all);
+
+        state.categories.forEach((item) => {
+          const button = make('button', `category-button${state.category === item.value ? ' active' : ''}`);
+          button.type = 'button';
+          button.append(make('span', '', item.value), make('span', 'category-count', String(item.count)));
+          button.addEventListener('click', () => selectCategory(item.value));
+          list.append(button);
+        });
+      }
+
+      function makeCard(entry, index) {
+        const article = make('article', 'place-card');
+        const imagePath = typeof entry.imageUrl === 'string'
+          && ((/^\/media-files\/[a-z0-9._/-]+\.(?:jpe?g|png|webp|gif)$/iu.test(entry.imageUrl)
+            && !entry.imageUrl.includes('..'))
+            || /^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(entry.imageUrl));
+        const art = make('div', `card-art tone-${index % 4}${imagePath ? ' has-image' : ''}`);
+        art.setAttribute('aria-hidden', 'true');
+        if (imagePath) {
+          const image = make('img', 'card-image');
+          image.src = entry.imageUrl;
+          image.alt = '';
+          image.loading = 'lazy';
+          art.append(image);
+        }
+        art.append(
+          make('span', 'art-label', entry.level || 'Hồ sơ địa điểm'),
+          make('span', 'art-index', String(index + 1).padStart(3, '0'))
+        );
+        const body = make('div', 'card-body');
+        body.append(make('span', 'card-category', entry.category || 'Chưa phân loại'));
+        const title = make('h3', 'card-title', entry.name);
+        body.append(title);
+        body.append(make('span', 'card-location', entry.address || (entry.parentName ? `Thuộc ${entry.parentName}` : 'Chưa có địa chỉ trong dữ liệu')));
+        if (entry.eventDates) {
+          body.append(make('span', 'card-period', `Thời gian: ${entry.eventDates}`));
+        }
+        body.append(make('p', 'card-summary', entry.summary || 'Hồ sơ chưa có phần giới thiệu.'));
+        const footer = make('div', 'card-footer');
+        footer.append(make('span', 'card-code', displayCode(entry)));
+        const button = make('button', 'detail-button', 'Xem hồ sơ');
+        button.type = 'button';
+        button.addEventListener('click', () => showDetails(entry));
+        footer.append(button);
+        body.append(footer);
+        article.append(art, body);
+        return article;
+      }
+
+      function renderEntries(entries) {
+        const cards = element('cards');
+        cards.replaceChildren();
+        if (entries.length === 0) {
+          cards.append(make('div', 'empty-state', 'Không tìm thấy hồ sơ phù hợp. Hãy thử từ khóa hoặc bộ lọc khác.'));
+          return;
+        }
+        entries.forEach((entry, index) => cards.append(makeCard(entry, index)));
+      }
+
+      function addDetailSection(container, heading, content) {
+        if (!content) return;
+        const section = make('section', 'detail-section');
+        section.append(make('h3', '', heading), make('p', '', content));
+        container.append(section);
+      }
+
+      function showDetails(entry) {
+        element('detailTitle').textContent = entry.name;
+        element('detailSubtitle').textContent = `${entry.category} · ${displayCode(entry)}`;
+        const content = element('detailContent');
+        content.replaceChildren();
+        if (typeof entry.imageUrl === 'string'
+          && ((/^\/media-files\/[a-z0-9._/-]+\.(?:jpe?g|png|webp|gif)$/iu.test(entry.imageUrl)
+            && !entry.imageUrl.includes('..'))
+            || /^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(entry.imageUrl))) {
+          const image = make('img', 'detail-photo');
+          image.src = entry.imageUrl;
+          image.alt = entry.name;
+          content.append(image);
+        }
+        const meta = make('div', 'detail-meta');
+        const fields = [
+          ['Mã hồ sơ', displayCode(entry)],
+          ['Cấp độ', entry.level || 'Chưa cập nhật'],
+          ['Địa chỉ', entry.address || 'Chưa có dữ liệu địa chỉ'],
+          ['Tọa độ', entry.latitude && entry.longitude ? `${entry.latitude}, ${entry.longitude}` : 'Chưa có đủ tọa độ'],
+          ['Khu vực cha', entry.parentName || 'Không có thông tin'],
+          ['Thời gian / thời điểm', entry.eventDates || entry.bestTime || 'Chưa cập nhật']
+        ];
+        fields.forEach(([label, value]) => {
+          const item = make('div', 'meta-item');
+          item.append(make('span', '', label), make('strong', '', value));
+          meta.append(item);
+        });
+        content.append(meta);
+        addDetailSection(content, 'Giới thiệu', entry.summary);
+        addDetailSection(content, 'Lịch sử', entry.history);
+        addDetailSection(content, 'Giá trị nổi bật', entry.highlight);
+        element('detailDialog').showModal();
+      }
+
+      function selectCategory(category) {
+        state.category = category;
+        state.page = 1;
+        element('collectionTitle').textContent = category || 'Toàn bộ tư liệu';
+        renderCategories();
+        loadEntries();
+      }
+
+      async function loadEntries() {
+        const requestId = ++state.requestId;
+        const params = new URLSearchParams({ page: String(state.page) });
+        if (state.search) params.set('q', state.search);
+        if (state.category) params.set('type', state.category);
+        element('loadingState').textContent = 'Đang tải...';
+        element('cards').replaceChildren();
+        element('cards').append(make('div', 'empty-state', 'Đang đọc dữ liệu từ PostgreSQL...'));
+        try {
+          const response = await fetch(`/api/library?${params}`);
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.message || 'Không thể tải dữ liệu thư viện.');
+          }
+          if (requestId !== state.requestId) return;
+          state.categories = result.categories;
+          state.total = result.total;
+          state.pageSize = result.pageSize;
+          renderCategories();
+          renderEntries(result.entries);
+          element('recordCount').textContent = Number(result.total).toLocaleString('vi-VN');
+          element('categoryCount').textContent = String(result.categories.length);
+          const resultCount = element('resultCount');
+          resultCount.replaceChildren(
+            make('strong', '', Number(result.total).toLocaleString('vi-VN')),
+            document.createTextNode(' hồ sơ')
+          );
+          const pages = Math.max(1, Math.ceil(state.total / state.pageSize));
+          element('pageLabel').textContent = `Trang ${state.page} / ${pages}`;
+          element('previousPage').disabled = state.page <= 1;
+          element('nextPage').disabled = state.page >= pages;
+          element('loadingState').textContent = '';
+        } catch (error) {
+          if (requestId !== state.requestId) return;
+          const message = error instanceof Error ? error.message : 'Không thể tải dữ liệu thư viện.';
+          element('cards').replaceChildren(make('div', 'error-state', message));
+          element('resultCount').textContent = 'Không tải được dữ liệu';
+          element('loadingState').textContent = '';
+        }
+      }
+
+      let searchTimer;
+      element('searchInput').addEventListener('input', (event) => {
+        clearTimeout(searchTimer);
+        state.search = event.currentTarget.value.trim();
+        state.page = 1;
+        searchTimer = setTimeout(loadEntries, 250);
+      });
+      element('previousPage').addEventListener('click', () => {
+        if (state.page <= 1) return;
+        state.page -= 1;
+        loadEntries();
+      });
+      element('nextPage').addEventListener('click', () => {
+        if (state.page * state.pageSize >= state.total) return;
+        state.page += 1;
+        loadEntries();
+      });
+      element('closeDialog').addEventListener('click', () => element('detailDialog').close());
+      element('detailDialog').addEventListener('click', (event) => {
+        if (event.target === element('detailDialog')) element('detailDialog').close();
+      });
+      loadEntries();
+    </script>
+  </body>
+</html>

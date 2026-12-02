@@ -1,0 +1,6 @@
+CSDL VHTT&DL - Su kien van hoa
+
+Unique source URLs: 36
+Downloaded image files: 36
+Unavailable source URLs: 0
+Image URLs and record references are listed in the root manifest.json.

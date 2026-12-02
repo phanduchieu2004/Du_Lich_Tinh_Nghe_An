@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7f5" />
+    <title>Các chức năng | Du lịch Nghệ An</title>
+    <style>
+      :root {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #1b302c;
+        background: #f4f7f5;
+        --green: #14836e;
+        --muted: #74837f;
+        --line: #e4ebe7;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      header { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--line); }
+      a { color: inherit; text-decoration: none; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+      .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: white; background: var(--green); }
+      .back { color: var(--green); font-size: 13px; font-weight: 700; }
+      .site-language-switch { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+      .site-language-switch select { padding: 7px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; }
+      main { width: min(880px, calc(100% - 36px)); margin: 52px auto; }
+      .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.3px; }
+      h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+      .description { margin: 10px 0 28px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+      .function-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+      .function-card { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+      .function-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      .location-button { display: inline-flex; width: fit-content; min-height: 40px; align-items: center; justify-content: center; padding: 0 14px; border: 0; border-radius: 9px; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; }
+      .location-button:hover { background: #0c6d5b; }
+      @media (max-width: 520px) {
+        header { height: auto; min-height: 68px; flex-wrap: wrap; gap: 8px; padding: 8px 15px; }
+        main { margin-top: 32px; }
+      }
+    </style>
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+  </head>
+  <body>
+    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : 'public', navigationActive: '/chuc-nang' }) %>
+    <main>
+      <p class="eyebrow" data-site-i18n="functions.eyebrow">KHO CHỨC NĂNG</p>
+      <h1 data-site-i18n="functions.title">Các chức năng</h1>
+      <p class="description">Khám phá các nội dung du lịch công khai hoặc chọn chức năng phù hợp với quyền tài khoản.</p>
+      <section class="function-list" aria-label="Danh sách chức năng">
+        <% if (navigationVariant !== 'admin') { %>
+          <article class="function-card">
+            <p>Tra cứu điểm đến, di sản và thông tin du lịch Nghệ An.</p>
+            <a class="location-button" href="/kham-pha?section=destinations">Khám phá điểm đến</a>
+          </article>
+          <article class="function-card">
+            <p>Xem địa điểm và lên kế hoạch các điểm dừng trên bản đồ.</p>
+            <a class="location-button" href="/ban-do">Mở bản đồ du lịch</a>
+          </article>
+          <article class="function-card">
+            <p>Tra cứu lịch lễ hội, sự kiện và trải nghiệm địa phương.</p>
+            <a class="location-button" href="/le-hoi">Xem sự kiện</a>
+          </article>
+          <article class="function-card">
+            <p>Tham quan các điểm đến qua hình ảnh toàn cảnh 360°.</p>
+            <a class="location-button" href="/vr360">Mở tour ảo 360°</a>
+          </article>
+        <% } %>
+        <% if (buttonIds.length > 0) { %>
+          <article class="function-card">
+            <p><%= isAdmin ? 'Các chức năng quản trị hệ thống.' : 'Các chức năng dành cho tài khoản người dùng.' %></p>
+            <%- include('../nut-chuc-nang/danh-sach', { buttonIds }) %>
+          </article>
+        <% } %>
+        <article class="function-card">
+          <p>Tài liệu API, mô tả endpoint và đặc tả OpenAPI dùng cho trang khác.</p>
+          <a class="location-button" href="/docs">Xem tài liệu API</a>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

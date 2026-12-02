@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c32">
+  <title>Đăng nhập | Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/atlas-navigation.css">
+  <link rel="stylesheet" href="/css/atlas-typography.css">
+  <link rel="stylesheet" href="/css/vietiso-inspired.css">
+  <link rel="stylesheet" href="/css/user-login.css">
+</head>
+<body class="login-page user-portal-page">
+  <%- include('./partials/site-navigation') %>
+  <main class="login-card">
+    <span class="eyebrow">CỔNG NGƯỜI DÙNG</span>
+    <h1>Chào mừng trở lại</h1>
+    <p>Đăng nhập để xem bản đồ, khám phá địa điểm và sử dụng các chức năng dành cho người dùng.</p>
+    <form id="user-login-form" data-auth-endpoint="/api/user/login" data-redirect="<%= redirectTo %>">
+      <label>Email<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="ten@vidu.vn"></label>
+      <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Nhập mật khẩu"></label>
+      <label class="checkbox"><input name="rememberMe" type="checkbox" value="true"> Ghi nhớ đăng nhập trong 30 ngày trên thiết bị này</label>
+      <p class="remember-hint">Không chọn tùy chọn này trên thiết bị công cộng. Mật khẩu không được lưu dưới dạng văn bản trong trình duyệt.</p>
+      <p class="form-error" id="user-login-error" role="alert"></p>
+      <button type="submit">Đăng nhập</button>
+    </form>
+    <p class="portal-link">Chưa có tài khoản? <a href="/dang-ky">Tạo tài khoản mới</a></p>
+    <nav class="portal-links" aria-label="Liên kết cổng">
+      <a href="/admin/login">Cổng quản trị</a>
+    </nav>
+  </main>
+  <script src="/js/user-auth.js" defer></script>
+</body>
+</html>

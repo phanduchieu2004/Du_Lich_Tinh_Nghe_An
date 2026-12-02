@@ -1,0 +1,50 @@
+<% if (festivalPage) { %>
+<section class="resource-panel" data-panel="events" hidden>
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">LỊCH VĂN HÓA</p>
+      <h2>Khám phá lễ hội và sự kiện</h2>
+      <p>Lễ hội truyền thống và sự kiện văn hóa, thể thao, du lịch Nghệ An.</p>
+    </div>
+  </div>
+  <section class="feed-block" id="destination-catalog">
+    <div class="feed-state" data-state-for="le-hoi" role="status">Chờ tải dữ liệu</div>
+    <div class="feed-state" data-state-for="su-kien" role="status">Chờ tải dữ liệu</div>
+    <p class="destination-interaction-status" id="destinationInteractionStatus" role="status"></p>
+    <section class="destination-pinned-section" id="destinationPinnedSection" hidden>
+      <div class="destination-category-heading">
+        <div>
+          <h3>Lễ hội và sự kiện đã ghim</h3>
+          <p class="destination-category-count">Danh sách riêng của bạn</p>
+        </div>
+      </div>
+      <div class="resource-grid destination-pinned-grid" id="destinationPinnedGrid"></div>
+    </section>
+    <div class="destination-category-list" id="festivalCatalogList"></div>
+  </section>
+</section>
+<% } else { %>
+<section class="resource-panel" data-panel="events" hidden>
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">LỊCH VĂN HÓA</p>
+      <h2>Lễ hội & sự kiện</h2>
+      <p>Lễ hội truyền thống và lịch sự kiện văn hóa, thể thao, du lịch.</p>
+    </div>
+  </div>
+  <section class="feed-block">
+    <div class="feed-heading"><h3>Dòng thời gian 12 tháng</h3><span id="eventYear"></span></div>
+    <div class="month-filter" id="eventMonths" role="group" aria-label="Lọc sự kiện theo tháng"></div>
+  </section>
+  <% } %>
+  <section class="feed-block">
+    <div class="feed-heading"><h3>Lễ hội văn hóa truyền thống</h3><span>CSDL PostgreSQL · Lễ hội</span></div>
+    <div class="feed-state" data-state-for="le-hoi" role="status">Chờ tải dữ liệu</div>
+    <div class="resource-grid" data-feed="le-hoi"></div>
+  </section>
+  <section class="feed-block">
+    <div class="feed-heading"><h3>Sự kiện văn hóa – thể thao – du lịch</h3><span>CSDL PostgreSQL · Sự kiện</span></div>
+    <div class="feed-state" data-state-for="su-kien" role="status">Chờ tải dữ liệu</div>
+    <div class="resource-grid" data-feed="su-kien"></div>
+  </section>
+</section>

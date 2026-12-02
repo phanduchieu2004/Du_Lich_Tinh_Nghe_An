@@ -1,0 +1,25 @@
+<% if (!festivalPage) { %>
+<section class="resource-panel" data-panel="destinations">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">ĐIỂM ĐẾN NỔI BẬT</p>
+      <h2>Khám phá theo cách của bạn</h2>
+      <p>Các điểm đến được tải trực tiếp từ dữ liệu của nền tảng.</p>
+    </div>
+  </div>
+  <section class="feed-block" id="destination-catalog">
+    <div class="feed-state" data-state-for="destinations" role="status">Chờ tải dữ liệu</div>
+    <p class="destination-interaction-status" id="destinationInteractionStatus" role="status"></p>
+    <section class="destination-pinned-section" id="destinationPinnedSection" hidden>
+      <div class="destination-category-heading">
+        <div>
+          <h3>Điểm đến đã ghim</h3>
+          <p class="destination-category-count">Danh sách riêng của bạn</p>
+        </div>
+      </div>
+      <div class="resource-grid destination-pinned-grid" id="destinationPinnedGrid"></div>
+    </section>
+    <% } %>
+    <div class="destination-category-list" data-feed="destinations"></div>
+  </section>
+</section>

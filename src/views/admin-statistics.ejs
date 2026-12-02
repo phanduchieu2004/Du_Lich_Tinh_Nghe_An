@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>Thống kê | Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/atlas-navigation.css">
+  <link rel="stylesheet" href="/css/atlas-typography.css">
+  <link rel="stylesheet" href="/css/vietiso-inspired.css">
+  <link rel="stylesheet" href="/css/admin-statistics.css">
+</head>
+<body class="admin-statistics-page">
+  <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/admin/statistics' }) %>
+  <main class="statistics-dashboard" data-statistics-root>
+    <header class="statistics-heading">
+      <div>
+        <span class="eyebrow">TỔNG QUAN DỮ LIỆU</span>
+        <h1>Thống kê hệ thống</h1>
+        <p>Theo dõi dữ liệu điểm đến, thư viện media và người dùng từ cơ sở dữ liệu.</p>
+      </div>
+      <button class="statistics-refresh" id="statisticsRefresh" type="button">
+        <span aria-hidden="true">↻</span> Làm mới số liệu
+      </button>
+    </header>
+
+    <p class="statistics-status" id="statisticsStatus" role="status" aria-live="polite">Đang tải số liệu...</p>
+
+    <section class="statistics-summary" aria-label="Các chỉ số tổng quan">
+      <article class="summary-card">
+        <span class="summary-icon summary-icon-red" aria-hidden="true">⌖</span>
+        <div><p>Khu vực &amp; điểm đến</p><strong data-stat="locations">—</strong><small><span data-stat="activeLocations">—</span> đang hoạt động</small></div>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon summary-icon-blue" aria-hidden="true">▧</span>
+        <div><p>Tệp media</p><strong data-stat="media">—</strong><small><span data-stat="activeMedia">—</span> đang hoạt động</small></div>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon summary-icon-orange" aria-hidden="true">♙</span>
+        <div><p>Tài khoản người dùng</p><strong data-stat="users">—</strong><small><span data-stat="activeUsers">—</span> đang hoạt động</small></div>
+      </article>
+      <article class="summary-card summary-card-highlight">
+        <span class="summary-icon summary-icon-dark" aria-hidden="true">↗</span>
+        <div><p>Đăng ký 12 tháng</p><strong data-stat="registrations">—</strong><small>Người dùng mới</small></div>
+      </article>
+    </section>
+
+    <section class="statistics-charts" aria-label="Biểu đồ thống kê">
+      <article class="chart-card chart-card-pie">
+        <div class="chart-heading">
+          <div><span class="chart-kicker">CẤU TRÚC ĐIỂM ĐẾN</span><h2>Phân bố theo cấp độ</h2></div>
+          <span class="chart-badge">Đang hoạt động</span>
+        </div>
+        <div class="pie-layout">
+          <div class="chart-visual"><svg id="locationPieChart" viewBox="0 0 240 240" role="img" aria-label="Biểu đồ tròn phân bố điểm đến"></svg></div>
+          <ul class="chart-legend" id="locationPieLegend"></ul>
+        </div>
+      </article>
+
+      <article class="chart-card chart-card-bars">
+        <div class="chart-heading">
+          <div><span class="chart-kicker">THƯ VIỆN NỘI DUNG</span><h2>Media theo loại</h2></div>
+          <span class="chart-badge">Đang hoạt động</span>
+        </div>
+        <div class="chart-visual chart-visual-wide"><svg id="mediaBarChart" viewBox="0 0 640 300" role="img" aria-label="Biểu đồ cột số lượng media theo loại"></svg></div>
+      </article>
+
+      <article class="chart-card chart-card-line">
+        <div class="chart-heading">
+          <div><span class="chart-kicker">TĂNG TRƯỞNG NGƯỜI DÙNG</span><h2>Đăng ký mới theo tháng</h2></div>
+          <span class="chart-badge">12 tháng gần nhất</span>
+        </div>
+        <div class="chart-visual chart-visual-wide"><svg id="userLineChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ đường số người dùng đăng ký theo tháng"></svg></div>
+      </article>
+    </section>
+    <p class="statistics-footnote">Biểu đồ được tổng hợp từ dữ liệu thực trong hệ thống; số đăng ký được tính theo thời điểm tạo tài khoản.</p>
+  </main>
+  <script src="/js/admin-statistics.js" defer></script>
+</body>
+</html>

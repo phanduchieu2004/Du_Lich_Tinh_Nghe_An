@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thông tin địa điểm | Du lịch Nghệ An</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/cardiocare/assets/style.css" />
+    <link rel="stylesheet" href="/cardiocare/assets/output.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <link rel="stylesheet" href="/css/chi-tiet.css" />
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/tourism-assistant.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/trangchu-template.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body class="font-body detail-page" data-place-id="<%= placeId %>">
+    <%- include('./partials/site-navigation', { navigationActive: '/chi-tiet', navigationVariant: navigationVariant, templateNavigation: true, templateNavigationHome: false, templateNavigationScrolled: true }) %>
+
+    <main class="detail-template-main">
+      <div class="back-row">
+        <button id="backButton" class="detail-back-button" type="button">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-site-i18n="detail.back">Quay lại</span>
+        </button>
+        <div class="back-row-actions">
+          <span class="detail-source-label"><i data-lucide="database" class="w-4 h-4" aria-hidden="true"></i><span id="sourceLabel">CSDL du lịch</span></span>
+          <button id="adminEditButton" class="admin-detail-edit-button" type="button" hidden>Chỉnh sửa</button>
+        </div>
+      </div>
+
+      <article class="detail-article">
+        <header class="detail-hero">
+          <div class="detail-cover">
+            <img id="detailImage" alt="" />
+            <div id="detailImageFallback" class="detail-image-fallback">Chưa có dữ liệu ảnh</div>
+            <div id="detailImageControls" class="detail-image-controls" role="group" aria-label="Ảnh địa điểm" hidden>
+              <button id="detailImagePrevious" class="detail-image-control" type="button" aria-label="Ảnh trước">‹</button>
+              <span id="detailImagePosition" class="detail-image-position">1/1</span>
+              <button id="detailImageNext" class="detail-image-control" type="button" aria-label="Ảnh tiếp theo">›</button>
+            </div>
+          </div>
+        </header>
+
+        <section id="adminEditor" class="admin-detail-editor" hidden>
+          <div class="admin-detail-editor-header">
+            <div>
+              <p class="section-label">CHẾ ĐỘ QUẢN TRỊ</p>
+              <h2>Chỉnh sửa chi tiết địa điểm</h2>
+            </div>
+            <button id="adminEditorClose" class="detail-collections-close" type="button">Đóng</button>
+          </div>
+          <p id="adminEditorStatus" class="admin-detail-editor-status" role="status"></p>
+          <div id="adminEditorGroups" class="admin-detail-editor-groups"></div>
+          <div class="admin-detail-editor-actions">
+            <button id="adminEditorSave" type="button">Lưu tất cả thay đổi</button>
+          </div>
+        </section>
+
+        <section
+          id="relatedRecords"
+          class="detail-collections"
+          aria-live="polite"
+          hidden
+        >
+          <div class="detail-collections-header">
+            <div>
+              <p id="relatedRecordsLabel" class="section-label">NỘI DUNG LIÊN QUAN</p>
+              <h2 id="relatedRecordsTitle"></h2>
+            </div>
+            <button
+              id="relatedRecordsClose"
+              class="detail-action-button detail-collections-close"
+              type="button"
+              aria-label="Đóng danh sách"
+            >
+              Đóng
+            </button>
+          </div>
+          <p id="relatedRecordsStatus" class="missing-data" role="status"></p>
+          <div id="relatedRecordsList" class="related-record-list"></div>
+        </section>
+
+        <section class="detail-content">
+          <div class="detail-actions detail-actions-row" role="group" aria-label="Nội dung liên quan">
+            <button
+              id="amenitiesButton"
+              class="detail-action-button"
+              type="button"
+              aria-controls="relatedRecords"
+              aria-expanded="false"
+              hidden
+            >Tiện ích</button>
+            <button
+              id="artifactsButton"
+              class="detail-action-button"
+              type="button"
+              aria-controls="relatedRecords"
+              aria-expanded="false"
+              hidden
+            >Hiện vật</button>
+            <button
+              id="figuresButton"
+              class="detail-action-button"
+              type="button"
+              aria-controls="relatedRecords"
+              aria-expanded="false"
+              hidden
+            >Danh nhân</button>
+            <a class="detail-360-link" href="/vr360">
+              <span class="detail-360-icon" aria-hidden="true">360°</span>
+              <span>Xem ảnh 360°</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <aside class="detail-aside">
+            <section class="detail-info-card">
+              <p class="detail-card-label"><i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i> DỮ LIỆU NỔI BẬT</p>
+              <h2 data-site-i18n="detail.quick-facts">Thông tin nhanh</h2>
+              <div id="detailFacts" class="detail-facts"></div>
+              <a id="mapLink" class="map-link" href="/ban-do" hidden>
+                <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+                Mở trên bản đồ
+                <span aria-hidden="true">↗</span>
+              </a>
+            </section>
+            <section class="detail-info-card detail-toc-card">
+              <p class="detail-card-label"><i data-lucide="list" class="w-4 h-4" aria-hidden="true"></i> KHÁM PHÁ NỘI DUNG</p>
+              <nav id="detailToc" class="detail-toc" aria-label="Mục lục nội dung"></nav>
+            </section>
+          </aside>
+
+          <div class="detail-main">
+            <section class="detail-summary-card">
+              <p id="detailType" class="detail-type-badge">Đang tải dữ liệu</p>
+              <h1 id="detailTitle">Đang tải thông tin...</h1>
+              <p id="detailAddress" class="detail-address">Đang tải địa điểm...</p>
+            </section>
+
+            <section class="detail-section detail-section-featured">
+              <p class="section-label"><i data-lucide="compass" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.introduction">GIỚI THIỆU</span></p>
+              <div id="detailDescription" class="detail-description">
+                Đang tải dữ liệu nội dung...
+              </div>
+            </section>
+
+            <section class="detail-section">
+              <div class="detail-section-heading">
+                <p class="section-label"><i data-lucide="landmark" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.history">LỊCH SỬ & GIÁ TRỊ</span></p>
+                <button id="detailAddJourneyButton" class="detail-add-journey-button" type="button" disabled hidden>
+                  <i data-lucide="map-pin-plus" class="w-4 h-4" aria-hidden="true"></i>
+                  <span id="detailAddJourneyLabel">Thêm vào hành trình</span>
+                </button>
+              </div>
+              <p id="detailJourneyStatus" class="detail-journey-status" role="status" aria-live="polite" hidden></p>
+              <div id="detailRichText" class="detail-rich-text">
+                Chưa có dữ liệu để hiển thị
+              </div>
+            </section>
+
+            <section class="detail-section">
+              <p class="section-label"><i data-lucide="film" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.video">VIDEO</span></p>
+              <div id="detailVideos" class="detail-videos">
+                Chưa có dữ liệu để hiển thị
+              </div>
+            </section>
+
+            <section class="detail-section">
+              <p class="section-label"><i data-lucide="headphones" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.audio">ÂM THANH THUYẾT MINH</span></p>
+              <div id="detailAudios" class="detail-audios">
+                Chưa có dữ liệu để hiển thị
+              </div>
+            </section>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <button id="floatingAudio" class="floating-audio" type="button" hidden aria-label="Phát âm thanh thuyết minh">
+      <span id="floatingAudioIcon">▶</span>
+      <small id="floatingAudioLabel">Nghe thuyết minh</small>
+    </button>
+
+    <audio id="detailAudio" preload="none"></audio>
+    <%- include('./partials/tourism-assistant') %>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="/js/chi-tiet.js"></script>
+  </body>
+</html>

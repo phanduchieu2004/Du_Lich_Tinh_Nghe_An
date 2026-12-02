@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c32">
+  <title>Tạo tài khoản | Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/atlas-navigation.css">
+  <link rel="stylesheet" href="/css/atlas-typography.css">
+  <link rel="stylesheet" href="/css/vietiso-inspired.css">
+</head>
+<body class="login-page user-portal-page">
+  <%- include('./partials/site-navigation') %>
+  <main class="login-card">
+    <span class="eyebrow">CỔNG NGƯỜI DÙNG</span>
+    <h1>Tạo tài khoản</h1>
+    <p>Tạo tài khoản để sử dụng bản đồ và các chức năng dành cho người dùng. Tài khoản này không cấp quyền quản trị.</p>
+    <form id="user-register-form" data-auth-endpoint="/api/user/register" data-redirect="/tai-khoan" data-confirm-password="true">
+      <label>Họ và tên<input name="fullName" type="text" autocomplete="name" required minlength="1" maxlength="200" placeholder="Tên của bạn"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="ten@vidu.vn"></label>
+      <label>Mật khẩu<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Ít nhất 8 ký tự"></label>
+      <label>Nhập lại mật khẩu<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Nhập lại mật khẩu"></label>
+      <p class="form-error" id="user-register-error" role="alert"></p>
+      <button type="submit">Tạo tài khoản</button>
+    </form>
+    <p class="portal-link">Đã có tài khoản? <a href="/dang-nhap">Đăng nhập</a></p>
+    <nav class="portal-links" aria-label="Liên kết cổng">
+      <a href="/admin/login">Cổng quản trị</a>
+    </nav>
+  </main>
+  <script src="/js/user-auth.js" defer></script>
+</body>
+</html>

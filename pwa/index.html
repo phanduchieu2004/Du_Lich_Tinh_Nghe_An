@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="description"
+      content="Mở toàn bộ cổng thông tin Du lịch Nghệ An trong ứng dụng có thể cài đặt."
+    />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Du lịch Nghệ An</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <iframe
+        id="main-site"
+        title="Cổng thông tin Du lịch Nghệ An"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+      <main id="offline-panel" class="offline-panel" hidden>
+        <img src="./icons/icon.svg" alt="" width="72" height="72" />
+        <h1>Đang ngoại tuyến</h1>
+        <p>Kết nối Internet để sử dụng đầy đủ website Du lịch Nghệ An.</p>
+      </main>
+    </div>
+
+    <script type="module" src="./src/launcher.js"></script>
+  </body>
+</html>

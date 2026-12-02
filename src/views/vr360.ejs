@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1b18" />
+  <title>Tour ảo VR 360° — Khám phá Di tích Nghệ An | Du lịch Nghệ An</title>
+
+  <!-- Photo Sphere Viewer v5 CSS & Plugins -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5/index.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5/index.min.css" />
+  <!-- Leaflet CSS for Mini-map -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+
+  <style>
+    :root {
+      --bg: #091210;
+      --surface: #10211d;
+      --surface-glass: rgba(14, 29, 25, 0.78);
+      --surface-card: rgba(18, 38, 33, 0.88);
+      --ink: #e8f3ef;
+      --muted: #8aa39b;
+      --line: rgba(255, 255, 255, 0.12);
+      --green: #14836e;
+      --green-light: #28b498;
+      --orange: #f97316;
+      --red: #ef4444;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button, a { font: inherit; color: inherit; cursor: pointer; text-decoration: none; border: 0; background: none; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--green-light); outline-offset: 2px; }
+
+    /* Main Container */
+    .vr-app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 30%, #152c26 0%, #08110f 100%);
+    }
+
+    /* Top Bar */
+    .vr-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: linear-gradient(180deg, rgba(8, 17, 15, 0.85) 0%, rgba(8, 17, 15, 0) 100%);
+      pointer-events: none;
+    }
+    .vr-topbar > * { pointer-events: auto; }
+    .vr-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+    }
+    .vr-brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green-light), var(--green));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(20, 131, 110, 0.4);
+    }
+    .vr-brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+    .vr-brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .vr-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vr-btn-glass {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.15s, border-color 0.2s;
+    }
+    .vr-btn-glass:hover {
+      background: rgba(25, 52, 45, 0.9);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Viewer Stage */
+    .vr-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    #viewer-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Fallback Viewer (if WebGL fails) */
+    .vr-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: #0d1a16;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+    }
+    .vr-fallback.active { display: block; }
+    .vr-fallback img {
+      height: 100%;
+      width: auto;
+      max-width: none;
+      display: inline-block;
+    }
+    .vr-fallback-banner {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 20px;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      z-index: 20;
+    }
+    .vr-scoped-empty .vr-menu-toggle,
+    .vr-scoped-empty .vr-menu-panel,
+    .vr-scoped-empty .vr-toolbar,
+    .vr-scoped-empty .vr-weather-widget,
+    .vr-scoped-empty .vr-next-pill,
+    .vr-scoped-empty .vr-minimap-panel,
+    .vr-scoped-empty .vr-thumbs-bar,
+    .vr-scoped-empty .vr-fallback {
+      display: none !important;
+    }
+    .vr-scoped-empty .vr-stage {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .vr-empty-state {
+      max-width: 440px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface-card);
+      text-align: center;
+    }
+    .vr-empty-state h2 { margin-bottom: 10px; font-size: 20px; }
+    .vr-empty-state p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    /* Left Panel: Scene Menu */
+    .vr-menu-panel {
+      position: absolute;
+      top: 80px;
+      left: 24px;
+      width: 250px;
+      max-height: calc(100% - 210px);
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .vr-menu-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .vr-menu-eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--green-light);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .vr-menu-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .vr-scene-list {
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vr-scene-item {
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      border-left: 3px solid transparent;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vr-scene-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .vr-scene-item.active {
+      background: rgba(249, 115, 22, 0.12);
+      border-left-color: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+    .vr-scene-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      flex: none;
+      transition: background 0.2s;
+    }
+    .vr-scene-item.active .vr-scene-dot {
+      background: var(--orange);
+      box-shadow: 0 0 8px var(--orange);
+    }
+
+    /* Mobile Menu Toggle Button */
+    .vr-menu-toggle {
+      display: none;
+      position: absolute;
+      top: 76px;
+      left: 16px;
+      z-index: 40;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      color: #fff;
+      place-items: center;
+    }
+
+    /* Top-Right Toolbar (Pill style) */
+    .vr-toolbar {
+      position: absolute;
+      top: 80px;
+      right: 24px;
+      height: 44px;
+      padding: 4px 6px;
+      border-radius: 22px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+    .vr-tool-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: all 0.2s;
+      position: relative;
+    }
+    .vr-tool-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .vr-tool-btn.active {
+      background: var(--green);
+      color: #fff;
+    }
+    .vr-tool-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    .vr-lang-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    /* Weather Widget */
+    .vr-weather-widget {
+      position: absolute;
+      top: 136px;
+      right: 24px;
+      width: 220px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      z-index: 30;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+      display: none; /* revealed upon successful weather load */
+    }
+    .vr-weather-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .vr-weather-city {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--green-light);
+    }
+    .vr-weather-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .vr-weather-body {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 4px 0 8px;
+    }
+    .vr-weather-temp {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .vr-weather-icon {
+      font-size: 24px;
+    }
+    .vr-weather-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .vr-weather-stat strong {
+      display: block;
+      color: #fff;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    /* Next Scene Floating Pill (Bottom Center) */
+    .vr-next-pill {
+      position: absolute;
+      bottom: 124px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 21px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0d1b18;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .vr-next-pill:hover {
+      background: #fff;
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .vr-next-pill svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s;
+    }
+    .vr-next-pill:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* Mini-map (Bottom Left) */
+    .vr-minimap-panel {
+      position: absolute;
+      bottom: 120px;
+      left: 24px;
+      width: 220px;
+      height: 160px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s ease;
+    }
+    .vr-minimap-panel.collapsed {
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      cursor: pointer;
+    }
+    #vr-minimap {
+      width: 100%;
+      height: 100%;
+    }
+    .vr-minimap-toggle {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 14px;
+      background: rgba(14, 29, 25, 0.85);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      z-index: 400;
+      font-size: 11px;
+    }
+
+    /* Thumbnail Strip (Bottom Bar) */
+    .vr-thumbs-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 96px;
+      background: linear-gradient(0deg, rgba(8, 17, 15, 0.95) 0%, rgba(8, 17, 15, 0.6) 70%, transparent 100%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .vr-thumbs-bar::-webkit-scrollbar { display: none; }
+    .vr-thumb-item {
+      position: relative;
+      flex: none;
+      width: 100px;
+      height: 64px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      background: #142a24;
+    }
+    .vr-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vr-thumb-item:hover {
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+    }
+    .vr-thumb-item.active {
+      border-color: #fff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.5);
+      transform: scale(1.04);
+    }
+    .vr-thumb-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .vr-thumb-title {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 3px 6px;
+      background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, transparent 100%);
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Info Modal / Narration Panel */
+    .vr-modal-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      place-items: center;
+      padding: 20px;
+    }
+    .vr-modal-backdrop.open { display: grid; }
+    .vr-modal {
+      width: min(520px, 100%);
+      background: var(--surface-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px;
+      color: #fff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      animation: modalFadeIn 0.25s ease;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .vr-modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 32px;
+      height: 32px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .vr-modal-close:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .vr-modal-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--green-light);
+      margin-bottom: 6px;
+    }
+    .vr-modal h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .vr-modal-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #cfdfd8;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+    .vr-modal-btn {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .vr-modal-btn:hover { background: var(--green-light); }
+
+    /* Custom Hotspot Pin Element */
+    .psv-hotspot-pin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -100%);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .psv-hotspot-pin:hover {
+      transform: translate(-50%, -108%) scale(1.12);
+    }
+    .psv-pin-icon {
+      width: 34px;
+      height: 42px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+    }
+    .psv-pin-label {
+      margin-top: 4px;
+      padding: 4px 10px;
+      background: rgba(14, 29, 25, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Toast Notification */
+    .vr-toast {
+      position: absolute;
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      padding: 10px 18px;
+      background: rgba(18, 38, 33, 0.95);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .vr-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Responsive Breakpoints */
+    @media (max-width: 768px) {
+      .vr-weather-widget { display: none !important; }
+      .vr-menu-panel {
+        top: 70px;
+        left: 14px;
+        width: 220px;
+      }
+      .vr-toolbar {
+        top: 70px;
+        right: 14px;
+      }
+    }
+    @media (max-width: 650px) {
+      .vr-menu-toggle { display: grid; }
+      .vr-topbar { padding: 0 10px; }
+      .vr-brand { min-width: 0; gap: 8px; }
+      .vr-brand-text { min-width: 0; }
+      .vr-brand-text h1 { max-width: 85px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+      .vr-topbar-actions { gap: 5px; }
+      .vr-menu-panel {
+        transform: translateX(-120%);
+        top: 124px;
+        left: 14px;
+        width: calc(100% - 28px);
+        max-height: 50vh;
+      }
+      .vr-menu-panel.open {
+        transform: translateX(0);
+      }
+      .vr-minimap-panel { display: none; }
+      .vr-next-pill { bottom: 106px; font-size: 12px; height: 38px; }
+      .vr-thumbs-bar { height: 86px; padding: 0 14px 6px; }
+      .vr-thumb-item { width: 84px; height: 54px; }
+      .vr-brand-text p { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/atlas-navigation.css" />
+  <link rel="stylesheet" href="/css/atlas-typography.css" />
+  <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+
+  <!-- Import map for Photo Sphere Viewer v5 & Three.js via CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+      "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.module.js",
+      "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js",
+      "@photo-sphere-viewer/gyroscope-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/gyroscope-plugin@5.15.1/index.module.js"
+    }
+  }
+  </script>
+  <!-- Leaflet for Mini-map -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+</head>
+<body>
+  <div class="vr-app" id="vrApp">
+    <!-- Top Bar -->
+    <%- include('./partials/site-navigation', { navigationVariant: 'vr', isAdmin, navigationActive: '/vr360' }) %>
+
+    <!-- Mobile Menu Toggle Button -->
+    <button class="vr-menu-toggle" id="menuToggleBtn" aria-label="Mở danh sách cảnh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
+    <!-- Left Panel: Scene Menu -->
+    <aside class="vr-menu-panel" id="menuPanel" aria-label="Danh sách điểm tham quan">
+      <div class="vr-menu-header">
+        <p class="vr-menu-eyebrow i18n-destinations">ĐIỂM THAM QUAN</p>
+        <p class="vr-menu-title" id="currentSceneName">Đang tải cảnh...</p>
+      </div>
+      <div class="vr-scene-list" id="sceneList"></div>
+    </aside>
+
+    <!-- Top-Right Toolbar -->
+    <nav class="vr-toolbar" aria-label="Thanh công cụ tour 360">
+      <button class="vr-tool-btn" id="btnGyro" title="Bật/Tắt cảm biến nghiêng (Gyroscope / VR)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+          <line x1="12" y1="18" x2="12.01" y2="18"/>
+        </svg>
+      </button>
+      <button class="vr-tool-btn" id="btnAutoRotate" title="Tự động xoay cảnh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+      </button>
+      <button class="vr-tool-btn" id="btnFullscreen" title="Toàn màn hình">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+      <button class="vr-tool-btn" id="btnNarration" title="Thuyết minh / Hướng dẫn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </button>
+      <button class="vr-tool-btn" id="btnLang" title="Chuyển ngôn ngữ (VI / EN)">
+        <span class="vr-lang-badge" id="langBadge">EN</span>
+      </button>
+      <button class="vr-tool-btn" id="btnHome" title="Về điểm xuất phát">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Weather Widget -->
+    <div class="vr-weather-widget" id="weatherWidget" aria-label="Thông tin thời tiết Nghệ An">
+      <div class="vr-weather-head">
+        <span class="vr-weather-city">Nghệ An</span>
+        <span class="vr-weather-desc" id="weatherDesc">Nắng đẹp</span>
+      </div>
+      <div class="vr-weather-body">
+        <span class="vr-weather-temp" id="weatherTemp">--°C</span>
+        <span class="vr-weather-icon" id="weatherIcon">☀️</span>
+      </div>
+      <div class="vr-weather-stats">
+        <div class="vr-weather-stat">
+          <span class="i18n-wind">Gió</span>
+          <strong id="weatherWind">-- m/s</strong>
+        </div>
+        <div class="vr-weather-stat">
+          <span class="i18n-humidity">Độ ẩm</span>
+          <strong id="weatherHumidity">--%</strong>
+        </div>
+        <div class="vr-weather-stat">
+          <span class="i18n-pressure">Áp suất</span>
+          <strong id="weatherPressure">-- hPa</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viewer Stage -->
+    <main class="vr-stage">
+      <div id="viewer-container"></div>
+
+      <!-- Fallback container for no WebGL support -->
+      <div class="vr-fallback" id="fallbackViewer">
+        <div class="vr-fallback-banner">
+          ⚠️ Trình duyệt của bạn chưa hỗ trợ WebGL 360°. Đang hiển thị ảnh toàn cảnh cuộn ngang.
+        </div>
+        <img id="fallbackImg" src="" alt="Panorama Fallback" />
+      </div>
+
+      <!-- Floating Next Scene Pill -->
+      <button class="vr-next-pill" id="nextPillBtn" aria-label="Chuyển sang cảnh tiếp theo">
+        <span id="nextPillLabel">Cảnh kế tiếp</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+
+      <!-- Mini-map -->
+      <div class="vr-minimap-panel" id="minimapPanel" aria-label="Sơ đồ vị trí các điểm">
+        <button class="vr-minimap-toggle" id="minimapToggle" title="Thu gọn / Mở rộng bản đồ">🗺️</button>
+        <div id="vr-minimap"></div>
+      </div>
+    </main>
+
+    <!-- Thumbnail Strip -->
+    <footer class="vr-thumbs-bar" id="thumbsBar" aria-label="Danh sách ảnh thu nhỏ"></footer>
+
+    <!-- Info / Narration Modal -->
+    <div class="vr-modal-backdrop" id="infoModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="vr-modal">
+        <button class="vr-modal-close" id="modalCloseBtn" aria-label="Đóng">✕</button>
+        <p class="vr-modal-eyebrow" id="modalEyebrow">THÔNG TIN ĐIỂM ĐẾN</p>
+        <h2 id="modalTitle">Tiêu đề</h2>
+        <div class="vr-modal-desc" id="modalContent">Nội dung...</div>
+        <button class="vr-modal-btn" id="modalActionBtn">Đã hiểu</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="vr-toast" id="vrToast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module">
+    import { Viewer } from '@photo-sphere-viewer/core';
+    import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+    import { AutorotatePlugin } from '@photo-sphere-viewer/autorotate-plugin';
+    import { GyroscopePlugin } from '@photo-sphere-viewer/gyroscope-plugin';
+
+    // ==========================================
+    // 1. TOUR DATA DEFINITION (Mẫu dữ liệu VR 360)
+    // ==========================================
+    const TOUR_DATA = {
+      id: 'tour-di-tich-nghe-an',
+      title: {
+        vi: 'Khu Di tích Quốc gia Đặc biệt Kim Liên — Nam Đàn, Nghệ An',
+        en: 'Kim Lien Special National Relic Site — Nghe An'
+      },
+      subtitle: {
+        vi: 'Không gian văn hóa — lịch sử Quê Bác',
+        en: 'Cultural & Historical Space of President Ho Chi Minh'
+      },
+      startScene: 'cong-lang-sen',
+      scenes: [
+        {
+          id: 'cong-lang-sen',
+          title: { vi: 'Cổng vào Làng Sen — Quê Nội Bác Hồ', en: 'Entrance to Sen Village' },
+          panorama: 'https://photo-sphere-viewer-data.netlify.app/assets/sphere.jpg',
+          thumbnail: 'https://photo-sphere-viewer-data.netlify.app/assets/sphere-small.jpg',
+          initialView: { yaw: 0, pitch: -0.05, fov: 90 },
+          lat: 18.6833,
+          lng: 105.5562,
+          description: {
+            vi: 'Làng Sen (Kim Liên) thuộc huyện Nam Đàn, tỉnh Nghệ An — nơi Bác Hồ đã sống những năm tháng niên thiếu đẹp đẽ. Con đường rợp bóng tre dẫn vào ngôi nhà tranh mộc mạc lưu giữ nhiều kỷ vật thiêng liêng của gia đình cụ Phó bảng Nguyễn Sinh Sắc.',
+            en: 'Sen Village (Kim Lien) in Nam Dan district, Nghe An province — where President Ho Chi Minh spent his memorable childhood years with humble bamboo paths and thatched roof houses.'
+          },
+          hotspots: [
+            {
+              id: 'to-nha-tranh',
+              type: 'scene',
+              target: 'nha-tranh-bac-ho',
+              label: { vi: 'Ngôi nhà 5 gian Bác Hồ', en: 'President Ho Chi Minh Thatched House' },
+              yaw: 0.45,
+              pitch: -0.08
+            },
+            {
+              id: 'to-gieng-coc',
+              type: 'scene',
+              target: 'gieng-coc',
+              label: { vi: 'Giếng Cốc Làng Sen', en: 'Coc Well' },
+              yaw: -1.2,
+              pitch: -0.12
+            },
+            {
+              id: 'info-cong-sen',
+              type: 'info',
+              label: { vi: 'Hàng rào dâm bụt', en: 'Hibiscus Fence' },
+              content: {
+                vi: 'Hàng rào râm bụt đỏ thắm dẫn vào ngõ nhỏ là hình ảnh gắn liền với tuổi thơ Bác Hồ, biểu trưng cho sự thanh bình, mộc mạc của làng quê xứ Nghệ.',
+                en: 'The vibrant red hibiscus fence leading into the small lane is a beloved symbol of rural Nghe An and Uncle Ho childhood.'
+              },
+              yaw: 1.8,
+              pitch: 0.05
+            }
+          ]
+        },
+        {
+          id: 'nha-tranh-bac-ho',
+          title: { vi: 'Nhà tranh 5 gian Quê Nội', en: 'The 5-Room Thatched House' },
+          panorama: 'https://photo-sphere-viewer-data.netlify.app/assets/sphere.jpg',
+          thumbnail: 'https://photo-sphere-viewer-data.netlify.app/assets/sphere-small.jpg',
+          initialView: { yaw: 1.5, pitch: -0.08, fov: 85 },
+          lat: 18.6841,
+          lng: 105.5570,
+          description: {
+            vi: 'Ngôi nhà gỗ 5 gian lợp mái tranh đơn sơ của cụ Phó bảng Nguyễn Sinh Sắc được nhân dân Làng Sen dựng tặng năm 1901. Trong nhà vẫn giữ nguyên chiếc khung cửi của mẹ Hoàng Thị Loan, bộ phản gỗ và chiếc rương đựng sách của người cha.',
+            en: 'The simple wooden house with 5 rooms and thatched roof built by villagers in 1901 to honor Nguyen Sinh Sac when he passed the imperial examination.'
+          },
+          hotspots: [
+            {
+              id: 'back-to-cong',
+              type: 'scene',
+              target: 'cong-lang-sen',
+              label: { vi: 'Ra cổng Làng Sen', en: 'Back to Village Gate' },
+              yaw: -1.6,
+              pitch: -0.05
+            },
+            {
+              id: 'info-khung-cui',
+              type: 'info',
+              label: { vi: 'Khung cửi dệt vải', en: 'Traditional Loom' },
+              content: {
+                vi: 'Khung cửi đơn sơ nơi người mẹ Hoàng Thị Loan ngày đêm miệt mài dệt vải nuôi nấng các con khôn lớn thành tài.',
+                en: 'The loom where Madam Hoang Thi Loan spent day and night weaving fabric to raise her children.'
+              },
+              yaw: 0.8,
+              pitch: -0.15
+            }
+          ]
+        },
+        {
+          id: 'gieng-coc',
+          title: { vi: 'Khu vực Giếng Cốc & Ao Sen', en: 'Coc Well & Lotus Pond' },
+          panorama: 'https://photo-sphere-viewer-data.netlify.app/assets/sphere.jpg',
+          thumbnail: 'https://photo-sphere-viewer-data.netlify.app/assets/sphere-small.jpg',
+          initialView: { yaw: -0.8, pitch: -0.12, fov: 90 },
+          lat: 18.6828,
+          lng: 105.5555,
+          description: {
+            vi: 'Giếng Cốc có từ ngàn xưa, nơi cậu bé Nguyễn Sinh Cung ngày nhỏ thường ra gánh nước giúp gia đình và lắng nghe những câu chuyện thời thế của các bậc sĩ phu yêu nước như cụ Phan Bội Châu.',
+            en: 'Coc Well is a centuries-old fresh water well where young Ho Chi Minh carried water and listened to patriotic scholars.'
+          },
+          hotspots: [
+            {
+              id: 'back-from-gieng',
+              type: 'scene',
+              target: 'cong-lang-sen',
+              label: { vi: 'Về Cổng Làng Sen', en: 'To Village Gate' },
+              yaw: 1.1,
+              pitch: -0.05
+            }
+          ]
+        }
+      ],
+      weather: { lat: 18.67, lon: 105.68, label: 'Nghệ An' }
+    };
+
+    // ==========================================
+    // 2. STATE & I18N
+    // ==========================================
+    let currentLang = localStorage.getItem('vr360_lang') || 'vi';
+    let currentSceneId = TOUR_DATA.startScene;
+    let isTransitioning = false;
+    let viewer = null;
+    let markersPlugin = null;
+    let autorotatePlugin = null;
+    let gyroscopePlugin = null;
+    let miniMap = null;
+    let miniMapMarkers = [];
+
+    const I18N = {
+      vi: {
+        back: 'Trang chủ',
+        destinations: 'ĐIỂM THAM QUAN',
+        next: 'Cảnh kế tiếp',
+        understood: 'Đã hiểu',
+        wind: 'Gió',
+        humidity: 'Độ ẩm',
+        pressure: 'Áp suất',
+        toast_gyro_denied: 'Không được cấp quyền cảm biến con quay.',
+        toast_gyro_toggle: 'Đã bật chế độ cảm biến con quay.',
+        toast_autorotate_on: 'Đã bật tự động xoay.',
+        toast_autorotate_off: 'Đã tắt tự động xoay.',
+        toast_copy_link: 'Đã sao chép liên kết cảnh.'
+      },
+      en: {
+        back: 'Home',
+        destinations: 'POINTS OF INTEREST',
+        next: 'Next Scene',
+        understood: 'Got it',
+        wind: 'Wind',
+        humidity: 'Humidity',
+        pressure: 'Pressure',
+        toast_gyro_denied: 'Gyroscope permission denied.',
+        toast_gyro_toggle: 'Gyroscope tracking active.',
+        toast_autorotate_on: 'Auto-rotation enabled.',
+        toast_autorotate_off: 'Auto-rotation paused.',
+        toast_copy_link: 'Scene link copied.'
+      }
+    };
+
+    // DOM Elements
+    const tourTitleEl = document.getElementById('tourTitle');
+    const tourSubtitleEl = document.getElementById('tourSubtitle');
+    const currentSceneNameEl = document.getElementById('currentSceneName');
+    const sceneListEl = document.getElementById('sceneList');
+    const thumbsBarEl = document.getElementById('thumbsBar');
+    const nextPillBtn = document.getElementById('nextPillBtn');
+    const nextPillLabel = document.getElementById('nextPillLabel');
+    const langBadge = document.getElementById('langBadge');
+    const sceneParams = new URLSearchParams(window.location.search);
+    const targetType = sceneParams.get('targetType') || '';
+    const targetId = sceneParams.get('targetId') || '';
+    const targetTitle = sceneParams.get('targetTitle') || '';
+    const normalizedTargetTitle = normalizeTargetTitle(targetTitle);
+    const hasSceneScope = Boolean(normalizedTargetTitle || (targetType && targetId));
+    const btnAutoRotate = document.getElementById('btnAutoRotate');
+    const btnGyro = document.getElementById('btnGyro');
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    const btnNarration = document.getElementById('btnNarration');
+    const btnHome = document.getElementById('btnHome');
+    const infoModalBackdrop = document.getElementById('infoModalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalContent = document.getElementById('modalContent');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalActionBtn = document.getElementById('modalActionBtn');
+    const vrToast = document.getElementById('vrToast');
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const menuPanel = document.getElementById('menuPanel');
+    const minimapPanel = document.getElementById('minimapPanel');
+    const minimapToggle = document.getElementById('minimapToggle');
+
+    function t(key) {
+      return I18N[currentLang]?.[key] || key;
+    }
+
+    function getText(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj;
+      return obj[currentLang] || obj.vi || '';
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/gu, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    function toCoordinate(value, minimum, maximum) {
+      if (value === null || value === undefined || value === '') return null;
+      const coordinate = Number(value);
+      return Number.isFinite(coordinate) && coordinate >= minimum && coordinate <= maximum
+        ? coordinate
+        : null;
+    }
+
+    function normalizeTargetTitle(value) {
+      return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/gu, '')
+        .replace(/đ/giu, 'd')
+        .trim()
+        .replace(/\s+/gu, ' ')
+        .toLocaleLowerCase('vi');
+    }
+
+    function publicPanoramaImageUrl(panorama) {
+      const source = String(panorama.duong_dan_file ?? '');
+      if (/^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(source)) {
+        return `/api/public/panoramas/360/${encodeURIComponent(panorama.id)}/image`;
+      }
+      return source;
+    }
+
+    function localPanoramaImageUrl(panorama) {
+      return `/api/public/panoramas/360/${encodeURIComponent(panorama.id)}/image?source=local`;
+    }
+
+    function panoramaImageCandidates(scene) {
+      return [...new Set([scene.panorama, scene.primaryPanorama, scene.localPanorama].filter(Boolean))];
+    }
+
+    function canDecodePanorama(url) {
+      return new Promise((resolve) => {
+        const image = new Image();
+        let settled = false;
+        const timeout = window.setTimeout(() => finish(false), 12000);
+        const finish = (loaded) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeout);
+          resolve(loaded);
+        };
+        image.onload = () => {
+          if (typeof image.decode !== 'function') {
+            finish(true);
+            return;
+          }
+          image.decode().then(() => finish(true)).catch(() => finish(false));
+        };
+        image.onerror = () => finish(false);
+        image.src = url;
+      });
+    }
+
+    function hideUnavailableScene(sceneId, switchIfCurrent = true) {
+      const wasCurrentScene = currentSceneId === sceneId;
+      const remainingScenes = TOUR_DATA.scenes.filter((scene) => scene.id !== sceneId);
+      if (remainingScenes.length === TOUR_DATA.scenes.length) return;
+      TOUR_DATA.scenes = remainingScenes;
+      if (TOUR_DATA.startScene === sceneId) {
+        TOUR_DATA.startScene = TOUR_DATA.scenes[0]?.id || '';
+      }
+      renderSceneMenu();
+      renderThumbnails();
+      if (!TOUR_DATA.scenes.length) showScopedEmptyState(true);
+      else if (wasCurrentScene && switchIfCurrent) {
+        currentSceneId = '';
+        void switchScene(TOUR_DATA.scenes[0].id);
+      }
+    }
+
+    async function load360Catalog() {
+      const response = await fetch('/api/public/panoramas/360');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const panoramas = await response.json();
+      if (!Array.isArray(panoramas)) {
+        throw new Error('Dữ liệu panorama 360° không hợp lệ.');
+      }
+      const publicPanoramas = panoramas.filter((panorama) =>
+        ['destination', 'festival', 'cultural-event'].includes(panorama.target_type),
+      );
+      if (!publicPanoramas.length) return !hasSceneScope;
+
+      let selectedPanoramas = publicPanoramas;
+      if (hasSceneScope) {
+        const byTargetId = targetType && targetId
+          ? publicPanoramas.filter(
+              (panorama) =>
+                panorama.target_type === targetType &&
+                String(panorama.target_id) === targetId,
+            )
+          : [];
+        const byTitle = normalizedTargetTitle
+          ? publicPanoramas.filter(
+              (panorama) =>
+                normalizeTargetTitle(panorama.object_title) === normalizedTargetTitle,
+            )
+          : [];
+        selectedPanoramas = byTargetId.length ? byTargetId : byTitle;
+        if (!selectedPanoramas.length) return false;
+      }
+
+      TOUR_DATA.scenes = selectedPanoramas.map((panorama) => {
+        const title = panorama.tieu_de || panorama.object_title || `Ảnh 360° #${panorama.id}`;
+        const englishTitle = panorama.tieu_de_en || title;
+        const lat = toCoordinate(panorama.vi_do, -90, 90);
+        const lng = toCoordinate(panorama.kinh_do, -180, 180);
+        const primaryPanorama = publicPanoramaImageUrl(panorama);
+        return {
+          id: String(panorama.id),
+          mediaId: panorama.id,
+          title: { vi: title, en: englishTitle },
+          panorama: primaryPanorama,
+          primaryPanorama,
+          localPanorama: localPanoramaImageUrl(panorama),
+          thumbnail: primaryPanorama,
+          initialView: { yaw: 0, pitch: 0, fov: 90 },
+          lat,
+          lng,
+          description: {
+            vi: panorama.mo_ta || title,
+            en: panorama.mo_ta_en || englishTitle
+          },
+          hotspots: (Array.isArray(panorama.hotspots) ? panorama.hotspots : []).map((hotspot) => {
+            const targetTitle = hotspot.targetTitle || `Ảnh 360° #${hotspot.targetId}`;
+            return {
+              id: `media-hotspot-${hotspot.id}`,
+              type: 'scene',
+              target: String(hotspot.targetId),
+              label: { vi: targetTitle, en: targetTitle },
+              yaw: Number(hotspot.yaw),
+              pitch: Number(hotspot.pitch)
+            };
+          })
+        };
+      });
+
+      const requestedScene = new URLSearchParams(window.location.search).get('scene');
+      TOUR_DATA.startScene = TOUR_DATA.scenes.some((scene) => scene.id === requestedScene)
+        ? requestedScene
+        : TOUR_DATA.scenes[0].id;
+      currentSceneId = TOUR_DATA.startScene;
+      const locatedScene = TOUR_DATA.scenes.find((scene) => scene.lat !== null && scene.lng !== null);
+      if (locatedScene) {
+        TOUR_DATA.weather = { lat: locatedScene.lat, lon: locatedScene.lng, label: getText(locatedScene.title) };
+      }
+      return true;
+    }
+
+    function showScopedEmptyState(loadFailed = false) {
+      document.body.classList.add('vr-scoped-empty');
+      const state = document.createElement('section');
+      state.className = 'vr-empty-state';
+      state.setAttribute('role', 'status');
+      const heading = document.createElement('h2');
+      heading.textContent = loadFailed
+        ? 'Không thể tải ảnh 360°'
+        : 'Chưa có ảnh 360° cho địa điểm này';
+      const description = document.createElement('p');
+      description.textContent = loadFailed
+        ? 'Vui lòng thử lại sau.'
+        : `Chưa có ảnh panorama được gắn với ${targetTitle || 'địa điểm này'}.`;
+      state.append(heading, description);
+      document.getElementById('viewer-container').replaceChildren(state);
+    }
+
+    function showToast(msg) {
+      vrToast.textContent = msg;
+      vrToast.classList.add('show');
+      setTimeout(() => vrToast.classList.remove('show'), 2800);
+    }
+
+    // ==========================================
+    // 3. HOTSPOT PIN SVG GENERATION
+    // ==========================================
+    function createPinHtml(label) {
+      return `
+        <div class="psv-hotspot-pin">
+          <svg class="psv-pin-icon" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 0C8.05888 0 0 8.05888 0 18C0 31.5 18 46 18 46C18 46 36 31.5 36 18C36 8.05888 27.9411 0 18 0Z" fill="#ef4444"/>
+            <circle cx="18" cy="18" r="8" fill="#ffffff"/>
+            <circle cx="18" cy="18" r="4" fill="#ef4444"/>
+          </svg>
+          <div class="psv-pin-label">${escapeHtml(label)}</div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 4. PHOTO SPHERE VIEWER INITIALIZATION
+    // ==========================================
+    function isWebGLSupported() {
+      try {
+        const canvas = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+      } catch {
+        return false;
+      }
+    }
+
+    async function initViewer() {
+      const container = document.getElementById('viewer-container');
+      let startScene = TOUR_DATA.scenes.find(s => s.id === currentSceneId) || TOUR_DATA.scenes[0];
+      while (startScene) {
+        let loadedPanorama = null;
+        for (const candidate of panoramaImageCandidates(startScene)) {
+          if (await canDecodePanorama(candidate)) {
+            loadedPanorama = candidate;
+            break;
+          }
+        }
+        if (loadedPanorama) {
+          startScene.panorama = loadedPanorama;
+          startScene.thumbnail = loadedPanorama;
+          currentSceneId = startScene.id;
+          TOUR_DATA.startScene = startScene.id;
+          break;
+        }
+        console.warn(`Đã ẩn ảnh 360° không tải được: ${getText(startScene.title)}`);
+        hideUnavailableScene(startScene.id, false);
+        startScene = TOUR_DATA.scenes[0];
+      }
+      if (!startScene) return false;
+      updateUI();
+
+      // Check WebGL support
+      if (!isWebGLSupported()) {
+        const fallback = document.getElementById('fallbackViewer');
+        const fallbackImg = document.getElementById('fallbackImg');
+        fallback.classList.add('active');
+        fallbackImg.src = startScene.panorama;
+        return true;
+      }
+
+      // Check reduced motion preference
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      viewer = new Viewer({
+        container: container,
+        panorama: startScene.panorama,
+        caption: getText(startScene.title),
+        defaultYaw: startScene.initialView?.yaw || 0,
+        defaultPitch: startScene.initialView?.pitch || 0,
+        defaultZoomLvl: 50,
+        minFov: 40,
+        maxFov: 100,
+        mousewheelCtrlKey: false,
+        navbar: false, // We use custom floating topbar/toolbar
+        plugins: [
+          [MarkersPlugin, {}],
+          [AutorotatePlugin, {
+            autostartDelay: prefersReducedMotion ? null : 3500,
+            autorotateSpeed: '1.2rpm'
+          }],
+          [GyroscopePlugin, {
+            touchmove: true
+          }]
+        ]
+      });
+
+      markersPlugin = viewer.getPlugin(MarkersPlugin);
+      autorotatePlugin = viewer.getPlugin(AutorotatePlugin);
+      gyroscopePlugin = viewer.getPlugin(GyroscopePlugin);
+
+      // Handle Hotspot clicks
+      markersPlugin.addEventListener('select-marker', ({ marker }) => {
+        const data = marker.data;
+        if (!data) return;
+
+        if (data.type === 'scene' && data.target) {
+          switchScene(data.target);
+        } else if (data.type === 'info') {
+          openInfoModal(getText(data.label), getText(data.content));
+        }
+      });
+
+      // Pause autorotate on user drag
+      viewer.addEventListener('position-updated', () => {
+        if (miniMap && miniMapMarkers.length > 0) {
+          // Can update orientation indicator if needed
+        }
+      });
+
+      renderCurrentSceneMarkers(startScene);
+      return true;
+    }
+
+    function renderCurrentSceneMarkers(scene) {
+      if (!markersPlugin) return;
+      markersPlugin.clearMarkers();
+
+      if (!scene.hotspots || scene.hotspots.length === 0) return;
+
+      scene.hotspots.forEach(hs => {
+        markersPlugin.addMarker({
+          id: hs.id,
+          position: { yaw: `${hs.yaw}deg`, pitch: `${hs.pitch}deg` },
+          html: createPinHtml(getText(hs.label)),
+          data: hs,
+          anchor: 'bottom center'
+        });
+      });
+    }
+
+    // ==========================================
+    // 5. SCENE SWITCHING
+    // ==========================================
+    async function switchScene(sceneId) {
+      if (isTransitioning || sceneId === currentSceneId) return;
+      const targetScene = TOUR_DATA.scenes.find(s => s.id === sceneId);
+      if (!targetScene) return;
+
+      isTransitioning = true;
+      let loadedPanorama = null;
+      try {
+        for (const candidate of panoramaImageCandidates(targetScene)) {
+          try {
+            if (viewer) {
+              await viewer.setPanorama(candidate, {
+                transition: 600,
+                showLoader: true,
+                yaw: targetScene.initialView?.yaw || 0,
+                pitch: targetScene.initialView?.pitch || 0
+              });
+            } else {
+              if (!await canDecodePanorama(candidate)) continue;
+              const fallbackImg = document.getElementById('fallbackImg');
+              if (fallbackImg) fallbackImg.src = candidate;
+            }
+            loadedPanorama = candidate;
+            break;
+          } catch (error) {
+            console.warn(`Không thể tải ảnh 360° "${getText(targetScene.title)}".`, error);
+          }
+        }
+
+        if (!loadedPanorama) {
+          hideUnavailableScene(sceneId);
+          return;
+        }
+
+        targetScene.panorama = loadedPanorama;
+        targetScene.thumbnail = loadedPanorama;
+        currentSceneId = sceneId;
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set('scene', sceneId);
+        window.history.replaceState(null, '', currentUrl);
+        updateUI();
+        if (viewer) renderCurrentSceneMarkers(targetScene);
+
+        // Update minimap focus
+        if (miniMap && Number.isFinite(targetScene.lat) && Number.isFinite(targetScene.lng)) {
+          miniMap.panTo([targetScene.lat, targetScene.lng], { animate: true });
+        }
+      } finally {
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 700);
+      }
+    }
+
+    // ==========================================
+    // 6. UI RENDERING & INTERACTION
+    // ==========================================
+    function updateUI() {
+      const scene = TOUR_DATA.scenes.find(s => s.id === currentSceneId) || TOUR_DATA.scenes[0];
+      const sceneIndex = TOUR_DATA.scenes.findIndex(s => s.id === currentSceneId);
+      const nextIndex = (sceneIndex + 1) % TOUR_DATA.scenes.length;
+      const nextScene = TOUR_DATA.scenes[nextIndex];
+
+      // Update titles
+      tourTitleEl.textContent = getText(TOUR_DATA.title);
+      tourSubtitleEl.textContent = getText(TOUR_DATA.subtitle);
+      currentSceneNameEl.textContent = getText(scene.title);
+
+      // Next Scene Pill Label
+      nextPillLabel.textContent = `${t('next')}: ${getText(nextScene.title)}`;
+
+      // Update Scene Menu active state
+      document.querySelectorAll('.vr-scene-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === currentSceneId);
+      });
+
+      // Update Thumbnails active state
+      document.querySelectorAll('.vr-thumb-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === currentSceneId);
+      });
+
+      // Update Language Badge
+      langBadge.textContent = currentLang.toUpperCase();
+      document.querySelectorAll('.i18n-back').forEach(el => el.textContent = t('back'));
+      document.querySelectorAll('.i18n-destinations').forEach(el => el.textContent = t('destinations'));
+      document.querySelectorAll('.i18n-wind').forEach(el => el.textContent = t('wind'));
+      document.querySelectorAll('.i18n-humidity').forEach(el => el.textContent = t('humidity'));
+      document.querySelectorAll('.i18n-pressure').forEach(el => el.textContent = t('pressure'));
+      modalActionBtn.textContent = t('understood');
+
+      // Update Document Title
+      document.title = `${getText(scene.title)} — VR 360° | Du lịch Nghệ An`;
+    }
+
+    function renderSceneMenu() {
+      sceneListEl.replaceChildren();
+      TOUR_DATA.scenes.forEach(scene => {
+        const item = document.createElement('button');
+        item.className = `vr-scene-item${scene.id === currentSceneId ? ' active' : ''}`;
+        item.dataset.id = scene.id;
+        item.innerHTML = `
+          <span class="vr-scene-dot"></span>
+          <span>${escapeHtml(getText(scene.title))}</span>
+        `;
+        item.addEventListener('click', () => {
+          switchScene(scene.id);
+          menuPanel.classList.remove('open');
+        });
+        sceneListEl.appendChild(item);
+      });
+    }
+
+    function renderThumbnails() {
+      thumbsBarEl.replaceChildren();
+
+      // First item is VR 360 Badge button
+      const vrBadgeItem = document.createElement('div');
+      vrBadgeItem.className = 'vr-thumb-item active';
+      vrBadgeItem.style.background = 'linear-gradient(135deg, #14836e, #0c4d41)';
+      vrBadgeItem.style.display = 'grid';
+      vrBadgeItem.style.placeItems = 'center';
+      vrBadgeItem.style.textAlign = 'center';
+      vrBadgeItem.innerHTML = `
+        <div style="font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.5px;">
+          VR 360°
+          <div style="font-size: 9px; opacity: 0.8; font-weight: 500;">BẢN ĐỒ ẢO</div>
+        </div>
+      `;
+      vrBadgeItem.addEventListener('click', () => {
+        switchScene(TOUR_DATA.startScene);
+      });
+      thumbsBarEl.appendChild(vrBadgeItem);
+
+      // Remaining scene thumbnails
+      TOUR_DATA.scenes.forEach((scene, index) => {
+        const thumb = document.createElement('div');
+        thumb.className = `vr-thumb-item${scene.id === currentSceneId ? ' active' : ''}`;
+        thumb.dataset.id = scene.id;
+        thumb.innerHTML = `
+          <img src="${escapeHtml(scene.thumbnail || scene.panorama)}" alt="${escapeHtml(getText(scene.title))}" loading="lazy" />
+          <span class="vr-thumb-badge">0${index + 1}</span>
+          <span class="vr-thumb-title">${escapeHtml(getText(scene.title))}</span>
+        `;
+        const image = thumb.querySelector('img');
+        let triedLocalFallback = false;
+        image.addEventListener('error', () => {
+          if (!triedLocalFallback && scene.localPanorama) {
+            triedLocalFallback = true;
+            image.src = scene.localPanorama;
+            return;
+          }
+          console.warn(`Đã ẩn ảnh 360° không tải được: ${getText(scene.title)}`);
+          hideUnavailableScene(scene.id);
+        });
+        image.addEventListener('load', () => {
+          if (triedLocalFallback) {
+            scene.panorama = scene.localPanorama;
+            scene.thumbnail = scene.localPanorama;
+          }
+        });
+        thumb.addEventListener('click', () => {
+          switchScene(scene.id);
+        });
+        thumbsBarEl.appendChild(thumb);
+      });
+    }
+
+    // ==========================================
+    // 7. LEAFLET MINI-MAP
+    // ==========================================
+    function initMiniMap() {
+      const mapContainer = document.getElementById('vr-minimap');
+      if (!mapContainer || typeof L === 'undefined') return;
+
+      const firstScene = TOUR_DATA.scenes[0];
+      const locatedScenes = TOUR_DATA.scenes.filter(
+        (scene) => Number.isFinite(scene.lat) && Number.isFinite(scene.lng),
+      );
+      miniMap = L.map(mapContainer, {
+        zoomControl: false,
+        attributionControl: false
+      }).setView(
+        firstScene.lat !== null && firstScene.lng !== null
+          ? [firstScene.lat, firstScene.lng]
+          : [18.6833, 105.5562],
+        15,
+      );
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18
+      }).addTo(miniMap);
+
+      miniMapMarkers = locatedScenes.map(scene => {
+        const marker = L.circleMarker([scene.lat, scene.lng], {
+          radius: scene.id === currentSceneId ? 8 : 6,
+          fillColor: scene.id === currentSceneId ? '#f97316' : '#14836e',
+          color: '#fff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.9
+        }).addTo(miniMap);
+
+        marker.on('click', () => {
+          switchScene(scene.id);
+        });
+
+        return { id: scene.id, marker };
+      });
+    }
+
+    // ==========================================
+    // 8. OPEN-METEO WEATHER INTEGRATION
+    // ==========================================
+    async function loadWeather() {
+      const widget = document.getElementById('weatherWidget');
+      const tempEl = document.getElementById('weatherTemp');
+      const descEl = document.getElementById('weatherDesc');
+      const iconEl = document.getElementById('weatherIcon');
+      const windEl = document.getElementById('weatherWind');
+      const humidityEl = document.getElementById('weatherHumidity');
+      const pressureEl = document.getElementById('weatherPressure');
+
+      const cacheKey = 'vr360_weather_cache';
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        try {
+          const { timestamp, data } = JSON.parse(cached);
+          if (Date.now() - timestamp < 15 * 60 * 1000) {
+            applyWeatherData(data);
+            return;
+          }
+        } catch {}
+      }
+
+      try {
+        const { lat, lon } = TOUR_DATA.weather;
+        const res = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure`
+        );
+        if (!res.ok) throw new Error('Weather API error');
+        const data = await res.json();
+        localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data }));
+        applyWeatherData(data);
+      } catch {
+        // Silently hide widget on network failure or rate limit
+        widget.style.display = 'none';
+      }
+
+      function applyWeatherData(data) {
+        const cur = data?.current;
+        if (!cur) return;
+
+        const code = cur.weather_code || 0;
+        let desc = 'Quang đãng';
+        let icon = '☀️';
+
+        if (code === 0) { desc = 'Trời quang'; icon = '☀️'; }
+        else if (code <= 3) { desc = 'Có mây rải rác'; icon = '⛅'; }
+        else if (code <= 48) { desc = 'Sương mù nhẹ'; icon = '🌫️'; }
+        else if (code <= 67) { desc = 'Có mưa'; icon = '🌧️'; }
+        else if (code <= 77) { desc = 'Mưa tuyết'; icon = '🌨️'; }
+        else if (code <= 99) { desc = 'Dông bão'; icon = '⛈️'; }
+
+        tempEl.textContent = `${Math.round(cur.temperature_2m)}°C`;
+        descEl.textContent = desc;
+        iconEl.textContent = icon;
+        windEl.textContent = `${cur.wind_speed_10m || '--'} m/s`;
+        humidityEl.textContent = `${cur.relative_humidity_2m || '--'}%`;
+        pressureEl.textContent = `${Math.round(cur.surface_pressure || 1013)} hPa`;
+        widget.style.display = 'block';
+      }
+    }
+
+    // ==========================================
+    // 9. MODAL & NARRATION HANDLERS
+    // ==========================================
+    function openInfoModal(title, content) {
+      modalTitle.textContent = title;
+      modalContent.textContent = content;
+      infoModalBackdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      infoModalBackdrop.classList.remove('open');
+    }
+
+    // ==========================================
+    // 10. TOOLBAR EVENT LISTENERS
+    // ==========================================
+    // Gyroscope / VR toggle
+    btnGyro.addEventListener('click', async () => {
+      if (!gyroscopePlugin) return;
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== 'granted') {
+            showToast(t('toast_gyro_denied'));
+            return;
+          }
+        }
+        if (gyroscopePlugin.isEnabled()) {
+          gyroscopePlugin.stop();
+          btnGyro.classList.remove('active');
+        } else {
+          gyroscopePlugin.start();
+          btnGyro.classList.add('active');
+          showToast(t('toast_gyro_toggle'));
+        }
+      } catch (e) {
+        showToast(t('toast_gyro_denied'));
+      }
+    });
+
+    // Auto-rotate toggle
+    btnAutoRotate.addEventListener('click', () => {
+      if (!autorotatePlugin) return;
+      if (autorotatePlugin.isEnabled()) {
+        autorotatePlugin.stop();
+        btnAutoRotate.classList.remove('active');
+        showToast(t('toast_autorotate_off'));
+      } else {
+        autorotatePlugin.start();
+        btnAutoRotate.classList.add('active');
+        showToast(t('toast_autorotate_on'));
+      }
+    });
+
+    // Fullscreen toggle
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        btnFullscreen.classList.add('active');
+      } else {
+        document.exitFullscreen().catch(() => {});
+        btnFullscreen.classList.remove('active');
+      }
+    });
+
+    // Narration / Scene Info Modal
+    btnNarration.addEventListener('click', () => {
+      const scene = TOUR_DATA.scenes.find(s => s.id === currentSceneId) || TOUR_DATA.scenes[0];
+      openInfoModal(getText(scene.title), getText(scene.description));
+    });
+
+    // Language Toggle (VI / EN)
+    btnLang.addEventListener('click', () => {
+      currentLang = currentLang === 'vi' ? 'en' : 'vi';
+      localStorage.setItem('vr360_lang', currentLang);
+      renderSceneMenu();
+      renderThumbnails();
+      updateUI();
+      const scene = TOUR_DATA.scenes.find(s => s.id === currentSceneId);
+      if (scene) renderCurrentSceneMarkers(scene);
+    });
+
+    // Home button: reset to start scene
+    btnHome.addEventListener('click', () => {
+      switchScene(TOUR_DATA.startScene);
+    });
+
+    // Next Scene Pill button
+    nextPillBtn.addEventListener('click', () => {
+      const sceneIndex = TOUR_DATA.scenes.findIndex(s => s.id === currentSceneId);
+      const nextIndex = (sceneIndex + 1) % TOUR_DATA.scenes.length;
+      switchScene(TOUR_DATA.scenes[nextIndex].id);
+    });
+
+    // Mobile menu toggle
+    menuToggleBtn.addEventListener('click', () => {
+      menuPanel.classList.toggle('open');
+    });
+
+    // Minimap toggle
+    minimapToggle.addEventListener('click', () => {
+      minimapPanel.classList.toggle('collapsed');
+      if (!minimapPanel.classList.contains('collapsed') && miniMap) {
+        setTimeout(() => miniMap.invalidateSize(), 300);
+      }
+    });
+
+    // Modal close handlers
+    modalCloseBtn.addEventListener('click', closeModal);
+    modalActionBtn.addEventListener('click', closeModal);
+    infoModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === infoModalBackdrop) closeModal();
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        menuPanel.classList.remove('open');
+      } else if (e.key === ' ' || e.code === 'Space') {
+        if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          btnAutoRotate.click();
+        }
+      }
+    });
+
+    // ==========================================
+    // 11. BOOTSTRAP
+    // ==========================================
+    let hasMatchingScenes = true;
+    let catalogLoadFailed = false;
+    try {
+      hasMatchingScenes = await load360Catalog();
+    } catch (error) {
+      console.error('Không thể tải thư viện ảnh 360°:', error);
+      if (hasSceneScope) {
+        hasMatchingScenes = false;
+        catalogLoadFailed = true;
+      } else {
+        showToast('Không thể tải thư viện ảnh 360°. Đang hiển thị tour mẫu.');
+      }
+    }
+    if (!hasMatchingScenes) {
+      showScopedEmptyState(catalogLoadFailed);
+    } else {
+      renderSceneMenu();
+      renderThumbnails();
+      updateUI();
+      if (await initViewer()) {
+        initMiniMap();
+        loadWeather();
+      }
+    }
+  </script>
+</body>
+</html>

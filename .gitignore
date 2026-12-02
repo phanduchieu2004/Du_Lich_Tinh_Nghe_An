@@ -1,0 +1,85 @@
+# compiled output
+/dist
+/node_modules
+/build
+
+# TypeScript build cache
+*.tsbuildinfo
+
+database/video/
+database/audio/
+node_modules/
+.next/
+dist/
+build/
+.env
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# temp directory
+.temp
+.tmp
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Legacy local OSM extracts from the previous OSRM setup
+/routing-data/
+
+# Downloadable media archives
+/downloads/
+
+# Local media migration staging
+/database/migrations/*.zip
+/database/media/
+
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+database/video/khu-du-lich-quoc-gia-kim-lien-tinh-nghe-an/API-VHTTDL-DL-177-Khu-du-lich-quoc-gia-Kim-Lien-Du-lich-tu-tuc-2-ngay.mp4
+database/video/le-hoi-lang-sen/API-VHTTDL-LH-41-Le-hoi-Lang-Sen.mp4
+database/video/khu-di-tich-kim-lien/API-VHTTDL-DS-42-Khu-di-tich-Kim-Lien.mp4
+
+d a t a b a s e / v i d e o / 
+ 
+ 

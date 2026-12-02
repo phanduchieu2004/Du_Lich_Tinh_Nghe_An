@@ -1,0 +1,111 @@
+<% const isFestivalPage = typeof festivalPage !== 'undefined' && festivalPage === true; %>
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7f5" />
+    <title><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến &amp; di sản<% } %> | Du lịch Nghệ An</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/kham-pha.css" />
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/tourism-assistant.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/trangchu-template.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5/index.min.css"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+          "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js"
+        }
+      }
+    </script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body<% if (isFestivalPage) { %> data-initial-section="events" data-festival-page="true"<% } %>>
+    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: isFestivalPage ? '/le-hoi' : '/kham-pha', templateNavigation: true, templateNavigationHome: false }) %>
+    <main class="page-shell">
+      <section class="page-intro destination-panorama-intro">
+        <div
+          class="destination-panorama-background"
+          id="destinationPanoramaBackground"
+          aria-hidden="true"
+        ></div>
+        <nav class="content-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span<% if (!isFestivalPage) { %> data-site-i18n="explore.eyebrow"<% } %>><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến<% } %></span>
+        </nav>
+        <p class="eyebrow"<% if (!isFestivalPage) { %> data-site-i18n="explore.eyebrow"<% } %>><% if (isFestivalPage) { %>LỄ HỘI &amp; SỰ KIỆN<% } else { %>ĐIỂM ĐẾN &amp; DI SẢN<% } %></p>
+        <h1<% if (!isFestivalPage) { %> data-site-i18n="explore.title"<% } %>><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến &amp; di sản<% } %></h1>
+        <p<% if (!isFestivalPage) { %> data-site-i18n="explore.description"<% } %>>
+          <% if (isFestivalPage) { %>
+          Lễ hội truyền thống và sự kiện văn hóa, thể thao, du lịch được tổng hợp
+          từ dữ liệu của Nghệ An.
+          <% } else { %>
+          Dữ liệu được đọc trực tiếp từ PostgreSQL. Nội dung Việt/Anh hiển thị
+          theo ngôn ngữ đã chọn.
+          <% } %>
+        </p>
+        <label class="resource-search">
+          <span class="visually-hidden">Tìm trong danh mục đang mở</span>
+          <input id="resourceSearch" type="search" placeholder="Tìm điểm đến..." data-site-i18n-placeholder="explore.search-placeholder" />
+        </label>
+        <% if (isAdmin) { %>
+          <button
+            class="destination-panorama-edit-button"
+            id="editDestinationPanorama"
+            type="button"
+            aria-haspopup="dialog"
+          >Quản lý ảnh nền</button>
+        <% } %>
+      </section>
+
+      <%- include('./kham-pha/diem-den', { festivalPage: isFestivalPage }) %>
+      <%- include('./kham-pha/su-kien', { festivalPage: isFestivalPage }) %>
+      <%- include('./kham-pha/van-hoa') %>
+      <%- include('./kham-pha/hoc-lieu') %>
+
+      <footer class="page-footer">
+        Nguồn dữ liệu: PostgreSQL của dự án. Nội dung được lấy từ các bảng và trường song ngữ.
+      </footer>
+    </main>
+    <% if (isAdmin) { %>
+      <%- include('./partials/panorama-admin-manager') %>
+    <% } %>
+    <dialog class="destination-comments-dialog" id="destinationCommentsDialog" aria-labelledby="destinationCommentsTitle">
+      <div class="destination-comments-header">
+        <h2 id="destinationCommentsTitle">Bình luận</h2>
+        <button id="destinationCommentsClose" type="button" aria-label="Đóng">×</button>
+      </div>
+      <p class="destination-comments-status" id="destinationCommentsStatus" role="status"></p>
+      <div class="destination-comments-list" id="destinationCommentsList"></div>
+      <p class="destination-comments-login" id="destinationCommentsLogin" hidden>
+        <span>Đăng nhập để bình luận hoặc phản hồi.</span>
+        <button id="destinationCommentsLoginButton" type="button">Đăng nhập</button>
+      </p>
+      <form class="destination-comment-form" id="destinationCommentForm">
+        <label for="destinationCommentInput">Viết bình luận</label>
+        <textarea id="destinationCommentInput" name="content" maxlength="1000" required></textarea>
+        <div class="destination-comment-form-actions">
+          <button id="destinationCommentCancelReply" type="button" hidden>Hủy phản hồi</button>
+          <button type="submit">Gửi bình luận</button>
+        </div>
+      </form>
+    </dialog>
+    <%- include('./partials/tourism-assistant') %>
+    <script src="/js/kham-pha.js"></script>
+    <script type="module" src="/js/kham-pha-panorama.js"></script>
+  </body>
+</html>

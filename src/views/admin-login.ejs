@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c32">
+  <title>Đăng nhập quản trị | Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/atlas-navigation.css">
+  <link rel="stylesheet" href="/css/atlas-typography.css">
+  <link rel="stylesheet" href="/css/vietiso-inspired.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5/index.min.css">
+  <link rel="stylesheet" href="/css/admin-login.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+        "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js"
+      }
+    }
+  </script>
+</head>
+<body class="login-page admin-login-page">
+  <div
+    class="admin-login-panorama"
+    id="destinationPanoramaBackground"
+    aria-hidden="true"
+  ></div>
+  <%- include('./partials/site-navigation', { navigationVariant: 'admin-login' }) %>
+  <main class="admin-login-layout">
+    <section class="login-card admin-login-card" aria-labelledby="adminLoginTitle">
+      <div class="admin-login-heading">
+        <span class="admin-login-heading-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.4-2.9 8.3-7 10-4.1-1.7-7-5.6-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div>
+          <span class="eyebrow">CỔNG QUẢN TRỊ</span>
+          <h1 id="adminLoginTitle">Không gian quản trị</h1>
+        </div>
+      </div>
+      <p>Đăng nhập an toàn để quản lý điểm đến, sự kiện và nội dung du lịch Nghệ An.</p>
+      <form id="login-form">
+        <label>Email quản trị<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="admin@vidu.vn"></label>
+        <div class="admin-password-field">
+          <label for="adminPassword">Mật khẩu</label>
+          <span class="admin-password-control">
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Nhập mật khẩu">
+            <button
+              class="admin-password-toggle"
+              id="adminPasswordVisibility"
+              type="button"
+              aria-label="Hiển thị mật khẩu"
+              aria-controls="adminPassword"
+              aria-pressed="false"
+            >
+              <svg class="password-eye-show" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="password-eye-hide" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+            </button>
+          </span>
+        </div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button type="submit">Đăng nhập</button>
+      </form>
+      <p class="portal-link">Tài khoản người dùng? <a href="/dang-nhap">Đăng nhập cổng người dùng</a></p>
+      <nav class="portal-links" aria-label="Liên kết cổng">
+        <a href="/">Về trang du lịch công khai</a>
+      </nav>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('#login-form');
+    const passwordInput = document.querySelector('#adminPassword');
+    const passwordVisibilityButton = document.querySelector('#adminPasswordVisibility');
+    passwordVisibilityButton.addEventListener('click', () => {
+      const showPassword = passwordInput.type === 'password';
+      passwordInput.type = showPassword ? 'text' : 'password';
+      passwordVisibilityButton.setAttribute('aria-pressed', String(showPassword));
+      passwordVisibilityButton.setAttribute(
+        'aria-label',
+        showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu',
+      );
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const error = document.querySelector('#login-error');
+      error.textContent = '';
+      const data = Object.fromEntries(new FormData(form));
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(Array.isArray(result.message) ? result.message.join(', ') : result.message || 'Không thể đăng nhập.');
+        }
+        location.href = '/admin';
+      } catch (reason) {
+        error.textContent = reason.message || 'Không thể kết nối máy chủ.';
+      }
+    });
+  </script>
+  <script type="module" src="/js/kham-pha-panorama.js"></script>
+</body>
+</html>

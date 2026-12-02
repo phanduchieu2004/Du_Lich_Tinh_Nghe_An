@@ -1,0 +1,83 @@
+<div class="tourism-assistant">
+  <button
+    id="tourismAssistantLauncher"
+    class="tourism-assistant-launcher"
+    type="button"
+    aria-expanded="false"
+    aria-controls="tourismAssistantPanel"
+    aria-label="Mở trợ lý du lịch Nghệ An"
+  >
+    <span aria-hidden="true">✦</span>
+    <span>Hỏi trợ lý du lịch</span>
+  </button>
+
+  <section
+    id="tourismAssistantPanel"
+    class="tourism-assistant-panel"
+    role="dialog"
+    aria-labelledby="tourismAssistantTitle"
+    hidden
+  >
+    <header class="tourism-assistant-header">
+      <div>
+        <p>DU LỊCH NGHỆ AN</p>
+        <h2 id="tourismAssistantTitle">Trợ lý ảo du lịch</h2>
+        <span>Tra cứu từ CSDL du lịch của bạn</span>
+      </div>
+      <button
+        id="tourismAssistantClose"
+        class="tourism-assistant-close"
+        type="button"
+        aria-label="Đóng cửa sổ trò chuyện"
+      >×</button>
+    </header>
+
+    <label class="tourism-assistant-length">
+      <span>Độ dài câu trả lời</span>
+      <select id="tourismAssistantLength">
+        <option value="short">Tóm tắt</option>
+        <option value="standard" selected>Thông thường</option>
+        <option value="detailed">Chi tiết</option>
+      </select>
+    </label>
+
+    <div
+      id="tourismAssistantMessages"
+      class="tourism-assistant-messages"
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions text"
+    >
+      <article class="tourism-assistant-message is-assistant">
+        <p>Xin chào! Tôi có thể giúp bạn tra cứu điểm đến, di tích, lễ hội và thông tin tham quan Nghệ An từ CSDL.</p>
+      </article>
+      <div class="tourism-assistant-suggestions" aria-label="Câu hỏi gợi ý">
+        <button type="button" data-assistant-question="Khu di tích Kim Liên ở đâu?">Khu di tích Kim Liên ở đâu?</button>
+        <button type="button" data-assistant-question="Gợi ý điểm đến ở Nghệ An">Gợi ý điểm đến</button>
+        <button type="button" data-assistant-question="Giá vé tham quan Khu di tích Kim Liên là bao nhiêu?">Giá vé Kim Liên</button>
+      </div>
+    </div>
+
+    <form id="tourismAssistantForm" class="tourism-assistant-form">
+      <button
+        id="tourismAssistantMic"
+        class="tourism-assistant-mic"
+        type="button"
+        aria-label="Nhập câu hỏi bằng giọng nói"
+        title="Nhập câu hỏi bằng giọng nói"
+      >🎙</button>
+      <label class="visually-hidden" for="tourismAssistantQuestion">Nội dung câu hỏi</label>
+      <textarea
+        id="tourismAssistantQuestion"
+        name="question"
+        maxlength="500"
+        rows="1"
+        placeholder="Hỏi về điểm đến, di tích, lễ hội..."
+        required
+      ></textarea>
+      <button class="tourism-assistant-send" type="submit" aria-label="Gửi câu hỏi">➤</button>
+    </form>
+    <p id="tourismAssistantStatus" class="tourism-assistant-status" role="status"></p>
+  </section>
+</div>
+<script src="/js/tourism-assistant.js"></script>

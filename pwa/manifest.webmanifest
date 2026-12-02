@@ -1,0 +1,42 @@
+{
+  "id": "./",
+  "name": "Du lịch Nghệ An",
+  "short_name": "Du lịch NA",
+  "description": "Cổng thông tin Du lịch Nghệ An trong ứng dụng có thể cài đặt.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Điểm đến",
+      "url": "./#places"
+    },
+    {
+      "name": "Bản đồ",
+      "url": "./#map"
+    },
+    {
+      "name": "Sự kiện",
+      "url": "./#events"
+    },
+    {
+      "name": "VR 360°",
+      "url": "./#vr360"
+    },
+    {
+      "name": "Bắt đầu hành trình",
+      "url": "./#journey"
+    }
+  ]
+}

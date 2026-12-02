@@ -1,0 +1,217 @@
+.home-panorama-edit-button {
+  position: absolute;
+  z-index: 12;
+  top: 18px;
+  right: max(20px, calc((100% - 1220px) / 2));
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #ffffff70;
+  border-radius: 9px;
+  background: #10233bbd;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-panorama-edit-button:hover {
+  background: #0c6d5b;
+}
+
+.destination-panorama-manager {
+  width: min(940px, calc(100% - 28px));
+  max-width: 940px;
+  max-height: min(88vh, 900px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  color: #17344d;
+  box-shadow: 0 24px 80px #10233b55;
+}
+
+.destination-panorama-manager::backdrop {
+  background: #10233b99;
+  backdrop-filter: blur(3px);
+}
+
+.destination-panorama-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid #e5edf2;
+}
+
+.destination-panorama-manager-header .eyebrow {
+  margin-bottom: 5px;
+}
+
+.destination-panorama-manager-header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.destination-panorama-manager-header > button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #dfe7ed;
+  border-radius: 50%;
+  background: #fff;
+  color: #17344d;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.destination-panorama-manager-hint,
+.destination-panorama-manager-status {
+  margin: 12px 24px;
+  color: #627385;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.destination-panorama-manager-status {
+  color: #176b58;
+}
+
+.destination-panorama-manager-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-height: min(54vh, 520px);
+  padding: 0 24px 18px;
+  overflow: auto;
+}
+
+.destination-panorama-manager-columns h3 {
+  margin: 4px 0 10px;
+  font-size: 14px;
+}
+
+.destination-panorama-available,
+.destination-panorama-selected {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.destination-panorama-option,
+.destination-panorama-selected-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e5edf2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.destination-panorama-option input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: #14836e;
+}
+
+.destination-panorama-option img,
+.destination-panorama-selected-item img {
+  width: 76px;
+  height: 54px;
+  flex: none;
+  border-radius: 6px;
+  background: #eef3f6;
+  object-fit: cover;
+}
+
+.destination-panorama-option span,
+.destination-panorama-selected-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #344b60;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.destination-panorama-selected-item > span {
+  flex: 1;
+}
+
+.destination-panorama-selected-item button {
+  min-width: 31px;
+  min-height: 31px;
+  flex: none;
+  padding: 0 7px;
+  border: 1px solid #dfe7ed;
+  border-radius: 7px;
+  background: #fff;
+  color: #17344d;
+  font: inherit;
+  cursor: pointer;
+}
+
+.destination-panorama-selected-item button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.destination-panorama-manager-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 14px 24px;
+  border-top: 1px solid #e5edf2;
+  background: #f8fafb;
+}
+
+.destination-panorama-manager-actions button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #dfe7ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #344b60;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.destination-panorama-manager-actions #saveDestinationPanoramas {
+  border-color: #14836e;
+  background: #14836e;
+  color: #fff;
+}
+
+@media (max-width: 650px) {
+  .home-panorama-edit-button {
+    top: 12px;
+    right: 12px;
+  }
+
+  .destination-panorama-manager-columns {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 58vh;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .destination-panorama-manager-header {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .destination-panorama-manager-hint,
+  .destination-panorama-manager-status {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .destination-panorama-manager-actions {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}

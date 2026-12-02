@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8f6" />
+    <title>Bắt đầu hành trình | Du lịch Nghệ An</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/bat-dau-hanh-trinh.css" />
+  </head>
+  <body class="journey-body">
+    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: '/bat-dau-hanh-trinh', templateNavigation: true, templateNavigationHome: false }) %>
+    <main class="journey-page">
+      <section class="journey-hero" aria-labelledby="journeyTitle">
+        <div class="journey-hero-image" aria-hidden="true">
+          <img id="journeyHeroImage" alt="" hidden />
+        </div>
+        <div class="journey-hero-inner">
+          <div class="journey-hero-copy">
+            <p class="journey-eyebrow"><span></span> Du lịch Nghệ An · dữ liệu thực</p>
+            <h1 id="journeyTitle">Bắt đầu hành trình của bạn</h1>
+            <p class="journey-hero-description">
+              Chọn những điểm muốn ghé thăm từ dữ liệu du lịch Nghệ An, sắp xếp
+              thành lịch trình riêng rồi tiếp tục trên bản đồ.
+            </p>
+            <div class="journey-hero-actions">
+              <a class="journey-button journey-button-primary" href="#journeyBuilder">
+                Chọn điểm dừng <span aria-hidden="true">↓</span>
+              </a>
+              <a class="journey-button journey-button-quiet" href="/ban-do">
+                Mở bản đồ
+              </a>
+            </div>
+            <div class="journey-data-stats" aria-live="polite">
+              <div><strong id="journeyPlaceCount">—</strong><span>địa điểm trong CSDL</span></div>
+              <div><strong id="journeyLocatedCount">—</strong><span>có thể đưa vào lộ trình</span></div>
+            </div>
+          </div>
+          <div class="journey-feature" id="journeyFeature" hidden>
+            <span class="journey-feature-kicker">Gợi ý từ dữ liệu Nghệ An</span>
+            <strong id="journeyFeatureName"></strong>
+            <span id="journeyFeatureAddress"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="journey-builder" id="journeyBuilder" aria-labelledby="builderTitle">
+        <div class="journey-section-heading">
+          <p class="journey-eyebrow"><span></span> Lên kế hoạch</p>
+          <h2 id="builderTitle">Chọn những điểm bạn muốn ghé</h2>
+          <p>Tìm kiếm và thêm tối đa 10 điểm có vị trí vào hành trình.</p>
+        </div>
+
+        <div class="journey-layout">
+          <section class="journey-catalog" aria-label="Danh sách điểm đến">
+            <div class="journey-catalog-toolbar">
+              <label class="journey-search">
+                <span class="journey-sr-only">Tìm địa điểm</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                  <path d="m16 16 4 4"></path>
+                </svg>
+                <input id="journeySearch" type="search" placeholder="Tìm điểm đến, địa danh..." autocomplete="off" />
+              </label>
+              <span class="journey-result-count" id="journeyResultCount" aria-live="polite">Đang tải dữ liệu…</span>
+            </div>
+
+            <div class="journey-group-filters" id="journeyGroupFilters" role="group" aria-label="Lọc theo loại">
+              <button type="button" data-group="destinations" aria-pressed="true">Điểm đến <small>—</small></button>
+              <button type="button" data-group="events" aria-pressed="false">Lễ hội &amp; sự kiện <small>—</small></button>
+              <button type="button" data-group="services" aria-pressed="false">Tour &amp; dịch vụ <small>—</small></button>
+              <button type="button" data-group="culture" aria-pressed="false">Văn hóa <small>—</small></button>
+              <button type="button" data-group="pinned" aria-pressed="false">Đã ghim <small>—</small></button>
+              <button type="button" data-group="all" aria-pressed="false">Tất cả <small>—</small></button>
+            </div>
+
+            <p class="journey-status journey-pin-status" id="journeyPinStatus" role="status" aria-live="polite" hidden></p>
+            <div class="journey-place-grid" id="journeyPlaces" aria-live="polite"></div>
+            <button class="journey-load-more" id="journeyLoadMore" type="button" hidden>Xem thêm điểm đến</button>
+          </section>
+
+          <aside class="journey-itinerary" aria-labelledby="itineraryTitle">
+            <div class="journey-itinerary-heading">
+              <div>
+                <p class="journey-eyebrow"><span></span> Hành trình của bạn</p>
+                <h2 id="itineraryTitle">Các điểm dừng</h2>
+              </div>
+              <span class="journey-stop-count" id="journeyStopCount">0 / 10</span>
+            </div>
+            <p class="journey-itinerary-hint">Thêm điểm đến rồi sắp xếp thứ tự phù hợp với bạn.</p>
+            <p class="journey-empty" id="journeyEmpty">Chưa có điểm dừng nào. Hãy chọn một địa điểm từ danh sách.</p>
+            <ol class="journey-stop-list" id="journeyStops"></ol>
+            <label class="journey-transport" for="journeyTransport">
+              Phương tiện di chuyển
+              <select id="journeyTransport">
+                <option value="driving">Ô tô / xe máy · đường bộ</option>
+                <option value="walking">Đi bộ · đường đi bộ</option>
+              </select>
+            </label>
+            <button class="journey-button journey-button-primary journey-open-map" id="journeyOpenMap" type="button">
+              Tiếp tục trên bản đồ <span aria-hidden="true">→</span>
+            </button>
+            <p class="journey-status" id="journeyStatus" role="status" aria-live="polite"></p>
+            <p class="journey-private-note">Lịch trình được lưu trên thiết bị này. Bạn có thể chỉnh sửa lại bất cứ lúc nào.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <%- include('./partials/tourism-assistant') %>
+    <script src="/js/bat-dau-hanh-trinh.js"></script>
+  </body>
+</html>

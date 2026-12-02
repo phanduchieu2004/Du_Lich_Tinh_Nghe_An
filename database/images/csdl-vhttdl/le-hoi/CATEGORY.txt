@@ -1,0 +1,6 @@
+CSDL VHTT&DL - Le hoi
+
+Unique source URLs: 26
+Downloaded image files: 26
+Unavailable source URLs: 0
+Image URLs and record references are listed in the root manifest.json.

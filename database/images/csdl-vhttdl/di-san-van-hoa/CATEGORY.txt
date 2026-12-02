@@ -1,0 +1,6 @@
+CSDL VHTT&DL - Di san van hoa
+
+Unique source URLs: 669
+Downloaded image files: 668
+Unavailable source URLs: 1
+Image URLs and record references are listed in the root manifest.json.

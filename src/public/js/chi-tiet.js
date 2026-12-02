@@ -1,0 +1,2275 @@
+(function () {
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+
+  const IS_ENGLISH = window.siteLanguage === 'en';
+  // Store paragraph links in media titles so no schema change is needed.
+  const SECTION_IMAGE_TITLE_PREFIX = '[detail-section:';
+  const placeId = decodeURIComponent(document.body.dataset.placeId || '');
+  const floatingAudio = document.getElementById('floatingAudio');
+  const floatingIcon = document.getElementById('floatingAudioIcon');
+  const floatingLabel = document.getElementById('floatingAudioLabel');
+  const detail360Link = document.querySelector('.detail-360-link');
+  const detailImage = document.getElementById('detailImage');
+  const detailImageFallback = document.getElementById('detailImageFallback');
+  const detailImageControls = document.getElementById('detailImageControls');
+  const detailImagePrevious = document.getElementById('detailImagePrevious');
+  const detailImageNext = document.getElementById('detailImageNext');
+  const detailImagePosition = document.getElementById('detailImagePosition');
+  const detailCover = document.querySelector('.detail-cover');
+  const detailAddJourneyButton = document.getElementById('detailAddJourneyButton');
+  const detailAddJourneyLabel = document.getElementById('detailAddJourneyLabel');
+  const detailJourneyStatus = document.getElementById('detailJourneyStatus');
+  const artifactsButton = document.getElementById('artifactsButton');
+  const amenitiesButton = document.getElementById('amenitiesButton');
+  const figuresButton = document.getElementById('figuresButton');
+  const relatedRecords = document.getElementById('relatedRecords');
+  const relatedRecordsTitle = document.getElementById('relatedRecordsTitle');
+  const relatedRecordsLabel = document.getElementById('relatedRecordsLabel');
+  const relatedRecordsStatus = document.getElementById('relatedRecordsStatus');
+  const relatedRecordsList = document.getElementById('relatedRecordsList');
+  const relatedRecordsClose = document.getElementById('relatedRecordsClose');
+  const DETAIL_FEED_PATHS = {
+    'diem-du-lich': '/api/tai-nguyen/diem-du-lich',
+    'di-san': '/api/map/heritage',
+    'le-hoi': '/api/tai-nguyen/le-hoi',
+    'su-kien': '/api/tai-nguyen/su-kien',
+    'visit-events': '/api/tai-nguyen/visit-events',
+    tour: '/api/tai-nguyen/tour',
+    'doanh-nghiep-lu-hanh': '/api/tai-nguyen/doanh-nghiep-lu-hanh',
+    'luu-tru': '/api/tai-nguyen/luu-tru',
+    'the-thao-dan-toc': '/api/tai-nguyen/the-thao-dan-toc',
+    'giai-the-thao': '/api/tai-nguyen/giai-the-thao',
+    'tong-hop': '/api/tai-nguyen/tong-hop',
+    'bai-viet': '/api/tai-nguyen/bai-viet',
+    video: '/api/tai-nguyen/video',
+    'cam-nang': '/api/tai-nguyen/cam-nang',
+    'cam-nang-atlas': '/api/handbooks',
+  };
+  const SAVED_ITINERARY_KEY = 'atlas-nghe-an-itinerary';
+  const MAX_ITINERARY_STOPS = 10;
+  let audioItems = [];
+  let activeDetailContentSections = [];
+  let activeJourneyPlace = null;
+  let relatedRecordPlaceId = '';
+  let relatedRecordsRequest = null;
+  let detailImageSlides = [];
+  let detailImageIndex = 0;
+  let detailImageAlt = '';
+  let detailImageRotation = null;
+  let isPointerOverDetailCover = false;
+  let isFocusWithinDetailCover = false;
+
+  document.addEventListener('play', (event) => {
+    if (event.target instanceof HTMLMediaElement) {
+      document.querySelectorAll('audio, video').forEach((media) => {
+        if (media !== event.target) media.pause();
+      });
+    }
+  }, true);
+
+  window.addEventListener('pagehide', () => {
+    document.querySelectorAll('audio, video').forEach((media) => media.pause());
+    stopDetailImageRotation();
+  });
+
+  function text(value) {
+    return typeof value === 'string' && value.trim() ? value.trim() : '';
+  }
+
+  function scalarText(value) {
+    if (typeof value === 'string') return text(value);
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+    return '';
+  }
+
+  function safeUrl(value) {
+    if (!text(value)) return null;
+    try {
+      const url = new URL(value, window.location.origin);
+      if (url.origin === window.location.origin) {
+        if (/^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(url.pathname)) {
+          return url.href;
+        }
+        if (/^\/api\/public\/panoramas\/360\/\d+\/image$/u.test(url.pathname)) {
+          return url.href;
+        }
+        if (/^\/(?:media-files|uploads)\//u.test(url.pathname)) {
+          return url.href;
+        }
+      }
+      if (url.hostname === 'drive.google.com' && url.protocol === 'https:' && !url.username && !url.password) {
+        const pathId = url.pathname.match(/(?:^|\/)file\/d\/([A-Za-z0-9_-]+)/u)?.[1];
+        const fileId = pathId || url.searchParams.get('id');
+        if (fileId && /^[A-Za-z0-9_-]{10,200}$/u.test(fileId)) {
+          return new URL(`/api/media/drive/${encodeURIComponent(fileId)}`, window.location.origin).href;
+        }
+        return null;
+      }
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function safeImageUrl(value) {
+    const url = safeUrl(value);
+    if (!url) return null;
+
+    const parsed = new URL(url, window.location.origin);
+    if (
+      parsed.origin === window.location.origin &&
+      !/^\/api\/public\/panoramas\/360\/\d+\/image$/u.test(parsed.pathname) &&
+      !/^\/(?:api\/media\/drive|media-files|uploads)\//u.test(parsed.pathname)
+    ) {
+      return null;
+    }
+    return url;
+  }
+
+  function showDetailImage(index) {
+    if (!detailImageSlides.length) return;
+    detailImageIndex = (index + detailImageSlides.length) % detailImageSlides.length;
+    detailImage.src = detailImageSlides[detailImageIndex];
+    detailImage.alt = detailImageAlt;
+    detailImage.classList.remove('hidden');
+    detailImageFallback.classList.add('hidden');
+    detailImagePosition.textContent = `${detailImageIndex + 1}/${detailImageSlides.length}`;
+  }
+
+  function stopDetailImageRotation() {
+    if (detailImageRotation !== null) {
+      window.clearInterval(detailImageRotation);
+      detailImageRotation = null;
+    }
+  }
+
+  function startDetailImageRotation() {
+    stopDetailImageRotation();
+    if (
+      detailImageSlides.length < 2 ||
+      document.hidden ||
+      isPointerOverDetailCover ||
+      isFocusWithinDetailCover ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    detailImageRotation = window.setInterval(() => {
+      showDetailImage(detailImageIndex + 1);
+    }, 5000);
+  }
+
+  function setDetailImageSlides(images, fallbackUrl, title) {
+    stopDetailImageRotation();
+    const candidates = [fallbackUrl, ...(Array.isArray(images) ? images : [])];
+    detailImageSlides = [
+      ...new Set(
+        candidates.flatMap((candidate) => {
+          const url = safeUrl(candidate);
+          return url ? [url] : [];
+        }),
+      ),
+    ];
+    detailImageIndex = 0;
+    detailImageAlt = title;
+    detailImageControls.hidden = detailImageSlides.length < 2;
+    detailImageControls.setAttribute(
+      'aria-label',
+      IS_ENGLISH ? 'Location photos' : 'Ảnh địa điểm',
+    );
+    detailImagePrevious.setAttribute(
+      'aria-label',
+      IS_ENGLISH ? 'Previous image' : 'Ảnh trước',
+    );
+    detailImageNext.setAttribute(
+      'aria-label',
+      IS_ENGLISH ? 'Next image' : 'Ảnh tiếp theo',
+    );
+
+    if (detailImageSlides.length) {
+      showDetailImage(0);
+      startDetailImageRotation();
+    } else {
+      detailImage.removeAttribute('src');
+      detailImage.classList.add('hidden');
+      detailImageFallback.classList.remove('hidden');
+    }
+  }
+
+  detailImagePrevious.addEventListener('click', () => {
+    showDetailImage(detailImageIndex - 1);
+  });
+  detailImageNext.addEventListener('click', () => {
+    showDetailImage(detailImageIndex + 1);
+  });
+  detailCover.addEventListener('mouseenter', () => {
+    isPointerOverDetailCover = true;
+    stopDetailImageRotation();
+  });
+  detailCover.addEventListener('mouseleave', () => {
+    isPointerOverDetailCover = false;
+    startDetailImageRotation();
+  });
+  detailCover.addEventListener('focusin', () => {
+    isFocusWithinDetailCover = true;
+    stopDetailImageRotation();
+  });
+  detailCover.addEventListener('focusout', (event) => {
+    if (!detailCover.contains(event.relatedTarget)) {
+      isFocusWithinDetailCover = false;
+      startDetailImageRotation();
+    }
+  });
+  document.addEventListener('visibilitychange', startDetailImageRotation);
+
+  function setMissing(container) {
+    container.innerHTML = '';
+    const empty = document.createElement('p');
+    empty.className = 'missing-data';
+    empty.textContent = IS_ENGLISH
+      ? 'No data is available to display.'
+      : 'Chưa có dữ liệu để hiển thị';
+    container.append(empty);
+  }
+
+  function configureRecordButtons(place) {
+    const isLocalPlace = place?.source === 'database';
+    const linkedPlaceId = [
+      place?.relatedPlaceId,
+      place?.destinationId,
+      place?.placeId,
+      place?.maThucThe,
+      place?.ma_thuc_the,
+    ]
+      .map(scalarText)
+      .find(Boolean);
+    relatedRecordPlaceId = isLocalPlace
+      ? scalarText(place.id)
+      : linkedPlaceId || '';
+    relatedRecordsRequest = null;
+    artifactsButton.hidden = !place;
+    amenitiesButton.hidden = !place;
+    figuresButton.hidden = !place;
+    artifactsButton.textContent = IS_ENGLISH ? 'Artifacts' : 'Hiện vật';
+    amenitiesButton.textContent = IS_ENGLISH ? 'Amenities' : 'Tiện ích';
+    figuresButton.textContent = IS_ENGLISH ? 'Notable people' : 'Danh nhân';
+    relatedRecordsLabel.textContent = IS_ENGLISH
+      ? 'RELATED CONTENT'
+      : 'NỘI DUNG LIÊN QUAN';
+    relatedRecordsClose.textContent = IS_ENGLISH ? 'Close' : 'Đóng';
+    relatedRecordsClose.setAttribute(
+      'aria-label',
+      IS_ENGLISH ? 'Close list' : 'Đóng danh sách',
+    );
+  }
+
+  function loadRelatedRecords() {
+    if (relatedRecordsRequest) return relatedRecordsRequest;
+
+    const query = new URLSearchParams({
+      lang: IS_ENGLISH ? 'en' : 'vi',
+    });
+    const path = `/api/map/places/${encodeURIComponent(relatedRecordPlaceId)}/records?${query}`;
+    relatedRecordsRequest = fetch(window.siteApiUrl(path)).then(async (response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const records = await response.json();
+      if (
+        !records ||
+        !Array.isArray(records.artifacts) ||
+        !Array.isArray(records.amenities) ||
+        !Array.isArray(records.figures)
+      ) {
+        throw new Error('Invalid place records response');
+      }
+      return records;
+    }).catch((error) => {
+      relatedRecordsRequest = null;
+      throw error;
+    });
+    return relatedRecordsRequest;
+  }
+
+  function collectRelatedRecordImages(item, usedImageKeys) {
+    const candidates =
+      Array.isArray(item.images) && item.images.length
+        ? item.images
+        : item.imageUrl
+          ? [
+              {
+                url: item.imageUrl,
+                caption: item.imageCaption,
+                attribution: item.imageAttribution,
+              },
+            ]
+          : [];
+    const seenImageKeys = new Set();
+    const images = candidates.flatMap((candidate) => {
+      const image =
+        typeof candidate === 'string'
+          ? { url: candidate, caption: '', attribution: '' }
+          : candidate && typeof candidate === 'object'
+            ? candidate
+            : null;
+      if (!image) return [];
+
+      const sourceCaption = text(image.caption);
+      const caption = /chưa xác nhận|not verified/iu.test(sourceCaption)
+        ? IS_ENGLISH
+          ? 'Reference image'
+          : 'Ảnh tham khảo'
+        : sourceCaption;
+      const attribution = text(image.attribution);
+
+      const url = safeImageUrl(image.url);
+      if (!url) return [];
+      const sourceUrl = attribution.match(
+        /https:\/\/commons\.wikimedia\.org\/wiki\/File:[^\s;]+/u,
+      )?.[0];
+      const key = sourceUrl ? sourceUrl.toLocaleLowerCase() : url;
+      if (seenImageKeys.has(key) || usedImageKeys.has(key)) return [];
+      seenImageKeys.add(key);
+      usedImageKeys.add(key);
+      return [{ url, caption, attribution }];
+    });
+
+    return images;
+  }
+
+  function appendRecordImageAttribution(figure, attributionText) {
+    if (!attributionText) return;
+    const attribution = document.createElement('small');
+    attribution.className = 'related-record-attribution';
+    const links = attributionText.matchAll(
+      /https:\/\/(?:commons\.wikimedia\.org\/wiki\/File:[^\s;]+|creativecommons\.org\/(?:licenses\/by-sa\/4\.0|publicdomain\/zero\/1\.0)\/?)/gu,
+    );
+    let previousIndex = 0;
+    for (const match of links) {
+      if (typeof match.index !== 'number') continue;
+      attribution.append(
+        document.createTextNode(
+          attributionText.slice(previousIndex, match.index),
+        ),
+      );
+      const href = safeUrl(match[0]);
+      if (href) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        if (match[0].includes('creativecommons.org')) {
+          link.textContent = IS_ENGLISH
+            ? 'License terms'
+            : 'Điều khoản giấy phép';
+        } else {
+          link.textContent = IS_ENGLISH
+            ? 'Wikimedia Commons source'
+            : 'Nguồn Wikimedia Commons';
+        }
+        attribution.append(link);
+      } else {
+        attribution.append(document.createTextNode(match[0]));
+      }
+      previousIndex = match.index + match[0].length;
+    }
+    attribution.append(
+      document.createTextNode(attributionText.slice(previousIndex)),
+    );
+    figure.append(attribution);
+  }
+
+  function appendRecordDirections(card, header, item) {
+    const latitude = text(item.latitude);
+    const longitude = text(item.longitude);
+    if (!latitude || !longitude) return;
+
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return;
+    }
+
+    const name = text(item.name) || scalarText(item.code);
+    const button = document.createElement('button');
+    button.className = 'related-record-directions';
+    button.type = 'button';
+    button.textContent = IS_ENGLISH ? 'Directions' : 'Chỉ đường';
+    button.setAttribute('aria-expanded', 'false');
+
+    const panel = document.createElement('section');
+    panel.className = 'related-record-directions-panel';
+    panel.hidden = true;
+    const status = document.createElement('p');
+    status.className = 'related-record-route-status';
+    status.setAttribute('role', 'status');
+    const mapElement = document.createElement('div');
+    mapElement.className = 'related-record-mini-map';
+    mapElement.setAttribute('role', 'region');
+    mapElement.setAttribute(
+      'aria-label',
+      IS_ENGLISH ? `Route to ${name}` : `Bản đồ chỉ đường đến ${name}`,
+    );
+    panel.append(status, mapElement);
+    header.append(button);
+    card.append(panel);
+
+    let map;
+    let currentPosition;
+    let geolocationPending = false;
+    let routeLoading = false;
+    let routeDrawn = false;
+
+    const displayMap = (origin) => {
+      if (!window.L) {
+        throw new Error(
+          IS_ENGLISH
+            ? 'The mini-map could not be loaded.'
+            : 'Không tải được thư viện bản đồ.',
+        );
+      }
+      if (!map) {
+        map = window.L.map(mapElement, { scrollWheelZoom: false });
+        window.L.tileLayer(
+          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors',
+          },
+        ).addTo(map);
+
+        const originLabel = document.createElement('span');
+        originLabel.textContent = IS_ENGLISH ? 'Your location' : 'Vị trí của bạn';
+        const destinationLabel = document.createElement('span');
+        destinationLabel.textContent = name;
+
+        window.L.circleMarker([origin.lat, origin.lng], {
+          radius: 8,
+          color: '#fff',
+          weight: 2,
+          fillColor: '#4488d3',
+          fillOpacity: 1,
+        })
+          .bindTooltip(IS_ENGLISH ? 'You' : 'Bạn', { permanent: true })
+          .bindPopup(originLabel)
+          .addTo(map);
+        window.L.circleMarker([lat, lng], {
+          radius: 8,
+          color: '#fff',
+          weight: 2,
+          fillColor: '#14836e',
+          fillOpacity: 1,
+        })
+          .bindTooltip(IS_ENGLISH ? 'To' : 'Đến', { permanent: true })
+          .bindPopup(destinationLabel)
+          .addTo(map);
+        map.setView([lat, lng], 14);
+      }
+      setTimeout(() => map?.invalidateSize(), 0);
+    };
+
+    const drawRoute = async (origin) => {
+      if (routeLoading || routeDrawn) return;
+      routeLoading = true;
+      status.textContent = IS_ENGLISH
+        ? 'Calculating the route...'
+        : 'Đang tính tuyến đường...';
+      try {
+        const response = await fetch(
+          window.siteApiUrl('/api/map/route'),
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              points: [
+                { lat: origin.lat, lng: origin.lng },
+                { lat, lng },
+              ],
+              profile: 'driving',
+            }),
+          },
+        );
+        if (!response.ok) {
+          let message = IS_ENGLISH
+            ? `Routing service returned ${response.status}.`
+            : `Dịch vụ chỉ đường trả về lỗi ${response.status}.`;
+          try {
+            const errorBody = await response.json();
+            if (typeof errorBody.message === 'string') {
+              message = errorBody.message;
+            }
+          } catch {
+            throw new Error(message);
+          }
+          throw new Error(message);
+        }
+
+        const result = await response.json();
+        if (
+          !Array.isArray(result.coordinates) ||
+          result.coordinates.length < 2 ||
+          !Number.isFinite(result.distanceMeters) ||
+          !Number.isFinite(result.durationSeconds)
+        ) {
+          throw new Error(
+            IS_ENGLISH
+              ? 'The route service returned invalid data.'
+              : 'Dữ liệu tuyến đường trả về không hợp lệ.',
+          );
+        }
+        const routeCoordinates = result.coordinates.map(([routeLng, routeLat]) => {
+          if (
+            !Number.isFinite(routeLat) ||
+            !Number.isFinite(routeLng) ||
+            routeLat < -90 ||
+            routeLat > 90 ||
+            routeLng < -180 ||
+            routeLng > 180
+          ) {
+            throw new Error(
+              IS_ENGLISH
+                ? 'The route contains invalid coordinates.'
+                : 'Tuyến đường có tọa độ không hợp lệ.',
+            );
+          }
+          return [routeLat, routeLng];
+        });
+        const routeLine = window.L.polyline(routeCoordinates, {
+          color: '#fff',
+          weight: 9,
+          opacity: 0.95,
+        }).addTo(map);
+        window.L.polyline(routeCoordinates, {
+          color: '#1a73e8',
+          weight: 5,
+          opacity: 0.95,
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [24, 24] });
+
+        const distance = new Intl.NumberFormat(
+          IS_ENGLISH ? 'en-US' : 'vi-VN',
+          { maximumFractionDigits: 1 },
+        ).format(result.distanceMeters / 1000);
+        const duration = Math.max(1, Math.ceil(result.durationSeconds / 60));
+        status.textContent = IS_ENGLISH
+          ? `${distance} km · about ${duration} min by road`
+          : `${distance} km · khoảng ${duration} phút đường bộ`;
+        routeDrawn = true;
+      } catch (error) {
+        status.textContent =
+          error instanceof Error
+            ? error.message
+            : IS_ENGLISH
+              ? 'Unable to calculate the route.'
+              : 'Không thể tính tuyến đường.';
+      } finally {
+        routeLoading = false;
+      }
+    };
+
+    button.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      button.setAttribute('aria-expanded', String(!panel.hidden));
+      if (panel.hidden) return;
+
+      try {
+        if (!window.L) {
+          throw new Error(
+            IS_ENGLISH
+              ? 'The mini-map could not be loaded.'
+              : 'Không tải được thư viện bản đồ.',
+          );
+        }
+        if (currentPosition) {
+          displayMap(currentPosition);
+          void drawRoute(currentPosition);
+          return;
+        }
+        if (geolocationPending) return;
+        if (!navigator.geolocation) {
+          status.textContent = IS_ENGLISH
+            ? 'This browser does not support location access.'
+            : 'Trình duyệt không hỗ trợ xác định vị trí.';
+          return;
+        }
+
+        geolocationPending = true;
+        status.textContent = IS_ENGLISH
+          ? 'Getting your location...'
+          : 'Đang xác định vị trí của bạn...';
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            geolocationPending = false;
+            currentPosition = {
+              lat: coords.latitude,
+              lng: coords.longitude,
+            };
+            try {
+              displayMap(currentPosition);
+              void drawRoute(currentPosition);
+            } catch (error) {
+              status.textContent =
+                error instanceof Error
+                  ? error.message
+                  : IS_ENGLISH
+                    ? 'Unable to show the mini-map.'
+                    : 'Không thể hiển thị bản đồ nhỏ.';
+            }
+          },
+          (error) => {
+            geolocationPending = false;
+            status.textContent =
+              error.code === 1
+                ? IS_ENGLISH
+                  ? 'Allow location access to show directions.'
+                  : 'Hãy cấp quyền vị trí để xem chỉ đường.'
+                : IS_ENGLISH
+                  ? 'Unable to get your current location.'
+                  : 'Không lấy được vị trí hiện tại.';
+          },
+          { enableHighAccuracy: true, maximumAge: 60000, timeout: 12000 },
+        );
+      } catch (error) {
+        status.textContent =
+          error instanceof Error
+            ? error.message
+            : IS_ENGLISH
+              ? 'Unable to show the mini-map.'
+              : 'Không thể hiển thị bản đồ nhỏ.';
+      }
+    });
+  }
+
+  function renderRelatedRecord(kind, item, usedImageKeys) {
+    const card = document.createElement('article');
+    card.className = 'related-record-card';
+
+    const cardHeader = document.createElement('div');
+    cardHeader.className = 'related-record-card-header';
+    const heading = document.createElement('h3');
+    heading.textContent = text(item.name) || scalarText(item.code);
+    cardHeader.append(heading);
+    card.append(cardHeader);
+    if (text(item.areaName)) {
+      const area = document.createElement('p');
+      area.className = 'related-record-meta';
+      area.textContent = `${IS_ENGLISH ? 'CSDL area' : 'Khu vực trong CSDL'}: ${item.areaName}`;
+      card.append(area);
+    }
+
+    const details =
+      kind === 'artifacts'
+        ? [
+            [IS_ENGLISH ? 'Record code' : 'Mã hồ sơ', item.code],
+            [IS_ENGLISH ? 'Latitude' : 'Vĩ độ', item.latitude],
+            [IS_ENGLISH ? 'Longitude' : 'Kinh độ', item.longitude],
+            [IS_ENGLISH ? 'Type' : 'Loại hiện vật', item.category],
+            [IS_ENGLISH ? 'Period' : 'Niên đại', item.period],
+            [IS_ENGLISH ? 'Material' : 'Chất liệu', item.material],
+            [IS_ENGLISH ? 'Size' : 'Kích thước', item.size],
+            [IS_ENGLISH ? 'Condition' : 'Tình trạng', item.condition],
+            [IS_ENGLISH ? 'Location' : 'Vị trí', item.location],
+            [IS_ENGLISH ? 'Historical value' : 'Giá trị lịch sử', item.historicalValue],
+            [IS_ENGLISH ? 'Cultural value' : 'Giá trị văn hóa', item.culturalValue],
+            [IS_ENGLISH ? 'Artistic value' : 'Giá trị nghệ thuật', item.artisticValue],
+            [IS_ENGLISH ? 'Related people' : 'Nhân vật liên quan', item.relatedFigures],
+            [IS_ENGLISH ? 'Related events' : 'Sự kiện liên quan', item.relatedEvents],
+            [IS_ENGLISH ? 'Conservation' : 'Bảo quản', item.conservation],
+            [IS_ENGLISH ? 'Photography' : 'Quy định chụp ảnh', item.photoPermission],
+            [IS_ENGLISH ? 'Display permission' : 'Quy định trưng bày', item.displayPermission],
+            [IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL', item.dataSource],
+            [IS_ENGLISH ? 'Recorded confidence' : 'Độ tin cậy ghi trong CSDL', item.confidence],
+          ]
+        : kind === 'figures'
+          ? [
+              [IS_ENGLISH ? 'Record code' : 'Mã hồ sơ', item.code],
+              [IS_ENGLISH ? 'Birth name' : 'Tên khai sinh', item.birthName],
+              [IS_ENGLISH ? 'Other names' : 'Tên khác', item.alternateNames],
+              [IS_ENGLISH ? 'Role' : 'Loại nhân vật', item.role],
+              [IS_ENGLISH ? 'Title' : 'Danh hiệu', item.title],
+              [IS_ENGLISH ? 'Historical period' : 'Thời kỳ lịch sử', item.period],
+              [IS_ENGLISH ? 'Born' : 'Ngày sinh', item.birthDate],
+              [IS_ENGLISH ? 'Died' : 'Ngày mất', item.deathDate],
+              [IS_ENGLISH ? 'Hometown' : 'Quê quán', item.hometown],
+              [IS_ENGLISH ? 'Birthplace' : 'Nơi sinh', item.birthplace],
+              [IS_ENGLISH ? 'Burial place' : 'Nơi an táng', item.burialPlace],
+              [IS_ENGLISH ? 'Achievements' : 'Công trạng nổi bật', item.achievements],
+              [IS_ENGLISH ? 'Contribution to Nghệ An' : 'Đóng góp cho xứ Nghệ', item.regionalContribution],
+              [IS_ENGLISH ? 'Thought and philosophy' : 'Tư tưởng, triết lý', item.thought],
+              [IS_ENGLISH ? 'Works' : 'Tác phẩm', item.works],
+              [IS_ENGLISH ? 'Family' : 'Gia đình, dòng họ', item.family],
+              [IS_ENGLISH ? 'Memorial sites' : 'Di tích thờ tưởng niệm', item.memorialSites],
+              [IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL', item.dataSource],
+              [IS_ENGLISH ? 'Recorded confidence' : 'Độ tin cậy ghi trong CSDL', item.confidence],
+            ]
+          : [
+            [IS_ENGLISH ? 'Record code' : 'Mã hồ sơ', item.code],
+            [IS_ENGLISH ? 'Type' : 'Loại tiện ích', item.category],
+            [IS_ENGLISH ? 'Location' : 'Vị trí', item.location],
+            [IS_ENGLISH ? 'Latitude' : 'Vĩ độ', item.latitude],
+            [IS_ENGLISH ? 'Longitude' : 'Kinh độ', item.longitude],
+            [IS_ENGLISH ? 'Status' : 'Tình trạng hoạt động', item.status],
+            [IS_ENGLISH ? 'Hours' : 'Giờ phục vụ', item.hours],
+            [IS_ENGLISH ? 'Admission' : 'Miễn phí', item.free],
+            [IS_ENGLISH ? 'Price' : 'Mức giá', item.price],
+            [IS_ENGLISH ? 'Capacity' : 'Sức chứa', item.capacity],
+            [IS_ENGLISH ? 'Accessibility' : 'Hỗ trợ tiếp cận', item.accessibility],
+            [IS_ENGLISH ? 'Operator' : 'Đơn vị vận hành', item.operator],
+            [IS_ENGLISH ? 'Contact' : 'Điện thoại', item.phone],
+            [IS_ENGLISH ? 'Equipment' : 'Trang thiết bị', item.equipment],
+            [IS_ENGLISH ? 'Quality standard' : 'Tiêu chuẩn chất lượng', item.qualityStandard],
+            [IS_ENGLISH ? 'Technical details' : 'Đặc điểm kỹ thuật', item.technicalDetails],
+            [IS_ENGLISH ? 'Payment methods' : 'Thanh toán', item.paymentMethods],
+            [IS_ENGLISH ? 'Signage' : 'Biển chỉ dẫn', item.signage],
+            [IS_ENGLISH ? 'Special notes' : 'Ghi chú đặc biệt', item.specialNotes],
+            [IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL', item.dataSource],
+            [IS_ENGLISH ? 'Recorded confidence' : 'Độ tin cậy ghi trong CSDL', item.confidence],
+          ];
+
+    details.forEach(([label, value]) => {
+      const valueText = scalarText(value);
+      if (!valueText) return;
+      const line = document.createElement('p');
+      const labelElement = document.createElement('strong');
+      labelElement.textContent = `${label}: `;
+      line.append(labelElement, document.createTextNode(valueText));
+      card.append(line);
+    });
+    appendRecordDirections(card, cardHeader, item);
+
+    if (text(item.description)) {
+      const description = document.createElement('p');
+      description.textContent = item.description;
+      card.append(description);
+    }
+    if (text(item.biography)) {
+      const biography = document.createElement('p');
+      biography.textContent = item.biography;
+      card.append(biography);
+    }
+    if (text(item.notes)) {
+      const notes = document.createElement('p');
+      notes.textContent = item.notes;
+      card.append(notes);
+    }
+
+    const images = collectRelatedRecordImages(item, usedImageKeys);
+    if (images.length) {
+      const gallery = document.createElement('div');
+      gallery.className = 'related-record-gallery';
+      images.forEach(({ url, caption, attribution }) => {
+        const figure = document.createElement('figure');
+        figure.className = 'related-record-media';
+        appendInlineEditButton(
+          figure,
+          [caption, url, heading.textContent],
+          `Cập nhật media của ${heading.textContent}`,
+        );
+        const image = document.createElement('img');
+        image.className = 'related-record-image';
+        image.src = url;
+        image.alt = caption || heading.textContent;
+        image.loading = 'lazy';
+        figure.append(image);
+
+        if (caption) {
+          const captionElement = document.createElement('figcaption');
+          captionElement.className = 'related-record-caption';
+          captionElement.textContent = caption;
+          figure.append(captionElement);
+        }
+        appendRecordImageAttribution(figure, attribution);
+        gallery.append(figure);
+      });
+      card.append(gallery);
+    }
+    appendInlineEditButton(
+      cardHeader,
+      [heading.textContent, text(item.code), text(item.name)],
+      `Chỉnh sửa ${heading.textContent}`,
+    );
+    return card;
+  }
+
+  async function showRelatedRecords(kind) {
+    const buttons = {
+      artifacts: artifactsButton,
+      amenities: amenitiesButton,
+      figures: figuresButton,
+    };
+    Object.entries(buttons).forEach(([buttonKind, button]) => {
+      button.setAttribute('aria-expanded', String(buttonKind === kind));
+    });
+    relatedRecords.hidden = false;
+    relatedRecordsTitle.textContent = IS_ENGLISH
+      ? kind === 'artifacts'
+        ? 'Artifacts'
+        : kind === 'figures'
+          ? 'Notable people'
+          : 'Amenities'
+      : kind === 'artifacts'
+        ? 'Hiện vật'
+        : kind === 'figures'
+          ? 'Danh nhân'
+          : 'Tiện ích';
+    relatedRecordsStatus.textContent = IS_ENGLISH
+      ? 'Loading...'
+      : 'Đang tải dữ liệu...';
+    relatedRecordsList.replaceChildren();
+
+    if (!relatedRecordPlaceId) {
+      relatedRecordsStatus.textContent = IS_ENGLISH
+        ? 'No linked destination is available for this item.'
+        : 'Mục này chưa có liên kết địa điểm để tải nội dung liên quan.';
+      relatedRecords.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    try {
+      const records = await loadRelatedRecords();
+      const uniqueItems = new Map();
+      records[kind].forEach((item) => {
+        const key = scalarText(item.code) || normalize(item.name);
+        if (key && !uniqueItems.has(key)) uniqueItems.set(key, item);
+      });
+      const items = [...uniqueItems.values()];
+      if (!items.length) {
+        relatedRecordsStatus.textContent = IS_ENGLISH
+          ? 'No data is available to display.'
+          : 'Chưa có dữ liệu để hiển thị.';
+      } else {
+        relatedRecordsStatus.textContent = '';
+        const usedImageKeys = new Set();
+        items.forEach((item) => {
+          relatedRecordsList.append(
+            renderRelatedRecord(kind, item, usedImageKeys),
+          );
+        });
+      }
+      relatedRecords.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      relatedRecordsStatus.textContent = IS_ENGLISH
+        ? 'Unable to load this list. Please try again.'
+        : 'Không thể tải danh sách này. Vui lòng thử lại.';
+      console.error(error);
+    }
+  }
+
+  function normalize(value) {
+    return text(value)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/gi, 'd')
+      .toLocaleLowerCase('vi');
+  }
+
+  function isIntroductionTitle(value) {
+    return ['gioi thieu', 'introduction'].includes(normalize(value));
+  }
+
+  function showJourneyStatus(message, isError = false) {
+    detailJourneyStatus.textContent = message;
+    detailJourneyStatus.classList.toggle('is-error', isError);
+    detailJourneyStatus.hidden = false;
+  }
+
+  function configureJourneyAction(place) {
+    activeJourneyPlace = place;
+    detailAddJourneyButton.hidden = false;
+    detailAddJourneyLabel.textContent = IS_ENGLISH
+      ? 'Add to itinerary'
+      : 'Thêm vào hành trình';
+
+    const hasCoordinates =
+      place.lat != null &&
+      place.lng != null &&
+      !(typeof place.lat === 'string' && !place.lat.trim()) &&
+      !(typeof place.lng === 'string' && !place.lng.trim()) &&
+      Number.isFinite(Number(place.lat)) &&
+      Number.isFinite(Number(place.lng));
+    detailAddJourneyButton.disabled = !hasCoordinates;
+    detailAddJourneyButton.title = hasCoordinates
+      ? ''
+      : IS_ENGLISH
+        ? 'This place has no coordinates and cannot be added.'
+        : 'Địa điểm chưa có tọa độ nên chưa thể thêm vào hành trình.';
+    detailJourneyStatus.hidden = hasCoordinates;
+    detailJourneyStatus.classList.toggle('is-error', !hasCoordinates);
+    if (!hasCoordinates) {
+      detailJourneyStatus.textContent = detailAddJourneyButton.title;
+    }
+  }
+
+  function addActivePlaceToJourney() {
+    if (!activeJourneyPlace || detailAddJourneyButton.disabled) return;
+
+    const placeId = String(activeJourneyPlace.id ?? '').trim();
+    if (!placeId) {
+      showJourneyStatus(
+        IS_ENGLISH ? 'This place has no valid ID.' : 'Địa điểm không có mã hợp lệ.',
+        true,
+      );
+      return;
+    }
+
+    try {
+      const saved = window.localStorage.getItem(SAVED_ITINERARY_KEY);
+      let itinerary = { placeIds: [], profile: 'driving' };
+      if (saved) {
+        itinerary = JSON.parse(saved);
+        if (
+          !itinerary ||
+          !Array.isArray(itinerary.placeIds) ||
+          !['driving', 'walking'].includes(itinerary.profile)
+        ) {
+          throw new Error('Dữ liệu lộ trình đã lưu không đúng định dạng.');
+        }
+      }
+
+      const placeIds = [...new Set(
+        itinerary.placeIds.filter(
+          (id) => typeof id === 'string' && id.trim(),
+        ),
+      )];
+      if (placeIds.includes(placeId)) {
+        showJourneyStatus(
+          IS_ENGLISH
+            ? 'This place is already in your itinerary.'
+            : 'Điểm đến này đã có trong hành trình.',
+        );
+        return;
+      }
+      if (placeIds.length >= MAX_ITINERARY_STOPS) {
+        showJourneyStatus(
+          IS_ENGLISH
+            ? `An itinerary can contain up to ${MAX_ITINERARY_STOPS} places.`
+            : `Hành trình đã đủ ${MAX_ITINERARY_STOPS} điểm.`,
+          true,
+        );
+        return;
+      }
+
+      placeIds.push(placeId);
+      window.localStorage.setItem(
+        SAVED_ITINERARY_KEY,
+        JSON.stringify({ placeIds, profile: itinerary.profile }),
+      );
+      showJourneyStatus(
+        IS_ENGLISH
+          ? 'Added to your itinerary. You can arrange stops on the Start a Journey page.'
+          : 'Đã thêm vào hành trình. Bạn có thể sắp xếp các điểm tại trang Bắt đầu hành trình.',
+      );
+    } catch (error) {
+      console.error('Không thể thêm địa điểm vào hành trình:', error);
+      showJourneyStatus(
+        IS_ENGLISH
+          ? 'Could not save this place to your itinerary.'
+          : 'Không thể lưu địa điểm vào hành trình. Vui lòng thử lại.',
+        true,
+      );
+    }
+  }
+
+  function set360LinkTarget(targetTitle, targetId = '', targetType = '') {
+    const url = new URL('/vr360', window.location.origin);
+    const id = scalarText(targetId);
+    if (id && text(targetType)) {
+      url.searchParams.set('targetId', id);
+      url.searchParams.set('targetType', text(targetType));
+    }
+    if (text(targetTitle)) url.searchParams.set('targetTitle', text(targetTitle));
+    detail360Link.href = `${url.pathname}${url.search}`;
+  }
+
+  function displayTitle(item) {
+    return text(
+      item.title ||
+        item.tenDiem ||
+        item.name ||
+        item.tenLeHoi ||
+        item.tenSuKien ||
+        item.tenGiai ||
+        item.tenMonTheThao,
+    );
+  }
+
+  function displayId(item) {
+    return scalarText(
+      item.id ??
+        item.code ??
+        item.slug ??
+        item.maDiem ??
+        item.maLeHoi ??
+        item.maSuKien,
+    );
+  }
+
+  function setGenericFacts(item) {
+    const labels = {
+      address: IS_ENGLISH ? 'Location' : 'Địa điểm',
+      diaDiem: IS_ENGLISH ? 'Location' : 'Địa điểm',
+      tenXaPhuong: IS_ENGLISH ? 'Locality' : 'Địa phương',
+      start_time: IS_ENGLISH ? 'Start time' : 'Thời gian bắt đầu',
+      end_time: IS_ENGLISH ? 'End time' : 'Thời gian kết thúc',
+      tuNgay: IS_ENGLISH ? 'Start date' : 'Thời gian bắt đầu',
+      denNgay: IS_ENGLISH ? 'End date' : 'Thời gian kết thúc',
+      quyMo: IS_ENGLISH ? 'Scale' : 'Quy mô',
+      duration: IS_ENGLISH ? 'Duration' : 'Thời lượng',
+      category: IS_ENGLISH ? 'Category' : 'Danh mục',
+      category_name: IS_ENGLISH ? 'Category' : 'Danh mục',
+      donViQuanLy: IS_ENGLISH ? 'Managing organization' : 'Đơn vị quản lý',
+      organizer: IS_ENGLISH ? 'Organizer' : 'Đơn vị tổ chức',
+    };
+    const facts = document.getElementById('detailFacts');
+    facts.replaceChildren();
+    Object.entries(item)
+      .filter(
+        ([key, value]) =>
+          labels[key] &&
+          (typeof value === 'string' || typeof value === 'number') &&
+          scalarText(value),
+      )
+      .slice(0, 8)
+      .forEach(([key, value]) => {
+        const row = document.createElement('div');
+        row.className = 'detail-fact';
+        const heading = document.createElement('strong');
+        heading.textContent = labels[key];
+        const content = document.createElement('span');
+        content.textContent = scalarText(value);
+        row.append(heading, content);
+        facts.append(row);
+      });
+    if (!facts.childElementCount) setMissing(facts);
+  }
+
+  function pauseAllDetailMedia(except) {
+    document.querySelectorAll('audio, video').forEach((player) => {
+      if (player !== except) player.pause();
+    });
+  }
+
+  function renderDetailMedia(mediaItems) {
+    const items = Array.isArray(mediaItems) ? mediaItems : [];
+    audioItems = items
+      .filter((item) => item.type === 'audio' && safeUrl(item.url))
+      .map((item) => ({ ...item, url: safeUrl(item.url) }));
+    const videoItems = items
+      .filter((item) => item.type === 'video' && safeUrl(item.url))
+      .map((item) => ({ ...item, url: safeUrl(item.url) }));
+
+    const videosContainer = document.getElementById('detailVideos');
+    videosContainer.replaceChildren();
+    if (videoItems.length) {
+      videoItems.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'detail-video';
+        const title = document.createElement('strong');
+        title.textContent =
+          item.title ||
+          (IS_ENGLISH ? 'Video' : 'Video');
+        const video = document.createElement('video');
+        video.src = item.url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        if (item.thumbnail) {
+          const poster = safeUrl(item.thumbnail);
+          if (poster) video.poster = poster;
+        }
+        video.addEventListener('play', () => {
+          pauseAllDetailMedia(video);
+        });
+        card.append(title, video);
+        videosContainer.append(card);
+      });
+    } else {
+      setMissing(videosContainer);
+    }
+
+    const audiosContainer = document.getElementById('detailAudios');
+    audiosContainer.replaceChildren();
+    if (audioItems.length) {
+      audioItems.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'detail-audio';
+        const title = document.createElement('strong');
+        title.textContent =
+          item.title ||
+          (IS_ENGLISH ? 'Audio guide' : 'Âm thanh thuyết minh');
+        const audio = document.createElement('audio');
+        audio.src = item.url;
+        audio.controls = true;
+        audio.preload = 'metadata';
+        audio.addEventListener('play', () => {
+          pauseAllDetailMedia(audio);
+          floatingIcon.textContent = 'Ⅱ';
+        });
+        audio.addEventListener('pause', () => {
+          floatingIcon.textContent = '▶';
+        });
+        card.append(title, audio);
+        audiosContainer.append(card);
+      });
+
+      floatingAudio.hidden = false;
+      floatingLabel.textContent =
+        audioItems[0].title ||
+        (IS_ENGLISH ? 'Listen to the audio guide' : 'Nghe thuyết minh');
+    } else {
+      setMissing(audiosContainer);
+      floatingAudio.hidden = true;
+    }
+  }
+
+  async function loadCatalogMedia(title, recordId) {
+    try {
+      const response = await fetch(window.siteApiUrl('/api/map/catalog'));
+      if (!response.ok) return [];
+      const catalog = await response.json();
+      const places = Array.isArray(catalog?.places) ? catalog.places : [];
+      const normalizedTitle = normalize(title);
+      const normalizedRecord = normalize(recordId);
+      const place =
+        places.find((item) =>
+          normalizedRecord &&
+          (normalize(item.id) === normalizedRecord ||
+            normalize(displayId(item)) === normalizedRecord),
+        ) ||
+        places.find((item) => normalize(item.name) === normalizedTitle);
+      return Array.isArray(place?.media) ? place.media : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async function loadFeedDetail(feed, recordId) {
+    const response = await fetch(
+      window.siteApiUrl(DETAIL_FEED_PATHS[feed]),
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const items = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.items)
+        ? data.items
+        : Array.isArray(data?.data)
+          ? data.data
+          : [];
+    const requestedId = normalize(recordId);
+    const requestedTitle = normalize(placeId);
+    const item =
+      items.find(
+        (candidate) =>
+          displayId(candidate) && normalize(displayId(candidate)) === requestedId,
+      ) ||
+      items.find((candidate) => normalize(displayTitle(candidate)) === requestedTitle);
+    if (!item) {
+      document.getElementById('detailTitle').textContent = IS_ENGLISH
+        ? 'No data found'
+        : 'Không tìm thấy dữ liệu';
+      setMissing(document.getElementById('detailDescription'));
+      setMissing(document.getElementById('detailRichText'));
+      setMissing(document.getElementById('detailVideos'));
+      setMissing(document.getElementById('detailAudios'));
+      return;
+    }
+
+    const title =
+      displayTitle(item) ||
+      (IS_ENGLISH ? 'English version not available yet' : placeId);
+    configureRecordButtons(item);
+    set360LinkTarget(
+      item.diaDiem || item.address || item.tenXaPhuong || title,
+    );
+    document.title = `${title} | Atlas Nghệ An`;
+    document.getElementById('detailTitle').textContent = title;
+    document.getElementById('detailType').textContent = feed.replaceAll('-', ' ');
+    document.getElementById('sourceLabel').textContent =     IS_ENGLISH ? 'Detailed information' : 'Thông tin chi tiết';
+    document.getElementById('detailAddress').textContent =
+      text(item.address || item.diaDiem || item.tenXaPhuong) ||
+      (IS_ENGLISH ? 'Location is not available' : 'Chưa có dữ liệu địa điểm');
+
+    const imageUrl = safeUrl(
+      item.imageUrl || item.image_big || item.image || item.thumbnail,
+    );
+    setDetailImageSlides(item.images, imageUrl, title);
+
+    const description = text(
+      item.intro ||
+        item.moTa ||
+        item.moTaChung ||
+        item.noiDungChinh ||
+        item.noiDung ||
+        item.description,
+    );
+    document.getElementById('detailDescription').textContent =
+      description ||
+      (IS_ENGLISH
+        ? 'English content is not available yet.'
+        : 'Chưa có dữ liệu để hiển thị');
+    appendInlineEditButton(
+      document.getElementById('detailDescription'),
+      ['mo_ta_chung', 'mo_ta_chung_en'],
+      'Chỉnh sửa phần giới thiệu',
+    );
+    setGenericFacts(item);
+
+    const richText = document.getElementById('detailRichText');
+    richText.replaceChildren();
+    const excluded = new Set([
+      'id',
+      'code',
+      'slug',
+      'title',
+      'tenDiem',
+      'name',
+      'tenLeHoi',
+      'tenSuKien',
+      'tenGiai',
+      'tenMonTheThao',
+      'intro',
+      'moTa',
+      'moTaChung',
+      'noiDungChinh',
+      'noiDung',
+      'description',
+      'image',
+      'imageUrl',
+      'image_big',
+      'thumbnail',
+      'files',
+    ]);
+    const extraDetails = Object.entries(item).filter(
+      ([key, value]) =>
+        !excluded.has(key) &&
+        typeof value === 'string' &&
+        value.trim().length > 120,
+    );
+    if (extraDetails.length) {
+      extraDetails.slice(0, 8).forEach(([key, value]) => {
+        const section = document.createElement('article');
+        section.className = 'detail-toc-section';
+        const heading = document.createElement('h3');
+        heading.textContent = key.replace(/([a-z])([A-Z])/g, '$1 $2');
+        const content = document.createElement('p');
+        content.textContent = value;
+        section.append(heading, content);
+        richText.append(section);
+      });
+      richText.classList.remove('missing-data');
+    } else {
+      setMissing(richText);
+    }
+    const catalogMedia = await loadCatalogMedia(title, recordId);
+    renderDetailMedia(catalogMedia);
+    document.getElementById('mapLink').hidden = true;
+  }
+
+  function showAudioPlayer(index) {
+    const audio = document.querySelectorAll('.detail-audio audio')[index];
+    if (!audio) return;
+    pauseAllDetailMedia(audio);
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  }
+
+  floatingAudio.addEventListener('click', () => {
+    if (!audioItems.length) return;
+    showAudioPlayer(0);
+  });
+
+  let activePlaceEditorId = null;
+  let activePlaceEditorKey = null;
+
+  function adminFieldValue(field) {
+    if (field.value === null || field.value === undefined) return '';
+    if (typeof field.value === 'object') return JSON.stringify(field.value, null, 2);
+    if (typeof field.value === 'boolean') return field.value ? 'true' : 'false';
+    return String(field.value);
+  }
+
+  function adminInputForField(field) {
+    const isBoolean = field.dataType === 'boolean';
+    const isJson = field.dataType === 'json' || field.dataType === 'jsonb';
+    let input;
+    if (isBoolean) {
+      input = document.createElement('select');
+      ['', 'true', 'false'].forEach((value) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent =
+          value === '' ? 'Không có dữ liệu' : value === 'true' ? 'Có' : 'Không';
+        input.append(option);
+      });
+      input.value =
+        field.value === true ? 'true' : field.value === false ? 'false' : '';
+    } else if (
+      isJson ||
+      field.dataType === 'text' ||
+      /text$/u.test(field.dataType) ||
+      field.name.includes('mo_ta') ||
+      field.name.includes('noi_dung') ||
+      field.name.includes('ghi_chu') ||
+      field.name.includes('thuyet_minh')
+    ) {
+      input = document.createElement('textarea');
+      input.value = adminFieldValue(field);
+      if (isJson) input.placeholder = 'Nhập dữ liệu JSON hợp lệ';
+    } else {
+      input = document.createElement('input');
+      input.value = adminFieldValue(field);
+      if (/int|numeric|decimal|real|double/u.test(field.dataType)) {
+        input.type = 'number';
+        input.step = 'any';
+      } else if (field.dataType === 'date') {
+        input.type = 'date';
+      } else if (/timestamp/u.test(field.dataType)) {
+        input.type = 'datetime-local';
+      } else {
+        input.type = 'text';
+      }
+    }
+    input.disabled = !field.editable;
+    input.dataset.original = adminFieldValue(field);
+    input.dataset.fieldName = field.name;
+    input.dataset.fieldType = field.dataType;
+    input.dataset.nullable = String(field.nullable);
+    input.id = `editor-${Math.random().toString(36).slice(2)}-${field.name}`;
+    return input;
+  }
+
+  function adminRecordFieldValue(record, fieldName) {
+    return record?.fields?.find((field) => field.name === fieldName)?.value;
+  }
+
+  function splitContentParagraphs(value) {
+    return String(value || '')
+      .replace(/\r\n?/gu, '\n')
+      .split(/\n+/u)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean);
+  }
+
+  function appendSectionImageGallery(container, images, sectionTitle) {
+    const validImages = (images || []).flatMap((item) => {
+      const url = safeImageUrl(item?.url);
+      return url ? [{ url }] : [];
+    });
+    if (!validImages.length) return;
+
+    const gallery = document.createElement('div');
+    gallery.className = 'detail-section-media';
+    gallery.dataset.count = String(validImages.length);
+    validImages.forEach(({ url }, index) => {
+      const frame = document.createElement('figure');
+      frame.className = 'detail-section-media-item';
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = `${sectionTitle} - ảnh ${index + 1}`;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.addEventListener(
+        'error',
+        () => {
+          const message = document.createElement('figcaption');
+          message.className = 'detail-section-media-error';
+          message.textContent = IS_ENGLISH
+            ? 'Unable to load this image.'
+            : 'Không thể tải ảnh minh họa.';
+          frame.replaceChildren(message);
+        },
+        { once: true },
+      );
+      frame.append(image);
+      gallery.append(frame);
+    });
+    container.append(gallery);
+  }
+
+  function sectionImageMarker(record) {
+    const title = adminRecordFieldValue(record, 'tieu_de');
+    return typeof title === 'string'
+      ? title.match(/^\[detail-section:([a-z0-9_-]+)(?::p([0-9]+))?\]/u)
+      : null;
+  }
+
+  function appendContentSectionMediaEditor(
+    recordElement,
+    section,
+    paragraphIndex,
+    editor,
+  ) {
+    const sectionKey = section.key;
+    if (!/^[a-z0-9_-]+$/u.test(sectionKey)) return;
+
+    const availableImages = (editor?.groups || [])
+      .flatMap((group) => group.records || [])
+      .filter((record) => {
+        return (
+          record.tableName === 'media' &&
+          record.key?.id !== undefined &&
+          record.key.id !== null &&
+          adminRecordFieldValue(record, 'loai_media') === 'image' &&
+          adminRecordFieldValue(record, 'anh_360') !== true &&
+          !sectionImageMarker(record) &&
+          safeImageUrl(
+            adminRecordFieldValue(record, 'duong_dan_local') ||
+              adminRecordFieldValue(record, 'duong_dan_file'),
+          )
+        );
+      });
+    const editorElement = document.createElement('div');
+    editorElement.className = 'admin-detail-section-media-editor';
+    editorElement.classList.add('admin-detail-inline-section-media-editor');
+    const label = document.createElement('strong');
+    label.textContent = `Thêm ảnh minh họa cho đoạn ${paragraphIndex + 1}`;
+    editorElement.append(label);
+
+    const picker = document.createElement('div');
+    picker.className = 'admin-detail-section-media-picker';
+    const pickerButton = document.createElement('button');
+    pickerButton.type = 'button';
+    pickerButton.className = 'admin-detail-media-picker-trigger';
+    pickerButton.textContent = availableImages.length
+      ? 'Chọn ảnh trong Media của địa điểm'
+      : 'Không còn ảnh chưa chọn trong Media';
+    pickerButton.disabled = availableImages.length === 0;
+    pickerButton.setAttribute('aria-haspopup', 'listbox');
+    pickerButton.setAttribute('aria-expanded', 'false');
+
+    const imageList = document.createElement('div');
+    imageList.className = 'admin-detail-media-picker-list';
+    imageList.setAttribute('role', 'listbox');
+    imageList.setAttribute(
+      'aria-label',
+      `Ảnh Media của địa điểm cho đoạn ${paragraphIndex + 1}`,
+    );
+    imageList.hidden = true;
+
+    const preview = document.createElement('div');
+    preview.className = 'admin-detail-media-hover-preview';
+    preview.hidden = true;
+    const previewImage = document.createElement('img');
+    previewImage.alt = '';
+    const previewCaption = document.createElement('span');
+    preview.append(previewImage, previewCaption);
+
+    let selectedRecord = null;
+    let outsideListener = null;
+    const hidePreview = () => {
+      preview.hidden = true;
+    };
+    const showPreview = (imageRecord, anchor) => {
+      const imageUrl = safeImageUrl(
+        adminRecordFieldValue(imageRecord, 'duong_dan_local') ||
+          adminRecordFieldValue(imageRecord, 'duong_dan_file'),
+      );
+      if (!imageUrl) {
+        hidePreview();
+        return;
+      }
+
+      const title =
+        adminRecordFieldValue(imageRecord, 'tieu_de') ||
+        `Media #${imageRecord.key.id}`;
+      previewImage.hidden = true;
+      previewCaption.textContent = String(title);
+      preview.hidden = false;
+      previewImage.onload = () => {
+        previewImage.hidden = false;
+      };
+      previewImage.onerror = () => {
+        previewImage.hidden = true;
+        previewCaption.textContent = 'Không thể tải ảnh xem trước.';
+      };
+      previewImage.src = imageUrl;
+
+      const anchorRect = anchor.getBoundingClientRect();
+      const panelWidth = preview.offsetWidth;
+      const panelHeight = preview.offsetHeight;
+      let left = anchorRect.right + 12;
+      if (left + panelWidth > window.innerWidth - 8) {
+        left = anchorRect.left - panelWidth - 12;
+      }
+      left = Math.max(8, Math.min(left, window.innerWidth - panelWidth - 8));
+      const top = Math.max(
+        8,
+        Math.min(anchorRect.top, window.innerHeight - panelHeight - 8),
+      );
+      preview.style.left = `${left}px`;
+      preview.style.top = `${top}px`;
+    };
+    const closeImageList = () => {
+      imageList.hidden = true;
+      pickerButton.setAttribute('aria-expanded', 'false');
+      hidePreview();
+      if (outsideListener) {
+        document.removeEventListener('pointerdown', outsideListener);
+        outsideListener = null;
+      }
+    };
+
+    const addImageButton = document.createElement('button');
+    addImageButton.type = 'button';
+    addImageButton.textContent = 'Thêm ảnh từ Media';
+    addImageButton.disabled = true;
+    addImageButton.addEventListener('click', () => {
+      if (selectedRecord) {
+        closeImageList();
+        void linkExistingSectionImage(
+          sectionKey,
+          paragraphIndex,
+          section.title || sectionKey,
+          selectedRecord,
+        );
+      }
+    });
+
+    availableImages.forEach((imageRecord) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'admin-detail-media-picker-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.textContent =
+        adminRecordFieldValue(imageRecord, 'tieu_de') ||
+        `Media #${imageRecord.key.id}`;
+      option.addEventListener('pointerenter', () => {
+        showPreview(imageRecord, option);
+      });
+      option.addEventListener('pointerleave', hidePreview);
+      option.addEventListener('focus', () => {
+        showPreview(imageRecord, option);
+      });
+      option.addEventListener('blur', hidePreview);
+      option.addEventListener('click', () => {
+        selectedRecord = imageRecord;
+        pickerButton.textContent = option.textContent;
+        imageList
+          .querySelectorAll('[role="option"]')
+          .forEach((item) => item.setAttribute('aria-selected', 'false'));
+        option.setAttribute('aria-selected', 'true');
+        addImageButton.disabled = false;
+        closeImageList();
+        pickerButton.focus();
+      });
+      imageList.append(option);
+    });
+
+    pickerButton.addEventListener('click', () => {
+      if (!imageList.hidden) {
+        closeImageList();
+        return;
+      }
+      imageList.hidden = false;
+      pickerButton.setAttribute('aria-expanded', 'true');
+      outsideListener = (event) => {
+        if (!picker.contains(event.target)) closeImageList();
+      };
+      document.addEventListener('pointerdown', outsideListener);
+    });
+    imageList.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeImageList();
+        pickerButton.focus();
+      }
+    });
+    pickerButton.addEventListener('pointerenter', () => {
+      if (selectedRecord) showPreview(selectedRecord, pickerButton);
+    });
+    pickerButton.addEventListener('pointerleave', hidePreview);
+
+    picker.append(pickerButton, addImageButton, imageList, preview);
+    editorElement.append(picker);
+    recordElement.append(editorElement);
+  }
+
+  function renderInlineSectionMediaEditors(editor) {
+    document
+      .querySelectorAll('.detail-section-media-admin-slot')
+      .forEach((slot) => {
+        slot.replaceChildren();
+        const section = activeDetailContentSections.find(
+          (item) => item.key === slot.dataset.sectionKey,
+        );
+        const paragraphIndex = Number(slot.dataset.paragraphIndex);
+        if (!section || !Number.isInteger(paragraphIndex)) return;
+        appendContentSectionMediaEditor(
+          slot,
+          section,
+          paragraphIndex,
+          editor,
+        );
+      });
+  }
+
+  function renderPlaceEditor(editor) {
+    const groupsContainer = document.getElementById('adminEditorGroups');
+    groupsContainer.replaceChildren();
+    (editor.groups || []).forEach((group) => {
+      const groupElement = document.createElement('details');
+      groupElement.className = 'admin-detail-editor-group';
+      groupElement.open = group.title === 'Thông tin địa điểm';
+      const groupSummary = document.createElement('summary');
+      groupSummary.textContent = group.title;
+      groupElement.append(groupSummary);
+
+      const recordsContainer = document.createElement('div');
+      recordsContainer.className = 'admin-detail-editor-records';
+      group.records.forEach((record) => {
+        const recordElement = document.createElement('details');
+        recordElement.className = 'admin-detail-editor-record';
+        const recordSummary = document.createElement('summary');
+        recordSummary.textContent =
+          record.title || `${record.tableName} #${JSON.stringify(record.key)}`;
+        recordElement.append(recordSummary);
+
+        const fieldsContainer = document.createElement('div');
+        fieldsContainer.className = 'admin-detail-editor-fields';
+        record.fields.forEach((field) => {
+          const fieldElement = document.createElement('div');
+          fieldElement.className = 'admin-detail-editor-field';
+          const label = document.createElement('label');
+          const input = adminInputForField(field);
+          label.htmlFor = input.id;
+          label.textContent = field.label;
+          input.dataset.tableName = record.tableName;
+          input.dataset.key = JSON.stringify(record.key);
+          fieldElement.append(label, input);
+          fieldsContainer.append(fieldElement);
+        });
+        recordElement.append(fieldsContainer);
+
+        if (record.tableName === 'media') {
+          const mediaActions = document.createElement('div');
+          mediaActions.className = 'admin-detail-media-actions';
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'image/*,video/*,audio/*';
+          fileInput.dataset.mediaId = String(record.key.id ?? '');
+          const uploadButton = document.createElement('button');
+          uploadButton.type = 'button';
+          uploadButton.textContent = 'Thay thế hình ảnh/video/audio';
+          uploadButton.addEventListener('click', () => {
+            void uploadPlaceMedia(record, fileInput);
+          });
+          mediaActions.append(fileInput, uploadButton);
+          recordElement.append(mediaActions);
+        }
+        recordsContainer.append(recordElement);
+      });
+      groupElement.append(recordsContainer);
+      groupsContainer.append(groupElement);
+    });
+    renderInlineSectionMediaEditors(editor);
+  }
+
+  async function loadPlaceEditorData(placeId) {
+    const response = await fetch(`/api/admin/places/${encodeURIComponent(placeId)}/editor`, {
+      headers: { 'X-Admin-Request': '1' },
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(
+        Array.isArray(result.message)
+          ? result.message.join(', ')
+          : result.message || 'Không thể tải dữ liệu chỉnh sửa.',
+      );
+    }
+    return response.json();
+  }
+
+  async function loadPlaceEditor(placeId) {
+    const status = document.getElementById('adminEditorStatus');
+    status.classList.remove('error');
+    status.textContent = 'Đang tải dữ liệu có thể chỉnh sửa...';
+    const editor = await loadPlaceEditorData(placeId);
+    activePlaceEditorKey = placeId;
+    renderPlaceEditor(editor);
+    status.textContent = `Đã tải ${editor.groups?.reduce((sum, group) => sum + group.records.length, 0) || 0} nhóm bản ghi.`;
+  }
+
+  async function uploadPlaceMedia(record, fileInput) {
+    const status = document.getElementById('adminEditorStatus');
+    const file = fileInput.files?.[0];
+    if (!file) {
+      status.classList.add('error');
+      status.textContent = 'Hãy chọn một tệp hình ảnh, video hoặc âm thanh.';
+      return;
+    }
+    status.classList.remove('error');
+    status.textContent = 'Đang tải tệp media lên Google Drive...';
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const uploadResponse = await fetch(
+        `/api/media/upload?targetType=destination&targetId=${encodeURIComponent(activePlaceEditorId)}&publicName=${encodeURIComponent(file.name)}`,
+        {
+          method: 'POST',
+          headers: { 'X-Admin-Request': '1' },
+          body: formData,
+        },
+      );
+      if (!uploadResponse.ok) {
+        const result = await uploadResponse.json().catch(() => ({}));
+        throw new Error(result.message || 'Không thể tải tệp media.');
+      }
+      const uploaded = await uploadResponse.json();
+      const secureUrl =
+        uploaded.secureUrl || uploaded.url || uploaded.duong_dan_file;
+      if (!secureUrl) throw new Error('Máy chủ không trả về đường dẫn media.');
+      const mediaId = record.key.id;
+      const currentTitle = adminRecordFieldValue(record, 'tieu_de');
+      const updateResponse = await fetch(`/api/media/${encodeURIComponent(mediaId)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Request': '1',
+        },
+        body: JSON.stringify({
+          targetType: 'destination',
+          targetId: Number(activePlaceEditorId),
+          loai_media: uploaded.resourceType,
+          duong_dan_file: secureUrl,
+          duong_dan_local: uploaded.localUrl,
+          tieu_de: sectionImageMarker(record) ? currentTitle : file.name,
+        }),
+      });
+      if (!updateResponse.ok) {
+        const result = await updateResponse.json().catch(() => ({}));
+        throw new Error(result.message || 'Đã tải tệp nhưng không cập nhật được CSDL.');
+      }
+      await loadPlaceEditor(activePlaceEditorId);
+      await loadDetail();
+      status.textContent = 'Đã cập nhật media thành công.';
+    } catch (error) {
+      status.classList.add('error');
+      status.textContent = error.message || 'Không thể cập nhật media.';
+    }
+  }
+
+  async function linkExistingSectionImage(
+    sectionKey,
+    paragraphIndex,
+    sectionTitle,
+    mediaRecord,
+  ) {
+    const status = document.getElementById('adminEditorStatus');
+    const mediaId = mediaRecord.key?.id;
+    const storedImageUrl = adminRecordFieldValue(
+      mediaRecord,
+      'duong_dan_file',
+    );
+    if (
+      !mediaId ||
+      typeof storedImageUrl !== 'string' ||
+      !safeImageUrl(storedImageUrl)
+    ) {
+      status.classList.add('error');
+      status.textContent = 'Không tìm thấy ảnh hợp lệ trong Media.';
+      return;
+    }
+
+    status.classList.remove('error');
+    status.textContent = `Đang gắn ảnh Media vào đoạn ${paragraphIndex + 1}...`;
+    try {
+      const response = await fetch(`/api/media/${encodeURIComponent(mediaId)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Request': '1',
+        },
+        body: JSON.stringify({
+          targetType: 'destination',
+          targetId: Number(activePlaceEditorId),
+          loai_media: 'image',
+          tieu_de: `${SECTION_IMAGE_TITLE_PREFIX}${sectionKey}:p${paragraphIndex}] ${sectionTitle}`,
+          mo_ta: sectionTitle,
+          duong_dan_file: storedImageUrl.trim(),
+          anh_360: false,
+          trang_thai: true,
+        }),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.message || 'Không thể gắn ảnh Media vào mục.');
+      }
+
+      await loadPlaceEditor(activePlaceEditorId);
+      await loadDetail();
+      status.textContent = 'Đã thêm ảnh từ Media vào đoạn nội dung.';
+    } catch (error) {
+      status.classList.add('error');
+      status.textContent = error.message || 'Không thể gắn ảnh Media vào mục.';
+    }
+  }
+
+  function readAdminInputValue(input) {
+    const raw = input.value;
+    if (input.dataset.fieldType === 'boolean') {
+      if (raw === '') return null;
+      return raw === 'true';
+    }
+    if (raw === '' && input.dataset.nullable === 'true') return null;
+    if (input.dataset.fieldType === 'json' || input.dataset.fieldType === 'jsonb') {
+      if (!raw.trim()) return null;
+      return JSON.parse(raw);
+    }
+    if (input.dataset.fieldType === 'ARRAY') return raw ? raw.split(',').map((value) => value.trim()).filter(Boolean) : [];
+    if (/int|numeric|decimal|real|double/u.test(input.dataset.fieldType) && raw !== '') {
+      const number = Number(raw);
+      if (!Number.isFinite(number)) throw new Error(`Giá trị trường ${input.dataset.fieldName} không hợp lệ.`);
+      return number;
+    }
+    return raw;
+  }
+
+  async function savePlaceEditor() {
+    const status = document.getElementById('adminEditorStatus');
+    status.classList.remove('error');
+    const updatesByRecord = new Map();
+    const mediaUrlReplacements = [];
+    const inputs = document.querySelectorAll(
+      '#adminEditorGroups input:not([data-media-picker]):not(:disabled), #adminEditorGroups textarea:not([data-media-picker]):not(:disabled), #adminEditorGroups select:not([data-media-picker]):not(:disabled)',
+    );
+    for (const input of inputs) {
+      const original = input.dataset.original;
+      let next;
+      try {
+        next = readAdminInputValue(input);
+      } catch (error) {
+        status.classList.add('error');
+        status.textContent = error.message;
+        return;
+      }
+      const nextText =
+        next === null ? '' :
+        typeof next === 'object' ? JSON.stringify(next, null, 2) :
+        String(next);
+      if (nextText === original) continue;
+      if (
+        input.dataset.tableName === 'media' &&
+        input.dataset.fieldName === 'duong_dan_file'
+      ) {
+        if (typeof next !== 'string' || !next.trim()) {
+          status.classList.add('error');
+          status.textContent =
+            'Không thể để trống đường dẫn media. Hãy chọn tệp thay thế để cập nhật media.';
+          return;
+        }
+        mediaUrlReplacements.push({
+          mediaId: JSON.parse(input.dataset.key).id,
+          url: next.trim(),
+        });
+        continue;
+      }
+      const recordKey = `${input.dataset.tableName}:${input.dataset.key}`;
+      if (!updatesByRecord.has(recordKey)) {
+        updatesByRecord.set(recordKey, {
+          tableName: input.dataset.tableName,
+          key: JSON.parse(input.dataset.key),
+          values: {},
+        });
+      }
+      updatesByRecord.get(recordKey).values[input.dataset.fieldName] = next;
+    }
+    if (updatesByRecord.size === 0) {
+      if (mediaUrlReplacements.length === 0) {
+        status.textContent = 'Không có thay đổi nào để lưu.';
+        return;
+      }
+    }
+    status.textContent = 'Đang lưu thay đổi...';
+    const saveButton = document.getElementById('adminEditorSave');
+    saveButton.disabled = true;
+    try {
+      for (const replacement of mediaUrlReplacements) {
+        status.textContent = 'Đang đưa media lên Google Drive và thay thế bản ghi...';
+        const replaceResponse = await fetch(
+          `/api/media/${encodeURIComponent(replacement.mediaId)}/replace-url`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Admin-Request': '1',
+            },
+            body: JSON.stringify({
+              url: replacement.url,
+              targetType: 'destination',
+              targetId: Number(activePlaceEditorId),
+            }),
+          },
+        );
+        if (!replaceResponse.ok) {
+          const result = await replaceResponse.json().catch(() => ({}));
+          throw new Error(
+            Array.isArray(result.message)
+              ? result.message.join(', ')
+              : result.message || 'Không thể thay thế media.',
+          );
+        }
+      }
+
+      let editor = null;
+      if (updatesByRecord.size > 0) {
+        const response = await fetch(
+          `/api/admin/places/${encodeURIComponent(activePlaceEditorKey)}/editor`,
+          {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Admin-Request': '1',
+            },
+            body: JSON.stringify({ updates: [...updatesByRecord.values()] }),
+          },
+        );
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(
+            Array.isArray(result.message)
+              ? result.message.join(', ')
+              : result.message || 'Không thể lưu thay đổi.',
+          );
+        }
+        editor = await response.json();
+      } else {
+        editor = await loadPlaceEditorData(activePlaceEditorId);
+      }
+      renderPlaceEditor(editor);
+      status.textContent = 'Đã lưu mọi thay đổi thành công.';
+      await loadDetail();
+    } catch (error) {
+      status.classList.add('error');
+      status.textContent = error.message || 'Không thể lưu thay đổi.';
+    } finally {
+      saveButton.disabled = false;
+    }
+  }
+
+  async function setupPlaceAdminEditor(place) {
+    if (!/^\d+$/.test(String(place.id))) return;
+    try {
+      const response = await fetch('/api/admin/session', {
+        headers: { 'X-Admin-Request': '1' },
+      });
+      if (!response.ok) return;
+      await response.json();
+      activePlaceEditorId = String(place.id);
+      document.getElementById('adminEditButton').hidden = false;
+      await loadPlaceEditor(activePlaceEditorId);
+      refreshInlineEditButtons();
+      window.setTimeout(refreshInlineEditButtons, 500);
+    } catch {
+      // Public visitors must not receive an editor or edit controls.
+    }
+  }
+
+  function openPlaceEditorField(hints) {
+    document.getElementById('adminEditor').hidden = false;
+    document.getElementById('adminEditButton').setAttribute('aria-expanded', 'true');
+    const normalizedHints = hints.map((hint) => String(hint || '').trim().toLowerCase()).filter(Boolean);
+    const inputs = [
+      ...document.querySelectorAll(
+        '#adminEditorGroups input:not([data-media-picker]):not(:disabled), #adminEditorGroups textarea:not([data-media-picker]):not(:disabled), #adminEditorGroups select:not([data-media-picker]):not(:disabled)',
+      ),
+    ];
+    const input = inputs.find((candidate) =>
+      normalizedHints.some((hint) =>
+        candidate.dataset.fieldName.toLowerCase().includes(hint) ||
+        String(candidate.value || '').toLowerCase().includes(hint) ||
+        candidate.dataset.fieldName.toLowerCase().replaceAll('_', ' ').includes(hint)
+      ),
+    );
+    if (!input) {
+      const status = document.getElementById('adminEditorStatus');
+      status.classList.add('error');
+      status.textContent = 'Không tìm thấy ô dữ liệu tương ứng để chỉnh sửa.';
+      return;
+    }
+    let ancestor = input.closest('details');
+    while (ancestor) {
+      ancestor.open = true;
+      ancestor = ancestor.parentElement?.closest('details');
+    }
+    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => input.focus(), 300);
+  }
+
+  function appendInlineEditButton(container, hints, ariaLabel) {
+    if (!container || document.getElementById('adminEditButton').hidden) return;
+    if (container.querySelector(':scope > .inline-detail-edit-button')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'inline-detail-edit-button';
+    button.textContent = '✎';
+    button.setAttribute('aria-label', ariaLabel || 'Chỉnh sửa mục này');
+    button.title = ariaLabel || 'Chỉnh sửa mục này';
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openPlaceEditorField(hints);
+    });
+    container.append(button);
+  }
+
+  function refreshInlineEditButtons() {
+    appendInlineEditButton(
+      document.getElementById('detailDescription'),
+      ['mo_ta_chung', 'mo_ta_chung_en'],
+      'Chỉnh sửa phần giới thiệu',
+    );
+    document.querySelectorAll('#detailRichText .detail-toc-section').forEach((section) => {
+      const heading = section.querySelector('h3');
+      const content = section.querySelector('p');
+      if (heading && content) {
+        appendInlineEditButton(
+          section,
+          [heading.textContent, content.textContent],
+          `Chỉnh sửa ${heading.textContent}`,
+        );
+      }
+    });
+    document.querySelectorAll('#detailFacts .detail-fact').forEach((fact) => {
+      const label = fact.querySelector('strong')?.textContent;
+      const value = fact.querySelector('span')?.textContent;
+      appendInlineEditButton(fact, [label, value], `Chỉnh sửa ${label}`);
+    });
+  }
+
+  async function loadDetail() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const feed = params.get('feed');
+      if (feed && Object.hasOwn(DETAIL_FEED_PATHS, feed)) {
+        await loadFeedDetail(feed, params.get('record') || placeId);
+        return;
+      }
+
+      const response = await fetch(window.siteApiUrl('/api/map/catalog'));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const catalog = await response.json();
+      const places = Array.isArray(catalog?.places) ? catalog.places : [];
+      const normalizedId = normalize(placeId);
+      const requestedRecordId = normalize(params.get('record'));
+      const place =
+        places.find(
+          (item) => requestedRecordId && normalize(item.id) === requestedRecordId,
+        ) ||
+        places.find((item) => normalize(item.id) === normalizedId) ||
+        places.find((item) => normalize(item.name) === normalizedId) ||
+        places.find((item) => normalize(item.name).includes(normalizedId));
+
+      if (!place) {
+        document.getElementById('detailTitle').textContent = IS_ENGLISH
+          ? 'No data found'
+          : 'Không tìm thấy dữ liệu';
+        setMissing(document.getElementById('detailDescription'));
+        setMissing(document.getElementById('detailRichText'));
+        setMissing(document.getElementById('detailVideos'));
+        setMissing(document.getElementById('detailAudios'));
+        return;
+      }
+
+      configureRecordButtons(place);
+      void setupPlaceAdminEditor(place);
+
+      const placeTitle =
+        text(place.name) ||
+        (IS_ENGLISH
+          ? 'English version not available yet'
+          : 'Chưa có tên địa điểm');
+      set360LinkTarget(placeTitle, place.id, 'destination');
+      document.title = `${placeTitle} | Atlas Nghe An`;
+      document.getElementById('detailTitle').textContent = placeTitle;
+      document.getElementById('detailAddress').textContent =
+        place.address ||
+        (IS_ENGLISH ? 'Address is not available' : 'Chưa có dữ liệu địa chỉ');
+      document.getElementById('detailType').textContent =
+        place.type ||
+        place.sourceLabel ||
+        (IS_ENGLISH ? 'Location information' : 'Thông tin địa điểm');
+      document.getElementById('sourceLabel').textContent =
+        place.sourceLabel || (IS_ENGLISH ? 'Tourism database' : 'CSDL du lịch');
+
+      setDetailImageSlides(place.images, place.imageUrl, placeTitle);
+
+      const description = text(place.description);
+      document.getElementById('detailDescription').textContent =
+        description ||
+        (IS_ENGLISH
+          ? 'English content is not available yet.'
+          : 'Chưa có dữ liệu để hiển thị');
+
+      const richParts = (place.details || [])
+        .filter((item) => !isIntroductionTitle(item.label))
+        .map((item) => text(item.value) ? `${item.label}: ${item.value}` : '')
+        .filter(Boolean);
+      const richText = document.getElementById('detailRichText');
+      activeDetailContentSections = Array.isArray(place.contentSections)
+        ? place.contentSections.filter(
+            (section) => text(section.title) && text(section.value),
+          )
+        : [];
+      const sections = activeDetailContentSections.filter(
+        (section) => !isIntroductionTitle(section.title),
+      );
+      configureJourneyAction(place);
+      const toc = document.getElementById('detailToc');
+      toc.replaceChildren();
+      richText.innerHTML = '';
+      if (sections.length) {
+        sections.forEach((section, index) => {
+          const sectionId = `content-${index + 1}`;
+          const link = document.createElement('a');
+          link.href = `#${sectionId}`;
+          link.textContent = section.title;
+          toc.append(link);
+
+          const articleSection = document.createElement('article');
+          articleSection.id = sectionId;
+          articleSection.className = 'detail-toc-section';
+          const heading = document.createElement('h3');
+          heading.textContent = section.title;
+          articleSection.append(heading);
+          const paragraphs = splitContentParagraphs(section.value);
+          paragraphs.forEach((paragraph, paragraphIndex) => {
+            const content = document.createElement('p');
+            content.textContent = paragraph;
+            articleSection.append(content);
+            const paragraphImages = (place.sectionImages || []).filter(
+              (image) =>
+                image.sectionKey === section.key &&
+                image.paragraphIndex === paragraphIndex,
+            );
+            appendSectionImageGallery(
+              articleSection,
+              paragraphImages,
+              section.title,
+            );
+            const mediaEditorSlot = document.createElement('div');
+            mediaEditorSlot.className = 'detail-section-media-admin-slot';
+            mediaEditorSlot.dataset.sectionKey = section.key;
+            mediaEditorSlot.dataset.paragraphIndex = String(paragraphIndex);
+            articleSection.append(mediaEditorSlot);
+          });
+          appendInlineEditButton(
+            articleSection,
+            [section.key, heading.textContent, paragraphs[0] || ''],
+            `Chỉnh sửa ${heading.textContent}`,
+          );
+          richText.append(articleSection);
+        });
+        richText.classList.remove('missing-data');
+      } else if (richParts.length) {
+        const articleSection = document.createElement('article');
+        articleSection.className = 'detail-toc-section';
+        const content = document.createElement('p');
+        content.textContent = richParts.join('\n\n');
+        articleSection.append(content);
+        richText.append(articleSection);
+        richText.classList.remove('missing-data');
+      } else {
+        setMissing(richText);
+      }
+
+      const facts = [
+        [IS_ENGLISH ? 'Address' : 'Địa chỉ', place.address],
+        [IS_ENGLISH ? 'Type' : 'Loại', place.type],
+        [
+          IS_ENGLISH ? 'Coordinates' : 'Tọa độ',
+          place.lat != null && place.lng != null
+            ? `${place.lat}, ${place.lng}`
+            : null,
+        ],
+        [IS_ENGLISH ? 'Source' : 'Nguồn', place.sourceLabel],
+      ];
+      const factsContainer = document.getElementById('detailFacts');
+      factsContainer.replaceChildren();
+      let factCount = 0;
+      facts.forEach(([label, value]) => {
+        if (!text(value) && value !== 0) return;
+        factCount += 1;
+        const row = document.createElement('div');
+        row.className = 'detail-fact';
+        const heading = document.createElement('strong');
+        heading.textContent = label;
+        const content = document.createElement('span');
+        content.textContent = text(value) || String(value);
+        row.append(heading, content);
+        factsContainer.append(row);
+      });
+      if (!factCount) setMissing(factsContainer);
+
+      if (place.lat != null && place.lng != null) {
+        const mapLink = document.getElementById('mapLink');
+        mapLink.hidden = false;
+        mapLink.href = `/ban-do?lat=${encodeURIComponent(place.lat)}&lng=${encodeURIComponent(place.lng)}&name=${encodeURIComponent(place.name)}`;
+      }
+
+      renderDetailMedia(place.media);
+    } catch (error) {
+      document.getElementById('detailTitle').textContent = IS_ENGLISH
+        ? 'Unable to load data'
+        : 'Không thể tải dữ liệu';
+      ['detailDescription', 'detailRichText', 'detailVideos', 'detailAudios'].forEach((id) => {
+        setMissing(document.getElementById(id));
+      });
+      console.error(error);
+    }
+  }
+
+  document.getElementById('backButton').addEventListener('click', () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = '/';
+  });
+
+  document.getElementById('adminEditButton').addEventListener('click', async () => {
+    const editor = document.getElementById('adminEditor');
+    editor.hidden = false;
+    document.getElementById('adminEditButton').setAttribute('aria-expanded', 'true');
+    try {
+      await loadPlaceEditor(activePlaceEditorId);
+      editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      const status = document.getElementById('adminEditorStatus');
+      status.classList.add('error');
+      status.textContent = error.message || 'Không thể mở trình chỉnh sửa.';
+    }
+  });
+  detailAddJourneyButton.addEventListener('click', addActivePlaceToJourney);
+  document.getElementById('adminEditorClose').addEventListener('click', () => {
+    document.getElementById('adminEditor').hidden = true;
+    document.getElementById('adminEditButton').setAttribute('aria-expanded', 'false');
+  });
+  document.getElementById('adminEditorSave').addEventListener('click', () => {
+    void savePlaceEditor();
+  });
+
+  artifactsButton.addEventListener('click', () => {
+    void showRelatedRecords('artifacts');
+  });
+  amenitiesButton.addEventListener('click', () => {
+    void showRelatedRecords('amenities');
+  });
+  figuresButton.addEventListener('click', () => {
+    void showRelatedRecords('figures');
+  });
+  relatedRecordsClose.addEventListener('click', () => {
+    relatedRecords.hidden = true;
+    artifactsButton.setAttribute('aria-expanded', 'false');
+    amenitiesButton.setAttribute('aria-expanded', 'false');
+    figuresButton.setAttribute('aria-expanded', 'false');
+  });
+
+  void loadDetail();
+})();

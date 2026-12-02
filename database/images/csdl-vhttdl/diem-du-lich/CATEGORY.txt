@@ -1,0 +1,6 @@
+CSDL VHTT&DL - Diem du lich
+
+Unique source URLs: 59
+Downloaded image files: 59
+Unavailable source URLs: 0
+Image URLs and record references are listed in the root manifest.json.

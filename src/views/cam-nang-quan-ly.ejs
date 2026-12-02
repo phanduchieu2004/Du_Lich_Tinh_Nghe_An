@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7f5" />
+    <title>Quản lý cẩm nang | Du lịch Nghệ An</title>
+    <link rel="stylesheet" href="/css/cam-nang-quan-ly.css" />
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <% if (typeof embedded !== 'undefined' && embedded) { %>
+      <style>
+        body.embedded-manager { min-width: 0; background: #fff; color: #172033; }
+        body.embedded-manager main { width: 100%; margin: 0; padding: 0 0 8px; }
+        body.embedded-manager .panel { padding: 18px; border-color: #e8ebf1; border-radius: 12px; box-shadow: none; }
+        body.embedded-manager .library { margin-top: 20px; }
+        body.embedded-manager .handbook-item { padding: 13px 15px; border-color: #e8ebf1; border-radius: 10px; box-shadow: none; }
+        body.embedded-manager .handbook-item h3 { color: #172033; }
+        body.embedded-manager .handbook-item p { color: #64748b; }
+        body.embedded-manager .button { border-radius: 8px; }
+        body.embedded-manager .button:not(.primary):hover { border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
+        body.embedded-manager .button.primary { border-color: #dc2626; background: #dc2626; }
+        body.embedded-manager .button.primary:hover { border-color: #b91c1c; background: #b91c1c; }
+        body.embedded-manager .language-tab[aria-selected="true"] { border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
+        body.embedded-manager button:focus-visible { outline-color: #dc2626; }
+        @media (max-width: 600px) {
+          body.embedded-manager main { padding: 0 0 8px; }
+          body.embedded-manager .panel { padding: 14px; }
+        }
+      </style>
+    <% } %>
+  </head>
+  <body<% if (typeof embedded !== 'undefined' && embedded) { %> class="embedded-manager"<% } %>>
+    <% if (typeof embedded === 'undefined' || !embedded) { %>
+      <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/cam-nang/quan-ly' }) %>
+    <% } %>
+    <main>
+      <% if (typeof embedded === 'undefined' || !embedded) { %>
+        <p class="eyebrow">KHO HỌC LIỆU RIÊNG</p>
+        <h1>Quản lý cẩm nang điện tử</h1>
+        <p class="intro">Tải PDF lên PostgreSQL, chỉnh sửa thông tin và chọn cẩm nang được hiển thị công khai trong mục Bài viết & học liệu.</p>
+      <% } %>
+
+      <section class="panel">
+        <h2 id="formTitle">Thêm cẩm nang</h2>
+        <form id="handbookForm">
+          <input id="handbookId" name="id" type="hidden" />
+          <nav class="language-tabs" role="tablist" aria-label="Ngôn ngữ cẩm nang">
+            <button type="button" class="language-tab active" data-language="vi" role="tab" aria-selected="true">Tiếng Việt</button>
+            <button type="button" class="language-tab" data-language="en" role="tab" aria-selected="false">English</button>
+          </nav>
+          <div class="language-panel" data-language-panel="vi" role="tabpanel">
+            <label>
+              Tên cẩm nang
+              <input name="title" maxlength="250" required />
+            </label>
+            <label>
+              Danh mục
+              <input name="category" maxlength="100" value="CẨM NANG NGHỆ AN" required />
+            </label>
+            <label class="wide">
+              Mô tả
+              <textarea name="description" maxlength="5000" rows="3"></textarea>
+            </label>
+          </div>
+          <div class="language-panel" data-language-panel="en" role="tabpanel" hidden>
+            <label>
+              English title
+              <input name="title_en" maxlength="250" />
+            </label>
+            <label>
+              English category
+              <input name="category_en" maxlength="100" />
+            </label>
+            <label class="wide">
+              English description
+              <textarea name="description_en" maxlength="5000" rows="3"></textarea>
+            </label>
+          </div>
+          <label class="wide file-field">
+            Tệp PDF
+            <input id="handbookFile" name="file" type="file" accept="application/pdf,.pdf" />
+            <small>Tối đa 50 MB. Tệp PDF được lưu trực tiếp trong cơ sở dữ liệu.</small>
+          </label>
+          <label class="publish-field">
+            <input name="is_published" type="checkbox" value="true" checked />
+            Hiển thị công khai
+          </label>
+          <div class="form-actions wide">
+            <button id="submitButton" class="button primary" type="submit">Lưu cẩm nang</button>
+            <button id="cancelEdit" class="button" type="button" hidden>Hủy sửa</button>
+          </div>
+        </form>
+        <p id="formMessage" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="library">
+        <div class="library-heading">
+          <h2>Cẩm nang đã lưu</h2>
+          <button id="refreshButton" class="button" type="button">Tải lại</button>
+        </div>
+        <p id="listMessage" class="message" role="status" aria-live="polite"></p>
+        <div id="handbookList" class="handbook-list"></div>
+      </section>
+    </main>
+    <script src="/js/cam-nang-quan-ly.js"></script>
+  </body>
+</html>

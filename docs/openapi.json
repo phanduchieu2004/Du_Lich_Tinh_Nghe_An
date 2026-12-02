@@ -1,0 +1,2568 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Du lịch Nghệ An API",
+    "version": "2.0.0",
+    "description": "Đặc tả API JSON của cổng Du lịch Nghệ An. Dùng cookie phiên cho endpoint tài khoản; các endpoint quản trị/phát triển có giới hạn môi trường riêng."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    { "name": "Documentation", "description": "Đặc tả API" },
+    { "name": "Map", "description": "Danh mục, định vị và lộ trình" },
+    { "name": "Resources", "description": "Điểm du lịch, văn hóa, lễ hội và dữ liệu ngành" },
+    { "name": "Tourism assistant", "description": "Hỏi đáp dựa trên catalog du lịch" },
+    { "name": "Handbooks", "description": "Cẩm nang PDF công khai và quản lý" },
+    { "name": "Media", "description": "Thư viện media cần phiên quản trị; media Drive công khai cần phiên người dùng hoặc quản trị" },
+    { "name": "Admin accounts", "description": "Đăng nhập quản trị, khu vực và người dùng" },
+    { "name": "User accounts", "description": "Phiên đăng nhập người dùng" },
+    { "name": "Database administration", "description": "API CSDL và trình biên tập tài nguyên quản trị" },
+    { "name": "Destination interactions", "description": "Lượt thích, ghim, đánh giá và bình luận của người dùng" }
+  ],
+  "paths": {
+    "/api/docs/openapi.json": {
+      "get": {
+        "tags": ["Documentation"],
+        "summary": "Tải đặc tả OpenAPI",
+        "responses": { "200": { "description": "Đặc tả OpenAPI 3.1 dạng JSON", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OpenApiDocument" } } } } }
+      }
+    },
+    "/api/map/catalog": {
+      "get": {
+        "tags": ["Map"],
+        "summary": "Tổng hợp điểm đến, lễ hội, sự kiện và media",
+        "parameters": [
+          { "name": "lang", "in": "query", "description": "Ngôn ngữ nội dung", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh mục địa điểm và lỗi nguồn", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MapCatalog" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/map/places": {
+      "get": {
+        "tags": ["Map"],
+        "summary": "Danh sách điểm trên bản đồ",
+        "parameters": [
+          { "name": "lang", "in": "query", "description": "Ngôn ngữ nội dung", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách địa điểm", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MapPlace" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/map/places/{id}/records": {
+      "get": {
+        "tags": ["Map"],
+        "summary": "Hiện vật, tiện ích và danh nhân của địa điểm",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "lang", "in": "query", "description": "Ngôn ngữ nội dung", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hiện vật và tiện ích của địa điểm cùng các khu vực con",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["artifacts", "amenities", "figures"],
+                  "properties": {
+                    "artifacts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": { "type": "string" },
+                          "name": { "type": "string" },
+                          "latitude": { "type": ["string", "null"] },
+                          "longitude": { "type": ["string", "null"] },
+                          "areaName": { "type": ["string", "null"] },
+                          "category": { "type": ["string", "null"] },
+                          "period": { "type": ["string", "null"] },
+                          "material": { "type": ["string", "null"] },
+                          "size": { "type": ["string", "null"] },
+                          "condition": { "type": ["string", "null"] },
+                          "location": { "type": ["string", "null"] },
+                          "description": { "type": ["string", "null"] },
+                          "historicalValue": { "type": ["string", "null"] },
+                          "culturalValue": { "type": ["string", "null"] },
+                          "artisticValue": { "type": ["string", "null"] },
+                          "relatedFigures": { "type": ["string", "null"] },
+                          "relatedEvents": { "type": ["string", "null"] },
+                          "conservation": { "type": ["string", "null"] },
+                          "photoPermission": { "type": ["string", "null"] },
+                          "displayPermission": { "type": ["string", "null"] },
+                          "dataSource": { "type": ["string", "null"] },
+                          "confidence": { "type": ["string", "null"] },
+                          "imageUrl": { "type": ["string", "null"] },
+                          "imageCaption": { "type": ["string", "null"] },
+                          "imageAttribution": { "type": ["string", "null"] },
+                          "images": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": { "type": "string" },
+                                "caption": { "type": ["string", "null"] },
+                                "attribution": { "type": ["string", "null"] }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "amenities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": { "type": "string" },
+                          "name": { "type": "string" },
+                          "latitude": { "type": ["string", "null"] },
+                          "longitude": { "type": ["string", "null"] },
+                          "areaName": { "type": ["string", "null"] },
+                          "category": { "type": ["string", "null"] },
+                          "location": { "type": ["string", "null"] },
+                          "status": { "type": ["string", "null"] },
+                          "hours": { "type": ["string", "null"] },
+                          "free": { "type": ["string", "null"] },
+                          "price": { "type": ["string", "null"] },
+                          "capacity": { "type": ["string", "null"] },
+                          "accessibility": { "type": ["string", "null"] },
+                          "operator": { "type": ["string", "null"] },
+                          "phone": { "type": ["string", "null"] },
+                          "notes": { "type": ["string", "null"] },
+                          "equipment": { "type": ["string", "null"] },
+                          "qualityStandard": { "type": ["string", "null"] },
+                          "technicalDetails": { "type": ["string", "null"] },
+                          "paymentMethods": { "type": ["string", "null"] },
+                          "signage": { "type": ["string", "null"] },
+                          "specialNotes": { "type": ["string", "null"] },
+                          "dataSource": { "type": ["string", "null"] },
+                          "confidence": { "type": ["string", "null"] },
+                          "imageUrl": { "type": ["string", "null"] },
+                          "imageCaption": { "type": ["string", "null"] },
+                          "imageAttribution": { "type": ["string", "null"] },
+                          "images": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": { "type": "string" },
+                                "caption": { "type": ["string", "null"] },
+                                "attribution": { "type": ["string", "null"] }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "figures": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/MapPlaceFigure" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/map/geocode": {
+      "get": {
+        "tags": ["Map"],
+        "summary": "Định vị một địa điểm",
+        "description": "ID phải thuộc catalog đã được tải trong tiến trình hiện tại. Nếu chưa có tọa độ, máy chủ tra theo địa chỉ.",
+        "security": [{ "adminSession": [] }, { "userSession": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Tọa độ địa điểm", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MapCoordinates" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/map/heritage": {
+      "get": {
+        "tags": ["Map"],
+        "summary": "Danh sách di sản và di tích",
+        "parameters": [
+          { "name": "lang", "in": "query", "description": "Ngôn ngữ nội dung", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách địa điểm được phân loại là di sản/di tích", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MapPlace" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/map/route": {
+      "post": {
+        "tags": ["Map"],
+        "summary": "Tính tuyến đường",
+        "security": [{ "adminSession": [] }, { "userSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["points"],
+                "properties": {
+                  "points": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 26,
+                    "items": {
+                      "type": "object",
+                      "required": ["lat", "lng"],
+                      "properties": {
+                        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+                        "lng": { "type": "number", "minimum": -180, "maximum": 180 }
+                      }
+                    }
+                  },
+                  "profile": {
+                    "type": "string",
+                    "enum": ["driving", "walking"],
+                    "default": "driving"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Tuyến đường", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MapRoute" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/tai-nguyen/le-hoi": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Danh sách lễ hội",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách lễ hội; trường gốc mở rộng có thể xuất hiện ngoài các thuộc tính đã liệt kê", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/FestivalResource" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tai-nguyen/su-kien": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Danh sách sự kiện văn hóa",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách sự kiện; trường gốc mở rộng có thể xuất hiện ngoài các thuộc tính đã liệt kê", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CulturalEventResource" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tai-nguyen/diem-du-lich": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Danh sách điểm du lịch",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách điểm du lịch; trường gốc mở rộng có thể xuất hiện ngoài các thuộc tính đã liệt kê", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TourismPlaceResource" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tai-nguyen/tong-hop": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Tổng hợp dữ liệu tài nguyên du lịch",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách bản ghi tổng hợp; trường raw_data được trải phẳng vào từng bản ghi", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/IndustrySummaryResource" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tai-nguyen/cong-tac-gia-dinh": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Báo cáo công tác gia đình",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Bản ghi đầu tiên của báo cáo hoặc object rỗng nếu chưa có dữ liệu", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FamilyCultureReport" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tai-nguyen/the-thao-dan-toc": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Thể thao dân tộc",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách môn thể thao dân tộc", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TraditionalSportsResource" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tai-nguyen/giai-the-thao": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Giải thể thao quần chúng",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách giải thể thao quần chúng", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SportsCompetitionResource" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tai-nguyen/the-thao-thanh-tich": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Báo cáo thành tích thể thao",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Bản ghi đầu tiên của báo cáo hoặc object rỗng nếu chưa có dữ liệu", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EliteSportsReport" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/handbooks": {
+      "get": {
+        "tags": ["Handbooks"],
+        "summary": "Danh sách cẩm nang đã công bố",
+        "description": "Chỉ trả về cẩm nang đã xuất bản; cần phiên người dùng hoặc quản trị.",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["vi", "en"], "default": "vi" } }
+        ],
+        "responses": { "200": { "description": "Danh sách cẩm nang đã xuất bản", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Handbook" } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "post": {
+        "tags": ["Handbooks"],
+        "summary": "Tạo cẩm nang",
+        "description": "Cần phiên quản trị và header x-admin-request: 1; tải lên PDF tối đa 50 MiB.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file", "title", "category"],
+                "anyOf": [
+                  { "required": ["is_published"] },
+                  { "required": ["isPublished"] }
+                ],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" },
+                  "title": { "type": "string", "maxLength": 250 },
+                  "title_en": { "type": ["string", "null"], "maxLength": 250 },
+                  "description": { "type": ["string", "null"], "maxLength": 5000 },
+                  "description_en": { "type": ["string", "null"], "maxLength": 5000 },
+                  "category": { "type": "string", "maxLength": 100 },
+                  "category_en": { "type": ["string", "null"], "maxLength": 100 },
+                  "is_published": { "oneOf": [{ "type": "boolean" }, { "type": "string", "enum": ["true", "false"] }] },
+                  "isPublished": { "oneOf": [{ "type": "boolean" }, { "type": "string", "enum": ["true", "false"] }], "description": "Alias tương thích của is_published." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Cẩm nang sau khi tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Handbook" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/handbooks/{id}/file": {
+      "get": {
+        "tags": ["Handbooks"],
+        "summary": "Xem PDF cẩm nang đã xuất bản",
+        "description": "Chỉ trả tệp của cẩm nang đang xuất bản; cần phiên người dùng hoặc quản trị.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "File PDF", "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/media": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Danh sách media",
+        "description": "Cần cookie phiên quản trị; tối đa 24 bản ghi mỗi trang.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "loai",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["image", "image360", "audio", "video"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách media và thông tin phân trang", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaRowsPage" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "post": {
+        "tags": ["Media"],
+        "summary": "Tạo bản ghi media",
+        "description": "Cần phiên quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaInput" } } }
+        },
+        "responses": { "201": { "description": "Bản ghi đã tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/targets": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Danh sách thực thể media",
+        "description": "Cần cookie phiên quản trị.",
+        "security": [{ "adminSession": [] }],
+        "responses": { "200": { "description": "Các địa điểm, hiện vật, lễ hội và sự kiện có thể gắn media", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MediaTarget" } } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/public/panoramas/360": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Danh mục panorama công khai cho tour 360°",
+        "description": "Trả về ảnh 360° đang hiển thị cùng target_type, target_id, cờ has_regular_image và các điểm chuyển cảnh đã cấu hình; không yêu cầu đăng nhập. Tệp ảnh dùng endpoint /api/public/panoramas/360/{id}/image.",
+        "responses": { "200": { "description": "Panorama đang công khai và các hotspot chuyển cảnh", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/PublicPanorama" } } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/public/panoramas/360/featured": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Danh sách ảnh nền 360° theo thứ tự",
+        "description": "Không yêu cầu đăng nhập; mảng mediaIds rỗng nghĩa là trang tự chọn ảnh khả dụng.",
+        "responses": { "200": { "description": "Danh sách ảnh nền theo thứ tự", "content": { "application/json": { "schema": { "type": "object", "required": ["mediaIds"], "properties": { "mediaIds": { "type": "array", "items": { "type": "string" } } } } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/public/panoramas/360/{id}/image": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Lấy ảnh của panorama công khai",
+        "description": "Chỉ trả tệp ảnh đang hoạt động và được đánh dấu anh_360; không yêu cầu đăng nhập.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "Range", "in": "header", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Nội dung ảnh panorama", "content": { "image/*": { "schema": { "type": "string", "format": "binary" } } } },
+          "206": { "description": "Một phần nội dung ảnh", "headers": { "content-range": { "schema": { "type": "string" } }, "accept-ranges": { "schema": { "type": "string" } } }, "content": { "image/*": { "schema": { "type": "string", "format": "binary" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/public/destinations/{id}/image": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Lấy ảnh thường của điểm đến công khai",
+        "description": "Chỉ trả ảnh đang hoạt động, không được đánh dấu anh_360 và thuộc điểm đến đang công khai; không yêu cầu đăng nhập.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "Range", "in": "header", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Nội dung ảnh điểm đến", "content": { "image/*": { "schema": { "type": "string", "format": "binary" } } } },
+          "206": { "description": "Một phần nội dung ảnh", "headers": { "content-range": { "schema": { "type": "string" } }, "accept-ranges": { "schema": { "type": "string" } } }, "content": { "image/*": { "schema": { "type": "string", "format": "binary" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/media/panoramas": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Danh sách ảnh panorama 360°",
+        "description": "Cần cookie phiên quản trị; có thể loại trừ ảnh nguồn hiện tại.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "exclude", "in": "query", "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": { "200": { "description": "Ảnh panorama dùng làm đích hotspot", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/PanoramaPickerRecord" } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/featured-panoramas": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Đọc danh sách ảnh nền 360° theo thứ tự",
+        "security": [{ "adminSession": [] }],
+        "responses": { "200": { "description": "Danh sách media ID theo thứ tự hiển thị", "content": { "application/json": { "schema": { "type": "object", "required": ["mediaIds"], "properties": { "mediaIds": { "type": "array", "items": { "type": "string" } } } } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "put": {
+        "tags": ["Media"],
+        "summary": "Chọn và sắp thứ tự ảnh nền 360°",
+        "description": "Cần phiên quản trị và header x-admin-request: 1. Cho phép tối đa 20 ảnh; mảng rỗng dùng chế độ tự động.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["mediaIds"], "properties": { "mediaIds": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "pattern": "^[0-9]+$" } } } } } }
+        },
+        "responses": { "200": { "description": "Danh sách đã lưu theo thứ tự", "content": { "application/json": { "schema": { "type": "object", "required": ["mediaIds"], "properties": { "mediaIds": { "type": "array", "items": { "type": "string" } } } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/{id}/hotspots": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Lấy điểm chuyển ảnh 360°",
+        "description": "Cần cookie phiên quản trị.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Danh sách hotspot của ảnh nguồn", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MediaHotspot" } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "put": {
+        "tags": ["Media"],
+        "summary": "Thay danh sách điểm chuyển ảnh 360°",
+        "description": "Cần phiên quản trị và header x-admin-request: 1. Gửi mảng rỗng để xóa các điểm bấm.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Media360HotspotsInput" } } }
+        },
+        "responses": { "200": { "description": "Danh sách hotspot đã lưu", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaHotspotsResponse" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/match-targets": {
+      "post": {
+        "tags": ["Media"],
+        "summary": "Tự ghép media với thực thể",
+        "description": "Nhận 1–100 đường dẫn mỗi lần; cần phiên quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaMatchRequest" } } }
+        },
+        "responses": { "201": { "description": "Một kết quả tương ứng với mỗi đường dẫn đầu vào", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MediaTargetMatch" } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/upload": {
+      "post": {
+        "tags": ["Media"],
+        "summary": "Upload hình ảnh, âm thanh hoặc video",
+        "description": "Cần phiên quản trị và header x-admin-request: 1; multipart field `file` phải có MIME image/*, audio/* hoặc video/*, hoặc phần mở rộng âm thanh mp3, wav, m4a, aac, ogg, opus, flac hay wma.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "targetType", "in": "query", "schema": { "type": "string", "enum": ["destination", "artifact", "festival", "cultural-event"] } },
+          { "name": "targetId", "in": "query", "schema": { "type": "string" } },
+          { "name": "publicName", "in": "query", "schema": { "type": "string" } },
+          { "name": "storageFolder", "in": "query", "schema": { "type": "string", "enum": ["images360", "figures"] } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Thông tin media lưu trữ trả về từ Drive", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaUploadResult" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "502": { "$ref": "#/components/responses/BadGateway" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/check-existing": {
+      "post": {
+        "tags": ["Media"],
+        "summary": "Kiểm tra tên media đã có",
+        "description": "Cần phiên quản trị và header x-admin-request: 1. Nhận tối đa 942 tên tệp.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaExistingNamesRequest" } } }
+        },
+        "responses": { "201": { "description": "Danh sách tên đã tồn tại", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaExistingNamesResponse" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/{id}/normalize": {
+      "post": {
+        "tags": ["Media"],
+        "summary": "Chuẩn hóa âm thanh hoặc video",
+        "description": "Cần phiên quản trị và header x-admin-request: 1. Chỉ áp dụng cho media âm thanh/video đang lưu trên Google Drive.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": { "201": { "description": "Bản ghi media sau khi chuẩn hóa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "502": { "$ref": "#/components/responses/BadGateway" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/{id}/replace-url": {
+      "post": {
+        "tags": ["Media"],
+        "summary": "Thay tệp media bằng đường dẫn khác",
+        "description": "Cần phiên quản trị và header x-admin-request: 1. Chấp nhận URL HTTP/HTTPS hoặc liên kết Google Drive.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaReplaceUrlRequest" } } }
+        },
+        "responses": { "201": { "description": "Bản ghi media đã thay tệp", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "502": { "$ref": "#/components/responses/BadGateway" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/drive/{fileId}": {
+      "head": {
+        "tags": ["Media"],
+        "summary": "Lấy metadata tệp media trên Drive",
+        "description": "Cần phiên người dùng hoặc quản trị.",
+        "security": [{ "adminSession": [] }, { "userSession": [] }],
+        "parameters": [
+          { "name": "fileId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Metadata media qua response headers", "headers": { "content-type": { "schema": { "type": "string" } }, "content-length": { "schema": { "type": "integer" } }, "accept-ranges": { "schema": { "type": "string" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "404": { "$ref": "#/components/responses/NotFound" }, "502": { "$ref": "#/components/responses/BadGateway" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "get": {
+        "tags": ["Media"],
+        "summary": "Phát hoặc tải tệp media trên Drive",
+        "description": "Cần phiên người dùng hoặc quản trị; hỗ trợ header Range và trả 206 khi gửi một phần nội dung.",
+        "security": [{ "adminSession": [] }, { "userSession": [] }],
+        "parameters": [
+          { "name": "fileId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "Range", "in": "header", "schema": { "type": "string", "example": "bytes=0-1023" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tệp media đầy đủ",
+            "headers": {
+              "accept-ranges": { "schema": { "type": "string", "const": "bytes" } },
+              "content-type": { "schema": { "type": "string" } },
+              "content-length": { "schema": { "type": "integer", "minimum": 0 } }
+            },
+            "content": {
+              "application/octet-stream": { "schema": { "type": "string", "format": "binary" } },
+              "image/*": { "schema": { "type": "string", "format": "binary" } },
+              "audio/*": { "schema": { "type": "string", "format": "binary" } },
+              "video/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "206": {
+            "description": "Một phần tệp media được chọn bằng header Range",
+            "headers": {
+              "accept-ranges": { "schema": { "type": "string", "const": "bytes" } },
+              "content-range": { "schema": { "type": "string", "pattern": "^bytes \\d+-\\d+/\\d+$" } },
+              "content-type": { "schema": { "type": "string" } },
+              "content-length": { "schema": { "type": "integer", "minimum": 0 } }
+            },
+            "content": {
+              "application/octet-stream": { "schema": { "type": "string", "format": "binary" } },
+              "image/*": { "schema": { "type": "string", "format": "binary" } },
+              "audio/*": { "schema": { "type": "string", "format": "binary" } },
+              "video/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/media/{id}": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Lấy một bản ghi media",
+        "description": "Cần cookie phiên quản trị.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Bản ghi media", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "patch": {
+        "tags": ["Media"],
+        "summary": "Cập nhật media",
+        "description": "Cần phiên quản trị và header x-admin-request: 1. Body cần `targetType`, `targetId` và `duong_dan_file`.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaInput" } } }
+        },
+        "responses": { "200": { "description": "Bản ghi media sau khi cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "delete": {
+        "tags": ["Media"],
+        "summary": "Xóa media",
+        "description": "Cần phiên quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": { "200": { "description": "Xác nhận xóa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deleted" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/tables": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Danh sách bảng PostgreSQL",
+        "description": "Chỉ ngoài production; cần phiên quản trị. Bỏ qua bảng nội bộ và các bảng được ẩn khỏi giao diện nhập liệu.",
+        "x-development-only": true,
+        "security": [{ "adminSession": [] }],
+        "responses": {
+          "200": { "description": "Schema và danh sách tên bảng được phép nhập", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseTableList" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/tables/{table}": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Đọc dữ liệu bảng",
+        "description": "Chỉ ngoài production; cần phiên quản trị; pageSize cố định là 50.",
+        "x-development-only": true,
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Metadata cột, khóa chính và dữ liệu trang", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TableRowsPage" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "post": {
+        "tags": ["Database administration"],
+        "summary": "Tạo dòng dữ liệu",
+        "description": "Chỉ ngoài production; cần phiên quản trị và header x-admin-request: 1. Body dạng `{ \"values\": { ... } }`.",
+        "x-development-only": true,
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseCreateRow" } } }
+        },
+        "responses": { "201": { "description": "Dòng mới được tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "patch": {
+        "tags": ["Database administration"],
+        "summary": "Cập nhật dòng dữ liệu",
+        "description": "Chỉ ngoài production; cần phiên quản trị và header x-admin-request: 1.",
+        "x-development-only": true,
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseUpdateRow" } } }
+        },
+        "responses": { "200": { "description": "Dòng sau khi cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "delete": {
+        "tags": ["Database administration"],
+        "summary": "Xóa dòng dữ liệu",
+        "description": "Chỉ ngoài production; cần phiên quản trị và header x-admin-request: 1.",
+        "x-development-only": true,
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseDeleteRow" } } }
+        },
+        "responses": { "200": { "description": "Xác nhận xóa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deleted" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/import": {
+      "post": {
+        "tags": ["Database administration"],
+        "summary": "Import dữ liệu Excel",
+        "description": "Chỉ ngoài production; cần phiên quản trị và header x-admin-request: 1. Chỉ nhận .xlsx, tối đa 20 MiB, 100 sheet, 10.000 dòng dữ liệu nguồn và 300 cột mỗi sheet/dòng. Tên sheet xác định bảng chính (mau_1b_khu_vuc là alias của thuc_the_diem_den); header được chuẩn hóa và ánh xạ sang cột thật/bảng con liên quan. Các cột không ánh xạ bị bỏ qua có cảnh báo; ô trống dùng mặc định CSDL, nhập \\\\N để ghi NULL. Dòng thiếu dữ liệu bảng chính hoặc thiếu trường bắt buộc được bỏ qua; lỗi kiểu dữ liệu hủy toàn bộ giao dịch. Response totalRows đếm bản ghi ghi vào tất cả bảng, kèm số dòng từng bảng và warnings.",
+        "x-development-only": true,
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Số dòng và bảng được nhập cùng cảnh báo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ExcelImportResult" } } } }, "400": { "description": "File hoặc dữ liệu không hợp lệ; response có thể bao gồm lỗi theo dòng/bảng và kết quả xử lý", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ImportError" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/library": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Tìm kiếm thư viện điểm đến và sự kiện",
+        "description": "Chỉ ngoài production; cần phiên quản trị.",
+        "x-development-only": true,
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "type", "in": "query", "description": "Lọc theo category", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } }
+        ],
+        "responses": { "200": { "description": "Kết quả phân trang cùng danh mục", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LibraryPage" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/tai-nguyen/tour": {
+      "get": { "tags": ["Resources"], "summary": "Danh sách tour", "description": "Chưa kết nối nguồn dữ liệu; hiện trả mảng rỗng.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng cho đến khi tích hợp nguồn tour", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tai-nguyen/doanh-nghiep-lu-hanh": {
+      "get": { "tags": ["Resources"], "summary": "Doanh nghiệp lữ hành", "description": "Chưa kết nối nguồn dữ liệu; hiện trả mảng rỗng.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng cho đến khi tích hợp nguồn doanh nghiệp lữ hành", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tai-nguyen/luu-tru": {
+      "get": { "tags": ["Resources"], "summary": "Cơ sở lưu trú", "description": "Chưa kết nối nguồn dữ liệu; hiện trả mảng rỗng.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng cho đến khi tích hợp nguồn cơ sở lưu trú", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tai-nguyen/visit-events": {
+      "get": { "tags": ["Resources"], "summary": "Sự kiện Visit Nghệ An", "description": "Chưa kết nối nguồn dữ liệu; hiện trả mảng rỗng.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng cho đến khi tích hợp nguồn sự kiện Visit Nghệ An", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tai-nguyen/bai-viet": {
+      "get": { "tags": ["Resources"], "summary": "Bài viết", "description": "Chưa kết nối nguồn dữ liệu; hiện trả mảng rỗng.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng cho đến khi tích hợp nguồn bài viết", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tai-nguyen/video": {
+      "get": { "tags": ["Resources"], "summary": "Video", "description": "Chưa kết nối nguồn dữ liệu; hiện trả mảng rỗng.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng cho đến khi tích hợp nguồn video", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tai-nguyen/cam-nang": {
+      "get": { "tags": ["Resources"], "summary": "Cẩm nang từ nguồn tài nguyên", "description": "Endpoint hiện trả mảng rỗng; cẩm nang của ứng dụng dùng /api/handbooks.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng; dùng /api/handbooks để lấy cẩm nang ứng dụng", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tai-nguyen/faq": {
+      "get": { "tags": ["Resources"], "summary": "Câu hỏi thường gặp", "description": "Chưa kết nối nguồn dữ liệu; hiện trả mảng rỗng.", "security": [{ "adminSession": [] }, { "userSession": [] }], "responses": { "200": { "description": "Mảng rỗng cho đến khi tích hợp nguồn FAQ", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceholderResourceList" } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } } }
+    },
+    "/api/tro-ly-du-lich/chat": {
+      "post": {
+        "tags": ["Tourism assistant"],
+        "summary": "Đặt câu hỏi cho trợ lý du lịch",
+        "security": [{ "userSession": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AssistantRequest" } } } },
+        "responses": { "201": { "description": "Câu trả lời và nguồn", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AssistantReply" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/handbooks/manage": {
+      "get": {
+        "tags": ["Handbooks"],
+        "summary": "Danh sách cẩm nang để quản lý",
+        "description": "Bao gồm cả bản chưa xuất bản; cần phiên quản trị.",
+        "security": [{ "adminSession": [] }],
+        "responses": { "200": { "description": "Danh sách cẩm nang, gồm cả bản nháp", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Handbook" } } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/handbooks/manage/{id}/file": {
+      "get": {
+        "tags": ["Handbooks"],
+        "summary": "Xem PDF chưa xuất bản",
+        "description": "Cần phiên quản trị.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "responses": { "200": { "description": "PDF", "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/handbooks/{id}": {
+      "patch": {
+        "tags": ["Handbooks"],
+        "summary": "Cập nhật thông tin cẩm nang",
+        "description": "Cần phiên quản trị và header x-admin-request: 1; không thay đổi tệp PDF.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HandbookUpdate" } } } },
+        "responses": { "200": { "description": "Cẩm nang sau cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Handbook" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "delete": {
+        "tags": ["Handbooks"],
+        "summary": "Xóa cẩm nang",
+        "description": "Cần phiên quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": { "200": { "description": "Xác nhận xóa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deleted" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/login": {
+      "post": {
+        "tags": ["Admin accounts"],
+        "summary": "Đăng nhập quản trị",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "description": "Tài khoản bị khóa 15 phút sau 5 lần đăng nhập sai liên tiếp.",
+        "responses": { "201": { "description": "Đăng nhập thành công; đặt cookie admin_session HttpOnly, thời hạn 8 giờ", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/session": {
+      "get": {
+        "tags": ["Admin accounts"],
+        "summary": "Thông tin phiên quản trị",
+        "security": [{ "adminSession": [] }],
+        "responses": { "200": { "description": "Email quản trị đang đăng nhập", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminSession" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/logout": {
+      "post": {
+        "tags": ["Admin accounts"],
+        "summary": "Đăng xuất quản trị",
+        "security": [{ "adminSession": [] }],
+        "parameters": [{ "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }],
+        "responses": { "201": { "description": "Đã đăng xuất", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/regions": {
+      "get": {
+        "tags": ["Admin accounts"],
+        "summary": "Danh sách khu vực",
+        "security": [{ "adminSession": [] }],
+        "responses": { "200": { "description": "Danh sách khu vực theo cấp; gồm tên cha nếu có", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/AdminRegion" } } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "post": {
+        "tags": ["Admin accounts"],
+        "summary": "Tạo khu vực",
+        "security": [{ "adminSession": [] }],
+        "parameters": [{ "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminRegionInput" } } } },
+        "responses": { "201": { "description": "Khu vực vừa tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminRegion" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "409": { "$ref": "#/components/responses/Conflict" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/regions/{id}": {
+      "patch": {
+        "tags": ["Admin accounts"],
+        "summary": "Cập nhật khu vực",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminRegionInput" } } } },
+        "responses": { "200": { "description": "Khu vực sau cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminRegion" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "delete": {
+        "tags": ["Admin accounts"],
+        "summary": "Ngừng hoạt động khu vực",
+        "description": "Xóa mềm bằng cách đặt trạng thái không hoạt động.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": { "200": { "description": "Khu vực đã ngừng hoạt động", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deleted" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": ["Admin accounts"],
+        "summary": "Danh sách người dùng",
+        "security": [{ "adminSession": [] }],
+        "responses": { "200": { "description": "Danh sách người dùng; không trả mật khẩu", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/AdminUser" } } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "post": {
+        "tags": ["Admin accounts"],
+        "summary": "Tạo người dùng",
+        "security": [{ "adminSession": [] }],
+        "parameters": [{ "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminUserCreate" } } } },
+        "responses": { "201": { "description": "Người dùng vừa tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminUser" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "409": { "$ref": "#/components/responses/Conflict" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/users/{id}": {
+      "patch": {
+        "tags": ["Admin accounts"],
+        "summary": "Cập nhật người dùng",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminUserUpdate" } } } },
+        "responses": { "200": { "description": "Người dùng sau cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminUser" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "delete": {
+        "tags": ["Admin accounts"],
+        "summary": "Xóa người dùng",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": { "200": { "description": "Người dùng đã xóa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deleted" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/database/tables": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Liệt kê bảng dữ liệu quản trị",
+        "security": [{ "adminSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Schema và các bảng PostgreSQL trong schema public",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["schema", "tables"],
+                  "properties": {
+                    "schema": { "type": "string", "const": "public" },
+                    "tables": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/admin/database/tables/{table}": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Đọc trang dữ liệu và metadata cột",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Trang dữ liệu, tối đa 25 dòng", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminDatabaseTablePage" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/admin/places/{id}/editor": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Đọc dữ liệu có thể chỉnh sửa của địa điểm",
+        "description": "Trả các nhóm có dữ liệu liên quan; mỗi field có nhãn tiếng Việt, kiểu, quyền sửa và giá trị hiện tại.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Các nhóm và bản ghi liên quan", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceEditor" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "patch": {
+        "tags": ["Database administration"],
+        "summary": "Cập nhật các trường dữ liệu liên quan của địa điểm",
+        "description": "Cần header x-admin-request: 1. Mỗi request nhận từ 1 đến 100 cập nhật; mọi thay đổi được lưu trong cùng giao dịch.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceEditorUpdate" } } }
+        },
+        "responses": {
+          "200": { "description": "Trạng thái chỉnh sửa mới", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaceEditor" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/user/register": {
+      "post": {
+        "tags": ["User accounts"],
+        "summary": "Đăng ký người dùng",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserRegisterRequest" } } }
+        },
+        "responses": {
+          "201": { "description": "Tạo tài khoản và đăng nhập; đặt cookie user_session HttpOnly thời hạn 8 giờ", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/user/login": {
+      "post": {
+        "tags": ["User accounts"],
+        "summary": "Đăng nhập người dùng",
+        "description": "Có thể gửi rememberMe=true để tạo phiên 30 ngày thay vì 8 giờ. Sau 5 lần đăng nhập sai liên tiếp, tài khoản bị khóa 15 phút. Thành công đặt cookie user_session HttpOnly.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": { "201": { "description": "Đăng nhập thành công; đặt cookie user_session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/user/session": {
+      "get": {
+        "tags": ["User accounts"],
+        "summary": "Thông tin người dùng hiện tại",
+        "security": [{ "userSession": [] }],
+        "responses": { "200": { "description": "Thông tin người dùng hiện tại", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthenticatedUser" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/user/logout": {
+      "post": {
+        "tags": ["User accounts"],
+        "summary": "Đăng xuất người dùng",
+        "description": "Header x-user-request bắt buộc. Cookie phiên được xóa nếu có; endpoint không yêu cầu phiên còn hợp lệ.",
+        "parameters": [{ "name": "x-user-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }],
+        "responses": { "201": { "description": "Đã đăng xuất", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } }, "403": { "$ref": "#/components/responses/Forbidden" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/statistics": {
+      "get": {
+        "tags": ["Admin accounts"],
+        "summary": "Thống kê quản trị",
+        "security": [{ "adminSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Tổng hợp địa điểm, media, tài khoản và lượt đăng ký",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["summary", "overview", "locationLevels", "mediaTypes", "userRegistrations"],
+                  "properties": {
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "locations": { "type": "integer" },
+                        "activeLocations": { "type": "integer" },
+                        "media": { "type": "integer" },
+                        "activeMedia": { "type": "integer" },
+                        "users": { "type": "integer" },
+                        "activeUsers": { "type": "integer" }
+                      }
+                    },
+                    "overview": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "total": { "type": "integer" },
+                          "active": { "type": "integer" }
+                        }
+                      }
+                    },
+                    "locationLevels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "level": { "type": "string" },
+                          "total": { "type": "integer" },
+                          "active": { "type": "integer" }
+                        }
+                      }
+                    },
+                    "mediaTypes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": { "type": "string" },
+                          "total": { "type": "integer" },
+                          "active": { "type": "integer" }
+                        }
+                      }
+                    },
+                    "userRegistrations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "month": { "type": "string" },
+                          "total": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/admin/database-editor/tables": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Liệt kê bảng có thể chỉnh sửa",
+        "description": "Cần cookie quản trị. Khác với API /api/tables chỉ dành cho phát triển, route này được dùng trong cổng quản trị production.",
+        "security": [{ "adminSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Schema và các bảng được phép chỉnh sửa",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseTableList" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/admin/database-editor/tables/{table}": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Đọc trang dữ liệu trong trình biên tập quản trị",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 200, "default": "" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "language", "in": "query", "schema": { "type": "string", "enum": ["vi", "en", "lo"], "default": "vi" } }
+        ],
+        "responses": {
+          "200": { "description": "Tối đa 50 dòng cùng metadata cột", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TableRowsPage" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "post": {
+        "tags": ["Database administration"],
+        "summary": "Tạo dòng dữ liệu trong trình biên tập quản trị",
+        "description": "Cần cookie quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseCreateRow" } } } },
+        "responses": {
+          "201": { "description": "Dòng vừa tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseRow" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "patch": {
+        "tags": ["Database administration"],
+        "summary": "Cập nhật dòng dữ liệu trong trình biên tập quản trị",
+        "description": "Cần cookie quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseUpdateRow" } } } },
+        "responses": {
+          "200": { "description": "Dòng sau cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseRow" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "delete": {
+        "tags": ["Database administration"],
+        "summary": "Xóa dòng dữ liệu trong trình biên tập quản trị",
+        "description": "Cần cookie quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "table", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DatabaseDeleteRow" } } } },
+        "responses": {
+          "200": { "description": "Xác nhận xóa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deleted" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/admin/tourism/{category}": {
+      "get": {
+        "tags": ["Database administration"],
+        "summary": "Tra cứu dữ liệu điểm đến hoặc lễ hội trong quản trị",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "category", "in": "path", "required": true, "schema": { "type": "string", "enum": ["destinations", "festivals"] } },
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 200, "default": "" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dữ liệu tìm kiếm, tối đa 50 dòng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["category", "rows", "total", "page", "pageSize"],
+                  "properties": {
+                    "category": { "type": "string", "enum": ["destinations", "festivals"] },
+                    "rows": { "type": "array", "items": { "$ref": "#/components/schemas/DatabaseRow" } },
+                    "total": { "type": "integer", "minimum": 0 },
+                    "page": { "type": "integer", "minimum": 1 },
+                    "pageSize": { "type": "integer", "const": 50 }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/destination-interactions": {
+      "get": {
+        "tags": ["Destination interactions"],
+        "summary": "Lấy thống kê tương tác của các điểm đến",
+        "description": "destinations là JSON array tối đa 500 phần tử, được URL-encode. Có thể gọi không đăng nhập; nếu có cookie user_session, phản hồi kèm các trạng thái tương tác của tài khoản đó.",
+        "security": [{}, { "userSession": [] }],
+        "parameters": [
+          { "name": "destinations", "in": "query", "required": false, "description": "Mảng `{source,id}` dạng JSON", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trạng thái đăng nhập và thống kê theo từng địa điểm",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["authenticated", "interactions"],
+                  "properties": {
+                    "authenticated": { "type": "boolean" },
+                    "interactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["source", "id", "likeCount", "commentCount", "ratingCount", "averageRating", "userRating", "liked", "pinned"],
+                        "properties": {
+                          "source": { "type": "string" },
+                          "id": { "type": "string" },
+                          "likeCount": { "type": "integer" },
+                          "commentCount": { "type": "integer" },
+                          "ratingCount": { "type": "integer" },
+                          "averageRating": { "type": ["number", "null"] },
+                          "userRating": { "type": ["integer", "null"] },
+                          "liked": { "type": "boolean" },
+                          "pinned": { "type": "boolean" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/destination-interactions/comments": {
+      "get": {
+        "tags": ["Destination interactions"],
+        "summary": "Đọc bình luận của một điểm đến",
+        "parameters": [
+          { "name": "source", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tối đa 50 bình luận gần nhất và các bình luận gốc cần để hiển thị phản hồi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["comments"],
+                  "properties": {
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "parentCommentId", "author", "content", "createdAt"],
+                        "properties": {
+                          "id": { "type": "string" },
+                          "parentCommentId": { "type": ["string", "null"] },
+                          "author": { "type": "string" },
+                          "content": { "type": "string" },
+                          "createdAt": { "type": "string", "format": "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "post": {
+        "tags": ["Destination interactions"],
+        "summary": "Thêm bình luận hoặc phản hồi",
+        "description": "Cần cookie user_session. Bình luận dài 1–1000 ký tự. parentCommentId tùy chọn; chỉ phản hồi bình luận gốc của cùng địa điểm.",
+        "security": [{ "userSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["source", "id", "content"],
+                "properties": {
+                  "source": { "type": "string" },
+                  "id": { "type": "string", "maxLength": 200 },
+                  "content": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                  "parentCommentId": { "type": ["string", "null"], "pattern": "^[1-9]\\d{0,18}$" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Đã thêm bình luận", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
+    "/api/destination-interactions/like": {
+      "put": {
+        "tags": ["Destination interactions"],
+        "summary": "Bật hoặc tắt lượt thích",
+        "security": [{ "userSession": [] }],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["source", "id", "liked"], "properties": { "source": { "type": "string" }, "id": { "type": "string", "maxLength": 200 }, "liked": { "type": "boolean" } } } } }
+        },
+        "responses": { "200": { "description": "Đã lưu trạng thái thích", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/destination-interactions/pin": {
+      "put": {
+        "tags": ["Destination interactions"],
+        "summary": "Ghim hoặc bỏ ghim điểm đến",
+        "security": [{ "userSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["source", "id", "pinned"], "properties": { "source": { "type": "string" }, "id": { "type": "string", "maxLength": 200 }, "pinned": { "type": "boolean" } } } } }
+        },
+        "responses": { "200": { "description": "Đã lưu trạng thái ghim", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/destination-interactions/rating": {
+      "put": {
+        "tags": ["Destination interactions"],
+        "summary": "Đánh giá điểm đến",
+        "description": "Mỗi tài khoản có một đánh giá cho một điểm đến; gửi lại sẽ cập nhật đánh giá.",
+        "security": [{ "userSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["source", "id", "rating"], "properties": { "source": { "type": "string" }, "id": { "type": "string", "maxLength": 200 }, "rating": { "type": "integer", "minimum": 1, "maximum": 5 } } } } }
+        },
+        "responses": { "200": { "description": "Đã lưu đánh giá", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/public/events/image": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Lấy ảnh sự kiện hoặc lễ hội công khai",
+        "description": "Không yêu cầu đăng nhập. Hỗ trợ Range để tải từng phần của tệp.",
+        "parameters": [
+          { "name": "source", "in": "query", "required": true, "schema": { "type": "string", "enum": ["festivals", "cultural-events"] } },
+          { "name": "id", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "Range", "in": "header", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Nội dung ảnh với Content-Type theo tệp nguồn", "content": { "image/*": { "schema": { "type": "string", "format": "binary" } } } },
+          "206": { "description": "Một phần nội dung ảnh", "headers": { "content-range": { "schema": { "type": "string" } }, "accept-ranges": { "schema": { "type": "string" } } }, "content": { "image/*": { "schema": { "type": "string", "format": "binary" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "adminSession": { "type": "apiKey", "in": "cookie", "name": "admin_session" },
+      "userSession": { "type": "apiKey", "in": "cookie", "name": "user_session" }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Dữ liệu đầu vào không hợp lệ",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "PayloadTooLarge": {
+        "description": "Tệp tải lên vượt quá giới hạn kích thước",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "Unauthorized": {
+        "description": "Chưa đăng nhập hoặc thông tin không hợp lệ",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "Forbidden": {
+        "description": "Yêu cầu bị từ chối",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "NotFound": {
+        "description": "Không tìm thấy tài nguyên",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "Conflict": {
+        "description": "Dữ liệu xung đột với tài nguyên đã tồn tại",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "UnprocessableEntity": {
+        "description": "Dữ liệu hợp lệ nhưng không thể xử lý theo nghiệp vụ",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "BadGateway": {
+        "description": "Dịch vụ phụ thuộc trả dữ liệu không hợp lệ hoặc lỗi",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "ServiceUnavailable": {
+        "description": "Dịch vụ hoặc cấu hình phụ thuộc hiện không sẵn sàng",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": { "type": "integer" },
+          "message": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+          "error": { "type": "string" },
+          "errors": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      },
+      "OpenApiDocument": {
+        "type": "object",
+        "description": "OpenAPI 3.1 document served by this endpoint.",
+        "additionalProperties": true
+      },
+      "Ok": { "type": "object", "required": ["ok"], "properties": { "ok": { "type": "boolean", "const": true } } },
+      "Deleted": { "type": "object", "required": ["deleted"], "properties": { "deleted": { "type": "boolean", "const": true } } },
+      "AdminSession": {
+        "type": "object",
+        "required": ["email"],
+        "properties": { "email": { "type": "string", "format": "email" } }
+      },
+      "AuthenticatedUser": {
+        "type": "object",
+        "required": ["id", "email", "fullName"],
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "fullName": { "type": "string" }
+        }
+      },
+      "AdminRegion": {
+        "type": "object",
+        "required": ["id", "code", "name", "parent_region_id", "level", "category", "category_en", "name_en", "description", "description_en", "is_active"],
+        "properties": {
+          "id": { "type": "integer" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "parent_region_id": { "type": ["string", "null"] },
+          "parent_region_name": { "type": ["string", "null"] },
+          "level": { "type": "string", "enum": ["zone", "sub-zone", "point"] },
+          "category": { "type": "string" },
+          "category_en": { "type": ["string", "null"] },
+          "name_en": { "type": ["string", "null"] },
+          "description": { "type": ["string", "null"] },
+          "description_en": { "type": ["string", "null"] },
+          "is_active": { "type": "boolean" }
+        }
+      },
+      "AdminUser": {
+        "type": "object",
+        "required": ["id", "full_name", "email", "phone", "region_id", "is_active", "created_at"],
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "full_name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "phone": { "type": ["string", "null"] },
+          "region_id": { "type": ["integer", "null"] },
+          "region_name": { "type": ["string", "null"] },
+          "is_active": { "type": "boolean" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Handbook": {
+        "type": "object",
+        "required": ["id", "title", "title_en", "description", "description_en", "category", "category_en", "file_name", "file_size", "is_published", "display_order", "created_at"],
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "title_en": { "type": ["string", "null"] },
+          "description": { "type": ["string", "null"] },
+          "description_en": { "type": ["string", "null"] },
+          "category": { "type": "string" },
+          "category_en": { "type": ["string", "null"] },
+          "file_name": { "type": "string" },
+          "file_size": { "type": "integer", "minimum": 0 },
+          "is_published": { "type": "boolean" },
+          "display_order": { "type": "integer" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "DatabaseRow": {
+        "type": "object",
+        "description": "Một bản ghi PostgreSQL; tên và kiểu trường thay đổi theo bảng.",
+        "additionalProperties": true
+      },
+      "DatabaseTableList": {
+        "type": "object",
+        "required": ["schema", "tables"],
+        "properties": {
+          "schema": { "type": "string" },
+          "tables": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "TableColumnMetadata": {
+        "type": "object",
+        "required": ["columnName", "dataType", "isNullable", "columnDefault", "isIdentity", "isGenerated", "isPrimaryKey"],
+        "properties": {
+          "columnName": { "type": "string" },
+          "dataType": { "type": "string" },
+          "udtName": { "type": "string" },
+          "isNullable": { "type": "string", "enum": ["YES", "NO"] },
+          "columnDefault": { "type": ["string", "null"] },
+          "isIdentity": { "type": "string", "enum": ["YES", "NO"] },
+          "isGenerated": { "type": "string" },
+          "isPrimaryKey": { "type": "boolean" }
+        }
+      },
+      "TableRowsPage": {
+        "type": "object",
+        "required": ["table", "schema", "columns", "primaryKey", "rows", "total", "page", "pageSize"],
+        "properties": {
+          "table": { "type": "string" },
+          "schema": { "type": "string" },
+          "columns": { "type": "array", "items": { "$ref": "#/components/schemas/TableColumnMetadata" } },
+          "primaryKey": { "type": "array", "items": { "type": "string" } },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/DatabaseRow" } },
+          "total": { "type": "integer", "minimum": 0 },
+          "page": { "type": "integer", "minimum": 1 },
+          "pageSize": { "type": "integer", "const": 50 }
+        }
+      },
+      "ExcelImportResult": {
+        "type": "object",
+        "required": ["totalRows", "tables", "warnings"],
+        "properties": {
+          "totalRows": { "type": "integer", "minimum": 0 },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["tableName", "rowCount"],
+              "properties": {
+                "tableName": { "type": "string" },
+                "rowCount": { "type": "integer", "minimum": 0 }
+              }
+            }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "ImportError": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ErrorResponse" },
+          {
+            "type": "object",
+            "properties": {
+              "errors": { "type": "array", "items": { "type": "string" } },
+              "totalRows": { "type": "integer", "minimum": 0 },
+              "tables": { "$ref": "#/components/schemas/ExcelImportResult/properties/tables" },
+              "warnings": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "MapPlace": {
+        "type": "object",
+        "required": ["id", "source", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "enum": ["database", "featured", "heritage", "tourism", "festivals", "cultural-events", "family-culture", "traditional-sports", "public-sports", "elite-sports", "industry", "tours", "travel-companies", "accommodation", "visit-events", "articles", "videos", "handbooks", "faqs"] },
+          "group": { "type": "string", "enum": ["destinations", "events", "services", "culture", "media", "faq"] },
+          "sourceLabel": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "address": { "type": ["string", "null"] },
+          "lat": { "type": ["number", "null"] },
+          "lng": { "type": ["number", "null"] },
+          "imageUrl": { "type": ["string", "null"] },
+          "images": { "type": "array", "items": { "type": "string" } },
+          "media": { "type": "array", "items": { "type": "object", "properties": { "type": { "type": "string", "enum": ["audio", "video"] }, "title": { "type": ["string", "null"] }, "url": { "type": "string" }, "thumbnail": { "type": ["string", "null"] } } } },
+          "type": { "type": ["string", "null"] },
+          "status": { "type": ["string", "null"] },
+          "details": { "type": "array", "items": { "type": "object", "properties": { "label": { "type": "string" }, "value": { "type": "string" } } } },
+          "contentSections": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "title": { "type": "string" }, "value": { "type": "string" } } } },
+          "linkUrl": { "type": ["string", "null"] }
+        }
+      },
+      "MapCatalog": {
+        "type": "object",
+        "required": ["places", "failures"],
+        "properties": {
+          "places": { "type": "array", "items": { "$ref": "#/components/schemas/MapPlace" } },
+          "failures": { "type": "array", "items": { "type": "object", "properties": { "source": { "type": "string", "enum": ["database", "featured", "heritage", "tourism", "festivals", "cultural-events", "family-culture", "traditional-sports", "public-sports", "elite-sports", "industry", "tours", "travel-companies", "accommodation", "visit-events", "articles", "videos", "handbooks", "faqs"] }, "label": { "type": "string" }, "group": { "type": "string", "enum": ["destinations", "events", "services", "culture", "media", "faq"] }, "message": { "type": "string" } } } }
+        }
+      },
+      "MapCoordinates": {
+        "type": "object",
+        "required": ["lat", "lng", "displayName"],
+        "properties": { "lat": { "type": "number" }, "lng": { "type": "number" }, "displayName": { "type": "string" } }
+      },
+      "MapPlaceFigure": {
+        "type": "object",
+        "required": ["code", "name", "nameEn", "areaName", "birthName", "alternateNames", "role", "title", "period", "birthDate", "deathDate", "hometown", "birthplace", "burialPlace", "biography", "achievements", "regionalContribution", "thought", "works", "family", "memorialSites", "dataSource", "confidence", "imageUrl", "imageCaption", "imageAttribution", "images"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "nameEn": { "type": ["string", "null"] },
+          "areaName": { "type": ["string", "null"] },
+          "birthName": { "type": ["string", "null"] },
+          "alternateNames": { "type": ["string", "null"] },
+          "role": { "type": ["string", "null"] },
+          "title": { "type": ["string", "null"] },
+          "period": { "type": ["string", "null"] },
+          "birthDate": { "type": ["string", "null"] },
+          "deathDate": { "type": ["string", "null"] },
+          "hometown": { "type": ["string", "null"] },
+          "birthplace": { "type": ["string", "null"] },
+          "burialPlace": { "type": ["string", "null"] },
+          "biography": { "type": ["string", "null"] },
+          "achievements": { "type": ["string", "null"] },
+          "regionalContribution": { "type": ["string", "null"] },
+          "thought": { "type": ["string", "null"] },
+          "works": { "type": ["string", "null"] },
+          "family": { "type": ["string", "null"] },
+          "memorialSites": { "type": ["string", "null"] },
+          "dataSource": { "type": ["string", "null"] },
+          "confidence": { "type": ["string", "null"] },
+          "imageUrl": { "type": ["string", "null"] },
+          "imageCaption": { "type": ["string", "null"] },
+          "imageAttribution": { "type": ["string", "null"] },
+          "images": { "type": "array", "items": { "$ref": "#/components/schemas/MapPlaceRecordImage" } }
+        }
+      },
+      "MapPlaceRecordImage": {
+        "type": "object",
+        "required": ["url", "caption", "attribution"],
+        "properties": {
+          "url": { "type": "string" },
+          "caption": { "type": ["string", "null"] },
+          "attribution": { "type": ["string", "null"] }
+        }
+      },
+      "MapRoute": {
+        "type": "object",
+        "required": ["coordinates", "distanceMeters", "durationSeconds", "steps"],
+        "properties": {
+          "coordinates": { "type": "array", "items": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 } },
+          "distanceMeters": { "type": "number" },
+          "durationSeconds": { "type": "number" },
+          "steps": { "type": "array", "items": { "type": "object", "properties": { "instruction": { "type": "string" }, "roadName": { "type": "string" }, "distanceMeters": { "type": "number" }, "durationSeconds": { "type": "number" } } } }
+        }
+      },
+      "TourismPlaceResource": {
+        "type": "object",
+        "description": "Bản ghi điểm du lịch; raw_data và raw_data_en được trải phẳng thành các thuộc tính bổ sung.",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "tenDiem": { "type": ["string", "null"] },
+          "tenDiem_en": { "type": ["string", "null"] },
+          "tenXaPhuong": { "type": ["string", "null"] },
+          "tenXaPhuong_en": { "type": ["string", "null"] },
+          "moTa": { "type": ["string", "null"] },
+          "moTa_en": { "type": ["string", "null"] },
+          "lat": { "type": ["number", "string", "null"] },
+          "longitude": { "type": ["number", "string", "null"] },
+          "long": { "type": ["number", "string", "null"] },
+          "files": {},
+          "imageUrl": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      },
+      "FestivalResource": {
+        "type": "object",
+        "description": "Bản ghi lễ hội; raw_data và raw_data_en được trải phẳng thành các thuộc tính bổ sung.",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "tenLeHoi": { "type": ["string", "null"] },
+          "tenLeHoi_en": { "type": ["string", "null"] },
+          "tuNgay": { "type": ["string", "null"], "format": "date-time" },
+          "denNgay": { "type": ["string", "null"], "format": "date-time" },
+          "tenXaPhuong": { "type": ["string", "null"] },
+          "tenXaPhuong_en": { "type": ["string", "null"] },
+          "diaDiem": { "type": ["string", "null"] },
+          "diaDiem_en": { "type": ["string", "null"] },
+          "quyMo": { "type": ["string", "null"] },
+          "quyMo_en": { "type": ["string", "null"] },
+          "noiDungChinh": { "type": ["string", "null"] },
+          "noiDungChinh_en": { "type": ["string", "null"] },
+          "files": {},
+          "imageUrl": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      },
+      "CulturalEventResource": {
+        "type": "object",
+        "description": "Bản ghi sự kiện văn hóa; raw_data và raw_data_en được trải phẳng thành các thuộc tính bổ sung.",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "tenSuKien": { "type": ["string", "null"] },
+          "tenSuKien_en": { "type": ["string", "null"] },
+          "tuNgay": { "type": ["string", "null"], "format": "date-time" },
+          "denNgay": { "type": ["string", "null"], "format": "date-time" },
+          "tenXaPhuong": { "type": ["string", "null"] },
+          "tenXaPhuong_en": { "type": ["string", "null"] },
+          "diaDiem": { "type": ["string", "null"] },
+          "diaDiem_en": { "type": ["string", "null"] },
+          "noiDung": { "type": ["string", "null"] },
+          "noiDung_en": { "type": ["string", "null"] },
+          "donViQuanLy": { "type": ["string", "null"] },
+          "donViQuanLy_en": { "type": ["string", "null"] },
+          "files": {},
+          "imageUrl": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      },
+      "IndustrySummaryResource": {
+        "type": "object",
+        "description": "Bản ghi tổng hợp; raw_data và raw_data_en được trải phẳng thành các thuộc tính bổ sung.",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "phanLoai": { "type": ["string", "null"] },
+          "phanLoai_en": { "type": ["string", "null"] },
+          "tenDiem": { "type": ["string", "null"] },
+          "tenDiem_en": { "type": ["string", "null"] },
+          "diaChi": { "type": ["string", "null"] },
+          "diaChi_en": { "type": ["string", "null"] },
+          "moTa": { "type": ["string", "null"] },
+          "moTa_en": { "type": ["string", "null"] },
+          "lat": { "type": ["number", "string", "null"] },
+          "longitude": { "type": ["number", "string", "null"] },
+          "tuNgay": { "type": ["string", "null"], "format": "date-time" },
+          "denNgay": { "type": ["string", "null"], "format": "date-time" },
+          "files": {}
+        },
+        "additionalProperties": true
+      },
+      "FamilyCultureReport": {
+        "type": "object",
+        "description": "Một bản ghi báo cáo hoặc object rỗng nếu chưa có dữ liệu.",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "namBaoCao": { "type": ["integer", "string", "null"] },
+          "tyLeGiaDinhVanHoa": { "type": ["number", "string", "null"] },
+          "soHoGiaDinhChaMeSongVoiCon": { "type": ["integer", "string", "null"] },
+          "soHoGiaDinh1TheHe": { "type": ["integer", "string", "null"] },
+          "soHoGiaDinh2TheHe": { "type": ["integer", "string", "null"] },
+          "soHoGiaDinh3TheHeTroLen": { "type": ["integer", "string", "null"] },
+          "soHoGiaDinhKhac": { "type": ["integer", "string", "null"] }
+        },
+        "additionalProperties": true
+      },
+      "TraditionalSportsResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "tenMonTheThao": { "type": ["string", "null"] },
+          "tenMonTheThao_en": { "type": ["string", "null"] },
+          "tenXaPhuong": { "type": ["string", "null"] },
+          "tenXaPhuong_en": { "type": ["string", "null"] },
+          "tenHinhThuc": { "type": ["string", "null"] },
+          "tenHinhThuc_en": { "type": ["string", "null"] },
+          "nguonGoc": { "type": ["string", "null"] },
+          "nguonGoc_en": { "type": ["string", "null"] },
+          "soNguoi": { "type": ["integer", "string", "null"] },
+          "giaiTruyenThong": { "type": ["string", "null"] },
+          "giaiTruyenThong_en": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      },
+      "SportsCompetitionResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "tenGiai": { "type": ["string", "null"] },
+          "tenGiai_en": { "type": ["string", "null"] },
+          "tenXaPhuong": { "type": ["string", "null"] },
+          "tenXaPhuong_en": { "type": ["string", "null"] },
+          "tenMonTheThao": { "type": ["string", "null"] },
+          "tenMonTheThao_en": { "type": ["string", "null"] },
+          "diaDiem": { "type": ["string", "null"] },
+          "diaDiem_en": { "type": ["string", "null"] },
+          "soVdv": { "type": ["integer", "string", "null"] },
+          "soNguoiThamGia": { "type": ["integer", "string", "null"] },
+          "nganSach": { "type": ["number", "string", "null"] },
+          "xaHoiHoa": { "type": ["number", "string", "null"] }
+        },
+        "additionalProperties": true
+      },
+      "EliteSportsReport": {
+        "type": "object",
+        "description": "Một bản ghi báo cáo hoặc object rỗng nếu chưa có dữ liệu.",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "namBaoCao": { "type": ["integer", "string", "null"] },
+          "soVanDongVien": { "type": ["integer", "string", "null"] },
+          "soHuyChuongToanQuoc": { "type": ["integer", "string", "null"] },
+          "soGiaiTheThaoQuanChung": { "type": ["integer", "string", "null"] }
+        },
+        "additionalProperties": true
+      },
+      "PlaceholderResourceList": {
+        "type": "array",
+        "description": "Endpoint hiện chưa có nguồn dữ liệu và trả về mảng rỗng.",
+        "items": { "type": "object", "additionalProperties": true },
+        "example": []
+      },
+      "AssistantRequest": {
+        "type": "object",
+        "required": ["question"],
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "length": { "type": "string", "enum": ["short", "standard", "detailed"], "default": "standard" },
+          "language": { "type": "string", "enum": ["vi", "en"], "default": "vi" }
+        }
+      },
+      "AssistantReply": {
+        "type": "object",
+        "required": ["answer", "sources"],
+        "properties": {
+          "answer": { "type": "string" },
+          "sources": { "type": "array", "items": { "type": "object", "required": ["id", "name", "url"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "type": { "type": ["string", "null"] }, "address": { "type": ["string", "null"] }, "url": { "type": "string" } } } }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "maxLength": 128 },
+          "rememberMe": { "type": "boolean", "default": false, "description": "Chỉ áp dụng cho /api/user/login; tạo phiên 30 ngày thay vì 8 giờ." }
+        }
+      },
+      "AdminRegionInput": {
+        "type": "object",
+        "required": ["code", "level", "category", "name"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "parentRegionId": { "type": ["string", "null"], "maxLength": 80, "description": "Mã ma_thuc_the của khu vực cha, không phải ID số." },
+          "level": { "type": "string", "minLength": 1, "enum": ["zone", "sub-zone", "point"] },
+          "category": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "categoryEn": { "type": ["string", "null"], "maxLength": 200 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "nameEn": { "type": ["string", "null"], "maxLength": 500 },
+          "description": { "type": ["string", "null"], "maxLength": 10000 },
+          "descriptionEn": { "type": ["string", "null"], "maxLength": 10000 },
+          "isActive": { "type": "boolean", "default": true }
+        }
+      },
+      "AdminUserCreate": {
+        "type": "object",
+        "required": ["fullName", "email", "password"],
+        "properties": {
+          "fullName": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "email": { "type": "string", "format": "email", "minLength": 1, "maxLength": 254 },
+          "password": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "phone": { "type": ["string", "null"], "maxLength": 40 },
+          "regionId": { "type": ["integer", "null"], "minimum": 1 },
+          "isActive": { "type": "boolean", "default": true }
+        }
+      },
+      "AdminUserUpdate": {
+        "type": "object",
+        "required": ["fullName", "email"],
+        "properties": {
+          "fullName": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "email": { "type": "string", "format": "email", "minLength": 1, "maxLength": 254 },
+          "password": { "type": "string", "minLength": 8, "maxLength": 128, "description": "Bỏ qua để giữ mật khẩu hiện tại." },
+          "phone": { "type": ["string", "null"], "maxLength": 40, "description": "Nếu bỏ qua, giá trị được đặt thành null." },
+          "regionId": { "type": ["integer", "null"], "minimum": 1, "description": "Nếu bỏ qua, giá trị được đặt thành null." },
+          "isActive": { "type": "boolean", "default": true, "description": "Nếu bỏ qua, mặc định true." }
+        }
+      },
+      "UserRegisterRequest": {
+        "type": "object",
+        "required": ["fullName", "email", "password"],
+        "properties": {
+          "fullName": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "email": { "type": "string", "format": "email", "maxLength": 254 },
+          "password": { "type": "string", "minLength": 8, "maxLength": 128 }
+        }
+      },
+      "AdminDatabaseTablePage": {
+        "type": "object",
+        "required": ["schema", "table", "columns", "rows", "total", "page", "pageSize"],
+        "properties": {
+          "schema": { "type": "string" },
+          "table": { "type": "string" },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["columnName", "dataType", "isNullable"],
+              "properties": {
+                "columnName": { "type": "string" },
+                "dataType": { "type": "string" },
+                "isNullable": { "type": "boolean" }
+              }
+            }
+          },
+          "rows": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+          "total": { "type": "integer", "minimum": 0 },
+          "page": { "type": "integer", "minimum": 1 },
+          "pageSize": { "type": "integer", "const": 25 }
+        }
+      },
+      "PlaceEditor": {
+        "type": "object",
+        "required": ["groups"],
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlaceEditorGroup" }
+          }
+        }
+      },
+      "PlaceEditorGroup": {
+        "type": "object",
+        "required": ["title", "records"],
+        "properties": {
+          "title": { "type": "string" },
+          "records": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlaceEditorRecord" }
+          }
+        }
+      },
+      "PlaceEditorRecord": {
+        "type": "object",
+        "required": ["tableName", "title", "key", "fields"],
+        "properties": {
+          "tableName": { "type": "string", "enum": ["thuc_the_diem_den", "noi_dung_chi_tiet", "hien_vat", "tien_ich", "chi_tiet_tien_ich", "danh_nhan", "chi_tiet_danh_nhan", "media"] },
+          "title": { "type": "string" },
+          "key": { "type": "object", "additionalProperties": true },
+          "fields": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlaceEditorField" }
+          }
+        }
+      },
+      "PlaceEditorField": {
+        "type": "object",
+        "required": ["name", "label", "dataType", "nullable", "editable", "value"],
+        "properties": {
+          "name": { "type": "string" },
+          "label": { "type": "string", "description": "Nhãn tiếng Việt; trường tiếng Anh được ghi rõ bằng hậu tố (tiếng Anh)." },
+          "dataType": { "type": "string" },
+          "nullable": { "type": "boolean" },
+          "editable": { "type": "boolean" },
+          "value": {}
+        }
+      },
+      "PlaceEditorUpdate": {
+        "type": "object",
+        "required": ["updates"],
+        "properties": {
+          "updates": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": ["tableName", "key", "values"],
+              "properties": {
+                "tableName": { "type": "string", "enum": ["thuc_the_diem_den", "noi_dung_chi_tiet", "hien_vat", "tien_ich", "chi_tiet_tien_ich", "danh_nhan", "chi_tiet_danh_nhan", "media"] },
+                "key": { "type": "object", "minProperties": 1, "additionalProperties": true },
+                "values": { "type": "object", "minProperties": 1, "additionalProperties": true }
+              }
+            }
+          }
+        }
+      },
+      "MediaRowsPage": {
+        "type": "object",
+        "required": ["rows", "total", "page", "pageSize"],
+        "properties": {
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/MediaRow" } },
+          "total": { "type": "integer", "minimum": 0 },
+          "page": { "type": "integer", "minimum": 1 },
+          "pageSize": { "type": "integer", "const": 24 }
+        }
+      },
+      "MediaTarget": {
+        "type": "object",
+        "required": ["targetType", "id", "code", "name", "category"],
+        "properties": {
+          "targetType": { "type": "string", "enum": ["destination", "artifact", "festival", "cultural-event"] },
+          "id": { "type": "integer", "minimum": 1 },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string" }
+        }
+      },
+      "PanoramaPickerRecord": {
+        "type": "object",
+        "required": ["id", "tieu_de", "ma_thuc_the", "duong_dan_file"],
+        "properties": {
+          "id": { "type": "integer" },
+          "tieu_de": { "type": ["string", "null"] },
+          "ma_thuc_the": { "type": ["string", "null"] },
+          "duong_dan_file": { "type": ["string", "null"] }
+        }
+      },
+      "MediaHotspot": {
+        "type": "object",
+        "required": ["id", "target_media_id", "yaw", "pitch", "tieu_de", "target_title"],
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "target_media_id": { "type": "integer" },
+          "yaw": { "type": ["number", "string"], "minimum": -180, "maximum": 180 },
+          "pitch": { "type": ["number", "string"], "minimum": -90, "maximum": 90 },
+          "tieu_de": { "type": ["string", "null"] },
+          "target_title": { "type": ["string", "null"] }
+        }
+      },
+      "MediaHotspotsResponse": {
+        "type": "object",
+        "required": ["hotspots"],
+        "properties": {
+          "hotspots": { "type": "array", "items": { "$ref": "#/components/schemas/MediaHotspot" } }
+        }
+      },
+      "PublicPanorama": {
+        "type": "object",
+        "required": ["id", "tieu_de", "tieu_de_en", "duong_dan_file", "thumbnail", "target_id", "target_type", "has_regular_image", "mo_ta", "mo_ta_en", "vi_do", "kinh_do", "object_title", "hotspots"],
+        "properties": {
+          "id": { "type": "integer" },
+          "tieu_de": { "type": ["string", "null"] },
+          "tieu_de_en": { "type": ["string", "null"] },
+          "duong_dan_file": { "type": "string" },
+          "thumbnail": { "type": ["string", "null"] },
+          "target_id": { "type": ["string", "null"] },
+          "target_type": { "type": "string", "enum": ["destination", "artifact", "festival", "cultural-event"] },
+          "has_regular_image": { "type": "boolean" },
+          "mo_ta": { "type": ["string", "null"] },
+          "mo_ta_en": { "type": ["string", "null"] },
+          "vi_do": { "type": ["number", "string", "null"] },
+          "kinh_do": { "type": ["number", "string", "null"] },
+          "object_title": { "type": ["string", "null"] },
+          "hotspots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "targetId", "targetTitle", "yaw", "pitch"],
+              "properties": {
+                "id": { "type": "integer" },
+                "targetId": { "type": "integer" },
+                "targetTitle": { "type": ["string", "null"] },
+                "yaw": { "type": "number" },
+                "pitch": { "type": "number" }
+              }
+            }
+          }
+        }
+      },
+      "MediaTargetMatch": {
+        "type": "object",
+        "required": ["path", "match"],
+        "properties": {
+          "path": { "type": "string" },
+          "match": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["status", "target"],
+                "properties": {
+                  "status": { "type": "string", "const": "matched" },
+                  "target": { "$ref": "#/components/schemas/MediaTargetMatchTarget" }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["status", "targets"],
+                "properties": {
+                  "status": { "type": "string", "const": "ambiguous" },
+                  "targets": { "type": "array", "items": { "$ref": "#/components/schemas/MediaTargetMatchTarget" } }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["status"],
+                "properties": { "status": { "type": "string", "const": "unmatched" } }
+              }
+            ]
+          }
+        }
+      },
+      "MediaTargetMatchTarget": {
+        "type": "object",
+        "required": ["targetType", "id", "code", "name"],
+        "properties": {
+          "targetType": { "type": "string", "enum": ["destination", "artifact", "festival", "cultural-event"] },
+          "id": { "type": "integer" },
+          "code": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "MediaUploadResult": {
+        "type": "object",
+        "required": ["secureUrl", "resourceType", "format", "bytes"],
+        "properties": {
+          "secureUrl": { "type": "string", "format": "uri" },
+          "resourceType": { "type": "string", "enum": ["image", "audio", "video"] },
+          "format": { "type": ["string", "null"] },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "MediaRow": {
+        "type": "object",
+        "description": "Bản ghi PostgreSQL của bảng media; các trường target_name và target_type chỉ có trong danh sách media.",
+        "properties": {
+          "id": { "type": "integer" },
+          "ma_thuc_the": { "type": ["string", "null"] },
+          "doi_tuong_loai": { "type": ["string", "null"] },
+          "loai_media": { "type": ["string", "null"] },
+          "tieu_de": { "type": ["string", "null"] },
+          "tieu_de_en": { "type": ["string", "null"] },
+          "duong_dan_file": { "type": ["string", "null"] },
+          "mo_ta": { "type": ["string", "null"] },
+          "mo_ta_en": { "type": ["string", "null"] },
+          "thumbnail": { "type": ["string", "null"] },
+          "thu_tu_hien_thi": { "type": ["integer", "null"] },
+          "ngay_tao": { "type": ["string", "null"], "format": "date-time" },
+          "file_3d": { "type": ["string", "null"] },
+          "so_diem_360": { "type": ["integer", "null"] },
+          "anh_360": { "type": ["boolean", "null"] },
+          "vi_do": { "type": ["number", "string", "null"] },
+          "kinh_do": { "type": ["number", "string", "null"] },
+          "dinh_dang_file": { "type": ["string", "null"] },
+          "kich_thuoc_file": { "type": ["integer", "null"] },
+          "trang_thai": { "type": ["boolean", "null"] },
+          "nguoi_tao": { "type": ["string", "null"] },
+          "target_name": { "type": ["string", "null"] },
+          "target_type": { "type": ["string", "null"], "enum": ["destination", "artifact", "festival", "cultural-event", null] }
+        },
+        "additionalProperties": true
+      },
+      "MediaExistingNamesRequest": {
+        "type": "object",
+        "required": ["names"],
+        "properties": {
+          "names": { "type": "array", "maxItems": 942, "items": { "type": "string", "maxLength": 512 } }
+        }
+      },
+      "MediaExistingNamesResponse": {
+        "type": "object",
+        "required": ["existingNames"],
+        "properties": {
+          "existingNames": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "MediaReplaceUrlRequest": {
+        "type": "object",
+        "required": ["url"],
+        "properties": { "url": { "type": "string", "minLength": 1 } }
+      },
+      "MediaInput": {
+        "type": "object",
+        "required": ["targetType", "targetId", "duong_dan_file"],
+        "properties": {
+          "targetType": { "type": "string", "enum": ["destination", "artifact", "festival", "cultural-event"] },
+          "targetId": { "type": "integer", "minimum": 1 },
+          "loai_media": { "type": ["string", "null"] },
+          "tieu_de": { "type": ["string", "null"] },
+          "tieu_de_en": { "type": ["string", "null"] },
+          "duong_dan_file": { "type": "string", "minLength": 1 },
+          "mo_ta": { "type": ["string", "null"] },
+          "mo_ta_en": { "type": ["string", "null"] },
+          "thumbnail": { "type": ["string", "null"] },
+          "thu_tu_hien_thi": { "type": ["integer", "null"], "minimum": 0 },
+          "file_3d": { "type": ["string", "null"] },
+          "so_diem_360": { "type": ["integer", "null"], "minimum": 0 },
+          "anh_360": { "type": "boolean", "default": false },
+          "vi_do": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+          "kinh_do": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+          "dinh_dang_file": { "type": ["string", "null"] },
+          "kich_thuoc_file": { "type": ["integer", "null"], "minimum": 0 },
+          "trang_thai": { "type": "boolean", "default": true },
+          "nguoi_tao": { "type": ["string", "null"] }
+        }
+      },
+      "Media360HotspotsInput": {
+        "type": "object",
+        "required": ["hotspots"],
+        "properties": {
+          "hotspots": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": ["targetMediaId", "yaw", "pitch"],
+              "properties": {
+                "targetMediaId": { "type": "integer", "minimum": 1 },
+                "yaw": { "type": "number", "minimum": -180, "maximum": 180 },
+                "pitch": { "type": "number", "minimum": -90, "maximum": 90 },
+                "title": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      },
+      "MediaMatchRequest": {
+        "type": "object",
+        "required": ["paths"],
+        "properties": { "paths": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "type": "string", "maxLength": 512 } } }
+      },
+      "DatabaseCreateRow": {
+        "type": "object",
+        "required": ["values"],
+        "properties": { "values": { "type": "object", "additionalProperties": true } }
+      },
+      "DatabaseUpdateRow": {
+        "type": "object",
+        "required": ["key", "values"],
+        "properties": {
+          "key": {
+            "description": "Giá trị khóa chính đơn hoặc object cho khóa ghép",
+            "oneOf": [
+              { "type": ["string", "number"] },
+              { "type": "object", "minProperties": 1, "additionalProperties": true }
+            ]
+          },
+          "values": { "type": "object", "minProperties": 1, "additionalProperties": true }
+        }
+      },
+      "DatabaseDeleteRow": {
+        "type": "object",
+        "required": ["key"],
+        "properties": {
+          "key": {
+            "description": "Giá trị khóa chính đơn hoặc object cho khóa ghép",
+            "oneOf": [
+              { "type": ["string", "number"] },
+              { "type": "object", "minProperties": 1, "additionalProperties": true }
+            ]
+          }
+        }
+      },
+      "HandbookUpdate": {
+        "type": "object",
+        "required": ["title", "category"],
+        "anyOf": [
+          { "required": ["is_published"] },
+          { "required": ["isPublished"] }
+        ],
+        "properties": {
+          "title": { "type": "string", "maxLength": 250 },
+          "title_en": { "type": ["string", "null"], "maxLength": 250 },
+          "description": { "type": ["string", "null"], "maxLength": 5000 },
+          "description_en": { "type": ["string", "null"], "maxLength": 5000 },
+          "category": { "type": "string", "maxLength": 100 },
+          "category_en": { "type": ["string", "null"], "maxLength": 100 },
+          "is_published": { "oneOf": [{ "type": "boolean" }, { "type": "string", "enum": ["true", "false"] }] },
+          "isPublished": { "oneOf": [{ "type": "boolean" }, { "type": "string", "enum": ["true", "false"] }], "description": "Alias tương thích của is_published." }
+        }
+      },
+      "LibraryPage": {
+        "type": "object",
+        "required": ["entries", "categories", "total", "page", "pageSize"],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "code", "name", "englishName", "parentName", "category", "level", "imageUrl", "address", "latitude", "longitude", "summary", "history", "highlight", "bestTime", "eventDates"],
+              "properties": {
+                "id": { "type": "integer" },
+                "code": { "type": "string" },
+                "name": { "type": "string" },
+                "englishName": { "type": ["string", "null"] },
+                "parentName": { "type": ["string", "null"] },
+                "category": { "type": "string" },
+                "level": { "type": ["string", "null"] },
+                "imageUrl": { "type": ["string", "null"] },
+                "address": { "type": ["string", "null"] },
+                "latitude": { "type": ["string", "null"] },
+                "longitude": { "type": ["string", "null"] },
+                "summary": { "type": ["string", "null"] },
+                "history": { "type": ["string", "null"] },
+                "highlight": { "type": ["string", "null"] },
+                "bestTime": { "type": ["string", "null"] },
+                "eventDates": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "categories": { "type": "array", "items": { "type": "object", "properties": { "value": { "type": "string" }, "count": { "type": "integer" } } } },
+          "total": { "type": "integer" },
+          "page": { "type": "integer" },
+          "pageSize": { "type": "integer", "const": 12 }
+        }
+      }
+    }
+  }
+}

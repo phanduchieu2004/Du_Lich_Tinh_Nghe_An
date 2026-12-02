@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18181b">
+  <title>Quản trị hệ thống | Du lịch Nghệ An</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/atlas-navigation.css">
+  <link rel="stylesheet" href="/css/atlas-typography.css">
+  <link rel="stylesheet" href="/css/vietiso-inspired.css">
+  <link rel="stylesheet" href="/css/admin-dashboard.css">
+</head>
+<body class="dashboard-page cardiocare-dashboard">
+  <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/admin' }) %>
+  <main class="dashboard admin-management">
+    <section class="admin-hero" aria-labelledby="adminDashboardTitle">
+      <div class="admin-hero-glow admin-hero-glow-red" aria-hidden="true"></div>
+      <div class="admin-hero-glow admin-hero-glow-secondary" aria-hidden="true"></div>
+      <div class="admin-hero-content">
+        <span class="admin-hero-tag">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h4l2.2-6 4.1 12 2.2-6H21" /></svg>
+          TRUNG TÂM QUẢN TRỊ
+        </span>
+        <h1 id="adminDashboardTitle">Quản trị <span>hệ thống</span></h1>
+        <p>Quản lý dữ liệu du lịch và tài khoản người dùng trên nền tảng Du lịch Nghệ An.</p>
+        <div class="admin-hero-actions">
+          <button type="button" class="admin-hero-primary" data-dashboard-tab="database">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /></svg>
+            Dữ liệu du lịch
+          </button>
+          <button type="button" class="admin-hero-secondary" data-dashboard-tab="users">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.2a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 3 4.5V20" /></svg>
+            Quản lý người dùng
+          </button>
+          <a class="admin-hero-statistics" href="/admin/statistics">
+            Xem thống kê
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+      </div>
+      <div class="admin-hero-visual" aria-hidden="true">
+        <div class="admin-hero-visual-frame">
+          <div class="admin-hero-visual-top"><span></span><span></span><span></span><b>NA / ADMIN</b></div>
+          <svg class="admin-hero-ecg" viewBox="0 0 520 180" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="adminEcgGradient" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#f87171" stop-opacity=".08" />
+                <stop offset=".48" stop-color="#ef4444" />
+                <stop offset="1" stop-color="#f87171" stop-opacity=".7" />
+              </linearGradient>
+            </defs>
+            <path class="admin-ecg-grid" d="M0 30H520M0 75H520M0 120H520M0 165H520M65 0V180M130 0V180M195 0V180M260 0V180M325 0V180M390 0V180M455 0V180" />
+            <path class="admin-ecg-line" d="M0 92H90l18-1 14-13 12 37 18-68 20 86 18-42 14 1h80l16-1 15-12 12 34 19-66 19 82 18-37 16 1h113" />
+          </svg>
+          <div class="admin-hero-visual-caption">
+            <span class="admin-hero-visual-icon">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg>
+            </span>
+            <div><strong>Quản trị tập trung</strong><small>Dữ liệu du lịch · Người dùng</small></div>
+          </div>
+        </div>
+        <div class="admin-hero-float-card">
+          <span class="admin-hero-float-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.9 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg>
+          </span>
+          <div><strong>Nội dung có kiểm soát</strong><small>Cập nhật theo phân cấp rõ ràng</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-summary" aria-label="Tổng quan quản trị">
+      <article class="admin-summary-card" data-summary-kind="areas">
+        <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="9" r="2.3" /></svg>
+        </span>
+        <div><span class="admin-summary-label">Khu vực</span><strong data-dashboard-stat="areasTotal">—</strong><small class="admin-summary-status" data-dashboard-status="areas"><span data-dashboard-active="areas">— hoạt động</span><span data-dashboard-inactive="areas">— không hoạt động</span></small></div>
+      </article>
+      <article class="admin-summary-card" data-summary-kind="destinations">
+        <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" /><circle cx="12" cy="12" r="9" /></svg>
+        </span>
+        <div><span class="admin-summary-label">Điểm đến</span><strong data-dashboard-stat="destinationsTotal">—</strong><small class="admin-summary-status" data-dashboard-status="destinations"><span data-dashboard-active="destinations">— hoạt động</span><span data-dashboard-inactive="destinations">— không hoạt động</span></small></div>
+      </article>
+      <article class="admin-summary-card" data-summary-kind="festivals">
+        <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg>
+        </span>
+        <div><span class="admin-summary-label">Lễ hội</span><strong data-dashboard-stat="festivalsTotal">—</strong><small class="admin-summary-status" data-dashboard-status="festivals"><span data-dashboard-active="festivals">— hoạt động</span><span data-dashboard-inactive="festivals">— không hoạt động</span></small></div>
+      </article>
+      <article class="admin-summary-card" data-summary-kind="users">
+        <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.2a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 3 4.5V20" /></svg>
+        </span>
+        <div><span class="admin-summary-label">Tài khoản</span><strong data-dashboard-stat="usersTotal">—</strong><small class="admin-summary-status" data-dashboard-status="users"><span data-dashboard-active="users">— hoạt động</span><span data-dashboard-inactive="users">— không hoạt động</span></small></div>
+      </article>
+    </section>
+
+    <section class="admin-workspace" aria-label="Quản lý hệ thống">
+      <div class="admin-workspace-heading">
+        <div>
+          <span class="admin-section-kicker">QUẢN LÝ NỘI DUNG</span>
+          <h2>Danh mục quản trị</h2>
+          <p>Chọn một danh mục để xem và cập nhật dữ liệu.</p>
+        </div>
+      </div>
+
+      <nav class="tabs admin-tabs" aria-label="Danh mục quản trị">
+        <button class="tab" data-tab="users" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.2a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 3 4.5V20" /></svg>
+          Người dùng
+        </button>
+        <button class="tab active" data-tab="database" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /></svg>
+          Dữ liệu du lịch
+        </button>
+        <button class="tab" data-tab="tourism" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+          Quản lý khu du lịch
+        </button>
+        <button class="tab" data-tab="media" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="m21 15-5-5L5 19" /></svg>
+          Quản lý media
+        </button>
+        <button class="tab" data-tab="handbooks" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v14A2.5 2.5 0 0 1 6.5 17H20" /><path d="M8 7h8M8 10h8" /></svg>
+          Quản lý cẩm nang
+        </button>
+        <a class="dashboard-statistics-link" href="/admin/statistics">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg>
+          Thống kê
+        </a>
+      </nav>
+
+      <p id="notice" role="status" class="notice"></p>
+
+      <section id="users" class="panel" aria-labelledby="usersTitle">
+        <div class="section-heading">
+          <div><span class="admin-section-kicker">TÀI KHOẢN &amp; PHÂN QUYỀN</span><h2 id="usersTitle">Người dùng</h2><p>Tạo tài khoản, cập nhật thông tin hoặc khóa tài khoản.</p></div>
+        </div>
+        <form id="user-form" class="editor admin-editor">
+          <input type="hidden" name="id">
+          <label>Họ và tên<input name="fullName" required maxlength="200" placeholder="Nhập họ và tên"></label>
+          <label>Email<input name="email" type="email" required maxlength="254" placeholder="name@example.com"></label>
+          <label>Mật khẩu<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"><small>Ít nhất 8 ký tự; để trống khi sửa nếu không đổi.</small></label>
+          <label>Số điện thoại<input name="phone" maxlength="40" placeholder="Nhập số điện thoại"></label>
+          <label>Khu vực<select name="regionId"><option value="">Chưa phân khu</option></select></label>
+          <label class="checkbox"><input name="isActive" type="checkbox" checked>Đang hoạt động</label>
+          <div class="form-actions"><button type="submit">Lưu người dùng</button><button type="button" class="button-secondary cancel-edit">Làm mới</button></div>
+        </form>
+        <div class="table-wrap admin-table-wrap">
+          <table><thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Khu vực</th><th>Trạng thái</th><th></th></tr></thead><tbody id="users-rows"></tbody></table>
+        </div>
+      </section>
+
+      <section id="database" class="panel active database-panel" aria-labelledby="databaseTitle">
+        <div class="section-heading">
+          <div><span class="admin-section-kicker">DỮ LIỆU DU LỊCH</span><h2 id="databaseTitle">Dữ liệu du lịch</h2><p>Quản lý điểm đến và các bảng nội dung du lịch; tìm kiếm, thêm, sửa hoặc xóa từng bản ghi.</p></div>
+          <button type="button" class="database-primary-button" id="databaseAddButton" disabled>Thêm bản ghi</button>
+        </div>
+        <nav class="database-locale-tabs" role="tablist" aria-label="Ngôn ngữ dữ liệu bảng">
+          <button type="button" class="active" data-database-locale="vi" role="tab" aria-selected="true">Tiếng Việt</button>
+          <button type="button" data-database-locale="en" role="tab" aria-selected="false">English</button>
+          <button type="button" data-database-locale="lo" role="tab" aria-selected="false">ພາສາລາວ</button>
+        </nav>
+        <p id="database-locale-hint" class="database-locale-hint">Tiếng Việt: hiển thị các trường tiếng Việt và trường dùng chung.</p>
+        <div class="database-browser">
+          <aside class="database-sidebar" aria-label="Danh sách bảng">
+            <label class="database-filter-label" for="database-table-filter">Lọc bảng</label>
+            <input id="database-table-filter" type="search" placeholder="Tên bảng...">
+            <div id="database-table-list" class="database-table-list" aria-live="polite"></div>
+          </aside>
+          <div class="database-content">
+            <div class="database-toolbar">
+              <div>
+                <strong id="database-selected-title">Chọn một bảng</strong>
+                <span id="database-table-count"></span>
+              </div>
+              <form id="database-search-form" class="database-search-form">
+                <label class="sr-only" for="database-row-search">Tìm kiếm bản ghi</label>
+                <input id="database-row-search" type="search" maxlength="200" placeholder="Tìm trong bảng..." disabled>
+                <button type="submit" class="button-secondary" id="database-search-button" disabled>Tìm</button>
+              </form>
+            </div>
+            <p id="database-notice" class="database-notice" role="status" aria-live="polite"></p>
+            <div class="table-wrap database-rows-wrap">
+              <table>
+                <thead id="database-columns"></thead>
+                <tbody id="database-rows"></tbody>
+              </table>
+            </div>
+            <div class="database-pagination">
+              <span id="database-page-label">—</span>
+              <div>
+                <button type="button" class="button-secondary" id="database-previous" disabled>Trước</button>
+                <button type="button" class="button-secondary" id="database-next" disabled>Sau</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <dialog id="database-record-dialog" class="database-record-dialog" aria-labelledby="database-record-title">
+          <form id="database-record-form">
+            <div class="database-dialog-heading">
+              <div><span class="admin-section-kicker">BẢN GHI</span><h3 id="database-record-title">Thêm bản ghi</h3></div>
+              <button type="button" class="database-dialog-close" data-database-dialog-close aria-label="Đóng">×</button>
+            </div>
+            <div id="database-record-fields" class="database-record-fields"></div>
+            <p id="database-form-error" class="database-form-error" role="alert"></p>
+            <div class="database-dialog-actions">
+              <button type="button" class="button-secondary" data-database-dialog-close>Hủy</button>
+              <button type="submit" class="database-primary-button" id="database-save-button">Lưu bản ghi</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
+      <section id="tourism" class="panel tourism-panel" aria-labelledby="tourismTitle">
+        <div class="section-heading">
+          <div><span class="admin-section-kicker">ĐIỂM ĐẾN &amp; LỄ HỘI</span><h2 id="tourismTitle">Quản lý khu du lịch</h2><p>Chọn danh mục để xem danh sách. Bấm vào một điểm đến để mở trang chi tiết.</p></div>
+        </div>
+        <nav class="tourism-category-tabs" role="tablist" aria-label="Danh mục khu du lịch">
+          <button type="button" class="active" data-tourism-category="destinations" role="tab" aria-selected="true">Quản lý điểm đến</button>
+          <button type="button" data-tourism-category="festivals" role="tab" aria-selected="false">Quản lý lễ hội</button>
+        </nav>
+        <div class="tourism-list-toolbar">
+          <div>
+            <strong id="tourism-list-title">Điểm đến</strong>
+            <span id="tourism-list-count" aria-live="polite"></span>
+          </div>
+          <form id="tourism-search-form" class="tourism-search-form">
+            <label class="sr-only" for="tourism-search">Tìm kiếm điểm đến hoặc lễ hội</label>
+            <input id="tourism-search" type="search" maxlength="200" placeholder="Tìm kiếm..." autocomplete="off">
+            <button type="submit" class="button-secondary">Tìm</button>
+          </form>
+        </div>
+        <p id="tourism-notice" class="tourism-notice" role="status" aria-live="polite"></p>
+        <div class="table-wrap tourism-table-wrap">
+          <table>
+            <thead id="tourism-columns"></thead>
+            <tbody id="tourism-rows"></tbody>
+          </table>
+        </div>
+        <div class="tourism-pagination">
+          <span id="tourism-page-label">—</span>
+          <div>
+            <button type="button" class="button-secondary" id="tourism-previous" disabled>Trước</button>
+            <button type="button" class="button-secondary" id="tourism-next" disabled>Sau</button>
+          </div>
+        </div>
+        <dialog id="festival-detail-dialog" class="festival-detail-dialog" aria-labelledby="festival-detail-title">
+          <div class="database-dialog-heading">
+            <div><span class="admin-section-kicker">CHI TIẾT LỄ HỘI</span><h3 id="festival-detail-title">Thông tin lễ hội</h3></div>
+            <button type="button" class="database-dialog-close" data-festival-dialog-close aria-label="Đóng">×</button>
+          </div>
+          <dl id="festival-detail-fields" class="festival-detail-fields"></dl>
+          <div class="database-dialog-actions">
+            <button type="button" class="button-secondary" data-festival-dialog-close>Đóng</button>
+          </div>
+        </dialog>
+      </section>
+      <section id="media" class="panel admin-manager-panel" aria-labelledby="mediaManagerTitle">
+        <div class="section-heading">
+          <div><span class="admin-section-kicker">THƯ VIỆN NỘI DUNG SỐ</span><h2 id="mediaManagerTitle">Quản lý media</h2><p>Thêm, tìm kiếm, chỉnh sửa, tải lên hoặc xóa ảnh, âm thanh và video.</p></div>
+        </div>
+        <iframe class="admin-manager-frame" title="Danh sách và chức năng quản lý media" loading="lazy" scrolling="no" data-dashboard-manager="media" data-manager-src="/media?embed=1"></iframe>
+      </section>
+      <section id="handbooks" class="panel admin-manager-panel" aria-labelledby="handbookManagerTitle">
+        <div class="section-heading">
+          <div><span class="admin-section-kicker">KHO HỌC LIỆU</span><h2 id="handbookManagerTitle">Quản lý cẩm nang</h2><p>Tải PDF, chỉnh sửa thông tin, xem, xóa và quản lý trạng thái hiển thị cẩm nang.</p></div>
+        </div>
+        <iframe class="admin-manager-frame" title="Danh sách và chức năng quản lý cẩm nang" loading="lazy" scrolling="no" data-dashboard-manager="handbooks" data-manager-src="/cam-nang/quan-ly?embed=1"></iframe>
+      </section>
+    </section>
+  </main>
+  <script src="/js/admin.js" defer></script>
+  <script src="/js/admin-database.js" defer></script>
+  <script src="/js/admin-tourism.js" defer></script>
+</body>
+</html>

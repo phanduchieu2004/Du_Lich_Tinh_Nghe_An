@@ -1,0 +1,82 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { MapCatalogService } from './map-catalog.service.js';
+import { MapRoutingService } from './map-routing.service.js';
+import { BanDoService } from './ban-do.service.js';
+import { parseSiteLanguage } from '../ngon-ngu/ngon-ngu.service.js';
+import { UserOrAdminSessionGuard } from '../user-auth/user-or-admin-session.guard.js';
+
+@Controller('api/map')
+export class BanDoController {
+  constructor(
+    private readonly banDoService: BanDoService,
+    private readonly mapCatalogService: MapCatalogService,
+    private readonly mapRoutingService: MapRoutingService,
+  ) {}
+
+  @Get('places')
+  async getPlaces(@Query('lang') lang?: string) {
+    return (await this.mapCatalogService.getCatalog(parseSiteLanguage(lang)))
+      .places;
+  }
+
+  @Get('places/:id/records')
+  getPlaceRecords(
+    @Param('id') id: string,
+    @Query('lang') lang?: string,
+  ) {
+    return this.mapCatalogService.getPlaceRecords(
+      id,
+      parseSiteLanguage(lang),
+    );
+  }
+
+  @Get('catalog')
+  getCatalog(@Query('lang') lang?: string) {
+    return this.mapCatalogService.getCatalog(parseSiteLanguage(lang));
+  }
+
+  @Get('geocode')
+  @UseGuards(UserOrAdminSessionGuard)
+  locatePlace(@Query('id') id: string | undefined) {
+    return this.mapCatalogService.locatePlace(id);
+  }
+
+  @Post('route')
+  @UseGuards(UserOrAdminSessionGuard)
+  getRoute(
+    @Body('points') points: unknown,
+    @Body('profile') profile: unknown,
+  ) {
+    return this.mapRoutingService.getRoute(points, profile);
+  }
+
+  @Get('heritage')
+  async getHeritageSites(@Query('lang') lang?: string) {
+    const { places } = await this.mapCatalogService.getCatalog(
+      parseSiteLanguage(lang),
+    );
+    return places.filter((place) => {
+      const type = place.type
+        ?.normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('vi');
+      return (
+        type?.includes('heritage') ||
+        type?.includes('di tich') ||
+        type?.includes('di t?ch') ||
+        type?.includes('di san') ||
+        type?.includes('di s?n') ||
+        type?.includes('danh lam thang canh')
+      );
+    });
+  }
+
+}

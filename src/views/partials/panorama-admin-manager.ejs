@@ -1,0 +1,28 @@
+<dialog class="destination-panorama-manager" id="destinationPanoramaManager" aria-labelledby="destinationPanoramaManagerTitle">
+  <div class="destination-panorama-manager-header">
+    <div>
+      <p class="eyebrow">CỔNG QUẢN TRỊ</p>
+      <h2 id="destinationPanoramaManagerTitle">Quản lý ảnh 360° nền</h2>
+    </div>
+    <button id="closeDestinationPanoramaManager" type="button" aria-label="Đóng">×</button>
+  </div>
+  <p class="destination-panorama-manager-hint">
+    Chọn nhiều ảnh để chạy luân phiên. Bỏ chọn ảnh để gỡ; dùng nút lên/xuống để đổi thứ tự hiển thị.
+    Nếu không chọn ảnh nào, trang tự dùng toàn bộ ảnh 360° khả dụng.
+  </p>
+  <p id="destinationPanoramaManagerStatus" class="destination-panorama-manager-status" role="status"></p>
+  <div class="destination-panorama-manager-columns">
+    <section aria-labelledby="availablePanoramasTitle">
+      <h3 id="availablePanoramasTitle">Ảnh có thể chọn</h3>
+      <div class="destination-panorama-available" id="destinationPanoramaAvailable"></div>
+    </section>
+    <section aria-labelledby="selectedPanoramasTitle">
+      <h3 id="selectedPanoramasTitle">Ảnh đang hiển thị</h3>
+      <div class="destination-panorama-selected" id="destinationPanoramaSelected"></div>
+    </section>
+  </div>
+  <div class="destination-panorama-manager-actions">
+    <button id="cancelDestinationPanoramaChanges" type="button">Đóng</button>
+    <button id="saveDestinationPanoramas" type="button">Lưu thứ tự ảnh</button>
+  </div>
+</dialog>
