@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -12,13 +12,11 @@ describe('MediaService', () => {
   function createService(
     query: (sql: string, values?: unknown[]) => unknown,
     driveStorage = new GoogleDriveStorageService(),
-    imageDirectory?: string,
     localMediaStorage?: LocalMediaStorageService,
   ) {
     const configService = new ConfigService({
       DB_PASSWORD: 'unit-test',
       TEST_DB_SCHEMA: 'public',
-      ...(imageDirectory ? { MEDIA_IMAGE_DIRECTORY: imageDirectory } : {}),
     });
     const service = new MediaService(
       configService,
@@ -117,21 +115,12 @@ describe('MediaService', () => {
     }
   });
 
-  it('keeps Drive records out of the local image tab', async () => {
-    const query = vi.fn(async (sql: string) => ({
-      rows: sql.includes('COUNT(*)') ? [{ count: '1' }] : [{ id: 8 }],
-      rowCount: 1,
-    }));
-    const service = createService(query);
+  it('rejects local image source filtering after local-image removal', async () => {
+    const service = createService(vi.fn());
 
     await expect(
       service.getRows('', 1, 'image', 'local'),
-    ).resolves.toMatchObject({ rows: [{ id: 8 }] });
-
-    for (const [sql] of query.mock.calls) {
-      expect(sql).toContain("m.duong_dan_file LIKE '/media-files/%'");
-      expect(sql).not.toContain("m.duong_dan_local LIKE '/media-files/%'");
-    }
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('rejects source filters for non-image media', async () => {
@@ -195,7 +184,7 @@ describe('MediaService', () => {
       rowCount: 1,
     }));
     const localStorage = createDriveReadyLocalStorage();
-    const service = createService(query, driveStorage, undefined, localStorage);
+    const service = createService(query, driveStorage, localStorage);
 
     await expect(
       service.replaceDriveMediaFile(
@@ -336,75 +325,6 @@ describe('MediaService', () => {
     ).resolves.toEqual({ existingNames: [] });
   });
 
-  it('creates a separate local image row when a Drive path is different', async () => {
-    const query = vi.fn(async (sql: string) => {
-      if (sql.includes('FROM "public"."media"')) {
-        return {
-          rows: [
-            {
-              duong_dan_file: '/api/media/drive/0123456789',
-              duong_dan_local: null,
-              tieu_de: 'photo',
-            },
-          ],
-          rowCount: 1,
-        };
-      }
-      if (sql.includes('FROM "public"."thuc_the_diem_den"')) {
-        if (sql.includes('AS code')) {
-          return {
-            rows: [
-              {
-                id: 42,
-                code: 'API-VHTTDL-DS-42',
-                name: 'Khu di tích Kim Liên',
-                level: 'point',
-              },
-            ],
-            rowCount: 1,
-          };
-        }
-        return { rows: [{ id: 42 }], rowCount: 1 };
-      }
-      if (sql.includes('INSERT INTO "public"."media"')) {
-        return { rows: [{ id: 9 }], rowCount: 1 };
-      }
-      return { rows: [], rowCount: 0 };
-    });
-    const localStorage = createDriveReadyLocalStorage();
-    const service = createService(
-      query,
-      new GoogleDriveStorageService(),
-      undefined,
-      localStorage,
-    );
-
-    await expect(
-      service.importLocalImages({
-        files: [
-          { url: '/media-files/Khu-di-tich-Kim-Lien/photo.jpg' },
-        ],
-      }),
-    ).resolves.toEqual({
-      created: 1,
-      linked: 0,
-      existing: 0,
-      unmatched: 0,
-      ambiguous: 0,
-    });
-
-    const insertCall = query.mock.calls.find(([sql]) =>
-      sql.includes('INSERT INTO "public"."media"'),
-    );
-    expect(insertCall?.[1]).toContain('/media-files/Khu-di-tich-Kim-Lien/photo.jpg');
-    expect(insertCall?.[1]).toContain('photo');
-    expect(
-      query.mock.calls.some(([sql]) =>
-        sql.includes('UPDATE "public"."media"'),
-      ),
-    ).toBe(false);
-  });
-
   it('creates media using the existing columns and polymorphic target fields', async () => {
     const query = vi.fn(async (sql: string) => {
       if (sql.includes('SELECT id FROM "public"."hien_vat"')) {
@@ -415,6 +335,7 @@ describe('MediaService', () => {
       }
       return { rows: [], rowCount: 0 };
     });
+
     const service = createService(query);
 
     await expect(
@@ -464,7 +385,7 @@ describe('MediaService', () => {
       size: 123,
     });
     const localStorage = createDriveReadyLocalStorage();
-    const service = createService(query, driveStorage, undefined, localStorage);
+    const service = createService(query, driveStorage, localStorage);
 
     await service.create({
       targetType: 'destination',
@@ -479,13 +400,7 @@ describe('MediaService', () => {
       sql.includes('INSERT INTO "public"."media"'),
     );
     expect(insert?.[1]?.[4]).toBe('/api/media/drive/AbCdEf1234567890');
-    expect(insert?.[1]?.[5]).toBe(
-      localStorage.driveLocalUrl(
-        'AbCdEf1234567890',
-        'image',
-        'image/jpeg',
-      ),
-    );
+    expect(insert?.[1]?.[5]).toBeNull();
   });
 
   it('detects and stores Drive audio and video types', async () => {
@@ -505,7 +420,7 @@ describe('MediaService', () => {
       size: 2048,
     });
     const localStorage = createDriveReadyLocalStorage();
-    const service = createService(query, driveStorage, undefined, localStorage);
+    const service = createService(query, driveStorage, localStorage);
 
     await service.create({
       targetType: 'destination',
@@ -775,8 +690,8 @@ describe('MediaService', () => {
     expect(query.mock.calls[0]?.[0]).toContain('photo.anh_360 IS NOT TRUE');
     expect(query.mock.calls[0]?.[0]).toContain('"media_360_hotspots"');
     expect(query.mock.calls[0]?.[0]).toContain('target.anh_360 IS TRUE');
-    expect(query.mock.calls[0]?.[0]).toContain('m.duong_dan_local');
-    expect(query.mock.calls[0]?.[0]).toContain('target.duong_dan_local');
+    expect(query.mock.calls[0]?.[0]).not.toContain('m.duong_dan_local');
+    expect(query.mock.calls[0]?.[0]).not.toContain('target.duong_dan_local');
   });
 
   it('returns selected panorama IDs in display order', async () => {
@@ -826,6 +741,66 @@ describe('MediaService', () => {
     ]);
     expect(clientQuery.mock.calls[3]?.[1]).toEqual([
       'destination-panorama',
+      8,
+      1,
+    ]);
+    expect(release).toHaveBeenCalledOnce();
+  });
+
+  it('returns destination cover image IDs in their selected order', async () => {
+    const query = vi.fn(async (sql: string) => {
+      if (sql.includes('SELECT id FROM "public"."thuc_the_diem_den"')) {
+        return { rows: [{ id: 12 }], rowCount: 1 };
+      }
+      return {
+        rows: [{ media_id: '9' }, { media_id: '8' }],
+        rowCount: 2,
+      };
+    });
+    const service = createService(query);
+
+    await expect(service.getDestinationCoverImages('12')).resolves.toEqual({
+      mediaIds: ['9', '8'],
+    });
+    expect(query.mock.calls[1]?.[0]).toContain(
+      'ORDER BY item.display_order, item.media_id',
+    );
+    expect(query.mock.calls[1]?.[1]).toEqual(['destination-cover:12', 12]);
+  });
+
+  it('replaces destination cover images in the selected order', async () => {
+    const query = vi.fn(async (sql: string) => ({
+      rows: sql.includes('SELECT id FROM "public"."thuc_the_diem_den"')
+        ? [{ id: 12 }]
+        : [{ id: 8 }, { id: 9 }],
+      rowCount: 2,
+    }));
+    const clientQuery = vi.fn(async () => ({ rows: [], rowCount: 0 }));
+    const release = vi.fn();
+    const service = createService(query);
+    Reflect.set(service, 'pool', {
+      query,
+      connect: vi.fn(async () => ({ query: clientQuery, release })),
+      end: vi.fn(),
+    });
+
+    await expect(
+      service.setDestinationCoverImages('12', { mediaIds: ['9', '8'] }),
+    ).resolves.toEqual({ mediaIds: ['9', '8'] });
+    expect(clientQuery.mock.calls.map(([sql]) => sql)).toEqual([
+      'BEGIN',
+      expect.stringContaining('DELETE FROM "public"."media_feature_items"'),
+      expect.stringContaining('INSERT INTO "public"."media_feature_items"'),
+      expect.stringContaining('INSERT INTO "public"."media_feature_items"'),
+      'COMMIT',
+    ]);
+    expect(clientQuery.mock.calls[2]?.[1]).toEqual([
+      'destination-cover:12',
+      9,
+      0,
+    ]);
+    expect(clientQuery.mock.calls[3]?.[1]).toEqual([
+      'destination-cover:12',
       8,
       1,
     ]);
@@ -882,38 +857,6 @@ describe('MediaService', () => {
     );
   });
 
-  it('serves a local 360 copy when explicitly requested', async () => {
-    const imageDirectory = await mkdtemp(join(tmpdir(), 'local-panorama-'));
-    const imageBytes = Buffer.from('local panorama bytes');
-    await writeFile(join(imageDirectory, 'panorama.jpg'), imageBytes);
-    const driveStorage = new GoogleDriveStorageService();
-    const downloadMedia = vi.spyOn(driveStorage, 'downloadMedia');
-    const query = vi.fn(async () => ({
-      rows: [
-        {
-          duong_dan_file: '',
-          duong_dan_local: '/media-files/panorama.jpg',
-        },
-      ],
-      rowCount: 1,
-    }));
-    const service = createService(query, driveStorage, imageDirectory);
-
-    try {
-      const media = await service.getPublic360Media('8', undefined, true);
-      const chunks: Buffer[] = [];
-      for await (const chunk of media.stream) {
-        chunks.push(Buffer.from(chunk));
-      }
-
-      expect(Buffer.concat(chunks)).toEqual(imageBytes);
-      expect(downloadMedia).not.toHaveBeenCalled();
-      expect(query.mock.calls[0]?.[0]).toContain('media.duong_dan_local');
-    } finally {
-      await rm(imageDirectory, { recursive: true, force: true });
-    }
-  });
-
   it('does not stream media that is absent from the active 360 catalog', async () => {
     const driveStorage = new GoogleDriveStorageService();
     const downloadMedia = vi.spyOn(driveStorage, 'downloadMedia');
@@ -961,104 +904,33 @@ describe('MediaService', () => {
     );
   });
 
-  it('serves local image files for public destinations', async () => {
-    const imageDirectory = await mkdtemp(join(tmpdir(), 'media-images-'));
-    try {
-      const imageBytes = Buffer.from('local image bytes');
-      await writeFile(join(imageDirectory, 'photo.png'), imageBytes);
-      const driveStorage = new GoogleDriveStorageService();
-      const downloadMedia = vi.spyOn(driveStorage, 'downloadMedia');
-      const query = vi.fn(async () => ({
-        rows: [{ duong_dan_file: '/media-files/photo.png' }],
-        rowCount: 1,
-      }));
-      const service = createService(query, driveStorage, imageDirectory);
+  it('does not fall back to a local copy when public Drive images are unavailable', async () => {
+    const driveStorage = new GoogleDriveStorageService();
+    const downloadMedia = vi
+      .spyOn(driveStorage, 'downloadMedia')
+      .mockRejectedValue(new Error('Drive unavailable'));
+    const query = vi.fn(async () => ({
+      rows: [
+        {
+          duong_dan_file: '/api/media/drive/AbCdEf1234567890',
+          duong_dan_local: '/media-files/photo.png',
+          loai_media: 'image',
+        },
+      ],
+      rowCount: 1,
+    }));
+    const service = createService(query, driveStorage);
 
-      const media = await service.getPublicDestinationImage('4605');
-      const chunks: Buffer[] = [];
-      for await (const chunk of media.stream) {
-        chunks.push(Buffer.from(chunk));
-      }
-
-      expect(media.mimeType).toBe('image/png');
-      expect(Buffer.concat(chunks)).toEqual(imageBytes);
-      expect(downloadMedia).not.toHaveBeenCalled();
-    } finally {
-      await rm(imageDirectory, { recursive: true, force: true });
-    }
+    await expect(
+      service.getPublicDriveMedia('AbCdEf1234567890'),
+    ).rejects.toThrow('Drive unavailable');
+    expect(downloadMedia).toHaveBeenCalledWith(
+      'AbCdEf1234567890',
+      undefined,
+    );
   });
 
-  it('serves local image byte ranges without changing Drive behavior', async () => {
-    const imageDirectory = await mkdtemp(join(tmpdir(), 'media-images-'));
-    try {
-      await writeFile(join(imageDirectory, 'photo.jpg'), '0123456789');
-      const query = vi.fn(async () => ({
-        rows: [{ duong_dan_file: '/media-files/photo.jpg' }],
-        rowCount: 1,
-      }));
-      const service = createService(query, undefined, imageDirectory);
-      const media = await service.getPublicDestinationImage('4605', 'bytes=2-5');
-      const chunks: Buffer[] = [];
-      for await (const chunk of media.stream) {
-        chunks.push(Buffer.from(chunk));
-      }
-
-      expect(media.statusCode).toBe(206);
-      expect(media.contentRange).toBe('bytes 2-5/10');
-      expect(Buffer.concat(chunks).toString()).toBe('2345');
-    } finally {
-      await rm(imageDirectory, { recursive: true, force: true });
-    }
-  });
-
-  it('falls back to the local copy when public Drive media is unavailable', async () => {
-    const imageDirectory = await mkdtemp(join(tmpdir(), 'public-media-images-'));
-    try {
-      const imageBytes = Buffer.from('local copy');
-      await writeFile(join(imageDirectory, 'photo.png'), imageBytes);
-      const driveStorage = new GoogleDriveStorageService();
-      const downloadMedia = vi
-        .spyOn(driveStorage, 'downloadMedia')
-        .mockRejectedValue(new Error('Drive should not be requested'));
-      const query = vi.fn(async () => ({
-        rows: [
-          {
-            duong_dan_file: '/api/media/drive/AbCdEf1234567890',
-            duong_dan_local: '/media-files/photo.png',
-            loai_media: 'image',
-          },
-        ],
-        rowCount: 1,
-      }));
-      const service = createService(query, driveStorage, imageDirectory);
-
-      const media = await service.getPublicDriveMedia('AbCdEf1234567890');
-      const chunks: Buffer[] = [];
-      for await (const chunk of media.stream) {
-        chunks.push(Buffer.from(chunk));
-      }
-
-      expect(Buffer.concat(chunks)).toEqual(imageBytes);
-      expect(downloadMedia).toHaveBeenCalledWith(
-        'AbCdEf1234567890',
-        undefined,
-      );
-      expect(query).toHaveBeenCalledWith(
-        expect.stringContaining('POSITION($1 IN media.duong_dan_file)'),
-        [
-          'AbCdEf1234567890',
-          '/api/media/drive/AbCdEf1234567890',
-        ],
-      );
-    } finally {
-      await rm(imageDirectory, { recursive: true, force: true });
-    }
-  });
-
-  it('prefers Drive over the local copy for public media', async () => {
-    const imageDirectory = await mkdtemp(join(tmpdir(), 'public-media-images-'));
-    try {
-      await writeFile(join(imageDirectory, 'photo.png'), 'local copy');
+  it('serves public images from Drive', async () => {
       const driveDownload = {
         stream: Readable.from([Buffer.from('Drive image')]),
         mimeType: 'image/png',
@@ -1081,7 +953,7 @@ describe('MediaService', () => {
         ],
         rowCount: 1,
       }));
-      const service = createService(query, driveStorage, imageDirectory);
+      const service = createService(query, driveStorage);
 
       await expect(
         service.getPublicDriveMedia('AbCdEf1234567890'),
@@ -1090,9 +962,6 @@ describe('MediaService', () => {
         'AbCdEf1234567890',
         undefined,
       );
-    } finally {
-      await rm(imageDirectory, { recursive: true, force: true });
-    }
   });
 
   it('copies existing Drive media once and records its local path', async () => {
@@ -1132,12 +1001,7 @@ describe('MediaService', () => {
       const localStorage = new LocalMediaStorageService(
         new ConfigService({ MEDIA_STORAGE_DIRECTORY: mediaDirectory }),
       );
-      const service = createService(
-        query,
-        driveStorage,
-        undefined,
-        localStorage,
-      );
+      const service = createService(query, driveStorage, localStorage);
 
       await expect(service.syncDriveMediaToLocal()).resolves.toMatchObject({
         scanned: 1,
@@ -1385,5 +1249,50 @@ describe('MediaService', () => {
     await expect(service.delete('123')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  it('deletes all image metadata and related panorama settings atomically', async () => {
+    const query = vi.fn(async (sql: string) => ({
+      rows: [],
+      rowCount:
+        sql ===
+        'DELETE FROM "public"."media" WHERE loai_media = \'image\''
+          ? 5
+          : 0,
+    }));
+    const service = createService(vi.fn());
+    const release = vi.fn();
+    const client = {
+      query: vi.fn(query),
+      release,
+    };
+    Reflect.set(service, 'pool', {
+      connect: vi.fn().mockResolvedValue(client),
+      end: vi.fn(),
+    });
+
+    await expect(service.deleteAllImages()).resolves.toEqual({ deleted: 5 });
+
+    expect(client.query.mock.calls.map(([sql]) => sql)).toEqual([
+      'BEGIN',
+      `DELETE FROM "public"."media_360_hotspots"
+         WHERE source_media_id IN (
+           SELECT id FROM "public"."media" WHERE loai_media = 'image'
+         )
+            OR target_media_id IN (
+           SELECT id FROM "public"."media" WHERE loai_media = 'image'
+         )`,
+      `DELETE FROM "public"."media_feature_items"
+         WHERE media_id IN (
+           SELECT id FROM "public"."media" WHERE loai_media = 'image'
+         )`,
+      `DELETE FROM "public"."media_feature_settings"
+         WHERE media_id IN (
+           SELECT id FROM "public"."media" WHERE loai_media = 'image'
+         )`,
+      `DELETE FROM "public"."media" WHERE loai_media = 'image'`,
+      'COMMIT',
+    ]);
+    expect(release).toHaveBeenCalledOnce();
   });
 });

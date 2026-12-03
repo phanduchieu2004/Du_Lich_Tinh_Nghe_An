@@ -512,6 +512,34 @@
         "responses": { "201": { "description": "Bản ghi đã tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MediaRow" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
       }
     },
+    "/api/media/images": {
+      "delete": {
+        "tags": ["Media"],
+        "summary": "Xóa toàn bộ bản ghi ảnh media",
+        "description": "Xóa mọi bản ghi ảnh cùng cấu hình panorama và hotspot liên quan. Giữ nguyên audio/video và tệp gốc trên Drive/local. Cần phiên quản trị và header x-admin-request: 1.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Số bản ghi ảnh đã xóa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["deleted"],
+                  "properties": { "deleted": { "type": "integer", "minimum": 0 } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
     "/api/media/targets": {
       "get": {
         "tags": ["Media"],

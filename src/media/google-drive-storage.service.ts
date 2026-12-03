@@ -23,7 +23,11 @@ const DEFAULT_DRIVE_FOLDERS = {
   amenities: '1WNB6KxTWp0Tiv_qbxlnrgDD5bPI_6b1F',
 } as const;
 
-export type DriveMediaFolder = 'images360' | 'figures';
+export type DriveMediaFolder =
+  | 'images360'
+  | 'figures'
+  | 'artifacts'
+  | 'amenities';
 
 export interface DriveMediaUpload {
   secureUrl: string;
@@ -71,11 +75,9 @@ export class GoogleDriveStorageService {
     const folders = this.driveFolders;
     const folderId =
       mediaType === 'image'
-        ? driveFolder === 'images360'
-          ? folders.images360
-          : driveFolder === 'figures'
-            ? folders.figures
-            : folders.images
+        ? driveFolder
+          ? folders[driveFolder]
+          : folders.images
         : folders[mediaType];
     try {
       const parentFolderId = locationFolder

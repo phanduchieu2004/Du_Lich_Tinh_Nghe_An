@@ -1101,12 +1101,8 @@
       return source;
     }
 
-    function localPanoramaImageUrl(panorama) {
-      return `/api/public/panoramas/360/${encodeURIComponent(panorama.id)}/image?source=local`;
-    }
-
     function panoramaImageCandidates(scene) {
-      return [...new Set([scene.panorama, scene.primaryPanorama, scene.localPanorama].filter(Boolean))];
+      return [...new Set([scene.panorama, scene.primaryPanorama].filter(Boolean))];
     }
 
     function canDecodePanorama(url) {
@@ -1192,7 +1188,6 @@
           title: { vi: title, en: englishTitle },
           panorama: primaryPanorama,
           primaryPanorama,
-          localPanorama: localPanoramaImageUrl(panorama),
           thumbnail: primaryPanorama,
           initialView: { yaw: 0, pitch: 0, fov: 90 },
           lat,
@@ -1529,21 +1524,9 @@
           <span class="vr-thumb-title">${escapeHtml(getText(scene.title))}</span>
         `;
         const image = thumb.querySelector('img');
-        let triedLocalFallback = false;
         image.addEventListener('error', () => {
-          if (!triedLocalFallback && scene.localPanorama) {
-            triedLocalFallback = true;
-            image.src = scene.localPanorama;
-            return;
-          }
           console.warn(`Đã ẩn ảnh 360° không tải được: ${getText(scene.title)}`);
           hideUnavailableScene(scene.id);
-        });
-        image.addEventListener('load', () => {
-          if (triedLocalFallback) {
-            scene.panorama = scene.localPanorama;
-            scene.thumbnail = scene.localPanorama;
-          }
         });
         thumb.addEventListener('click', () => {
           switchScene(scene.id);

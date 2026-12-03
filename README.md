@@ -113,37 +113,31 @@ Trang và API quản lý media hoạt động trên localhost; trong production,
 `/media` và API yêu cầu đăng nhập quản trị. Proxy Drive vẫn hoạt động để phục
 vụ tệp trên website.
 Với một tệp, chọn ảnh, âm thanh hoặc video để tải lên Google Drive hoặc máy
-chủ cục bộ; đường dẫn được điền vào biểu mẫu để kiểm tra và lưu. Tệp Drive
-được xác minh quyền truy cập và phát qua URL proxy của ứng dụng; ảnh Drive
-cũng được lưu bản sao cục bộ. Tệp tải lên cục bộ được đặt trong
-`database/media/images`, `database/media/audio` hoặc `database/media/video`.
-Ảnh 360° khi tải lên Drive có thể chọn thư mục riêng. Cũng có thể dán link
-chia sẻ từng tệp Drive vào trường đường dẫn; link thư mục không phải link tệp.
-Thư viện có hai tab ảnh riêng: **Ảnh Drive** hiển thị các ảnh Drive đã
-được ghi nhận, **Ảnh local** hiển thị thumbnail các ảnh trong thư mục dự án
-và kho upload cục bộ. Khi mở `/media`, ứng dụng tự quét file local và tạo bản
-ghi cho file khớp duy nhất với đối tượng; việc quét lại không thêm trùng đường
-dẫn local đã có. Nút **Tự động quét media** cũng quét các thư mục Drive đã cấu
-hình. File chưa khớp hoặc khớp nhiều đối tượng vẫn nằm trong thư viện để gắn thủ
-công, tránh tự xuất bản nhầm nội dung. Media được gắn đúng đối tượng sẽ dùng
-được trên các trang chi tiết, bản đồ và các danh sách công khai tương ứng.
-Nút **Chọn file đã có trong thư viện cục bộ** cho phép xem trước và liên kết
-ảnh, âm thanh, video đã có trong `database/images`, `database/hien-vat`,
-`database/audio`, `database/video`, thư mục gốc `images360` hoặc kho local
-upload. Các file ảnh phục vụ tại `/media-files/...`; hiện vật dùng
-`/media-files/hien-vat/...`, còn audio/video dùng lần lượt
+chủ cục bộ (chỉ áp dụng cho âm thanh/video); đường dẫn được điền vào biểu mẫu
+để kiểm tra và lưu. Ảnh luôn được lưu trên Google Drive. Tệp Drive được xác
+minh quyền truy cập và phát qua URL proxy của ứng dụng. Ảnh 360° khi tải lên
+Drive có thể chọn thư mục riêng. Cũng có thể dán link chia sẻ từng tệp Drive
+vào trường đường dẫn; link thư mục không phải link tệp.
+Nút **Tự động quét media** quét các thư mục âm thanh/video local và các thư
+mục Drive đã cấu hình; file chỉ được tự gắn khi khớp duy nhất một đối tượng.
+File chưa khớp hoặc khớp nhiều đối tượng được bỏ qua để tránh tự xuất bản nhầm
+nội dung. Media được gắn đúng đối tượng sẽ dùng được trên các trang chi tiết,
+bản đồ và các danh sách công khai tương ứng.
+Nút **Chọn file đã có trong thư viện cục bộ** chỉ liệt kê âm thanh/video. Ảnh
+được chọn từ Google Drive. Âm thanh/video local dùng các thư mục
+`database/audio`, `database/video` hoặc kho upload; đường dẫn lần lượt là
 `/media-files/audio/...` và `/media-files/video/...`.
 Để tải nhiều tệp hoặc cả thư mục, dùng **Nhập media tự động**, chọn đối tượng
 dự phòng nếu cần rồi chọn các tệp/thư mục. Ứng dụng tự nhận diện địa điểm theo
 tên tệp và cấu trúc thư mục; ảnh được tải vào thư mục con Drive theo địa điểm,
 sau đó tạo một bản ghi cho mỗi tệp khớp. Tệp không khớp sẽ được bỏ qua nếu
 không chọn đối tượng dự phòng. Loại media và định dạng được nhận diện tự động.
-Media mới được lưu thêm dưới dạng tệp cục bộ trong `database/media/images`,
+Âm thanh/video Drive mới có thể được lưu bản sao cục bộ trong
 `database/media/video` hoặc `database/media/audio`; cột `media.duong_dan_local`
-lưu đường dẫn tới bản sao. Trang công khai ưu tiên Google Drive; nếu Drive
-không phát được, ứng dụng dùng ảnh local đã gắn với cùng đối tượng. Có thể đặt
-`MEDIA_STORAGE_DIRECTORY` để đổi thư
-mục gốc; `MEDIA_IMAGE_DIRECTORY` tiếp tục cho phép cấu hình riêng thư mục ảnh.
+lưu đường dẫn tới bản sao. Nếu Drive không phát được âm thanh/video, ứng dụng
+có thể dùng bản sao local đã gắn với cùng đối tượng. Ảnh không được lưu local
+hoặc dự phòng từ bản local. Có thể đặt `MEDIA_STORAGE_DIRECTORY` để đổi thư
+mục gốc.
 
 Để bật lưu media Drive trong My Drive cá nhân:
 
@@ -170,10 +164,10 @@ công khai; ứng dụng proxy ảnh, âm thanh và video qua `/api/media/drive/
 Khi có cấu hình `DB_PASSWORD`, ứng dụng tự bổ sung cột `duong_dan_local` còn
 thiếu lúc khởi động; có thể chạy thủ công
 `database/migrations/20261202_media_local_storage.sql` nếu cần. Sau khi OAuth
-hoạt động, chạy `npm run media:sync-local` từ thư mục `du_lich`. Lệnh có
-thể chạy lại an toàn; các tệp đã có bản sao sẽ được bỏ qua, lỗi từng bản ghi
-được liệt kê ở cuối. Không chạy lệnh khi chưa sửa xong OAuth vì việc tải từ
-Drive cần refresh token hợp lệ.
+hoạt động, chạy `npm run media:sync-local` từ thư mục `du_lich`. Lệnh chỉ đồng
+bộ audio/video, có thể chạy lại an toàn; các tệp đã có bản sao sẽ được bỏ qua,
+lỗi từng bản ghi được liệt kê ở cuối. Không chạy lệnh khi chưa sửa xong OAuth
+vì việc tải từ Drive cần refresh token hợp lệ.
 Tệp vẫn hiển thị trên website nếu trang đang hiển thị tệp đó. Tệp đã lưu trước
 đây trên Cloudinary không tự động được di chuyển. Xóa bản ghi trong CSDL không
 xóa tệp khỏi Drive hoặc Cloudinary.
@@ -336,7 +330,7 @@ Các API được tách khỏi controller của trang kiểm thử tại
 | `GET` | `/api/map/image?path=...` | Proxy ảnh công khai từ CSDL Nghệ An |
 | `GET` | `/api/media` | Tìm kiếm và phân trang bản ghi media |
 | `GET` | `/api/media/targets` | Danh sách khu/điểm du lịch và hiện vật |
-| `GET` | `/api/public/media/drive/:fileId` | Phát Drive trước, dự phòng bằng bản local khi Drive lỗi |
+| `GET` | `/api/public/media/drive/:fileId` | Phát Drive; audio/video có thể dự phòng bằng bản local khi Drive lỗi |
 | `POST` | `/api/media` | Tạo bản ghi media |
 | `PATCH` | `/api/media/:id` | Cập nhật bản ghi media |
 | `DELETE` | `/api/media/:id` | Xóa bản ghi media |

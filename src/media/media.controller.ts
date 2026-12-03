@@ -203,6 +203,16 @@ export class MediaController {
     return this.mediaService.setFeaturedPanoramas(body);
   }
 
+  @Get('destinations/:id/cover-images')
+  getDestinationCoverImages(@Param('id') id: string) {
+    return this.mediaService.getDestinationCoverImages(id);
+  }
+
+  @Put('destinations/:id/cover-images')
+  setDestinationCoverImages(@Param('id') id: string, @Body() body: unknown) {
+    return this.mediaService.setDestinationCoverImages(id, body);
+  }
+
   @Get(':id/hotspots')
   get360Hotspots(@Param('id') id: string) {
     return this.mediaService.get360Hotspots(id);
@@ -231,11 +241,6 @@ export class MediaController {
   @Post('check-existing')
   checkExisting(@Body() body: unknown) {
     return this.mediaService.checkExistingMediaNames(body);
-  }
-
-  @Post('import-local-images')
-  importLocalImages(@Body() body: unknown) {
-    return this.mediaService.importLocalImages(body);
   }
 
   @Post(':id/replace-url')
@@ -301,7 +306,9 @@ export class MediaController {
     if (
       storageFolderValue &&
       storageFolderValue !== 'images360' &&
-      storageFolderValue !== 'figures'
+      storageFolderValue !== 'figures' &&
+      storageFolderValue !== 'artifacts' &&
+      storageFolderValue !== 'amenities'
     ) {
       throw new BadRequestException('Thư mục lưu media không hợp lệ.');
     }
@@ -319,7 +326,11 @@ export class MediaController {
         ? 'images360'
         : storageFolderValue === 'figures'
           ? 'figures'
-          : null;
+          : storageFolderValue === 'artifacts'
+            ? 'artifacts'
+            : storageFolderValue === 'amenities'
+              ? 'amenities'
+              : null;
     return this.resolveUploadFolder(targetType, targetId).then((folder) => {
       if (storageFolder) {
         if (storageProvider === 'drive') {
@@ -373,6 +384,11 @@ export class MediaController {
     return this.mediaService.update(id, body);
   }
 
+  @Delete('images')
+  deleteAllImages() {
+    return this.mediaService.deleteAllImages();
+  }
+
   @Delete(':id')
   delete(@Param('id') id: string) {
     return this.mediaService.delete(id);
@@ -404,17 +420,12 @@ export class PublicPanoramaController {
   @Get('360/:id/image')
   async getPublic360Image(
     @Param('id') id: string,
-    @Query('source') source: string | undefined,
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
-    if (source && source !== 'local') {
-      throw new BadRequestException('Nguồn ảnh 360 không hợp lệ.');
-    }
     const media = await this.mediaService.getPublic360Media(
       id,
       request.headers.range,
-      source === 'local',
     );
     await sendMediaResponse(media, request, response, 'public, max-age=900');
   }

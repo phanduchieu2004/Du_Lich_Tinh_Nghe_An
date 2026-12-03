@@ -11,7 +11,6 @@ function publicImageUrl(panorama) {
       ? panorama.duong_dan_file.trim()
       : '';
   if (!source) return null;
-  if (source.startsWith('/media-files/')) return source;
   if (/^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(source)) {
     const mediaId = Number(panorama.id);
     return Number.isSafeInteger(mediaId) && mediaId > 0
@@ -29,14 +28,7 @@ function publicImageUrl(panorama) {
 }
 
 function panoramaImageCandidates(panorama) {
-  const mediaId = Number(panorama.id);
-  const candidates = [publicImageUrl(panorama)];
-  if (Number.isSafeInteger(mediaId) && mediaId > 0) {
-    candidates.push(
-      `/api/public/panoramas/360/${encodeURIComponent(mediaId)}/image?source=local`,
-    );
-  }
-  return [...new Set(candidates.filter(Boolean))];
+  return [publicImageUrl(panorama)].filter(Boolean);
 }
 
 function canDecodePanorama(url) {
@@ -319,19 +311,10 @@ if (panoramaManager) {
     image.alt = '';
     image.loading = 'lazy';
     const candidates = panoramaImageCandidates(scene);
-    let triedLocalFallback = false;
     image.src = candidates[0] || '';
     image.addEventListener(
       'error',
       () => {
-        const localFallback = candidates.find((candidate) =>
-          candidate.includes('?source=local'),
-        );
-        if (localFallback && !triedLocalFallback) {
-          triedLocalFallback = true;
-          image.src = localFallback;
-          return;
-        }
         image.hidden = true;
       },
     );

@@ -224,6 +224,50 @@ describe('GoogleDriveStorageService', () => {
     }
   });
 
+  it.each([
+    ['amenities', 'configured-amenities-folder-id'],
+    ['artifacts', 'configured-artifacts-folder-id'],
+  ] as const)(
+    'uploads %s images into their dedicated Drive folder',
+    async (driveFolder, folderId) => {
+      const path = join(tmpdir(), `drive-${driveFolder}-${randomUUID()}.jpg`);
+      await writeFile(path, 'image bytes');
+      driveMocks.create.mockImplementationOnce(async (request) => {
+        const stream = request.media.body as Readable;
+        await new Promise<void>((resolve, reject) => {
+          stream.once('error', reject);
+          stream.once('end', resolve);
+          stream.resume();
+        });
+        return {
+          data: { id: 'a1b2c3d4e5', mimeType: 'image/jpeg', size: '123' },
+        };
+      });
+
+      try {
+        await service.uploadMedia(
+          {
+            path,
+            size: 123,
+            mimetype: 'image/jpeg',
+            originalname: `${driveFolder}.jpg`,
+          },
+          'image',
+          null,
+          null,
+          driveFolder,
+        );
+        expect(driveMocks.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            requestBody: expect.objectContaining({ parents: [folderId] }),
+          }),
+        );
+      } finally {
+        await unlink(path);
+      }
+    },
+  );
+
   it('uploads images into a location folder under the configured Drive folder', async () => {
     const path = join(tmpdir(), `drive-image-${randomUUID()}.jpg`);
     await writeFile(path, 'image bytes');

@@ -165,12 +165,14 @@ phải kèm `x-admin-request: 1`.
 | `POST`              | `/api/media/{id}/replace-url`       | Thay tệp bằng URL HTTP/HTTPS hoặc Google Drive |
 | `POST`              | `/api/media/{id}/normalize`         | Chuẩn hóa audio/video Google Drive             |
 | `POST`              | `/api/media/upload`                 | Tải hình ảnh, âm thanh hoặc video lên          |
-| `POST/PATCH/DELETE` | `/api/media` hoặc `/api/media/{id}` | Tạo, sửa hoặc xóa bản ghi                      |
+| `POST/PATCH`        | `/api/media` hoặc `/api/media/{id}` | Tạo hoặc sửa bản ghi                           |
+| `DELETE`            | `/api/media/{id}`                   | Xóa một bản ghi media                          |
+| `DELETE`            | `/api/media/images`                 | Xóa mọi bản ghi ảnh, giữ audio/video và tệp nguồn |
 
 `POST /api/media/check-existing` nhận `{ "names": ["ten-tep.jpg"] }`, tối đa
 942 tên và trả `{ "existingNames": [...] }`. Có thể gửi thêm
-`"exactOnly": true` để chỉ so khớp đường dẫn đã lưu chính xác, dùng khi nhập file
-local có cùng tên với ảnh Drive. `POST /api/media/{id}/replace-url`
+`"exactOnly": true` để chỉ so khớp đường dẫn đã lưu chính xác, tránh tạo trùng
+tệp khi quét thư viện. `POST /api/media/{id}/replace-url`
 nhận `{ "url": "https://..." }`. Chuẩn hóa chỉ áp dụng cho bản ghi audio/video
 đang lưu trên Google Drive. Tải tệp dùng multipart field `file`; có thể truyền
 `targetType`, `targetId`, `publicName` và `storageFolder` qua query.

@@ -22,7 +22,7 @@ export interface UploadedMediaFile {
   originalname: string;
 }
 
-export type MediaUploadResult = DriveMediaUpload & { localUrl: string };
+export type MediaUploadResult = DriveMediaUpload & { localUrl: string | null };
 export type MediaStorageProvider = 'drive' | 'local';
 
 @Injectable()
@@ -62,16 +62,20 @@ export class MediaUploadService {
       }
       if (driveFolder && mediaType !== 'image') {
         throw new BadRequestException(
-          'Chỉ ảnh mới có thể lưu vào thư mục ảnh 360°.',
+          'Chỉ ảnh mới có thể lưu vào thư mục ảnh chuyên biệt.',
         );
       }
-
       const uploadFile =
         mediaType === 'image'
           ? file
           : await this.mediaTranscodeService.transcode(file, mediaType);
       temporaryPaths.add(uploadFile.path);
       if (storageProvider === 'local') {
+        if (mediaType === 'image') {
+          throw new BadRequestException(
+            'Ảnh phải được tải lên Google Drive; lưu ảnh cục bộ đã bị tắt.',
+          );
+        }
         const localUrl = await this.localMediaStorage.archiveUploadedFile(
           uploadFile,
           mediaType,
@@ -99,11 +103,14 @@ export class MediaUploadService {
           );
         }
         try {
-          const localUrl = await this.localMediaStorage.archiveUploadedFile(
-            uploadFile,
-            mediaType,
-            fileId,
-          );
+          const localUrl =
+            mediaType === 'image'
+              ? null
+              : await this.localMediaStorage.archiveUploadedFile(
+                  uploadFile,
+                  mediaType,
+                  fileId,
+                );
           result = { ...driveResult, localUrl };
         } catch (error) {
           throw new BadGatewayException(

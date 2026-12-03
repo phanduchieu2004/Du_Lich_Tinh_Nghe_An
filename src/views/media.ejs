@@ -196,13 +196,13 @@
     <% if (typeof embedded === 'undefined' || !embedded) { %>
       <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/media' }) %>
     <% } else { %>
-      <script src="/js/media-image-fallback.js" defer></script>
     <% } %>
     <main>
       <% if (typeof embedded !== 'undefined' && embedded) { %>
         <div class="embedded-manager-actions">
           <button id="autoImportButton" class="button" type="button">↻ Tự động quét media</button>
           <button id="addButton" class="button primary" type="button">＋ Thêm media</button>
+          <button id="deleteAllImagesButton" class="button danger" type="button">Xóa toàn bộ ảnh</button>
           <button id="batchButton" class="button" type="button">＋ Nhập media tự động</button>
         </div>
       <% } else { %>
@@ -215,6 +215,7 @@
         <div class="heading-actions">
           <button id="autoImportButton" class="button" type="button">↻ Tự động quét media</button>
           <button id="addButton" class="button primary" type="button">＋ Thêm media</button>
+          <button id="deleteAllImagesButton" class="button danger" type="button">Xóa toàn bộ ảnh</button>
           <button id="batchButton" class="button" type="button">＋ Nhập media tự động</button>
         </div>
       </div>
@@ -222,7 +223,6 @@
       <div id="message" class="message" role="alert"></div>
       <div class="tabs" role="tablist" aria-label="Lọc loại media">
         <button class="tab" type="button" role="tab" data-media-type="image" data-media-source="drive" aria-selected="false">Ảnh Drive</button>
-        <button class="tab" type="button" role="tab" data-media-type="image" data-media-source="local" aria-selected="false">Ảnh local</button>
         <button class="tab active" type="button" role="tab" data-media-type="" aria-selected="true">Tất cả</button>
         <button class="tab" type="button" role="tab" data-media-type="image360" aria-selected="false">Ảnh 360°</button>
         <button class="tab" type="button" role="tab" data-media-type="audio" aria-selected="false">Âm thanh</button>
@@ -241,14 +241,6 @@
             <tbody id="rows"></tbody>
           </table>
           <div id="empty" class="empty" hidden>Chưa có media phù hợp.</div>
-        </div>
-        <div id="localUnlinkedHeading" class="footer" hidden>
-          <strong>Ảnh local chưa được gắn với đối tượng</strong>
-          <span id="localUnlinkedSummary"></span>
-          <div class="pager">
-            <button id="localGalleryPrevious" class="button" type="button" disabled>Trước</button>
-            <button id="localGalleryNext" class="button" type="button" disabled>Sau</button>
-          </div>
         </div>
         <div id="imageGallery" class="image-gallery" hidden></div>
         <footer class="footer">
@@ -281,7 +273,7 @@
             <button id="chooseDriveFile" class="button" type="button">Chọn file có sẵn trên Google Drive</button>
             <button id="chooseExistingPanorama" class="button" type="button" hidden>Chọn ảnh 360° có sẵn</button>
             <label class="hint"><input id="image360" type="checkbox" /> Ảnh panorama 360°: lưu vào thư mục Drive ảnh 360° thay vì ảnh thường.</label>
-            <span class="hint">Chọn Google Drive hoặc máy chủ cục bộ khi tải file mới; hoặc chọn file có sẵn từ thư mục database/images, hien-vat, audio, video. Ứng dụng tự nhận diện địa điểm từ tên tệp hoặc mã hồ sơ.</span>
+            <span class="hint">Ảnh được lưu trên Google Drive. Có thể lưu âm thanh/video trên máy chủ cục bộ hoặc Google Drive, hoặc chọn tệp đã có trong thư viện tương ứng.</span>
             <span id="uploadStatus" class="upload-status" role="status"></span>
           </div>
           <div class="field"><label for="latitude">Vĩ độ (GPS)</label><input id="latitude" type="number" min="-90" max="90" step="any" placeholder="Ví dụ: 18.6815" /></div>
@@ -314,7 +306,7 @@
         <button id="closeLocalMediaDialog" class="button" type="button" aria-label="Đóng">✕</button>
       </div>
       <div class="dialog-body">
-        <div class="field"><label for="localMediaType">Loại media</label><select id="localMediaType"><option value="">Tất cả</option><option value="image">Ảnh</option><option value="audio">Âm thanh</option><option value="video">Video</option></select></div>
+        <div class="field"><label for="localMediaType">Loại media</label><select id="localMediaType"><option value="">Tất cả</option><option value="audio">Âm thanh</option><option value="video">Video</option></select></div>
         <div class="field"><label for="localMediaSearch">Tìm file</label><input id="localMediaSearch" type="search" placeholder="Nhập tên file hoặc thư mục" /></div>
         <div id="localMediaFiles" class="local-file-list field wide"></div>
         <div class="footer field wide">
@@ -378,7 +370,7 @@
           <label for="batchFolder">Hoặc chọn cả thư mục</label>
           <input id="batchFolder" type="file" accept="image/*,audio/*,video/*,.m4a" multiple webkitdirectory directory />
         </div>
-        <p class="hint field wide">Ứng dụng tự ghép từng tệp theo tên địa điểm hoặc mã hồ sơ trong tên tệp/thư mục, tải lên Google Drive hoặc máy chủ cục bộ theo lựa chọn, rồi lưu đường dẫn vào bản ghi. Tệp không khớp sẽ được bỏ qua nếu không chọn đối tượng dự phòng.</p>
+        <p class="hint field wide">Ứng dụng tự ghép từng tệp theo tên địa điểm hoặc mã hồ sơ trong tên tệp/thư mục, tải lên Google Drive hoặc máy chủ cục bộ theo lựa chọn, rồi lưu đường dẫn vào bản ghi. Ảnh luôn được lưu trên Google Drive; tệp không khớp sẽ được bỏ qua nếu không chọn đối tượng dự phòng.</p>
         <p id="batchStatus" class="batch-status field wide" role="status"></p>
       </div>
       <div class="dialog-actions">
@@ -396,7 +388,7 @@
       window.addEventListener('pagehide', () => {
         document.querySelectorAll('audio, video').forEach((media) => media.pause());
       });
-      const state = { page: 1, total: 0, pageSize: 24, rows: [], targets: [], panoramas: [], editingId: null, search: '', mediaType: '', mediaSource: '', uploading: false, batchUploading: false, autoImporting: false, hotspotsLoading: false, hotspotsLoadError: false, localPage: 1, localTotal: 0, localGalleryPage: 1, localGalleryTotal: 0, drivePickerPage: 1, drivePickerTotal: 0 };
+      const state = { page: 1, total: 0, pageSize: 24, rows: [], targets: [], panoramas: [], editingId: null, search: '', mediaType: '', mediaSource: '', uploading: false, batchUploading: false, autoImporting: false, hotspotsLoading: false, hotspotsLoadError: false, localPage: 1, localTotal: 0, drivePickerPage: 1, drivePickerTotal: 0 };
       let uploadSequence = 0;
       let hotspotLoadSequence = 0;
       const targetSelect = el('target');
@@ -510,9 +502,9 @@
         });
       }
 
-      async function autoImportMedia(localOnly = false) {
+      async function autoImportMedia() {
         if (state.autoImporting) return;
-        if (!localOnly && !window.confirm(
+        if (!window.confirm(
           'Quét media trong các thư mục local và Google Drive. Hệ thống chỉ tự gắn file khi nhận diện duy nhất một địa điểm, hiện vật hoặc sự kiện; file không khớp sẽ vẫn có trong các tab thư viện. Tiếp tục?',
         )) return;
 
@@ -532,35 +524,30 @@
               ...localFiles.map((file) => ({
                 ...file,
                 sourcePath: file.url,
-                isLocal: true,
               })),
             );
           } catch (error) {
             errors.push(`Local: ${error.message}`);
           }
 
-          if (!localOnly) {
-            for (const mediaType of ['image', 'audio', 'video']) {
-              try {
-                showMessage(`Đang quét Google Drive: ${mediaType}...`);
-                const params = new URLSearchParams({ loai: mediaType });
-                const catalog = await api(`/api/media/drive-catalog?${params}`);
-                files.push(
-                  ...catalog.rows.map((file) => ({
-                    ...file,
-                    sourcePath: `${file.folderPath}/${file.name}`,
-                    isLocal: false,
-                  })),
-                );
-              } catch (error) {
-                errors.push(`Google Drive (${mediaType}): ${error.message}`);
-              }
+          for (const mediaType of ['image', 'audio', 'video']) {
+            try {
+              showMessage(`Đang quét Google Drive: ${mediaType}...`);
+              const params = new URLSearchParams({ loai: mediaType });
+              const catalog = await api(`/api/media/drive-catalog?${params}`);
+              files.push(
+                ...catalog.rows.map((file) => ({
+                  ...file,
+                  sourcePath: `${file.folderPath}/${file.name}`,
+                })),
+              );
+            } catch (error) {
+              errors.push(`Google Drive (${mediaType}): ${error.message}`);
             }
           }
 
           if (!files.length) {
             if (errors.length) throw new Error(errors.join('\n'));
-            if (localOnly) await loadRows();
             showMessage('Không tìm thấy file media trong các thư mục đã quét.');
             return;
           }
@@ -626,7 +613,7 @@
             details.push(`Còn ${errors.length - details.length} lỗi.`);
           }
           showMessage(details.length ? `${summary}\n${details.join('\n')}` : summary);
-          if (imported > 0 || localOnly) await loadRows();
+          if (imported > 0) await loadRows();
         } catch (error) {
           showMessage(error.message || 'Không thể tự động quét media.');
         } finally {
@@ -687,49 +674,6 @@
         try {
           const params = new URLSearchParams({ page: String(state.page), q: state.search });
           if (state.mediaType) params.set('loai', state.mediaType);
-          if (state.mediaSource === 'local') {
-            params.set('loai', 'image');
-            params.set('nguon', 'local');
-            const localParams = new URLSearchParams({
-              page: String(state.localGalleryPage),
-              q: state.search,
-              loai: 'image',
-            });
-            const localFiles = await api(`/api/media/local-files?${localParams}`);
-            const importResult = localFiles.rows.length
-              ? await api('/api/media/import-local-images', {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({ files: localFiles.rows }),
-                })
-              : { created: 0, linked: 0, unmatched: 0, ambiguous: 0 };
-            const result = await api(`/api/media?${params}`);
-            if (
-              importResult.created ||
-              importResult.existing ||
-              importResult.unmatched ||
-              importResult.ambiguous
-            ) {
-              showMessage(
-                `Tự lưu ảnh local: thêm ${importResult.created}; ${importResult.existing} đường dẫn đã có; ${importResult.unmatched} chưa khớp; ${importResult.ambiguous} khớp nhiều đối tượng.`,
-              );
-            }
-            const existing = await checkExistingMedia(
-              localFiles.rows.map((file) => file.url),
-            );
-            const existingUrls = new Set(existing.existingNames);
-            state.rows = result.rows;
-            state.total = result.total;
-            state.pageSize = result.pageSize;
-            renderRows();
-            renderLocalImageGallery({
-              ...localFiles,
-              rows: localFiles.rows.filter(
-                (file) => !existingUrls.has(file.url),
-              ),
-            });
-            return;
-          }
           if (state.mediaSource === 'drive') {
             params.set('loai', 'image');
             const result = await api(`/api/media/drive-files?${params}`);
@@ -754,10 +698,6 @@
         image.src = file.url;
         image.alt = file.name;
         image.loading = 'lazy';
-        const localFallbackUrl = safeUrl(file.localFallbackUrl);
-        if (localFallbackUrl) {
-          image.dataset.localFallbackUrl = localFallbackUrl;
-        }
         imageLink.href = file.url;
         imageLink.target = '_blank';
         imageLink.rel = 'noopener noreferrer';
@@ -779,55 +719,16 @@
         return card;
       }
 
-      function renderLocalImageGallery(result) {
-        const gallery = el('imageGallery');
-        gallery.replaceChildren();
-        el('localUnlinkedHeading').hidden = result.total === 0;
-        gallery.hidden = result.rows.length === 0;
-        state.localGalleryTotal = result.total;
-        for (const file of result.rows) {
-          const addButton = makeButton('＋ Thêm vào media', 'button primary', () => {
-            openDialog();
-            el('mediaType').value = 'image';
-            el('storageProvider').value = 'local';
-            el('path').value = file.url;
-            el('title').value = file.name.replace(/\.[^.]+$/u, '');
-            el('format').value = file.name.split('.').pop() || '';
-            el('image360').checked = file.url.includes('/images360/');
-            toggleHotspotSection();
-            renderFilePreview('image', file.url);
-            el('uploadStatus').textContent = `Đang dùng ảnh local: ${file.source}`;
-            if (el('image360').checked) {
-              void loadHotspotEditor(null);
-            }
-          });
-          gallery.append(
-            imageCard(
-              { url: file.url, name: file.name, title: file.name, meta: [file.source] },
-              [addButton],
-            ),
-          );
-        }
-        el('localUnlinkedSummary').textContent =
-          result.rows.length > 0
-            ? `${result.total.toLocaleString('vi-VN')} file local · Trang ${result.page}`
-            : `${result.total.toLocaleString('vi-VN')} ảnh local đã được thêm hoặc liên kết`;
-        el('localGalleryPrevious').disabled = result.page <= 1;
-        el('localGalleryNext').disabled =
-          result.page * result.pageSize >= result.total;
-      }
-
       function renderDriveImageGallery(result) {
         const gallery = el('imageGallery');
         gallery.replaceChildren();
         gallery.hidden = false;
-        el('localUnlinkedHeading').hidden = true;
         document.querySelector('.table-scroll').hidden = true;
         state.total = result.total;
         state.pageSize = result.pageSize;
         for (const file of result.rows) {
           const row = file.mediaRecord;
-          const url = safeUrl(file.url || row?.duong_dan_local, true);
+          const url = safeUrl(file.url, true);
           if (!url) continue;
           const actions = row
             ? [
@@ -857,7 +758,6 @@
                 url,
                 name: file.name,
                 title: row?.tieu_de || file.name,
-                localFallbackUrl: row?.duong_dan_local,
                 meta: [
                   row
                     ? `${row.doi_tuong_loai || 'Đối tượng'} · ${row.ma_thuc_the}`
@@ -899,31 +799,21 @@
         for (const file of result.rows) {
           const card = document.createElement('div');
           card.className = 'local-file-card';
-          if (file.mediaType === 'image') {
-            const image = document.createElement('img');
-            image.src = file.url;
-            image.alt = file.name;
-            image.loading = 'lazy';
-            card.append(image);
-          } else {
-            const icon = document.createElement('span');
-            icon.textContent = file.mediaType === 'audio' ? '♫ Âm thanh' : '▶ Video';
-            card.append(icon);
-          }
+          const icon = document.createElement('span');
+          icon.textContent = file.mediaType === 'audio' ? '♫ Âm thanh' : '▶ Video';
+          card.append(icon);
           const name = document.createElement('span');
           name.className = 'local-file-name';
           name.textContent = `${file.name} · ${file.source}`;
           card.append(name);
           card.append(makeButton('Chọn file', 'button', () => {
             el('mediaType').value = file.mediaType;
-            el('image360').checked = file.url.includes('/images360/');
+            el('storageProvider').value = 'local';
             el('path').value = file.url;
             el('format').value = file.name.split('.').pop() || '';
-            if (file.mediaType !== 'image') {
-              el('image360').checked = false;
-              el('latitude').value = '';
-              el('longitude').value = '';
-            }
+            el('image360').checked = false;
+            el('latitude').value = '';
+            el('longitude').value = '';
             toggleHotspotSection();
             if (el('image360').checked) {
               void loadHotspotEditor(
@@ -963,13 +853,9 @@
           card.className = 'local-file-card';
           if (file.mediaType === 'image') {
             const image = document.createElement('img');
-            image.src = file.url || file.mediaRecord?.duong_dan_local;
+            image.src = file.url;
             image.alt = file.name;
             image.loading = 'lazy';
-            const localFallbackUrl = safeUrl(file.mediaRecord?.duong_dan_local);
-            if (localFallbackUrl) {
-              image.dataset.localFallbackUrl = localFallbackUrl;
-            }
             card.append(image);
           } else {
             const media = document.createElement(file.mediaType);
@@ -1035,14 +921,16 @@
 
       function renderRows() {
         el('imageGallery').hidden = true;
-        el('localUnlinkedHeading').hidden = true;
         document.querySelector('.table-scroll').hidden = false;
         const tbody = el('rows');
         tbody.replaceChildren();
         for (const row of state.rows) {
           const tr = document.createElement('tr');
           const previewCell = document.createElement('td');
-          const preferredUrl = row.duong_dan_file || row.duong_dan_local;
+          const preferredUrl =
+            row.loai_media === 'image'
+              ? row.duong_dan_file
+              : row.duong_dan_file || row.duong_dan_local;
           const previewUrl =
             safeUrl(preferredUrl, row.loai_media === 'image') ||
             safeUrl(row.thumbnail, true);
@@ -1071,10 +959,6 @@
             image.src = previewUrl;
             image.alt = row.tieu_de || 'Media';
             image.loading = 'lazy';
-            const localFallbackUrl = safeUrl(row.duong_dan_local);
-            if (localFallbackUrl) {
-              image.dataset.localFallbackUrl = localFallbackUrl;
-            }
             previewCell.append(image);
           } else {
             previewCell.textContent = row.loai_media === 'audio' ? '♫' : row.loai_media === 'video' ? '▶' : '—';
@@ -1086,7 +970,7 @@
           title.textContent = row.tieu_de || 'Chưa đặt tiêu đề';
           const path = document.createElement('div');
           path.className = 'muted';
-          const displayPath = row.duong_dan_file || row.duong_dan_local;
+          const displayPath = preferredUrl;
           const url = safeUrl(displayPath, row.loai_media === 'image');
           if (url) {
             const link = document.createElement('a');
@@ -1169,6 +1053,16 @@
         el('hotspots').querySelectorAll('input, select').forEach((input) => {
           input.required = enabled;
         });
+      }
+
+      function updateStorageProvider() {
+        const isImage = el('mediaType').value === 'image';
+        const localOption = el('storageProvider').querySelector('option[value="local"]');
+        localOption.disabled = isImage;
+        el('chooseLocalFile').disabled = isImage;
+        if (isImage && el('storageProvider').value === 'local') {
+          el('storageProvider').value = 'drive';
+        }
       }
 
       function addHotspotRow(hotspot = {}) {
@@ -1261,35 +1155,12 @@
         const button = el('chooseExistingPanorama');
         button.disabled = true;
         try {
-          const localImages = await api('/api/media/local-catalog?loai=image');
-          const registeredPaths = new Set(
-            [
-              ...state.panoramas.map((panorama) => panorama.duong_dan_file),
-              el('path').value,
-            ],
-          );
-          const choices = [
-            ...state.panoramas.map((panorama) => ({
-              id: panorama.id,
-              title: panorama.tieu_de || `Ảnh 360° #${panorama.id}`,
-              code: panorama.ma_thuc_the || '',
-              url: `/api/public/panoramas/360/${encodeURIComponent(panorama.id)}/image`,
-              mediaPath: null,
-            })),
-            ...localImages
-              .filter(
-                (image) =>
-                  image.url.startsWith('/media-files/images360/') &&
-                  !registeredPaths.has(image.url),
-              )
-              .map((image) => ({
-                id: null,
-                title: image.name,
-                code: 'Thư viện ảnh 360°',
-                url: image.url,
-                mediaPath: image.url,
-              })),
-          ];
+          const choices = state.panoramas.map((panorama) => ({
+            id: panorama.id,
+            title: panorama.tieu_de || `Ảnh 360° #${panorama.id}`,
+            code: panorama.ma_thuc_the || '',
+            url: `/api/public/panoramas/360/${encodeURIComponent(panorama.id)}/image`,
+          }));
           const list = el('panoramaPickerList');
           list.replaceChildren();
           el('panoramaPickerMessage').textContent = choices.length
@@ -1317,11 +1188,10 @@
               async () => {
                 choose.disabled = true;
                 try {
-                  let filePath = choice.mediaPath;
-                  let format = choice.mediaPath?.split('.').pop() || '';
+                  let filePath = '';
+                  let format = '';
                   let size = '';
                   let thumbnail = '';
-                  let localFallback = '';
                   if (choice.id) {
                     const source = await api(
                       `/api/media/${encodeURIComponent(choice.id)}`,
@@ -1339,7 +1209,6 @@
                     format = source.dinh_dang_file || format;
                     size = source.kich_thuoc_file || '';
                     thumbnail = source.thumbnail || '';
-                    localFallback = source.duong_dan_local || '';
                   }
                   if (!filePath) {
                     throw new Error('Ảnh 360° đã chọn không có đường dẫn.');
@@ -1352,12 +1221,7 @@
                   setValue('size', size);
                   el('uploadStatus').textContent =
                     'Đã chọn ảnh 360° có sẵn. Hãy lưu media để áp dụng.';
-                  renderFilePreview(
-                    'image',
-                    filePath,
-                    thumbnail,
-                    localFallback,
-                  );
+                  renderFilePreview('image', filePath, thumbnail);
                   el('panoramaPickerDialog').close();
                 } catch (error) {
                   showFormError(error.message || 'Không thể chọn ảnh 360° này.');
@@ -1391,7 +1255,7 @@
         });
       }
 
-      function renderFilePreview(type, path, thumbnail = '', localFallback = '') {
+      function renderFilePreview(type, path, thumbnail = '') {
         const container = el('filePreview');
         container.replaceChildren();
         const url = safeUrl(path, type === 'image');
@@ -1401,10 +1265,6 @@
           const image = document.createElement('img');
           image.src = safeUrl(thumbnail, true) || url;
           image.alt = el('title').value || 'Ảnh xem trước';
-          const localFallbackUrl = safeUrl(localFallback);
-          if (localFallbackUrl) {
-            image.dataset.localFallbackUrl = localFallbackUrl;
-          }
           if (image.src.includes('/api/media/drive/')) {
             image.addEventListener('error', () => {
               el('uploadStatus').textContent =
@@ -1486,7 +1346,10 @@
         state.editingId = row?.id ?? null;
         el('form').reset();
         el('storageProvider').value =
-          row?.duong_dan_file?.startsWith('/media-files/') ? 'local' : 'drive';
+          row?.loai_media !== 'image' &&
+          row?.duong_dan_file?.startsWith('/media-files/')
+            ? 'local'
+            : 'drive';
         el('dialogTitle').textContent = row ? 'Cập nhật media' : 'Thêm media';
         el('uploadStatus').textContent = '';
         showFormError('');
@@ -1500,6 +1363,7 @@
         const targetId = row?.ma_thuc_the;
         buildTargetOptions(targetSelect, row ? `${targetType}:${targetId}` : '');
         setValue('mediaType', row?.loai_media);
+        updateStorageProvider();
         el('image360').checked = row?.anh_360 === true;
         el('hotspots').replaceChildren();
         setValue('title', row?.tieu_de);
@@ -1517,9 +1381,10 @@
         toggleHotspotSection();
         renderFilePreview(
           row?.loai_media,
-          row?.duong_dan_file || row?.duong_dan_local,
+          row?.loai_media === 'image'
+            ? row?.duong_dan_file
+            : row?.duong_dan_file || row?.duong_dan_local,
           row?.thumbnail,
-          row?.duong_dan_local,
         );
         el('dialog').showModal();
         notifyDialogOverlay('admin-media-dialog-ready');
@@ -1631,6 +1496,13 @@
               failures.push(`${relativePath}: Chỉ chấp nhận ảnh, âm thanh hoặc video.`);
               continue;
             }
+            if (
+              mediaType === 'image' &&
+              el('batchStorageProvider').value === 'local'
+            ) {
+              failures.push(`${relativePath}: Ảnh phải được lưu trên Google Drive.`);
+              continue;
+            }
             if (existingNames.has(relativePath)) {
               duplicateCount += 1;
               continue;
@@ -1671,6 +1543,12 @@
                 batchStorageFolderSelect.value === 'images360'
               ) {
                 uploadParams.set('storageFolder', 'images360');
+              } else if (
+                el('batchStorageProvider').value === 'drive' &&
+                mediaType === 'image' &&
+                target.targetType === 'artifact'
+              ) {
+                uploadParams.set('storageFolder', 'artifacts');
               }
               uploadParams.set('storageProvider', el('batchStorageProvider').value);
               const upload = await api(`/api/media/upload?${uploadParams}`, { method: 'POST', body: form });
@@ -1746,6 +1624,7 @@
           return;
         }
         el('mediaType').value = mediaType;
+        updateStorageProvider();
         if (mediaType !== 'image') {
           el('image360').checked = false;
           el('latitude').value = '';
@@ -1785,14 +1664,22 @@
           const form = new FormData();
           form.append('file', file);
           let uploadParams = '';
+          let selectedTargetType = '';
           if (targetSelect.value) {
             const [targetType, targetId] = targetSelect.value.split(':');
+            selectedTargetType = targetType;
             uploadParams = `?${new URLSearchParams({ targetType, targetId })}`;
           }
           const params = new URLSearchParams(uploadParams.startsWith('?') ? uploadParams.slice(1) : '');
           params.set('storageProvider', el('storageProvider').value);
           if (el('image360').checked && el('mediaType').value === 'image') {
             params.set('storageFolder', 'images360');
+          } else if (
+            el('storageProvider').value === 'drive' &&
+            el('mediaType').value === 'image' &&
+            selectedTargetType === 'artifact'
+          ) {
+            params.set('storageFolder', 'artifacts');
           }
           uploadParams = params.toString() ? `?${params}` : '';
           const result = await api(`/api/media/upload${uploadParams}`, { method: 'POST', body: form });
@@ -1909,6 +1796,32 @@
         }
       }
 
+      async function deleteAllImages() {
+        if (
+          !window.confirm(
+            'Thao tác này xóa tất cả bản ghi ảnh (bao gồm ảnh 360°), cấu hình ảnh nền và hotspot khỏi cơ sở dữ liệu. Bản ghi âm thanh/video và tệp gốc trên Drive/local sẽ được giữ nguyên. Không thể hoàn tác. Bạn có chắc muốn tiếp tục?'
+          )
+        ) {
+          return;
+        }
+        if (window.prompt('Nhập XOA TAT CA ANH để xác nhận:') !== 'XOA TAT CA ANH') {
+          return;
+        }
+
+        const button = document.getElementById('deleteAllImagesButton');
+        if (button) button.disabled = true;
+        try {
+          const result = await api('/api/media/images', { method: 'DELETE' });
+          window.alert(
+            `Đã xóa ${result.deleted} bản ghi ảnh. Tệp Drive/local vẫn được giữ nguyên.`
+          );
+          window.location.reload();
+        } catch (error) {
+          showMessage(error.message || 'Không thể xóa toàn bộ ảnh.');
+          if (button) button.disabled = false;
+        }
+      }
+
       async function normalizeRow(row) {
         const label = row.tieu_de || `media #${row.id}`;
         if (
@@ -1957,6 +1870,12 @@
       el('addButton').addEventListener('click', () => {
         if (!requestDashboardDialog('add')) openDialog();
       });
+      const deleteAllImagesButton = document.getElementById('deleteAllImagesButton');
+      if (deleteAllImagesButton) {
+        deleteAllImagesButton.addEventListener('click', () => {
+          void deleteAllImages();
+        });
+      }
       el('autoImportButton').addEventListener('click', () => {
         void autoImportMedia();
       });
@@ -1965,6 +1884,10 @@
       });
       el('file').addEventListener('change', () => { void handleFileSelection(); });
       el('chooseLocalFile').addEventListener('click', () => {
+        if (el('mediaType').value === 'image') {
+          showFormError('Ảnh chỉ được lưu trên Google Drive.');
+          return;
+        }
         state.localPage = 1;
         el('localMediaSearch').value = '';
         el('localMediaType').value = el('mediaType').value;
@@ -2028,24 +1951,13 @@
           refreshLocalFiles();
         }
       });
-      el('localGalleryPrevious').addEventListener('click', () => {
-        if (state.localGalleryPage > 1) {
-          state.localGalleryPage -= 1;
-          void loadRows();
-        }
-      });
-      el('localGalleryNext').addEventListener('click', () => {
-        if (state.localGalleryPage * 60 < state.localGalleryTotal) {
-          state.localGalleryPage += 1;
-          void loadRows();
-        }
-      });
       el('mediaType').addEventListener('change', () => {
         if (el('mediaType').value !== 'image') {
           el('image360').checked = false;
           el('latitude').value = '';
           el('longitude').value = '';
         }
+        updateStorageProvider();
         toggleHotspotSection();
         renderFilePreview(el('mediaType').value, el('path').value);
       });
@@ -2091,7 +2003,6 @@
           state.mediaType = tab.dataset.mediaType || '';
           state.mediaSource = tab.dataset.mediaSource || '';
           state.page = 1;
-          state.localGalleryPage = 1;
           void loadRows();
         });
       }
@@ -2100,7 +2011,6 @@
         searchTimer = window.setTimeout(() => {
           state.search = el('search').value.trim();
           state.page = 1;
-          state.localGalleryPage = 1;
           void loadRows();
         }, 250);
       });

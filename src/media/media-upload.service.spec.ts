@@ -86,7 +86,7 @@ describe('MediaUploadService', () => {
     ).resolves.toMatchObject({
       secureUrl: '/api/media/drive/test-drive-file-id',
       resourceType: 'image',
-      localUrl: expect.stringMatching(/^\/media-files\/[a-f0-9]{24}\.png$/u),
+      localUrl: null,
     });
     expect(uploadMedia).toHaveBeenCalledWith(
       file,
@@ -98,19 +98,30 @@ describe('MediaUploadService', () => {
     await expectFileRemoved(file.path);
   });
 
-  it('stores uploads locally without requiring or calling Google Drive', async () => {
-    const file = await createFile('image/png');
+  it('stores audio uploads locally without requiring or calling Google Drive', async () => {
+    const file = await createFile('audio/mpeg', 'sample.mp3');
     const uploadMedia = vi.spyOn(driveStorage, 'uploadMedia');
 
     await expect(
       service.upload(file, null, null, null, 'local'),
     ).resolves.toMatchObject({
-      secureUrl: expect.stringMatching(/^\/media-files\/[a-f0-9]{24}\.png$/u),
-      localUrl: expect.stringMatching(/^\/media-files\/[a-f0-9]{24}\.png$/u),
-      resourceType: 'image',
-      format: 'png',
+      secureUrl: expect.stringMatching(/^\/media-files\/audio\/[a-f0-9]{24}\.mp3$/u),
+      localUrl: expect.stringMatching(/^\/media-files\/audio\/[a-f0-9]{24}\.mp3$/u),
+      resourceType: 'audio',
+      format: 'mp3',
       bytes: file.size,
     });
+    expect(uploadMedia).not.toHaveBeenCalled();
+    await expectFileRemoved(file.path);
+  });
+
+  it('rejects local image uploads and removes the temporary file', async () => {
+    const file = await createFile('image/png');
+    const uploadMedia = vi.spyOn(driveStorage, 'uploadMedia');
+
+    await expect(
+      service.upload(file, null, null, null, 'local'),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(uploadMedia).not.toHaveBeenCalled();
     await expectFileRemoved(file.path);
   });

@@ -1,23 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { readdir } from 'node:fs/promises';
 import { extname, join, relative } from 'node:path';
-import {
-  localMediaImageDirectory,
-  localMediaRootDirectory,
-} from './local-media-image.js';
+import { localMediaRootDirectory } from './local-media-utils.js';
 
 const PAGE_SIZE = 60;
 const MEDIA_EXTENSIONS = {
-  image: new Set([
-    '.avif',
-    '.bmp',
-    '.gif',
-    '.jpeg',
-    '.jpg',
-    '.png',
-    '.svg',
-    '.webp',
-  ]),
   audio: new Set([
     '.aac',
     '.flac',
@@ -56,26 +43,6 @@ export class LocalMediaCatalogService {
     );
     this.sources = [
       {
-        directory: join(databaseDirectory, 'images'),
-        urlPrefix: '/media-files/',
-        label: 'Ảnh',
-      },
-      {
-        directory: join(databaseDirectory, 'hien-vat'),
-        urlPrefix: '/media-files/hien-vat/',
-        label: 'Hiện vật',
-      },
-      {
-        directory: join(process.cwd(), 'images360'),
-        urlPrefix: '/media-files/images360/',
-        label: 'Ảnh 360°',
-      },
-      {
-        directory: join(databaseDirectory, 'images360'),
-        urlPrefix: '/media-files/images360/',
-        label: 'Ảnh 360°',
-      },
-      {
         directory: join(databaseDirectory, 'audio'),
         urlPrefix: '/media-files/audio/',
         label: 'Âm thanh',
@@ -86,11 +53,6 @@ export class LocalMediaCatalogService {
         label: 'Video',
       },
       {
-        directory: join(databaseDirectory, 'migrations', 'images'),
-        urlPrefix: '/media-files/',
-        label: 'Ảnh migration',
-      },
-      {
         directory: join(databaseDirectory, 'migrations', 'audio'),
         urlPrefix: '/media-files/audio/',
         label: 'Âm thanh migration',
@@ -99,13 +61,6 @@ export class LocalMediaCatalogService {
         directory: join(databaseDirectory, 'migrations', 'video'),
         urlPrefix: '/media-files/video/',
         label: 'Video migration',
-      },
-      {
-        directory: localMediaImageDirectory(
-          process.env.MEDIA_IMAGE_DIRECTORY || join(mediaRoot, 'images'),
-        ),
-        urlPrefix: '/media-files/',
-        label: 'Ảnh tải lên cục bộ',
       },
       {
         directory: join(mediaRoot, 'audio'),
@@ -148,12 +103,7 @@ export class LocalMediaCatalogService {
     search = '',
     mediaType = '',
   ): Promise<LocalCatalogFile[]> {
-    if (
-      mediaType &&
-      mediaType !== 'image' &&
-      mediaType !== 'audio' &&
-      mediaType !== 'video'
-    ) {
+    if (mediaType && mediaType !== 'audio' && mediaType !== 'video') {
       throw new BadRequestException('Loại media lọc không hợp lệ.');
     }
 

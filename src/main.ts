@@ -6,9 +6,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { configureViews } from './configure-views.js';
 import {
-  localMediaImageDirectory,
   localMediaRootDirectory,
-} from './media/local-media-image.js';
+} from './media/local-media-utils.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -71,12 +70,6 @@ async function bootstrap() {
   app.useStaticAssets(
     join(migrationMediaDirectory, 'audio'),
     { prefix: '/media-files/audio' },
-  );
-  app.useStaticAssets(
-    localMediaImageDirectory(
-      process.env.MEDIA_IMAGE_DIRECTORY || join(localMediaDirectory, 'images'),
-    ),
-    { prefix: '/media-files' },
   );
   app.useStaticAssets(join(legacyMediaDirectory, 'images'), {
     prefix: '/media-files',

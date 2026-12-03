@@ -37,6 +37,7 @@ interface MapCatalogRow {
   active: boolean | null;
   imageUrl: string | null;
   images?: unknown;
+  coverImages?: unknown;
   media: unknown;
   sectionImages?: unknown;
   entityContent: unknown;
@@ -213,6 +214,7 @@ export class MapCatalogService implements OnModuleDestroy {
            e.trang_thai AS active,
            COALESCE(cover.duong_dan_file, e.logo) AS "imageUrl",
            COALESCE(image_gallery.items, '[]'::jsonb) AS images,
+           COALESCE(cover_gallery.items, '[]'::jsonb) AS "coverImages",
            COALESCE(related_media.items, '[]'::jsonb) AS media,
            COALESCE(section_images.items, '[]'::jsonb) AS "sectionImages",
            COALESCE(detail_sections.sections,
@@ -278,6 +280,24 @@ export class MapCatalogService implements OnModuleDestroy {
              AND COALESCE(m.thumbnail, m.duong_dan_file) IS NOT NULL
              AND COALESCE(m.tieu_de, '') !~ '^\\[detail-section:[a-z0-9_-]+\\]'
          ) image_gallery ON TRUE
+         LEFT JOIN LATERAL (
+           SELECT jsonb_agg(
+                    CASE WHEN m.anh_360 IS TRUE
+                      THEN '/api/public/panoramas/360/' || m.id::text || '/image'
+                      ELSE COALESCE(m.thumbnail, m.duong_dan_file)
+                    END
+                    ORDER BY item.display_order, m.id
+                  ) AS items
+           FROM ${this.qualifiedTable('media_feature_items')} item
+           JOIN ${this.qualifiedTable('media')} m ON m.id = item.media_id
+           WHERE item.setting_key = 'destination-cover:' || e.id::text
+             AND m.ma_thuc_the = e.id::text
+             AND m.doi_tuong_loai = 'thuc_the_diem_den'
+             AND m.loai_media = 'image'
+             AND COALESCE(m.trang_thai, TRUE)
+             AND COALESCE(m.tieu_de, '') !~ '^\\[detail-section:[a-z0-9_-]+'
+             AND COALESCE(m.thumbnail, m.duong_dan_file) IS NOT NULL
+         ) cover_gallery ON TRUE
          LEFT JOIN LATERAL (
            SELECT CASE WHEN m.anh_360 IS TRUE
                      THEN '/api/public/panoramas/360/' || m.id::text || '/image'
@@ -366,6 +386,7 @@ export class MapCatalogService implements OnModuleDestroy {
            TRUE AS active,
            COALESCE(cover.duong_dan_file, h.logo) AS "imageUrl",
            '[]'::jsonb AS images,
+           '[]'::jsonb AS "coverImages",
            COALESCE(related_media.items, '[]'::jsonb) AS media,
            '[]'::jsonb AS "sectionImages",
            COALESCE(detail_sections.sections, jsonb_build_object(
@@ -447,6 +468,7 @@ export class MapCatalogService implements OnModuleDestroy {
            TRUE AS active,
            COALESCE(cover.duong_dan_file, e.logo) AS "imageUrl",
            '[]'::jsonb AS images,
+           '[]'::jsonb AS "coverImages",
            COALESCE(related_media.items, '[]'::jsonb) AS media,
            '[]'::jsonb AS "sectionImages",
            COALESCE(detail_sections.sections, jsonb_build_object(
@@ -1126,6 +1148,7 @@ export class MapCatalogService implements OnModuleDestroy {
       lng: lat === null || lng === null ? null : lng,
       imageUrl: publicImageUrl,
       images: this.readImageUrls(row.images, publicImageUrl),
+      coverImages: this.readImageUrls(row.coverImages, null),
       media: this.readMedia(row.media),
       sectionImages: this.readSectionImages(row.sectionImages),
       type: row.category,

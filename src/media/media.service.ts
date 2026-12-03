@@ -52,6 +52,7 @@ export interface MediaRowsPage {
 const PAGE_SIZE = 24;
 const MAX_TARGET_MATCH_PATHS = 100;
 const FEATURED_PANORAMA_SETTING_KEY = 'destination-panorama';
+const DESTINATION_COVER_SETTING_PREFIX = 'destination-cover:';
 const MEDIA_FIELDS = [
   'loai_media',
   'tieu_de',
@@ -213,10 +214,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
        FROM ${this.schema}."media"
        WHERE loai_media = 'image' AND anh_360 IS TRUE
          AND COALESCE(trang_thai, TRUE)
-         AND (
-           NULLIF(BTRIM(duong_dan_file), '') IS NOT NULL
-           OR NULLIF(BTRIM(duong_dan_local), '') IS NOT NULL
-         )
+       AND (
+         duong_dan_file LIKE '/api/media/drive/%'
+         OR duong_dan_file ILIKE 'https://drive.google.com/%'
+       )
          AND ($1::integer IS NULL OR id <> $1)
        ORDER BY tieu_de NULLS LAST, id`,
       [excludeId],
@@ -246,7 +247,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
                     AND photo.loai_media = 'image'
                     AND photo.anh_360 IS NOT TRUE
                     AND COALESCE(photo.trang_thai, TRUE)
-                    AND NULLIF(BTRIM(photo.duong_dan_file), '') IS NOT NULL
+                    AND (
+                      photo.duong_dan_file LIKE '/api/media/drive/%'
+                      OR photo.duong_dan_file ILIKE 'https://drive.google.com/%'
+                    )
                 )
                 ELSE FALSE
               END AS has_regular_image,
@@ -270,8 +274,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
                  AND target.anh_360 IS TRUE
                  AND COALESCE(target.trang_thai, TRUE)
                  AND (
-                   NULLIF(BTRIM(target.duong_dan_file), '') IS NOT NULL
-                   OR NULLIF(BTRIM(target.duong_dan_local), '') IS NOT NULL
+                   target.duong_dan_file LIKE '/api/media/drive/%'
+                   OR target.duong_dan_file ILIKE 'https://drive.google.com/%'
                  )
                 WHERE h.source_media_id = m.id
               ), '[]'::jsonb) AS hotspots
@@ -292,8 +296,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
          AND m.anh_360 IS TRUE
          AND COALESCE(m.trang_thai, TRUE)
          AND (
-           NULLIF(BTRIM(m.duong_dan_file), '') IS NOT NULL
-           OR NULLIF(BTRIM(m.duong_dan_local), '') IS NOT NULL
+           m.duong_dan_file LIKE '/api/media/drive/%'
+           OR m.duong_dan_file ILIKE 'https://drive.google.com/%'
          )
        ORDER BY object_title NULLS LAST, m.thu_tu_hien_thi NULLS LAST, m.id
        LIMIT 500`,
@@ -314,8 +318,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
            'thuc_the_diem_den', 'vhttdl_le_hoi', 'vhttdl_su_kien_van_hoa'
          )
          AND (
-           NULLIF(BTRIM(media.duong_dan_file), '') IS NOT NULL
-           OR NULLIF(BTRIM(media.duong_dan_local), '') IS NOT NULL
+           media.duong_dan_file LIKE '/api/media/drive/%'
+           OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
          )
        ORDER BY item.display_order, item.media_id`,
       [FEATURED_PANORAMA_SETTING_KEY],
@@ -349,8 +353,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
              'thuc_the_diem_den', 'vhttdl_le_hoi', 'vhttdl_su_kien_van_hoa'
            )
            AND (
-             NULLIF(BTRIM(duong_dan_file), '') IS NOT NULL
-             OR NULLIF(BTRIM(duong_dan_local), '') IS NOT NULL
+             duong_dan_file LIKE '/api/media/drive/%'
+             OR duong_dan_file ILIKE 'https://drive.google.com/%'
            )`,
         [mediaIds],
       );
@@ -406,91 +410,126 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     return { mediaIds: mediaIds.map(String) };
   }
 
+  async getDestinationCoverImages(
+    destinationIdValue: string,
+  ): Promise<{ mediaIds: string[] }> {
+    const destinationId = this.readPositiveInteger(
+      destinationIdValue,
+      'Mã địa điểm',
+    );
+    await this.requireTarget('destination', destinationId);
+    const result = await this.getPool().query<{ media_id: string }>(
+      `SELECT item.media_id::text AS media_id
+       FROM ${this.schema}."media_feature_items" item
+       JOIN ${this.schema}."media" media ON media.id = item.media_id
+       WHERE item.setting_key = $1
+         AND media.ma_thuc_the = $2::text
+         AND media.doi_tuong_loai = 'thuc_the_diem_den'
+         AND media.loai_media = 'image'
+         AND COALESCE(media.anh_360, FALSE) IS FALSE
+         AND COALESCE(media.trang_thai, TRUE)
+         AND COALESCE(media.tieu_de, '') !~ '^\\[detail-section:[a-z0-9_-]+'
+       ORDER BY item.display_order, item.media_id`,
+      [`${DESTINATION_COVER_SETTING_PREFIX}${destinationId}`, destinationId],
+    );
+    return { mediaIds: result.rows.map(({ media_id }) => media_id) };
+  }
+
+  async setDestinationCoverImages(
+    destinationIdValue: string,
+    input: unknown,
+  ): Promise<{ mediaIds: string[] }> {
+    const destinationId = this.readPositiveInteger(
+      destinationIdValue,
+      'Mã địa điểm',
+    );
+    await this.requireTarget('destination', destinationId);
+    const body = this.readBody(input);
+    if (!Array.isArray(body.mediaIds)) {
+      throw new BadRequestException('Hãy chọn danh sách ảnh đại diện hợp lệ.');
+    }
+    const mediaIds = body.mediaIds.map((value, index) =>
+      this.readPositiveInteger(value, `Ảnh đại diện thứ ${index + 1}`),
+    );
+    if (new Set(mediaIds).size !== mediaIds.length) {
+      throw new BadRequestException('Danh sách ảnh đại diện bị trùng.');
+    }
+
+    if (mediaIds.length) {
+      const available = await this.getPool().query<{ id: number }>(
+        `SELECT id
+         FROM ${this.schema}."media"
+         WHERE id = ANY($1::bigint[])
+           AND ma_thuc_the = $2::text
+           AND doi_tuong_loai = 'thuc_the_diem_den'
+           AND loai_media = 'image'
+           AND COALESCE(anh_360, FALSE) IS FALSE
+           AND COALESCE(trang_thai, TRUE)
+           AND COALESCE(tieu_de, '') !~ '^\\[detail-section:[a-z0-9_-]+'`,
+        [mediaIds, destinationId],
+      );
+      if (available.rows.length !== mediaIds.length) {
+        throw new NotFoundException(
+          'Một hoặc nhiều ảnh đại diện không còn khả dụng.',
+        );
+      }
+    }
+
+    const settingKey = `${DESTINATION_COVER_SETTING_PREFIX}${destinationId}`;
+    const client = await this.getPool().connect();
+    let transactionStarted = false;
+    try {
+      await client.query('BEGIN');
+      transactionStarted = true;
+      await client.query(
+        `DELETE FROM ${this.schema}."media_feature_items"
+         WHERE setting_key = $1`,
+        [settingKey],
+      );
+      for (const [displayOrder, mediaId] of mediaIds.entries()) {
+        await client.query(
+          `INSERT INTO ${this.schema}."media_feature_items"
+             (setting_key, media_id, display_order, updated_at)
+           VALUES ($1, $2, $3, now())`,
+          [settingKey, mediaId, displayOrder],
+        );
+      }
+      await client.query('COMMIT');
+      transactionStarted = false;
+    } catch (error) {
+      if (transactionStarted) await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    return { mediaIds: mediaIds.map(String) };
+  }
+
   async getPublic360Media(
     mediaIdValue: string,
     range?: string,
-    localOnly = false,
   ): Promise<DriveMediaDownload> {
     const mediaId = this.readPositiveInteger(mediaIdValue, 'Mã ảnh 360');
     const result = await this.getPool().query<{
       duong_dan_file: string;
-      duong_dan_local: string | null;
-      duong_dan_local_fallback: string | null;
     }>(
-      `SELECT media.duong_dan_file,
-              COALESCE(
-                NULLIF(BTRIM(media.duong_dan_local), ''),
-                local_fallback.local_path
-              )
-                AS duong_dan_local,
-              local_fallback.local_path AS duong_dan_local_fallback
+      `SELECT media.duong_dan_file
        FROM ${this.schema}."media" media
-       LEFT JOIN LATERAL (
-         SELECT COALESCE(
-                  NULLIF(BTRIM(local_media.duong_dan_local), ''),
-                  NULLIF(BTRIM(local_media.duong_dan_file), '')
-                ) AS local_path
-         FROM ${this.schema}."media" local_media
-         WHERE local_media.ma_thuc_the = media.ma_thuc_the
-           AND local_media.doi_tuong_loai = media.doi_tuong_loai
-           AND local_media.loai_media = media.loai_media
-           AND local_media.anh_360 IS TRUE
-           AND (
-             NULLIF(BTRIM(local_media.duong_dan_local), '') IS NOT NULL
-             OR local_media.duong_dan_file LIKE '/media-files/%'
-           )
-           AND COALESCE(local_media.trang_thai, TRUE)
-         ORDER BY local_media.thu_tu_hien_thi NULLS LAST, local_media.id
-         LIMIT 1
-       ) local_fallback ON TRUE
        WHERE media.id = $1
          AND media.loai_media = 'image'
          AND media.anh_360 IS TRUE
          AND COALESCE(media.trang_thai, TRUE)
          AND (
-           NULLIF(BTRIM(media.duong_dan_file), '') IS NOT NULL
-           OR NULLIF(BTRIM(media.duong_dan_local), '') IS NOT NULL
+           media.duong_dan_file LIKE '/api/media/drive/%'
+           OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
          )`,
       [mediaId],
     );
-    if (localOnly) {
-      const record = result.rows[0];
-      for (const localPath of [
-        record?.duong_dan_local,
-        record?.duong_dan_local_fallback,
-        record?.duong_dan_file,
-      ]) {
-        const localMedia = await this.localMediaStorage.localDownload(
-          localPath,
-          'image',
-          range,
-        );
-        if (localMedia) return localMedia;
-      }
-      throw new NotFoundException(
-        'Không tìm thấy bản sao cục bộ của ảnh 360 công khai.',
-      );
-    }
-
-    try {
-      return await this.getPublicImage(
-        result.rows[0]?.duong_dan_file,
-        result.rows[0]?.duong_dan_local,
-        range,
-        'Không tìm thấy ảnh 360 công khai.',
-      );
-    } catch (error) {
-      const localFallback = result.rows[0]?.duong_dan_local_fallback;
-      if (localFallback) {
-        const localMedia = await this.localMediaStorage.localDownload(
-          localFallback,
-          'image',
-          range,
-        );
-        if (localMedia) return localMedia;
-      }
-      throw error;
-    }
+    return this.getPublicImage(
+      result.rows[0]?.duong_dan_file,
+      range,
+      'Không tìm thấy ảnh 360 công khai.',
+    );
   }
 
   async getPublicDestinationImage(
@@ -503,24 +542,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     );
     const result = await this.getPool().query<{
       duong_dan_file: string;
-      duong_dan_local: string | null;
     }>(
-      `SELECT media.duong_dan_file,
-              COALESCE(
-                media.duong_dan_local,
-                (
-                  SELECT local_media.duong_dan_file
-                  FROM ${this.schema}."media" local_media
-                  WHERE local_media.ma_thuc_the = media.ma_thuc_the
-                    AND local_media.doi_tuong_loai = media.doi_tuong_loai
-                    AND local_media.loai_media = media.loai_media
-                    AND local_media.anh_360 IS NOT TRUE
-                    AND local_media.duong_dan_file LIKE '/media-files/%'
-                    AND COALESCE(local_media.trang_thai, TRUE)
-                  ORDER BY local_media.thu_tu_hien_thi NULLS LAST, local_media.id
-                  LIMIT 1
-                )
-              ) AS duong_dan_local
+      `SELECT media.duong_dan_file
        FROM ${this.schema}."thuc_the_diem_den" destination
        JOIN ${this.schema}."media" media
          ON media.ma_thuc_the = destination.id::text
@@ -528,7 +551,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         AND media.loai_media = 'image'
         AND media.anh_360 IS NOT TRUE
         AND COALESCE(media.trang_thai, TRUE)
-        AND NULLIF(BTRIM(media.duong_dan_file), '') IS NOT NULL
+        AND (
+          media.duong_dan_file LIKE '/api/media/drive/%'
+          OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
+        )
        WHERE destination.id = $1
          AND COALESCE(destination.trang_thai, TRUE)
        ORDER BY media.thu_tu_hien_thi NULLS LAST, media.id
@@ -537,7 +563,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     );
     return this.getPublicImage(
       result.rows[0]?.duong_dan_file,
-      result.rows[0]?.duong_dan_local,
       range,
       'Không tìm thấy ảnh điểm đến công khai.',
     );
@@ -567,46 +592,26 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
 
     const result = await this.getPool().query<{
       duong_dan_file: string;
-      duong_dan_local: string | null;
     }>(
-      `SELECT COALESCE(cover.duong_dan_file, event.logo) AS duong_dan_file,
-              cover.duong_dan_local
+      `SELECT COALESCE(cover.duong_dan_file, event.logo) AS duong_dan_file
        FROM ${this.schema}."${source.table}" event
        LEFT JOIN LATERAL (
          SELECT COALESCE(
                   NULLIF(BTRIM(media.thumbnail), ''),
                   media.duong_dan_file
-                ) AS duong_dan_file,
-                CASE
-                  WHEN NULLIF(BTRIM(media.thumbnail), '') IS NULL
-                    OR NULLIF(BTRIM(media.thumbnail), '') = media.duong_dan_file
-                  THEN COALESCE(
-                    media.duong_dan_local,
-                    (
-                      SELECT local_media.duong_dan_file
-                      FROM ${this.schema}."media" local_media
-                      WHERE local_media.ma_thuc_the = media.ma_thuc_the
-                        AND local_media.doi_tuong_loai = media.doi_tuong_loai
-                        AND local_media.loai_media = media.loai_media
-                        AND local_media.anh_360 IS NOT TRUE
-                        AND local_media.duong_dan_file LIKE '/media-files/%'
-                        AND COALESCE(local_media.trang_thai, TRUE)
-                      ORDER BY local_media.thu_tu_hien_thi NULLS LAST, local_media.id
-                      LIMIT 1
-                    )
-                  )
-                  ELSE NULL
-                END AS duong_dan_local
+                ) AS duong_dan_file
          FROM ${this.schema}."media" media
          WHERE media.ma_thuc_the = event.id::text
            AND media.doi_tuong_loai = $2
            AND media.loai_media = 'image'
            AND media.anh_360 IS NOT TRUE
            AND COALESCE(media.trang_thai, TRUE)
-           AND NULLIF(
-                 BTRIM(COALESCE(NULLIF(BTRIM(media.thumbnail), ''), media.duong_dan_local, media.duong_dan_file)),
-                 ''
-               ) IS NOT NULL
+           AND (
+             COALESCE(NULLIF(BTRIM(media.thumbnail), ''), media.duong_dan_file)
+               LIKE '/api/media/drive/%'
+             OR COALESCE(NULLIF(BTRIM(media.thumbnail), ''), media.duong_dan_file)
+               ILIKE 'https://drive.google.com/%'
+           )
          ORDER BY media.thu_tu_hien_thi NULLS LAST, media.id
          LIMIT 1
        ) cover ON TRUE
@@ -615,7 +620,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     );
     return this.getPublicImage(
       result.rows[0]?.duong_dan_file,
-      result.rows[0]?.duong_dan_local,
       range,
       'Không tìm thấy ảnh sự kiện công khai.',
     );
@@ -632,27 +636,12 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     const result = await this.getPool().query<{
       duong_dan_file: string;
       duong_dan_local: string | null;
-      loai_media: LocalMediaType;
+      loai_media: 'image' | LocalMediaType;
     }>(
       `SELECT $2::text AS duong_dan_file,
               CASE WHEN POSITION($1 IN media.duong_dan_file) > 0
                         OR POSITION($1 IN media.thumbnail) > 0
-                   THEN COALESCE(
-                     media.duong_dan_local,
-                     (
-                       SELECT local_media.duong_dan_file
-                       FROM ${this.schema}."media" local_media
-                       WHERE local_media.ma_thuc_the = media.ma_thuc_the
-                         AND local_media.doi_tuong_loai = media.doi_tuong_loai
-                         AND local_media.loai_media = media.loai_media
-                         AND (local_media.anh_360 IS TRUE) =
-                             (media.anh_360 IS TRUE)
-                         AND local_media.duong_dan_file LIKE '/media-files/%'
-                         AND COALESCE(local_media.trang_thai, TRUE)
-                       ORDER BY local_media.thu_tu_hien_thi NULLS LAST, local_media.id
-                       LIMIT 1
-                     )
-                   )
+                   THEN media.duong_dan_local
                    ELSE NULL
               END AS duong_dan_local,
               media.loai_media
@@ -678,6 +667,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     try {
       return await this.googleDriveStorage.downloadMedia(fileId, range);
     } catch (driveError) {
+      if (row.loai_media === 'image') throw driveError;
       const localMedia = await this.localMediaStorage.localDownload(
         row.duong_dan_local,
         row.loai_media,
@@ -868,131 +858,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async importLocalImages(
-    input: unknown,
-  ): Promise<{
-    created: number;
-    linked: number;
-    existing: number;
-    unmatched: number;
-    ambiguous: number;
-  }> {
-    const body = this.readBody(input);
-    if (
-      !Array.isArray(body.files) ||
-      body.files.length > MAX_TARGET_MATCH_PATHS
-    ) {
-      throw new BadRequestException(
-        `Gửi từ 1 đến ${MAX_TARGET_MATCH_PATHS} ảnh local mỗi lần.`,
-      );
-    }
-
-    const files = body.files.map((value) => {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        throw new BadRequestException('Thông tin ảnh local không hợp lệ.');
-      }
-      const file = value as JsonRecord;
-      const url = this.optionalString(file.url, 'Đường dẫn ảnh local');
-      if (
-        !url ||
-        !url.startsWith('/media-files/') ||
-        url.length > 512 ||
-        url.includes('\\') ||
-        url.includes('?') ||
-        url.includes('#')
-      ) {
-        throw new BadRequestException('Đường dẫn ảnh local không hợp lệ.');
-      }
-      let fileName: string;
-      try {
-        fileName = decodeURIComponent(url.split('/').at(-1) || '');
-      } catch {
-        throw new BadRequestException('Tên ảnh local không hợp lệ.');
-      }
-      const title = fileName.replace(/\.[^.]+$/u, '').trim();
-      if (!title) {
-        throw new BadRequestException('Tên ảnh local không hợp lệ.');
-      }
-      return {
-        url,
-        fileName,
-        title,
-      };
-    });
-
-    const uniqueFiles = [
-      ...new Map(files.map((file) => [file.url, file])).values(),
-    ];
-    for (const file of uniqueFiles) {
-      if (!(await this.localMediaStorage.hasLocalFile(file.url, 'image'))) {
-        throw new BadRequestException(
-          `Không tìm thấy ảnh local ${file.fileName}.`,
-        );
-      }
-    }
-
-    const urls = uniqueFiles.map((file) => file.url);
-    const [existingResult, targets] = await Promise.all([
-      this.getPool().query<{
-        duong_dan_file: string | null;
-        duong_dan_local: string | null;
-      }>(
-        `SELECT duong_dan_file, duong_dan_local
-         FROM ${this.schema}."media"
-         WHERE duong_dan_file = ANY($1::text[])
-            OR duong_dan_local = ANY($1::text[])`,
-        [urls],
-      ),
-      this.getTargets(),
-    ]);
-
-    const existingPaths = new Set(
-      existingResult.rows.flatMap((record) =>
-        [record.duong_dan_file, record.duong_dan_local]
-          .filter((path): path is string => Boolean(path))
-          .map((path) => path),
-      ),
-    );
-
-    let created = 0;
-    let linked = 0;
-    let existing = 0;
-    let unmatched = 0;
-    let ambiguous = 0;
-
-    for (const file of uniqueFiles) {
-      if (existingPaths.has(file.url)) {
-        existing += 1;
-        continue;
-      }
-
-      const match = matchMediaTarget(file.url, targets);
-
-      if (match.status === 'matched') {
-        await this.create({
-          targetType: match.target.targetType,
-          targetId: match.target.id,
-          loai_media: 'image',
-          tieu_de: file.title,
-          mo_ta: `Tự động thêm từ ảnh local ${file.url}`,
-          duong_dan_file: file.url,
-          dinh_dang_file: file.fileName.split('.').pop() || '',
-          anh_360: file.url.includes('/images360/'),
-          thu_tu_hien_thi: 0,
-          trang_thai: true,
-        });
-        created += 1;
-        existingPaths.add(file.url);
-      } else if (match.status === 'ambiguous') {
-        ambiguous += 1;
-      } else {
-        unmatched += 1;
-      }
-    }
-
-    return { created, linked, existing, unmatched, ambiguous };
-  }
-
   async getUploadFolder(
     targetTypeValue: unknown,
     targetIdValue: unknown,
@@ -1049,15 +914,11 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     if (mediaType && !allowedTypes.has(mediaType)) {
       throw new BadRequestException('Loại media lọc không hợp lệ.');
     }
-    if (
-      mediaSource &&
-      mediaSource !== 'drive' &&
-      mediaSource !== 'local'
-    ) {
+    if (mediaSource && mediaSource !== 'drive') {
       throw new BadRequestException('Nguồn lưu media không hợp lệ.');
     }
     if (mediaSource && mediaType !== 'image') {
-      throw new BadRequestException('Chỉ ảnh mới hỗ trợ lọc theo nguồn lưu.');
+      throw new BadRequestException('Chỉ ảnh hỗ trợ lọc theo nguồn lưu Drive.');
     }
     const parameters: unknown[] = [];
     const conditions: string[] = [];
@@ -1085,8 +946,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         `(m.duong_dan_file LIKE '/api/media/drive/%'
           OR m.duong_dan_file ILIKE 'https://drive.google.com/%')`,
       );
-    } else if (mediaSource === 'local') {
-      conditions.push(`m.duong_dan_file LIKE '/media-files/%'`);
     }
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const countResult = await this.getPool().query<{ count: string }>(
@@ -1222,7 +1081,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     }>(
       `SELECT id, loai_media, duong_dan_file, duong_dan_local
        FROM ${this.schema}."media"
-       WHERE loai_media IN ('image', 'audio', 'video')
+       WHERE loai_media IN ('audio', 'video')
          AND NULLIF(BTRIM(duong_dan_file), '') IS NOT NULL
        ORDER BY id`,
     );
@@ -1493,16 +1352,19 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
           'Google Drive đã tải tệp lên nhưng không trả về mã để lưu bản cục bộ.',
         );
       }
-      const localUrl = await this.localMediaStorage.archiveUploadedFile(
-        {
-          path: temporaryPath,
-          size: buffer.byteLength,
-          mimetype: mimeType,
-          originalname: `media-${id}${extension}`,
-        },
-        mediaType,
-        uploadedFileId,
-      );
+      const localUrl =
+        mediaType === 'image'
+          ? null
+          : await this.localMediaStorage.archiveUploadedFile(
+              {
+                path: temporaryPath,
+                size: buffer.byteLength,
+                mimetype: mimeType,
+                originalname: `media-${id}${extension}`,
+              },
+              mediaType,
+              uploadedFileId,
+            );
 
       const result = await this.getPool().query<JsonRecord>(
         `UPDATE ${this.schema}."media"
@@ -1586,65 +1448,66 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     return { deleted: true };
   }
 
+  async deleteAllImages(): Promise<{ deleted: number }> {
+    const client = await this.getPool().connect();
+    let transactionStarted = false;
+    try {
+      await client.query('BEGIN');
+      transactionStarted = true;
+      await client.query(
+        `DELETE FROM ${this.schema}."media_360_hotspots"
+         WHERE source_media_id IN (
+           SELECT id FROM ${this.schema}."media" WHERE loai_media = 'image'
+         )
+            OR target_media_id IN (
+           SELECT id FROM ${this.schema}."media" WHERE loai_media = 'image'
+         )`,
+      );
+      await client.query(
+        `DELETE FROM ${this.schema}."media_feature_items"
+         WHERE media_id IN (
+           SELECT id FROM ${this.schema}."media" WHERE loai_media = 'image'
+         )`,
+      );
+      await client.query(
+        `DELETE FROM ${this.schema}."media_feature_settings"
+         WHERE media_id IN (
+           SELECT id FROM ${this.schema}."media" WHERE loai_media = 'image'
+         )`,
+      );
+      const result = await client.query(
+        `DELETE FROM ${this.schema}."media" WHERE loai_media = 'image'`,
+      );
+      await client.query('COMMIT');
+      transactionStarted = false;
+      return { deleted: result.rowCount ?? 0 };
+    } catch (error) {
+      if (transactionStarted) await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async onModuleDestroy(): Promise<void> {
     await this.pool?.end();
   }
 
   private async getPublicImage(
     filePath: string | undefined,
-    localPath: string | null | undefined,
-    range: string | undefined,
-    notFoundMessage: string,
-  ): Promise<DriveMediaDownload> {
-    return this.getPublicMediaFile(
-      filePath,
-      localPath,
-      'image',
-      range,
-      notFoundMessage,
-    );
-  }
-
-  private async getPublicMediaFile(
-    filePath: string | null | undefined,
-    localPath: string | null | undefined,
-    mediaType: LocalMediaType,
     range: string | undefined,
     notFoundMessage: string,
   ): Promise<DriveMediaDownload> {
     const fileId = filePath ? googleDriveFileId(filePath) : null;
-    if (fileId) {
-      try {
-        const media = await this.googleDriveStorage.downloadMedia(fileId, range);
-        if (
-          !media.mimeType
-            .toLocaleLowerCase('en-US')
-            .startsWith(`${mediaType}/`)
-        ) {
-          media.stream.destroy();
-          throw new NotFoundException(notFoundMessage);
-        }
-        return media;
-      } catch (driveError) {
-        const localMedia = await this.localMediaStorage.localDownload(
-          localPath,
-          mediaType,
-          range,
-        );
-        if (localMedia) return localMedia;
-        throw driveError;
-      }
+    if (!fileId) {
+      throw new NotFoundException(notFoundMessage);
     }
-
-    for (const candidate of [filePath, localPath]) {
-      const localMedia = await this.localMediaStorage.localDownload(
-        candidate,
-        mediaType,
-        range,
-      );
-      if (localMedia) return localMedia;
+    const media = await this.googleDriveStorage.downloadMedia(fileId, range);
+    if (!media.mimeType.toLocaleLowerCase('en-US').startsWith('image/')) {
+      media.stream.destroy();
+      throw new NotFoundException(notFoundMessage);
     }
-    throw new NotFoundException(notFoundMessage);
+    return media;
   }
 
   private readMediaInput(body: JsonRecord): JsonRecord {
@@ -1692,6 +1555,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       trang_thai: this.readBoolean(body.trang_thai),
       nguoi_tao: this.optionalString(body.nguoi_tao, 'Người tạo'),
     };
+    if (record.loai_media === 'image') {
+      record.duong_dan_local = null;
+    }
     if ((record.vi_do === null) !== (record.kinh_do === null)) {
       throw new BadRequestException('Hãy nhập cả kinh độ và vĩ độ của ảnh.');
     }
@@ -1712,7 +1578,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
 
     const fileId = googleDriveFileId(filePath);
     if (!fileId) {
-      if (filePath.startsWith('/media-files/')) {
+      if (
+        record.loai_media !== 'image' &&
+        filePath.startsWith('/media-files/')
+      ) {
         record.duong_dan_local = filePath;
       }
       return;
@@ -1731,13 +1600,17 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     record.loai_media = mediaInfo.mediaType;
     record.dinh_dang_file ??= mediaInfo.mimeType.split('/')[1] ?? null;
     record.kich_thuoc_file ??= mediaInfo.size;
-    record.duong_dan_local = await this.archiveDriveMedia(fileId, mediaInfo);
+    record.duong_dan_local =
+      mediaInfo.mediaType === 'image'
+        ? null
+        : await this.archiveDriveMedia(fileId, mediaInfo);
   }
 
   private async archiveDriveMedia(
     fileId: string,
     mediaInfo: DriveMediaInfo,
-  ): Promise<string> {
+  ): Promise<string | null> {
+    if (mediaInfo.mediaType === 'image') return null;
     const localUrl = this.localMediaStorage.driveLocalUrl(
       fileId,
       mediaInfo.mediaType,

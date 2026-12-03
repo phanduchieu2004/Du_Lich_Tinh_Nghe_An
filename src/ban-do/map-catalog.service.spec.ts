@@ -58,6 +58,10 @@ describe('MapCatalogService', () => {
           '/api/media/drive/QwErTy1234567890',
           'javascript:alert(1)',
         ],
+        coverImages: [
+          '/api/media/drive/QwErTy1234567890',
+          'javascript:alert(1)',
+        ],
         media: [
           {
             type: 'video',
@@ -143,6 +147,7 @@ describe('MapCatalogService', () => {
             '/api/public/media/drive/AbCdEf1234567890',
             '/api/public/media/drive/QwErTy1234567890',
           ],
+          coverImages: ['/api/public/media/drive/QwErTy1234567890'],
           media: [
             {
               type: 'video',

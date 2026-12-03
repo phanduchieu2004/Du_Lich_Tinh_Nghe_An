@@ -8,8 +8,7 @@ Tên tệp có thể trùng; mỗi bản ghi được phân biệt bằng ID và
 | Phương thức | Endpoint | Mục đích |
 | --- | --- | --- |
 | `GET` | `/api/media?q=&page=1&loai=` | Tìm kiếm và phân trang (24 dòng/trang) |
-| `GET` | `/api/media?loai=image&nguon=local` | Liệt kê bản ghi có đường dẫn chính là ảnh local |
-| `GET` | `/api/media/local-files?page=1&loai=image` | Danh mục ảnh local theo trang (60 ảnh/trang) |
+| `GET` | `/api/media/local-files?page=1&loai=audio` | Danh mục audio/video local theo trang (60 file/trang) |
 | `GET` | `/api/media/{id}` | Lấy một bản ghi để sửa |
 | `GET` | `/api/media/targets` | Danh sách đối tượng gắn media |
 | `GET` | `/api/media/panoramas?exclude={id}` | Danh sách ảnh đã đánh dấu là panorama 360° |
@@ -22,33 +21,26 @@ Tên tệp có thể trùng; mỗi bản ghi được phân biệt bằng ID và
 | `GET` | `/api/public/panoramas/360` | Danh mục panorama đang hiển thị và hotspot cho tour |
 | `GET` | `/api/public/panoramas/360/featured` | Danh sách ảnh nền 360° theo thứ tự; không cần đăng nhập |
 | `GET` | `/api/public/panoramas/360/{id}/image` | Ảnh panorama công khai |
-| `GET` | `/api/public/media/drive/{fileId}` | Phát Drive trước; dùng ảnh local liên kết cùng đối tượng nếu Drive lỗi |
+| `GET` | `/api/public/media/drive/{fileId}` | Phát Drive; chỉ audio/video có thể dùng bản sao local khi Drive lỗi |
 | `POST` | `/api/media/match-targets` | Ghép 1–100 đường dẫn với đối tượng |
-| `POST` | `/api/media/import-local-images` | Tự lưu ảnh local đang hiển thị; tạo metadata nếu ghép duy nhất được đối tượng |
-| `POST` | `/api/media/upload?targetType=&targetId=&storageFolder=` | Tải một tệp lên Drive |
+| `POST` | `/api/media/upload?targetType=&targetId=&storageFolder=&storageProvider=` | Tải tệp lên; ảnh chỉ lưu Drive, audio/video có thể lưu local |
 | `POST` | `/api/media/{id}/normalize` | Chuyển audio/video Drive sang định dạng phát web |
 | `HEAD` | `/api/media/drive/{fileId}` | Xác minh MIME và kích thước tệp Drive |
 | `GET` | `/api/media/drive/{fileId}` | Proxy ảnh, âm thanh hoặc video từ Drive |
 | `POST` | `/api/media` | Tạo metadata |
 | `PATCH` | `/api/media/{id}` | Cập nhật metadata |
 | `DELETE` | `/api/media/{id}` | Xóa bản ghi metadata |
+| `DELETE` | `/api/media/images` | Xóa mọi bản ghi ảnh và cấu hình panorama/hotspot; giữ nguyên audio/video và tệp Drive/local |
 
-Khi mở tab ảnh local, giao diện tự gửi trang ảnh đang hiển thị đến
-`POST /api/media/import-local-images` với JSON `{ "files": [{ "url": "/media-files/..." }] }`.
-Ảnh hợp lệ được xác minh trên đĩa trước khi lưu. Nếu có bản ghi Drive cùng tiêu
-đề, ảnh local vẫn được tạo thành bản ghi riêng nếu khớp duy nhất một đối tượng.
-Tên tệp, tiêu đề và mô tả được phép trùng; chỉ đường dẫn lưu chính xác mới được
-xem là đã tồn tại. Kết quả trả về số ảnh `created`, `linked`, `existing`,
-`unmatched` và `ambiguous`.
-Tab Drive và tab local lọc theo đường dẫn chính của từng bản ghi; bản ghi Drive
-không xuất hiện trong tab local chỉ vì có đường dẫn dự phòng local.
+Ảnh chỉ được tải lên và quản lý trên Google Drive. Thư viện local chỉ phục vụ
+audio/video; không có tab ảnh local, tự nhập ảnh local hoặc sao chép ảnh Drive
+vào kho cục bộ. Các tệp và bản ghi ảnh cũ không bị xóa.
 
 `PUT /api/media/featured-panoramas` nhận JSON
 `{ "mediaIds": ["123", "456"] }` để chọn và sắp thứ tự các ảnh nền công khai
 (tối đa 20 ảnh). Gửi mảng rỗng để trang tự dùng tất cả ảnh khả dụng. Quản trị
 viên có thể chọn/bỏ nhiều ảnh và đổi thứ tự ngay trên trang chủ, `/kham-pha`
-hoặc `/le-hoi`.
-Nếu Drive lỗi, trang thử bản local; ảnh không tải được sẽ bị bỏ qua.
+hoặc `/le-hoi`. Nếu Drive lỗi, ảnh sẽ không phát được cho đến khi Drive khả dụng.
 
 `loai` nhận `image`, `image360`, `audio` hoặc `video`; `image360` chỉ trả về
 ảnh có `anh_360 = true`. Upload dùng `multipart/form-data`,
@@ -75,8 +67,8 @@ Tài khoản OAuth phải có quyền truy cập các thư mục đã cấu hìn
 Khi tạo hoặc sửa media ảnh, âm thanh hoặc video, có thể dán link chia sẻ của
 tệp Drive vào `duong_dan_file`. Ứng dụng xác minh MIME và quyền truy cập, sau
 đó lưu đường dẫn proxy `/api/media/drive/{fileId}` để website phát được tệp
-riêng tư. Giao diện công khai thử Drive trước và dùng bản local liên kết cùng
-đối tượng khi Drive không tải được. Link thư mục Drive bị từ chối.
+riêng tư. Audio/video có thể dùng bản local liên kết cùng đối tượng khi Drive
+không tải được; ảnh không có dự phòng local. Link thư mục Drive bị từ chối.
 
 `targetType` tùy chọn là `destination`, `artifact`, `festival` hoặc
 `cultural-event`. Khi gắn đối tượng, cần truyền cả `targetType` và `targetId`.

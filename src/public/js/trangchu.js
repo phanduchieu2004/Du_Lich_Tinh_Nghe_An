@@ -144,7 +144,6 @@ function installImageFallback(image) {
 
 function getPublicPanoramaImageUrl(panorama) {
   const source = safeText(panorama.duong_dan_file);
-  if (source.startsWith('/media-files/')) return source;
   if (/^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(source)) {
     const mediaId = Number(panorama.id);
     return Number.isSafeInteger(mediaId) && mediaId > 0
@@ -155,14 +154,7 @@ function getPublicPanoramaImageUrl(panorama) {
 }
 
 function getPublicPanoramaImageCandidates(panorama) {
-  const mediaId = Number(panorama.id);
-  const candidates = [getPublicPanoramaImageUrl(panorama)];
-  if (Number.isSafeInteger(mediaId) && mediaId > 0) {
-    candidates.push(
-      `/api/public/panoramas/360/${encodeURIComponent(mediaId)}/image?source=local`,
-    );
-  }
-  return [...new Set(candidates.filter(Boolean))];
+  return [getPublicPanoramaImageUrl(panorama)].filter(Boolean);
 }
 
 function canDecodePanorama(url) {

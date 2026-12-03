@@ -48,6 +48,7 @@ export interface MapPlace {
   lng: number | null;
   imageUrl: string | null;
   images?: string[];
+  coverImages?: string[];
   media?: MapPlaceMedia[];
   type: string | null;
   status: string | null;

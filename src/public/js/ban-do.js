@@ -1347,8 +1347,7 @@ async function initializeMap() {
 
   const mobileMapPadding = window.matchMedia('(max-width: 650px)').matches;
   const mapPadding = {
-    paddingTopLeft: mobileMapPadding ? [18, 18] : [350, 22],
-    paddingBottomRight: mobileMapPadding ? [18, 290] : [22, 24],
+    padding: mobileMapPadding ? [18, 18] : [22, 22],
     maxZoom: 9,
   };
   map.fitBounds(provinceBoundary.getBounds(), mapPadding);

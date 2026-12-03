@@ -24,12 +24,10 @@ import type { DriveMediaDownload } from './google-drive-storage.service.js';
 import type { UploadedMediaFile } from './media-upload.service.js';
 import {
   localMediaByteRange,
-  localMediaImageDirectory,
   localMediaRootDirectory,
-  resolveLocalMedia360Image,
-} from './local-media-image.js';
+} from './local-media-utils.js';
 
-export type LocalMediaType = 'image' | 'audio' | 'video';
+export type LocalMediaType = 'audio' | 'video';
 
 const MIME_EXTENSIONS: Record<string, string> = {
   'audio/aac': '.aac',
@@ -40,13 +38,6 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'audio/opus': '.opus',
   'audio/wav': '.wav',
   'audio/x-ms-wma': '.wma',
-  'image/avif': '.avif',
-  'image/bmp': '.bmp',
-  'image/gif': '.gif',
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/svg+xml': '.svg',
-  'image/webp': '.webp',
   'video/mp4': '.mp4',
   'video/quicktime': '.mov',
   'video/webm': '.webm',
@@ -61,19 +52,16 @@ const MIME_TYPES_BY_EXTENSION = Object.fromEntries(
       extension,
       mimeType,
     ]),
-    ['.jpeg', 'image/jpeg'],
     ['.oga', 'audio/ogg'],
   ],
 ) as Record<string, string>;
 
 const MEDIA_DIRECTORY: Record<LocalMediaType, string> = {
-  image: 'images',
   audio: 'audio',
   video: 'video',
 };
 
 const MEDIA_URL_PREFIX: Record<LocalMediaType, string> = {
-  image: '/media-files/',
   audio: '/media-files/audio/',
   video: '/media-files/video/',
 };
@@ -81,15 +69,10 @@ const MEDIA_URL_PREFIX: Record<LocalMediaType, string> = {
 @Injectable()
 export class LocalMediaStorageService {
   private readonly rootDirectory: string;
-  private readonly imageDirectory: string;
 
   constructor(private readonly configService: ConfigService) {
     this.rootDirectory = localMediaRootDirectory(
       this.configService.get<string>('MEDIA_STORAGE_DIRECTORY'),
-    );
-    this.imageDirectory = localMediaImageDirectory(
-      this.configService.get<string>('MEDIA_IMAGE_DIRECTORY') ||
-        join(this.rootDirectory, 'images'),
     );
   }
 
@@ -273,10 +256,7 @@ export class LocalMediaStorageService {
       return null;
     }
 
-    const root =
-      mediaType === 'image'
-        ? this.imageDirectory
-        : join(this.rootDirectory, MEDIA_DIRECTORY[mediaType]);
+    const root = join(this.rootDirectory, MEDIA_DIRECTORY[mediaType]);
     const filePath = resolve(root, ...segments);
     const relativePath = relative(root, filePath);
     if (
@@ -295,28 +275,15 @@ export class LocalMediaStorageService {
     value: string,
     mediaType: LocalMediaType,
   ): string[] {
-    if (mediaType !== 'image' || !value.startsWith('/media-files/images360/')) {
-      const filePath = this.resolveLocalPath(value, mediaType);
-      return filePath ? [filePath] : [];
-    }
-
-    return [
-      join(process.cwd(), 'images360'),
-      join(process.cwd(), 'database', 'images360'),
-    ]
-      .map((directory) => resolveLocalMedia360Image(value, directory)?.path)
-      .filter((filePath): filePath is string => Boolean(filePath));
+    const filePath = this.resolveLocalPath(value, mediaType);
+    return filePath ? [filePath] : [];
   }
 
   private destinationPath(
     mediaType: LocalMediaType,
     fileName: string,
   ): string {
-    const directory =
-      mediaType === 'image'
-        ? this.imageDirectory
-        : join(this.rootDirectory, MEDIA_DIRECTORY[mediaType]);
-    return join(directory, fileName);
+    return join(this.rootDirectory, MEDIA_DIRECTORY[mediaType], fileName);
   }
 
   private mediaUrl(mediaType: LocalMediaType, fileName: string): string {

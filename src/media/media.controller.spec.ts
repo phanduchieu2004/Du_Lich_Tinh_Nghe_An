@@ -45,16 +45,15 @@ describe('MediaController', () => {
     }),
     getRow: vi.fn().mockResolvedValue({ id: 7, loai_media: 'video' }),
     getTargets: vi.fn().mockResolvedValue([]),
-    importLocalImages: vi.fn().mockResolvedValue({
-      created: 0,
-      linked: 1,
-      existing: 0,
-      unmatched: 0,
-      ambiguous: 0,
-    }),
     get360Panoramas: vi.fn().mockResolvedValue([]),
     getFeaturedPanoramas: vi.fn().mockResolvedValue({ mediaIds: ['8', '9'] }),
     setFeaturedPanoramas: vi
+      .fn()
+      .mockResolvedValue({ mediaIds: ['9', '8'] }),
+    getDestinationCoverImages: vi
+      .fn()
+      .mockResolvedValue({ mediaIds: ['8', '9'] }),
+    setDestinationCoverImages: vi
       .fn()
       .mockResolvedValue({ mediaIds: ['9', '8'] }),
     get360Hotspots: vi.fn().mockResolvedValue([]),
@@ -89,6 +88,7 @@ describe('MediaController', () => {
     create: vi.fn().mockResolvedValue({ id: 5 }),
     update: vi.fn().mockResolvedValue({ id: 5 }),
     delete: vi.fn().mockResolvedValue({ deleted: true }),
+    deleteAllImages: vi.fn().mockResolvedValue({ deleted: 12 }),
   };
   const mediaUploadService = {
     upload: vi.fn(async (file?: UploadedMediaFile) => {
@@ -100,9 +100,9 @@ describe('MediaController', () => {
     normalize: vi.fn().mockResolvedValue({ id: 7, loai_media: 'video' }),
   };
   const localMediaCatalogService = {
-    scan: vi.fn().mockResolvedValue([{ name: 'photo.jpg' }]),
+    scan: vi.fn().mockResolvedValue([{ name: 'tour.mp3' }]),
     list: vi.fn().mockResolvedValue({
-      rows: [{ name: 'photo.jpg', url: '/media-files/photo.jpg', mediaType: 'image', source: 'Ảnh' }],
+      rows: [{ name: 'tour.mp3', url: '/media-files/audio/tour.mp3', mediaType: 'audio', source: 'Âm thanh' }],
       total: 1,
       page: 1,
       pageSize: 60,
@@ -192,7 +192,7 @@ describe('MediaController', () => {
     expect(response.text).toContain('id="driveMediaDialog"');
     expect(response.text).toContain('id="storageProvider"');
     expect(response.text).toContain('Ảnh Drive');
-    expect(response.text).toContain('Ảnh local');
+    expect(response.text).not.toContain('Ảnh local');
     expect(response.text).toContain('id="imageGallery"');
     expect(response.text).not.toContain('<h1>Thư viện media</h1>');
     expect(response.text).not.toContain('<h1>Quản lý media</h1>');
@@ -254,19 +254,19 @@ describe('MediaController', () => {
     expect(mediaService.getRow).not.toHaveBeenCalled();
   });
 
-  it('lists repository-local media files for the picker', async () => {
+  it('lists local audio and video files for the picker', async () => {
     await request(app.getHttpServer())
-      .get('/api/media/local-files?q=photo&loai=image&page=1')
+      .get('/api/media/local-files?q=tour&loai=audio&page=1')
       .expect(200)
       .expect({
-        rows: [{ name: 'photo.jpg', url: '/media-files/photo.jpg', mediaType: 'image', source: 'Ảnh' }],
+        rows: [{ name: 'tour.mp3', url: '/media-files/audio/tour.mp3', mediaType: 'audio', source: 'Âm thanh' }],
         total: 1,
         page: 1,
         pageSize: 60,
       });
     expect(localMediaCatalogService.list).toHaveBeenCalledWith(
-      'photo',
-      'image',
+        'tour',
+        'audio',
       1,
     );
   });
@@ -275,7 +275,7 @@ describe('MediaController', () => {
     await request(app.getHttpServer())
       .get('/api/media/local-catalog?loai=audio')
       .expect(200)
-      .expect([{ name: 'photo.jpg' }]);
+      .expect([{ name: 'tour.mp3' }]);
     expect(localMediaCatalogService.scan).toHaveBeenCalledWith('', 'audio');
   });
 
@@ -333,6 +333,24 @@ describe('MediaController', () => {
       .expect(200)
       .expect({ mediaIds: ['9', '8'] });
     expect(mediaService.setFeaturedPanoramas).toHaveBeenCalledWith(featuredBody);
+
+    await request(app.getHttpServer())
+      .get('/api/media/destinations/12/cover-images')
+      .set('x-admin-request', '1')
+      .expect(200)
+      .expect({ mediaIds: ['8', '9'] });
+    expect(mediaService.getDestinationCoverImages).toHaveBeenCalledWith('12');
+    const coverImagesBody = { mediaIds: ['9', '8'] };
+    await request(app.getHttpServer())
+      .put('/api/media/destinations/12/cover-images')
+      .set('x-admin-request', '1')
+      .send(coverImagesBody)
+      .expect(200)
+      .expect({ mediaIds: ['9', '8'] });
+    expect(mediaService.setDestinationCoverImages).toHaveBeenCalledWith(
+      '12',
+      coverImagesBody,
+    );
 
     await request(app.getHttpServer())
       .get('/api/media/7/hotspots')
@@ -405,27 +423,7 @@ describe('MediaController', () => {
       .expect((response) => {
         expect(response.body.toString()).toBe('image bytes');
       });
-    expect(mediaService.getPublic360Media).toHaveBeenCalledWith(
-      '8',
-      undefined,
-      false,
-    );
-  });
-
-  it('serves a local fallback for public panorama images on request', async () => {
-    userAuthService.getUserForRequest.mockResolvedValue(null);
-    adminAuthService.getAdminForRequest.mockResolvedValue(null);
-
-    await request(app.getHttpServer())
-      .get('/api/public/panoramas/360/8/image?source=local')
-      .expect(200)
-      .expect('content-type', 'image/jpeg');
-
-    expect(mediaService.getPublic360Media).toHaveBeenCalledWith(
-      '8',
-      undefined,
-      true,
-    );
+    expect(mediaService.getPublic360Media).toHaveBeenCalledWith('8', undefined);
   });
 
   it('serves regular destination photos without requiring a session', async () => {
@@ -497,25 +495,6 @@ describe('MediaController', () => {
     expect(mediaService.matchMediaTargets).toHaveBeenCalledWith({ paths });
   });
 
-  it('imports local images through the admin media endpoint', async () => {
-    const body = { files: [{ url: '/media-files/photo.jpg' }] };
-
-    await request(app.getHttpServer())
-      .post('/api/media/import-local-images')
-      .set('x-admin-request', '1')
-      .send(body)
-      .expect(201)
-      .expect({
-        created: 0,
-        linked: 1,
-        existing: 0,
-        unmatched: 0,
-        ambiguous: 0,
-      });
-
-    expect(mediaService.importLocalImages).toHaveBeenCalledWith(body);
-  });
-
   it('creates, updates, and deletes media through dedicated routes', async () => {
     await request(app.getHttpServer())
       .post('/api/media')
@@ -534,6 +513,12 @@ describe('MediaController', () => {
       .set('x-admin-request', '1')
       .expect(200)
       .expect({ deleted: true });
+    await request(app.getHttpServer())
+      .delete('/api/media/images')
+      .set('x-admin-request', '1')
+      .expect(200)
+      .expect({ deleted: 12 });
+    expect(mediaService.deleteAllImages).toHaveBeenCalledOnce();
   });
 
   it('uploads supported media and rejects documents', async () => {
@@ -582,6 +567,36 @@ describe('MediaController', () => {
     );
 
     await request(app.getHttpServer())
+      .post('/api/media/upload?storageFolder=amenities&publicName=amenity-photo')
+      .set('x-admin-request', '1')
+      .attach('file', Buffer.from('fake amenity image'), {
+        filename: 'amenity.jpg',
+        contentType: 'image/jpeg',
+      })
+      .expect(201);
+    expect(mediaUploadService.upload).toHaveBeenLastCalledWith(
+      expect.objectContaining({ originalname: 'amenity.jpg' }),
+      null,
+      'amenity-photo',
+      'amenities',
+    );
+
+    await request(app.getHttpServer())
+      .post('/api/media/upload?storageFolder=artifacts&publicName=artifact-photo')
+      .set('x-admin-request', '1')
+      .attach('file', Buffer.from('fake artifact image'), {
+        filename: 'artifact.jpg',
+        contentType: 'image/jpeg',
+      })
+      .expect(201);
+    expect(mediaUploadService.upload).toHaveBeenLastCalledWith(
+      expect.objectContaining({ originalname: 'artifact.jpg' }),
+      null,
+      'artifact-photo',
+      'artifacts',
+    );
+
+    await request(app.getHttpServer())
       .post('/api/media/upload')
       .set('x-admin-request', '1')
       .attach('file', Buffer.from('document'), {
@@ -589,21 +604,21 @@ describe('MediaController', () => {
         contentType: 'application/pdf',
       })
       .expect(400);
-    expect(mediaUploadService.upload).toHaveBeenCalledTimes(3);
+    expect(mediaUploadService.upload).toHaveBeenCalledTimes(5);
   });
 
-  it('accepts local storage as an upload destination', async () => {
+  it('accepts local audio storage as an upload destination', async () => {
     await request(app.getHttpServer())
       .post('/api/media/upload?storageProvider=local')
       .set('x-admin-request', '1')
-      .attach('file', Buffer.from('fake image'), {
-        filename: 'local.png',
-        contentType: 'image/png',
+      .attach('file', Buffer.from('fake audio'), {
+        filename: 'local.mp3',
+        contentType: 'audio/mpeg',
       })
       .expect(201);
 
     expect(mediaUploadService.upload).toHaveBeenCalledWith(
-      expect.objectContaining({ originalname: 'local.png' }),
+      expect.objectContaining({ originalname: 'local.mp3' }),
       null,
       null,
       null,
