@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trình phát nhúng VR360 Nghệ An — Tương thích Web Nguồn du_lich</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+  <link rel="stylesheet" href="/vr360-assets/css/style.css?v=crud-20261204" />
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #050507;
+      overflow: hidden;
+    }
+    body.is-vr-embed .vr-studio-backdrop {
+      padding: 0 !important;
+      background: #050507 !important;
+      backdrop-filter: none !important;
+    }
+    body.is-vr-embed .vr-studio-shell {
+      width: 100% !important;
+      max-width: none !important;
+      height: 100% !important;
+      max-height: none !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    body.is-vr-embed #vrBtnCloseStudio {
+      display: none !important;
+    }
+    body.is-vr-chromeless .vr-studio-topbar,
+    body.is-vr-chromeless #vrLinkedNavBar,
+    body.is-vr-chromeless #vrZoomHud,
+    body.is-vr-chromeless #vrSceneDock,
+    body.is-vr-chromeless .pnlm-controls-container,
+    body.is-vr-chromeless .pnlm-compass {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    /* The parent Du Lịch Nghệ An header and toolbar overlay the top of this iframe. */
+    body.is-vr-chromeless .vr-place-spot-banner {
+      top: 136px !important;
+      z-index: 40 !important;
+    }
+    body.is-vr-chromeless .vr-spot-creator-backdrop {
+      inset: clamp(112px, 15vh, 136px) 0 clamp(84px, 12vh, 104px) !important;
+      align-items: center !important;
+      overflow-y: auto !important;
+      padding: 12px !important;
+    }
+    body.is-vr-chromeless .vr-spot-creator-card {
+      max-height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 auto !important;
+    }
+    @media (max-width: 650px) {
+      body.is-vr-chromeless .vr-place-spot-banner {
+        top: 122px !important;
+        max-width: calc(100% - 24px) !important;
+        border-radius: 16px !important;
+      }
+      body.is-vr-chromeless .vr-spot-creator-backdrop {
+        inset: clamp(104px, 16vh, 124px) 0 clamp(76px, 11vh, 92px) !important;
+        padding: 8px 10px !important;
+      }
+    }
+    body.is-vr-readonly #vrBtnAddSpotMode,
+    body.is-vr-readonly #vrBtnEditScene,
+    body.is-vr-readonly #vrBtnRestoreTour,
+    body.is-vr-readonly #vrBtnShareApi,
+    body.is-vr-readonly label[title*="Xem nhanh tệp"],
+    body.is-vr-readonly .vr-portal-admin-actions,
+    body.is-vr-readonly .vr-portal-edit-btn,
+    body.is-vr-readonly .vr-portal-del-btn,
+    body.is-vr-readonly .vr-scene-admin-actions,
+    body.is-vr-readonly .vr-scene-edit-btn,
+    body.is-vr-readonly .vr-scene-del-btn,
+    body.is-vr-readonly .vr-diy-hint {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="is-vr-embed">
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+  <script src="/vr360-assets/js/vr360-studio.js?v=crud-20261204"></script>
+  <script>
+    (async function () {
+      const qs = new URLSearchParams(window.location.search);
+      const targetType = qs.get("targetType") || "";
+      const targetId = qs.get("targetId") || "";
+      const targetTitle = qs.get("targetTitle") || "";
+      const maThucThe = qs.get("maThucThe") || "";
+      const id = qs.get("id") || "";
+      const tour = qs.get("tour") || "";
+      const uid = qs.get("uid") || "";
+      const scene = qs.get("scene") || "";
+      const mode = qs.get("mode") || "";
+      const lang = qs.get("lang") || "vi";
+      const autoRotate = qs.get("autorotate") !== "0" && qs.get("autorotate") !== "false";
+      const chromeless = qs.get("chromeless") === "1" || qs.get("chromeless") === "true";
+      const explicitReadOnly = qs.get("readonly");
+
+      if (chromeless) document.body.classList.add("is-vr-chromeless");
+
+      if (explicitReadOnly === "1" || explicitReadOnly === "true") {
+        document.body.classList.add("is-vr-readonly");
+      } else if (explicitReadOnly !== "0" && explicitReadOnly !== "false") {
+        // Tự động kiểm tra cookie admin_session nếu máy chủ bật chế độ phân quyền Admin
+        try {
+          const authRes = await fetch("/api/v1/vr360/auth-status", { credentials: "include" });
+          const authJson = await authRes.json();
+          if (authJson && authJson.ok && authJson.canEditStudio === false) {
+            document.body.classList.add("is-vr-readonly");
+          }
+        } catch (_) {}
+      }
+
+      const studio = window.NGHE_AN_VR360_STUDIO;
+      if (!studio) return;
+
+      await studio.syncCatalogFromServer();
+      studio.setAutoRotatePreference?.(autoRotate);
+      studio.applyStudioLanguage?.(lang);
+
+      // Ưu tiên gọi /api/v1/vr360/resolve khi truyền bất kỳ tham số nào của web nguồn du_lich
+      if (targetType || targetId || targetTitle || maThucThe || uid) {
+        try {
+          const rQs = new URLSearchParams();
+          if (targetType) rQs.set("targetType", targetType);
+          if (targetId) rQs.set("targetId", targetId);
+          if (targetTitle) rQs.set("targetTitle", targetTitle);
+          if (maThucThe) rQs.set("maThucThe", maThucThe);
+          if (uid) rQs.set("csdlUid", uid);
+          if (scene) rQs.set("scene", scene);
+          if (lang) rQs.set("lang", lang);
+          rQs.set("summaryOnly", "1");
+
+          const res = await fetch("/api/v1/vr360/resolve?" + rQs.toString(), { credentials: "include" });
+          const json = await res.json();
+          if (res.ok && json.ok && json.data) {
+            studio.openResolvedSourceWebData(json.data, { scene, mode, lang });
+            return;
+          }
+        } catch (_) {}
+      }
+
+      const allTours = studio.getAllTours();
+      const targetKey = id || tour || "VR-NA-TRUONGBON";
+      const found =
+        allTours.find(
+          (t) =>
+            String(t.id).toLowerCase() === targetKey.toLowerCase() ||
+            String(t.tourPath).toLowerCase() === targetKey.toLowerCase()
+        ) || allTours[0];
+
+      if (found) {
+        studio.openStandaloneTour(found, scene);
+      }
+    })();
+  </script>
+</body>
+</html>

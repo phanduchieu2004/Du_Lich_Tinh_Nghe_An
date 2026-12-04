@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1714" />
+  <title>VR 360° | Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/atlas-navigation.css" />
+  <link rel="stylesheet" href="/css/atlas-typography.css" />
+  <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+  <style>
+    :root { color-scheme: dark; --vr-bg:#091210; --vr-panel:#10201c; --vr-line:rgba(220,245,235,.13); --vr-ink:#eff8f4; --vr-muted:#9bb2a8; --vr-green:#16866e; --vr-mint:#75e0bf; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; background:var(--vr-bg); color:var(--vr-ink); font-family:Inter,"Segoe UI",sans-serif; }
+    body { overflow:hidden; }
+    .vr360-page { height:100dvh; padding:82px 24px 20px; display:flex; flex-direction:column; gap:14px; background:radial-gradient(ellipse at 74% 8%,rgba(31,102,79,.18),transparent 42%),var(--vr-bg); }
+    .vr360-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:54px; }
+    .vr360-kicker { margin:0 0 4px; color:var(--vr-mint); font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+    .vr360-heading h1 { margin:0; font-size:clamp(20px,2.2vw,27px); letter-spacing:-.03em; }
+    .vr360-heading p:last-child { margin:5px 0 0; color:var(--vr-muted); font-size:12px; }
+    .vr360-status { color:var(--vr-muted); font-size:12px; text-align:right; }
+    .vr360-workspace { min-height:0; flex:1; display:grid; grid-template-columns:minmax(230px,285px) minmax(0,1fr); gap:14px; }
+    .vr360-library,.vr360-stage { border:1px solid var(--vr-line); border-radius:20px; background:rgba(13,29,24,.84); box-shadow:0 18px 60px rgba(0,0,0,.22); }
+    .vr360-library { min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .vr360-library-head { padding:17px 17px 12px; border-bottom:1px solid var(--vr-line); }
+    .vr360-library-head strong { display:block; font-size:14px; }
+    .vr360-library-head span { display:block; margin-top:4px; color:var(--vr-muted); font-size:11px; }
+    .vr360-search { margin:12px 12px 8px; width:calc(100% - 24px); border:1px solid var(--vr-line); border-radius:11px; background:#0b1814; color:var(--vr-ink); padding:10px 12px; outline:none; }
+    .vr360-search:focus { border-color:var(--vr-mint); }
+    .vr360-tour-list { min-height:0; overflow:auto; padding:4px 9px 12px; }
+    .vr360-tour-option { display:block; width:100%; margin:3px 0; padding:11px 12px; border:1px solid transparent; border-radius:12px; color:var(--vr-muted); background:transparent; text-align:left; cursor:pointer; }
+    .vr360-tour-option:hover { background:rgba(255,255,255,.045); color:var(--vr-ink); }
+    .vr360-tour-option[aria-current="true"] { border-color:rgba(117,224,191,.3); background:rgba(22,134,110,.16); color:#fff; }
+    .vr360-tour-option strong { display:block; font-size:12px; line-height:1.45; }
+    .vr360-tour-option small { display:block; margin-top:4px; color:var(--vr-muted); font-size:10px; }
+    .vr360-stage { min-width:0; min-height:0; position:relative; overflow:hidden; background:#050807; }
+    .vr360-stage-head { position:absolute; inset:0 0 auto; z-index:5; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px; pointer-events:none; background:linear-gradient(180deg,rgba(3,9,7,.78),transparent); }
+    .vr360-current-title { max-width:min(65%,640px); padding:9px 13px; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(7,17,14,.72); backdrop-filter:blur(12px); }
+    .vr360-current-title strong { display:block; font-size:13px; }
+    .vr360-current-title span { display:block; margin-top:3px; color:#aac0b7; font-size:10px; }
+    .vr360-controls { display:flex; gap:5px; padding:5px; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:rgba(7,17,14,.78); backdrop-filter:blur(12px); pointer-events:auto; }
+    .vr360-control { min-width:37px; height:36px; display:grid; place-items:center; border:0; border-radius:9px; color:#e8f5ef; background:transparent; font-size:17px; cursor:pointer; }
+    .vr360-control:hover { background:rgba(255,255,255,.12); }
+    .vr360-control:disabled { opacity:.4; cursor:not-allowed; }
+    .vr360-control.add-link { display:flex; gap:7px; padding:0 12px; background:#137a64; font-size:11px; font-weight:700; }
+    .vr360-control.add-link:hover { background:#189578; }
+    .vr360-mount { position:absolute; inset:0; }
+    .vr360-mount iframe { display:block; width:100%; height:100%; border:0; background:#050807; }
+    .vr360-empty { position:absolute; inset:0; z-index:4; display:grid; place-items:center; padding:25px; text-align:center; background:rgba(5,12,10,.94); }
+    .vr360-empty[hidden] { display:none; }
+    .vr360-empty-card { max-width:460px; }
+    .vr360-empty-card strong { font-size:17px; }
+    .vr360-empty-card p { color:var(--vr-muted); font-size:12px; line-height:1.65; }
+    .vr360-notice { padding:9px 13px; border:1px solid rgba(117,224,191,.18); border-radius:12px; color:#b5d2c6; background:rgba(11,29,23,.8); font-size:11px; }
+    @media(max-width:760px) {
+      body { overflow:auto; }
+      .vr360-page { height:auto; min-height:100dvh; padding:74px 12px 12px; }
+      .vr360-heading { align-items:flex-start; }
+      .vr360-status { display:none; }
+      .vr360-workspace { grid-template-columns:1fr; grid-template-rows:150px minmax(62dvh,1fr); }
+      .vr360-library { order:2; }
+      .vr360-tour-list { display:flex; gap:7px; overflow-x:auto; overflow-y:hidden; }
+      .vr360-tour-option { min-width:190px; max-width:240px; }
+      .vr360-stage { min-height:62dvh; }
+      .vr360-stage-head { padding:10px; }
+      .vr360-current-title { display:none; }
+      .vr360-control.add-link { padding:0 9px; }
+    }
+    @media(max-width:420px) { .vr360-control { min-width:32px; height:33px; } .vr360-control.add-link span { display:none; } }
+  </style>
+</head>
+<body>
+  <%- include('./partials/site-navigation', { navigationVariant: 'vr', isAdmin, navigationActive: '/vr360' }) %>
+  <main class="vr360-page" id="vr360Page">
+    <header class="vr360-heading">
+      <div>
+        <p class="vr360-kicker">Khám phá bằng thực tế ảo</p>
+        <h1>Tour tham quan VR 360°</h1>
+        <p>Chọn một tour để bắt đầu. Dùng con trỏ hoặc cảm ứng để xoay góc nhìn.</p>
+      </div>
+      <div class="vr360-status" id="vr360Status" role="status">Đang kết nối API VR360…</div>
+    </header>
+    <section class="vr360-workspace">
+      <aside class="vr360-library" aria-label="Danh sách tour VR360">
+        <div class="vr360-library-head"><strong>Danh sách tour</strong><span id="vr360TourCount">Đang tải tour…</span></div>
+        <input class="vr360-search" id="vr360Search" type="search" placeholder="Tìm điểm đến hoặc tour" aria-label="Tìm tour" />
+        <div class="vr360-tour-list" id="vr360TourList"></div>
+      </aside>
+      <section class="vr360-stage" aria-label="Trình xem tour VR360">
+        <div class="vr360-stage-head">
+          <div class="vr360-current-title"><strong id="vr360CurrentTitle">Đang tải tour…</strong><span id="vr360CurrentPlace">Du lịch Nghệ An</span></div>
+          <div class="vr360-controls" aria-label="Điều khiển trình xem">
+            <button class="vr360-control" id="vr360ZoomOut" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−</button>
+            <button class="vr360-control" id="vr360ZoomIn" type="button" title="Phóng to" aria-label="Phóng to">+</button>
+            <button class="vr360-control" id="vr360ZoomReset" type="button" title="Đặt lại mức thu phóng" aria-label="Đặt lại thu phóng">1×</button>
+            <% if (isAdmin) { %>
+              <button class="vr360-control add-link" id="vr360AddLink" type="button" title="Chọn vị trí trên ảnh rồi thêm cảnh mới / điểm nối / ghim thông tin"><span>＋ Thêm điểm</span></button>
+              <button class="vr360-control" id="vr360EditScene" type="button" title="Chỉnh sửa cảnh đang xem" aria-label="Sửa cảnh">✎</button>
+              <button class="vr360-control" id="vr360DeleteScene" type="button" title="Xóa hoặc ẩn cảnh đang xem" aria-label="Xóa cảnh">🗑</button>
+            <% } else { %>
+              <button class="vr360-control add-link" type="button" disabled title="Đăng nhập tài khoản quản trị để thêm điểm liên kết"><span>＋ Đăng nhập để thêm điểm</span></button>
+            <% } %>
+          </div>
+        </div>
+        <div class="vr360-mount" id="vr360Mount"></div>
+        <div class="vr360-empty" id="vr360Empty" hidden>
+          <div class="vr360-empty-card"><strong id="vr360EmptyTitle">Chưa tải được tour</strong><p id="vr360EmptyMessage">API VR360 chưa trả dữ liệu.</p></div>
+        </div>
+      </section>
+    </section>
+    <div class="vr360-notice"><%= isAdmin ? 'Để tạo điểm nối, chọn tour rồi bấm “Thêm điểm liên kết”, sau đó bấm vị trí trên ảnh 360° và chọn cảnh đích.' : 'Phóng to/thu nhỏ luôn khả dụng. Đăng nhập tài khoản quản trị để bật chức năng thêm điểm liên kết.' %></div>
+  </main>
+  <script src="/vr360-assets/js/vr360-sdk.js"></script>
+  <script>
+    window.VR360_PAGE_CONFIG = { isAdmin: <%- JSON.stringify(Boolean(isAdmin)) %> };
+  </script>
+  <script src="/js/vr360-du-lich.js" defer></script>
+</body>
+</html>

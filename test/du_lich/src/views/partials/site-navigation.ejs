@@ -1,0 +1,112 @@
+<%
+  const navVariant = typeof navigationVariant === 'string' ? navigationVariant : 'public';
+  const isAdminNavigation =
+    navVariant === 'admin' ||
+    (typeof isAdmin !== 'undefined' && isAdmin === true);
+  const isAdminLoginNavigation = navVariant === 'admin-login';
+  const isVrNavigation = navVariant === 'vr';
+  const isTemplateNavigation =
+    typeof templateNavigation === 'undefined' || templateNavigation === true;
+  const isTemplateHomeNavigation =
+    isTemplateNavigation &&
+    typeof templateNavigationHome !== 'undefined' &&
+    templateNavigationHome === true;
+  const isTemplateNavigationScrolled =
+    isTemplateNavigation &&
+    typeof templateNavigationScrolled !== 'undefined' &&
+    templateNavigationScrolled === true;
+  const activeNavigation = typeof navigationActive === 'string' ? navigationActive : '';
+  const webAppHref = typeof webAppUrl === 'string' ? webAppUrl : '/app/';
+%>
+<header class="site-header atlas-navigation<% if (isVrNavigation) { %> vr-site-header<% } %><% if (isTemplateNavigation) { %> template-navigation<% } %><% if (isTemplateNavigationScrolled) { %> scrolled<% } %>"<% if (isTemplateNavigation) { %> id="navbar"<% } %> data-site-navigation>
+  <a class="brand" href="<% if (isTemplateHomeNavigation) { %>#home<% } else { %>/<% } %>" aria-label="Du lịch Nghệ An - Trang chủ">
+    <img class="site-logo" src="/images/logo-nghe-an.png" alt="" aria-hidden="true">
+    <span>DU LỊCH <small>NGHỆ AN</small></span>
+  </a>
+  <% if (isVrNavigation) { %>
+    <div class="site-header-context">
+      <h1 id="tourTitle">Tour ảo VR 360° Nghệ An</h1>
+      <p id="tourSubtitle">Khu di tích lịch sử văn hóa tiêu biểu</p>
+    </div>
+  <% } %>
+  <nav class="main-nav" id="mainNav" aria-label="Điều hướng chính">
+    <% if (isAdminNavigation) { %>
+      <details class="admin-explore-menu">
+        <summary class="nav-link admin-explore-toggle" aria-controls="adminExploreLinks">
+          Khám phá <span class="admin-explore-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="admin-explore-panel" id="adminExploreLinks" role="group" aria-label="Nội dung khám phá">
+          <a href="/kham-pha?section=destinations">Điểm đến</a>
+          <a href="/bat-dau-hanh-trinh">Bắt đầu hành trình</a>
+          <a href="/le-hoi">Sự kiện</a>
+          <a href="/kham-pha?section=services">Tour &amp; dịch vụ</a>
+          <a href="/kham-pha?section=media">Thư viện</a>
+          <a href="/vr360">VR 360°</a>
+        </div>
+      </details>
+    <% } else if (isTemplateNavigation) { %>
+      <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#appointments<% } else { %>/kham-pha?section=services<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.services">Tour &amp; dịch vụ</a>
+      <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#services<% } else { %>/kham-pha?section=destinations<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.destinations">Điểm đến</a>
+      <a class="nav-link journey-start-link" href="/bat-dau-hanh-trinh"<% if (activeNavigation === '/bat-dau-hanh-trinh') { %> aria-current="page"<% } %><% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %>>Bắt đầu hành trình</a>
+      <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#departments<% } else { %>/le-hoi<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.events">Sự kiện</a>
+      <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#blog<% } else { %>/kham-pha?section=media<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.library">Thư viện</a>
+      <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#journey<% } else { %>/vr360<% } %>"<% if (activeNavigation === '/vr360') { %> aria-current="page"<% } %><% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %>>VR 360°</a>
+    <% } else { %>
+      <a href="/kham-pha?section=destinations"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.destinations">Điểm đến</a>
+      <a href="/le-hoi"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.events">Sự kiện</a>
+      <a href="/kham-pha?section=services"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.services">Tour &amp; dịch vụ</a>
+      <a href="/kham-pha?section=media"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.library">Thư viện</a>
+      <a href="/vr360"<% if (activeNavigation === '/vr360') { %> aria-current="page"<% } %><% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %>>VR 360°</a>
+    <% } %>
+    <% if (!isAdminNavigation && !isTemplateNavigation) { %>
+      <a href="/chuc-nang"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %>>Các chức năng</a>
+    <% } %>
+    <% if (isTemplateHomeNavigation) { %>
+      <a class="nav-link web-app-link" href="<%= webAppHref %>" target="_blank" rel="noopener noreferrer" aria-label="Mở Web App Du lịch Nghệ An">Web App</a>
+    <% } %>
+    <% if (isAdminNavigation) { %>
+      <a class="nav-link" href="/admin"<% if (activeNavigation === '/admin') { %> aria-current="page"<% } %>>Quản trị hệ thống</a>
+      <a class="nav-link" href="/admin/statistics"<% if (activeNavigation === '/admin/statistics') { %> aria-current="page"<% } %>>Thống kê</a>
+      <a class="nav-link" href="/admin/database"<% if (activeNavigation === '/admin/database') { %> aria-current="page"<% } %>>Bảng CSDL</a>
+    <% } %>
+  </nav>
+  <div class="header-actions<% if (isTemplateNavigation) { %> template-actions<% } %>">
+    <% if (!isAdminLoginNavigation) { %>
+      <a class="header-map" href="<% if (isTemplateHomeNavigation) { %>#journey<% } else { %>/ban-do<% } %>" aria-label="Mở bản đồ du lịch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15" /></svg>
+        <span data-site-i18n="nav.open-map"><% if (isTemplateNavigation) { %>Bản đồ<% } else { %>Mở bản đồ<% } %></span>
+      </a>
+    <% } %>
+    <label class="site-language-switch<% if (isTemplateNavigation) { %> template-language-switch<% } %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
+      <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language">
+        <option value="vi">VI</option>
+        <option value="en">EN</option>
+      </select>
+    </label>
+    <% if (isAdminNavigation) { %>
+      <button id="adminLogoutButton" class="header-logout" type="button" aria-label="Đăng xuất" title="Đăng xuất">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
+        <span>Đăng xuất</span>
+      </button>
+    <% } else if (isAdminLoginNavigation) { %>
+      <a class="header-login" href="/admin/login" aria-label="Đăng nhập quản trị">Đăng nhập</a>
+    <% } else { %>
+      <a class="header-login" href="/dang-nhap" aria-label="Đăng nhập cổng người dùng" data-user-session-control>
+        <span>Đăng nhập</span>
+      </a>
+    <% } %>
+    <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Mở menu" aria-controls="mainNav" aria-expanded="false">
+      <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <svg class="menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+</header>
+<p class="site-navigation-error" id="siteNavigationError" role="alert" hidden></p>
+<script src="/js/site-language.js"></script>
+<script src="/js/site-navigation.js" defer></script>
+<% if (isAdminNavigation) { %>
+  <script src="/js/admin-navigation.js" defer></script>
+<% } else if (!isAdminLoginNavigation) { %>
+  <script src="/js/user-session-nav.js" defer></script>
+<% } %>
