@@ -50,6 +50,10 @@ describe('MapCatalogService', () => {
         history: 'Lịch sử địa điểm.',
         highlight: 'Giá trị nổi bật.',
         bestTime: 'Quanh năm',
+        seasonDescription: 'Cảnh sắc đẹp quanh năm.',
+        photoSpots: 'Bờ hồ, vườn cây.',
+        seasonalActivities: 'Ngắm hoa mùa xuân.',
+        weatherNotes: 'Mang áo khoác vào sáng sớm.',
         active: true,
         imageUrl: '/api/media/drive/AbCdEf1234567890',
         images: [
@@ -105,6 +109,38 @@ describe('MapCatalogService', () => {
             url: '/media-files/locations/invalid-paragraph.jpg',
           },
         ],
+        sectionMedia: [
+          {
+            id: '21',
+            type: 'image',
+            sectionKey: 'lich_su_hinh_thanh',
+            url: '/media-files/locations/history.jpg',
+            thumbnail: null,
+          },
+          {
+            id: '24',
+            type: 'image',
+            sectionKey: 'lich_su_hinh_thanh',
+            paragraphIndex: 1,
+            url: '/media-files/locations/history-continued.jpg',
+            thumbnail: null,
+          },
+          {
+            id: '26',
+            type: 'video',
+            sectionKey: 'lich_su_hinh_thanh',
+            paragraphIndex: 2,
+            url: '/api/public/media/drive/VdEfGh1234567890',
+            thumbnail: '/media-files/locations/video-thumbnail.jpg',
+          },
+          {
+            id: '27',
+            type: 'audio',
+            sectionKey: 'lich_su_hinh_thanh',
+            url: '/api/public/media/drive/AuDiO1234567890',
+            thumbnail: null,
+          },
+        ],
       },
       {
         id: '855',
@@ -143,6 +179,11 @@ describe('MapCatalogService', () => {
           lat: 18.6815,
           lng: 105.5662,
           imageUrl: '/api/public/destinations/854/image',
+          bestTime: 'Quanh năm',
+          seasonDescription: 'Cảnh sắc đẹp quanh năm.',
+          photoSpots: 'Bờ hồ, vườn cây.',
+          seasonalActivities: 'Ngắm hoa mùa xuân.',
+          weatherNotes: 'Mang áo khoác vào sáng sớm.',
           images: [
             '/api/public/media/drive/AbCdEf1234567890',
             '/api/public/media/drive/QwErTy1234567890',
@@ -176,6 +217,32 @@ describe('MapCatalogService', () => {
               url: '/media-files/locations/history-continued.jpg',
             },
           ],
+          sectionMedia: [
+            {
+              id: '21',
+              type: 'image',
+              sectionKey: 'lich_su_hinh_thanh',
+              paragraphIndex: 0,
+              url: '/media-files/locations/history.jpg',
+              thumbnail: null,
+            },
+            {
+              id: '24',
+              type: 'image',
+              sectionKey: 'lich_su_hinh_thanh',
+              paragraphIndex: 1,
+              url: '/media-files/locations/history-continued.jpg',
+              thumbnail: null,
+            },
+            {
+              id: '26',
+              type: 'video',
+              sectionKey: 'lich_su_hinh_thanh',
+              paragraphIndex: 2,
+              url: '/api/public/media/drive/VdEfGh1234567890',
+              thumbnail: '/media-files/locations/video-thumbnail.jpg',
+            },
+          ],
           details: expect.arrayContaining([
             { label: 'Mã hồ sơ', value: 'API-VHTTDL-DS-42' },
             { label: 'Lịch sử', value: 'Lịch sử địa điểm.' },
@@ -198,7 +265,17 @@ describe('MapCatalogService', () => {
     expect(query.mock.calls[0]?.[0]).toContain('FROM "public"."media" m');
     expect(query.mock.calls[0]?.[0]).toContain('detail-section');
     expect(query.mock.calls[0]?.[0]).toContain(
-      "m.loai_media IN ('audio', 'video')",
+      "m.loai_media IN ('image', 'video')",
+    );
+    const catalogSql = query.mock.calls[0]?.[0] ?? '';
+    expect(catalogSql).toContain(
+      "to_jsonb(e)->>'mo_ta_thoi_diem_tham_quan'",
+    );
+    expect(catalogSql).toContain("to_jsonb(e)->>'diem_chup_anh_dep'");
+    expect(catalogSql).toContain("to_jsonb(e)->>'hoat_dong_theo_mua'");
+    expect(catalogSql).toContain("to_jsonb(e)->>'luu_y_thoi_tiet'");
+    expect(catalogSql).not.toMatch(
+      /\be\.(?:mo_ta_thoi_diem_tham_quan|diem_chup_anh_dep|hoat_dong_theo_mua|luu_y_thoi_tiet)\b/,
     );
     expect(fetch).not.toHaveBeenCalled();
   });

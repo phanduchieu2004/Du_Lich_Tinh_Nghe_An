@@ -13,7 +13,7 @@ import type {
   MapPlace,
   MapPlaceGroup,
   MapPlaceMedia,
-  MapPlaceSectionImage,
+  MapPlaceSectionMedia,
   MapPlaceSource,
 } from './ban-do.service.js';
 
@@ -34,12 +34,17 @@ interface MapCatalogRow {
   history: string | null;
   highlight: string | null;
   bestTime: string | null;
+  seasonDescription: string | null;
+  photoSpots: string | null;
+  seasonalActivities: string | null;
+  weatherNotes: string | null;
   active: boolean | null;
   imageUrl: string | null;
   images?: unknown;
   coverImages?: unknown;
   media: unknown;
   sectionImages?: unknown;
+  sectionMedia?: unknown;
   entityContent: unknown;
 }
 
@@ -209,14 +214,43 @@ export class MapCatalogService implements OnModuleDestroy {
                 ELSE e.lich_su END AS history,
            CASE WHEN $1::text = 'en' THEN to_jsonb(e)->>'gia_tri_noi_bat_en'
                 ELSE e.gia_tri_noi_bat END AS highlight,
-           CASE WHEN $1::text = 'en' THEN to_jsonb(e)->>'thoi_diem_tham_quan_dep_nhat_en'
+           CASE WHEN $1::text = 'en'
+                THEN COALESCE(NULLIF(to_jsonb(e)->>'thoi_diem_tham_quan_dep_nhat_en', ''), e.thoi_diem_tham_quan_dep_nhat)
                 ELSE e.thoi_diem_tham_quan_dep_nhat END AS "bestTime",
+           CASE WHEN $1::text = 'en'
+                THEN COALESCE(
+                  NULLIF(to_jsonb(e)->>'mo_ta_thoi_diem_tham_quan_en', ''),
+                  to_jsonb(e)->>'mo_ta_thoi_diem_tham_quan'
+                )
+                ELSE to_jsonb(e)->>'mo_ta_thoi_diem_tham_quan'
+           END AS "seasonDescription",
+           CASE WHEN $1::text = 'en'
+                THEN COALESCE(
+                  NULLIF(to_jsonb(e)->>'diem_chup_anh_dep_en', ''),
+                  to_jsonb(e)->>'diem_chup_anh_dep'
+                )
+                ELSE to_jsonb(e)->>'diem_chup_anh_dep'
+           END AS "photoSpots",
+           CASE WHEN $1::text = 'en'
+                THEN COALESCE(
+                  NULLIF(to_jsonb(e)->>'hoat_dong_theo_mua_en', ''),
+                  to_jsonb(e)->>'hoat_dong_theo_mua'
+                )
+                ELSE to_jsonb(e)->>'hoat_dong_theo_mua'
+           END AS "seasonalActivities",
+           CASE WHEN $1::text = 'en'
+                THEN COALESCE(
+                  NULLIF(to_jsonb(e)->>'luu_y_thoi_tiet_en', ''),
+                  to_jsonb(e)->>'luu_y_thoi_tiet'
+                )
+                ELSE to_jsonb(e)->>'luu_y_thoi_tiet'
+           END AS "weatherNotes",
            e.trang_thai AS active,
            COALESCE(cover.duong_dan_file, e.logo) AS "imageUrl",
            COALESCE(image_gallery.items, '[]'::jsonb) AS images,
            COALESCE(cover_gallery.items, '[]'::jsonb) AS "coverImages",
            COALESCE(related_media.items, '[]'::jsonb) AS media,
-           COALESCE(section_images.items, '[]'::jsonb) AS "sectionImages",
+           COALESCE(section_media.items, '[]'::jsonb) AS "sectionMedia",
            COALESCE(detail_sections.sections,
            jsonb_build_object(
                  'mo_ta_chung', CASE WHEN $1::text = 'en' THEN to_jsonb(e)->'mo_ta_chung_en' ELSE to_jsonb(e)->'mo_ta_chung' END,
@@ -331,6 +365,7 @@ export class MapCatalogService implements OnModuleDestroy {
            SELECT jsonb_agg(
                     jsonb_build_object(
                       'id', m.id::text,
+                      'type', m.loai_media,
                       'sectionKey', substring(
                         m.tieu_de from '^\\[detail-section:([a-z0-9_-]+)'
                       ),
@@ -341,18 +376,19 @@ export class MapCatalogService implements OnModuleDestroy {
                         )::integer,
                         0
                       ),
-                      'url', m.duong_dan_file
+                      'url', m.duong_dan_file,
+                      'thumbnail', m.thumbnail
                     ) ORDER BY m.thu_tu_hien_thi NULLS LAST, m.id
                   ) AS items
            FROM ${this.qualifiedTable('media')} m
            WHERE m.ma_thuc_the = e.id::text
              AND m.doi_tuong_loai = 'thuc_the_diem_den'
-             AND m.loai_media = 'image'
+             AND m.loai_media IN ('image', 'video')
              AND COALESCE(m.anh_360, FALSE) IS FALSE
              AND COALESCE(m.trang_thai, TRUE)
              AND NULLIF(BTRIM(m.duong_dan_file), '') IS NOT NULL
              AND m.tieu_de ~ '^\\[detail-section:[a-z0-9_-]+(:p[0-9]+)?\\]'
-         ) section_images ON TRUE
+         ) section_media ON TRUE
          WHERE COALESCE(e.trang_thai, TRUE)
 
          UNION ALL
@@ -383,12 +419,16 @@ export class MapCatalogService implements OnModuleDestroy {
            NULL::text AS history,
            NULL::text AS highlight,
            NULL::text AS "bestTime",
+           NULL::text AS "seasonDescription",
+           NULL::text AS "photoSpots",
+           NULL::text AS "seasonalActivities",
+           NULL::text AS "weatherNotes",
            TRUE AS active,
            COALESCE(cover.duong_dan_file, h.logo) AS "imageUrl",
            '[]'::jsonb AS images,
            '[]'::jsonb AS "coverImages",
            COALESCE(related_media.items, '[]'::jsonb) AS media,
-           '[]'::jsonb AS "sectionImages",
+           '[]'::jsonb AS "sectionMedia",
            COALESCE(detail_sections.sections, jsonb_build_object(
              'noi_dung_chinh', CASE WHEN $1::text = 'en' THEN to_jsonb(h)->>'noi_dung_chinh_en' ELSE h.noi_dung_chinh END,
              'dia_diem', CASE WHEN $1::text = 'en' THEN to_jsonb(h)->>'dia_diem_en' ELSE h.dia_diem END,
@@ -465,12 +505,16 @@ export class MapCatalogService implements OnModuleDestroy {
            NULL::text AS history,
            NULL::text AS highlight,
            NULL::text AS "bestTime",
+           NULL::text AS "seasonDescription",
+           NULL::text AS "photoSpots",
+           NULL::text AS "seasonalActivities",
+           NULL::text AS "weatherNotes",
            TRUE AS active,
            COALESCE(cover.duong_dan_file, e.logo) AS "imageUrl",
            '[]'::jsonb AS images,
            '[]'::jsonb AS "coverImages",
            COALESCE(related_media.items, '[]'::jsonb) AS media,
-           '[]'::jsonb AS "sectionImages",
+           '[]'::jsonb AS "sectionMedia",
            COALESCE(detail_sections.sections, jsonb_build_object(
              'lich_su_hinh_thanh', CASE WHEN $1::text = 'en' THEN to_jsonb(e)->>'noi_dung_en' ELSE e.noi_dung END,
              'mo_ta_chi_tiet', CASE WHEN $1::text = 'en' THEN to_jsonb(e)->>'noi_dung_en' ELSE e.noi_dung END,
@@ -1135,6 +1179,9 @@ export class MapCatalogService implements OnModuleDestroy {
           ]
         : [],
     );
+    const sectionMedia = this.readSectionMedia(
+      row.sectionMedia ?? row.sectionImages,
+    );
 
     return {
       id: String(row.id),
@@ -1147,10 +1194,23 @@ export class MapCatalogService implements OnModuleDestroy {
       lat: lat === null || lng === null ? null : lat,
       lng: lat === null || lng === null ? null : lng,
       imageUrl: publicImageUrl,
+      bestTime: row.bestTime,
+      seasonDescription: row.seasonDescription,
+      photoSpots: row.photoSpots,
+      seasonalActivities: row.seasonalActivities,
+      weatherNotes: row.weatherNotes,
       images: this.readImageUrls(row.images, publicImageUrl),
       coverImages: this.readImageUrls(row.coverImages, null),
       media: this.readMedia(row.media),
-      sectionImages: this.readSectionImages(row.sectionImages),
+      sectionImages: sectionMedia
+        .filter((item) => item.type === 'image')
+        .map(({ id, sectionKey, paragraphIndex, url }) => ({
+          id,
+          sectionKey,
+          paragraphIndex,
+          url,
+        })),
+      sectionMedia,
       type: row.category,
       status:
         language === 'en'
@@ -1416,12 +1476,14 @@ export class MapCatalogService implements OnModuleDestroy {
     return [...new Set(urls)];
   }
 
-  private readSectionImages(value: unknown): MapPlaceSectionImage[] {
+  private readSectionMedia(value: unknown): MapPlaceSectionMedia[] {
     if (!Array.isArray(value)) return [];
     return value.flatMap((item) => {
+      const type = this.isRecord(item) ? item.type ?? 'image' : null;
       if (
         !this.isRecord(item) ||
         (typeof item.id !== 'string' && typeof item.id !== 'number') ||
+        (type !== 'image' && type !== 'video') ||
         typeof item.sectionKey !== 'string' ||
         !/^[a-z0-9_-]+$/u.test(item.sectionKey) ||
         (item.paragraphIndex !== undefined &&
@@ -1438,9 +1500,14 @@ export class MapCatalogService implements OnModuleDestroy {
         typeof item.paragraphIndex === 'number' ? item.paragraphIndex : 0;
       return [{
         id: String(item.id),
+        type,
         sectionKey: item.sectionKey,
         paragraphIndex,
         url,
+        thumbnail:
+          typeof item.thumbnail === 'string'
+            ? this.safeImageUrl(item.thumbnail)
+            : null,
       }];
     });
   }

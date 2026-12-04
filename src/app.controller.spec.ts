@@ -43,12 +43,31 @@ describe('AppController access', () => {
       '/kham-pha',
       '/bat-dau-hanh-trinh',
       '/le-hoi',
+      '/mua-tham-quan',
+      '/mua-tham-quan/1',
       '/vr360',
+      '/vr360/integrated',
       '/chi-tiet/1',
       '/chuc-nang',
     ]) {
       await request(app.getHttpServer()).get(path).expect(200);
     }
+  });
+
+  it('keeps the existing 360 viewer and exposes the integrated tour catalogue', async () => {
+    const existingViewer = await request(app.getHttpServer())
+      .get('/vr360')
+      .expect(200);
+    expect(existingViewer.text).toContain('id="viewer-container"');
+    expect(existingViewer.text).toContain('href="/vr360/integrated"');
+
+    const integratedViewer = await request(app.getHttpServer())
+      .get('/vr360/integrated')
+      .expect(200);
+    expect(integratedViewer.text).toContain('id="vr360Mount"');
+    expect(integratedViewer.text).toContain(
+      '<script src="/js/vr360-du-lich.js" defer></script>',
+    );
   });
 
   it('uses the saved Nghệ An logo in the shared navigation and map header', async () => {
@@ -134,6 +153,8 @@ describe('AppController access', () => {
       '/bat-dau-hanh-trinh',
       '/kham-pha',
       '/le-hoi',
+      '/mua-tham-quan',
+      '/mua-tham-quan/44',
       '/vr360',
       '/chi-tiet/44',
       '/chuc-nang',
@@ -219,6 +240,37 @@ describe('AppController access', () => {
     }
   });
 
+  it('renders public seasonal recommendations and their detail pages', async () => {
+    const listPage = await request(app.getHttpServer())
+      .get('/mua-tham-quan')
+      .expect(200);
+    expect(listPage.text).toContain('id="bestTimeCards"');
+    expect(listPage.text).toContain(
+      'href="/mua-tham-quan" aria-current="page"',
+    );
+    expect(listPage.text).toContain('src="/js/mua-tham-quan.js"');
+
+    const detailPage = await request(app.getHttpServer())
+      .get('/mua-tham-quan/854')
+      .expect(200);
+    expect(detailPage.text).toContain('data-place-id="854"');
+    expect(detailPage.text).toContain('id="bestTimeIntroductionSection"');
+    expect(detailPage.text).toContain('id="bestTimeDescriptionSection"');
+    expect(detailPage.text).toContain('id="bestTimeDestinationSection"');
+    expect(detailPage.text).toContain('id="bestTimeDestinationSections"');
+    expect(detailPage.text).toContain('id="bestTimePhotoSpots"');
+    expect(detailPage.text).toContain('id="bestTimeActivities"');
+    expect(detailPage.text).toContain('id="bestTimeWeather"');
+    expect(detailPage.text).toContain('id="bestTimeDirectionsButton"');
+    expect(detailPage.text).toContain('id="bestTimeDirectionsMap"');
+    expect(detailPage.text).toContain('id="bestTimeMapLink"');
+    expect(detailPage.text).not.toContain('bestTimeGallerySection');
+    expect(detailPage.text).not.toContain('bestTimeFullDetailLink');
+    expect(detailPage.text).toContain(
+      'src="/js/mua-tham-quan-chi-tiet.js"',
+    );
+  });
+
   it('renders the tourism homepage with working discovery routes and data slots', async () => {
     userAuthService.getUserForRequest.mockResolvedValue({
       id: 'user-1',
@@ -240,7 +292,7 @@ describe('AppController access', () => {
         /<header class="site-header atlas-navigation template-navigation" id="navbar"/,
       )
       .expect(
-        /class="nav-link" href="#appointments"[^>]*>Tour &amp; dịch vụ<\/a>\s*<a class="nav-link" href="#services"[^>]*>Điểm đến<\/a>\s*<a class="nav-link journey-start-link" href="\/bat-dau-hanh-trinh"[^>]*>Bắt đầu hành trình<\/a>\s*<a class="nav-link" href="#departments"[^>]*>Sự kiện<\/a>\s*<a class="nav-link" href="#blog"[^>]*>Thư viện<\/a>\s*<a class="nav-link" href="#journey"[^>]*>VR 360°<\/a>/,
+        /class="nav-link" href="#appointments"[^>]*>Tour &amp; dịch vụ<\/a>\s*<a class="nav-link" href="#services"[^>]*>Điểm đến<\/a>\s*<a class="nav-link" href="\/mua-tham-quan">Mùa tham quan<\/a>\s*<a class="nav-link journey-start-link" href="\/bat-dau-hanh-trinh"[^>]*>Bắt đầu hành trình<\/a>\s*<a class="nav-link" href="#departments"[^>]*>Sự kiện<\/a>\s*<a class="nav-link" href="#blog"[^>]*>Thư viện<\/a>\s*<a class="nav-link" href="#journey"[^>]*>VR 360°<\/a>/,
       )
       .expect(/class="header-map" href="#journey"/)
       .expect(/id="journey-steps"/)

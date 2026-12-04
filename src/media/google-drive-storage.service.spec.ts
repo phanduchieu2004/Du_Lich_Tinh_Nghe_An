@@ -31,7 +31,10 @@ describe('GoogleDriveStorageService', () => {
   beforeEach(() => {
     vi.stubEnv('GOOGLE_DRIVE_FOLDER_ID', 'configured-folder-id');
     vi.stubEnv('GOOGLE_DRIVE_IMAGES_FOLDER_ID', 'configured-folder-id');
-    vi.stubEnv('GOOGLE_DRIVE_FIGURES_FOLDER_ID', 'configured-figures-folder-id');
+    vi.stubEnv(
+      'GOOGLE_DRIVE_FIGURES_FOLDER_ID',
+      'configured-figures-folder-id',
+    );
     vi.stubEnv('GOOGLE_DRIVE_IMAGES360_FOLDER_ID', 'configured-360-folder-id');
     vi.stubEnv('GOOGLE_DRIVE_VIDEO_FOLDER_ID', 'configured-video-folder-id');
     vi.stubEnv('GOOGLE_DRIVE_AUDIO_FOLDER_ID', 'configured-audio-folder-id');
@@ -496,7 +499,11 @@ describe('GoogleDriveStorageService', () => {
           parents: ['configured-folder-id'],
         },
       })
-      .mockResolvedValueOnce({ data: stream, status: 206, headers: new Headers() });
+      .mockResolvedValueOnce({
+        data: stream,
+        status: 206,
+        headers: new Headers(),
+      });
 
     await expect(
       service.downloadMedia('a1b2c3d4e5', 'bytes=0-10'),
@@ -604,23 +611,6 @@ describe('GoogleDriveStorageService', () => {
     expect(driveMocks.get).toHaveBeenCalledTimes(3);
   });
 
-  it('uses the default image folder when its environment variable is missing', async () => {
-    vi.stubEnv('GOOGLE_DRIVE_IMAGES_FOLDER_ID', '');
-    driveMocks.get.mockResolvedValueOnce({
-      data: {
-        mimeType: 'image/png',
-        size: '11',
-        parents: ['1WNB6KxTWp0Tiv_qbxlnrgDD5bPI_6b1F'],
-      },
-    });
-
-    await expect(service.getMediaInfo('a1b2c3d4e5')).resolves.toEqual({
-      mimeType: 'image/png',
-      mediaType: 'image',
-      size: 11,
-    });
-  });
-
   it.each([
     ['artifact', 'configured-artifacts-folder-id'],
     ['amenity', 'configured-amenities-folder-id'],
@@ -639,6 +629,75 @@ describe('GoogleDriveStorageService', () => {
       size: 123,
     });
   });
+
+  it.each([
+    [
+      'GOOGLE_DRIVE_FOLDER_ID',
+      '1qQp6BTILKK1Z4MD8yj9G9LCQJjvgdtE8',
+      'image/jpeg',
+      'image',
+    ],
+    [
+      'GOOGLE_DRIVE_IMAGES_FOLDER_ID',
+      '1o4Ys1-QfAYkwJLKmQePLyZg-Xoy2_9i2',
+      'image/jpeg',
+      'image',
+    ],
+    [
+      'GOOGLE_DRIVE_FIGURES_FOLDER_ID',
+      '1DZgL_1vJoEzgYv0GfJTD_-MfbmdtGvdt',
+      'image/jpeg',
+      'image',
+    ],
+    [
+      'GOOGLE_DRIVE_IMAGES360_FOLDER_ID',
+      '1hethJ_YxClTx4qreKlgKdowS-0zHocmr',
+      'image/jpeg',
+      'image',
+    ],
+    [
+      'GOOGLE_DRIVE_VIDEO_FOLDER_ID',
+      '1T8RnZRZjhdZ8enEdVs8mzxH0ocvrk-FP',
+      'video/mp4',
+      'video',
+    ],
+    [
+      'GOOGLE_DRIVE_AUDIO_FOLDER_ID',
+      '1TtgKwNvjjLnNMpUhBcgTO__yYqRx2qwB',
+      'audio/mpeg',
+      'audio',
+    ],
+    [
+      'GOOGLE_DRIVE_ARTIFACTS_FOLDER_ID',
+      '1oBXGkx6i1AWQFhugHxnXuqpxVkoegl0P',
+      'image/jpeg',
+      'image',
+    ],
+    [
+      'GOOGLE_DRIVE_AMENITIES_FOLDER_ID',
+      '1LlzO5je0o514aQCM4Ag45HjllIe049bY',
+      'image/jpeg',
+      'image',
+    ],
+  ] as const)(
+    'uses the configured default folder for %s when its environment variable is missing',
+    async (environmentVariable, folderId, mimeType, mediaType) => {
+      vi.stubEnv(environmentVariable, '');
+      driveMocks.get.mockResolvedValueOnce({
+        data: {
+          mimeType,
+          size: '123',
+          parents: [folderId],
+        },
+      });
+
+      await expect(service.getMediaInfo('a1b2c3d4e5')).resolves.toEqual({
+        mimeType,
+        mediaType,
+        size: 123,
+      });
+    },
+  );
 
   it('serves images from the configured figure folder', async () => {
     driveMocks.get.mockResolvedValueOnce({

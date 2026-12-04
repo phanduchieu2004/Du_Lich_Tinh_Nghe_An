@@ -241,7 +241,7 @@ describe('TestService Excel import', () => {
     );
   });
 
-  it('returns only the display fields needed by destination and festival management', async () => {
+  it('returns only the display fields needed by tourism management categories', async () => {
     vi.stubEnv('DB_PASSWORD', 'test-password');
     const pool = {
       query: vi
@@ -251,7 +251,20 @@ describe('TestService Excel import', () => {
           rows: [{ id: 3, ten_tieng_viet: 'Địa điểm' }],
         })
         .mockResolvedValueOnce({ rows: [{ count: '1' }] })
-        .mockResolvedValueOnce({ rows: [{ id: '7', ten_le_hoi: 'Lễ hội' }] }),
+        .mockResolvedValueOnce({ rows: [{ id: '7', ten_le_hoi: 'Lễ hội' }] })
+        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
+        .mockResolvedValueOnce({
+          rows: [{
+            id: 3,
+            ten_tieng_viet: 'Địa điểm',
+            thoi_diem_tham_quan_dep_nhat: 'Tháng 3–5',
+            mo_ta_thoi_diem_tham_quan: 'Cảnh sắc xanh tươi.',
+            diem_chup_anh_dep: 'Bờ hồ',
+            hoat_dong_theo_mua: 'Ngắm hoa',
+            luu_y_thoi_tiet: 'Chuẩn bị áo mưa.',
+            trang_thai: true,
+          }],
+        }),
     };
     const service = new TestService();
     Reflect.set(service, 'pool', pool);
@@ -274,6 +287,21 @@ describe('TestService Excel import', () => {
       page: 1,
       pageSize: 50,
     });
+    await expect(
+      service.getAdminTourismRows('best-times', 'mùa', 1),
+    ).resolves.toMatchObject({
+      category: 'best-times',
+      rows: [{
+        id: 3,
+        ten_tieng_viet: 'Địa điểm',
+        thoi_diem_tham_quan_dep_nhat: 'Tháng 3–5',
+        mo_ta_thoi_diem_tham_quan: 'Cảnh sắc xanh tươi.',
+        diem_chup_anh_dep: 'Bờ hồ',
+      }],
+      total: 1,
+      page: 1,
+      pageSize: 50,
+    });
 
     expect(pool.query.mock.calls[0]?.[0]).toContain(
       'FROM "public"."thuc_the_diem_den"',
@@ -289,6 +317,84 @@ describe('TestService Excel import', () => {
       'SELECT "id", "ten_le_hoi", "ten_xa_phuong", "dia_diem", "tu_ngay", "den_ngay", "quy_mo", "noi_dung_chinh", "trang_thai"',
     );
     expect(pool.query.mock.calls[3]?.[0]).not.toContain('raw_data');
+    expect(pool.query.mock.calls[4]?.[0]).toContain(
+      'FROM "public"."thuc_the_diem_den"',
+    );
+    expect(pool.query.mock.calls[4]?.[0]).toContain(
+      '"thoi_diem_tham_quan_dep_nhat"::text ILIKE $1',
+    );
+    expect(pool.query.mock.calls[5]?.[0]).toContain(
+      'SELECT "id", "ten_tieng_viet", "thoi_diem_tham_quan_dep_nhat", "mo_ta_thoi_diem_tham_quan", "diem_chup_anh_dep", "hoat_dong_theo_mua", "luu_y_thoi_tiet", "trang_thai"',
+    );
+    expect(pool.query.mock.calls[5]?.[0]).not.toContain('raw_data');
+  });
+
+  it('updates or clears only the destination best-time field', async () => {
+    vi.stubEnv('DB_PASSWORD', 'test-password');
+    const pool = {
+      query: vi
+        .fn()
+        .mockResolvedValueOnce({
+          rows: [{
+            id: 3,
+            ten_tieng_viet: 'Địa điểm',
+            thoi_diem_tham_quan_dep_nhat: 'Tháng 3–5',
+            mo_ta_thoi_diem_tham_quan: 'Cảnh sắc xanh tươi.',
+            diem_chup_anh_dep: 'Bờ hồ',
+            hoat_dong_theo_mua: null,
+            luu_y_thoi_tiet: 'Chuẩn bị áo mưa.',
+          }],
+          rowCount: 1,
+        })
+        .mockResolvedValueOnce({ rows: [{ id: 3 }], rowCount: 1 }),
+    };
+    const service = new TestService();
+    Reflect.set(service, 'pool', pool);
+
+    await expect(
+      service.updateAdminDestinationBestTime(3, {
+        bestTime: '  Tháng 3–5  ',
+        description: ' Cảnh sắc xanh tươi. ',
+        photoSpots: ' Bờ hồ ',
+        seasonalActivities: '',
+        weatherNotes: ' Chuẩn bị áo mưa. ',
+      }),
+    ).resolves.toMatchObject({
+      id: 3,
+      thoi_diem_tham_quan_dep_nhat: 'Tháng 3–5',
+      mo_ta_thoi_diem_tham_quan: 'Cảnh sắc xanh tươi.',
+      diem_chup_anh_dep: 'Bờ hồ',
+      hoat_dong_theo_mua: null,
+      luu_y_thoi_tiet: 'Chuẩn bị áo mưa.',
+    });
+    await expect(service.deleteAdminDestinationBestTime(3)).resolves.toEqual({
+      deleted: true,
+    });
+
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
+      'SET "thoi_diem_tham_quan_dep_nhat" = $2',
+    );
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
+      '"mo_ta_thoi_diem_tham_quan" = $3',
+    );
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
+      '"diem_chup_anh_dep" = $4',
+    );
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
+      '"hoat_dong_theo_mua" = $5',
+    );
+    expect(pool.query.mock.calls[0]?.[1]).toEqual([
+      3,
+      'Tháng 3–5',
+      'Cảnh sắc xanh tươi.',
+      'Bờ hồ',
+      null,
+      'Chuẩn bị áo mưa.',
+    ]);
+    expect(pool.query.mock.calls[1]?.[0]).toContain(
+      'SET "thoi_diem_tham_quan_dep_nhat" = NULL',
+    );
+    expect(pool.query.mock.calls[1]?.[0]).not.toContain('DELETE FROM');
   });
 
   it('never exposes authentication tables through the admin database editor', async () => {

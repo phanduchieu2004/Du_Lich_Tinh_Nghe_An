@@ -250,7 +250,9 @@ export class AdminManagementController {
   ) {
     const pageNumber = Number(page);
     if (
-      (category !== 'destinations' && category !== 'festivals') ||
+      (category !== 'destinations' &&
+        category !== 'festivals' &&
+        category !== 'best-times') ||
       typeof search !== 'string' ||
       search.length > 200 ||
       !Number.isSafeInteger(pageNumber) ||
@@ -265,6 +267,32 @@ export class AdminManagementController {
       category,
       search,
       pageNumber,
+    );
+  }
+
+  @Patch('tourism/best-times/:id')
+  updateDestinationBestTime(
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    if (
+      typeof body !== 'object' ||
+      body === null ||
+      Array.isArray(body) ||
+      !Object.hasOwn(body, 'bestTime')
+    ) {
+      throw new BadRequestException('Gợi ý mùa tham quan không hợp lệ.');
+    }
+    return this.databaseEditor.updateAdminDestinationBestTime(
+      this.parseId(id),
+      body,
+    );
+  }
+
+  @Delete('tourism/best-times/:id')
+  deleteDestinationBestTime(@Param('id') id: string) {
+    return this.databaseEditor.deleteAdminDestinationBestTime(
+      this.parseId(id),
     );
   }
 

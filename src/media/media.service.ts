@@ -1065,6 +1065,42 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     return row;
   }
 
+  async hideSectionImage(idValue: string): Promise<{ hidden: true }> {
+    const id = this.readPositiveInteger(idValue, 'Mã ảnh minh họa');
+    const result = await this.getPool().query(
+      `DELETE FROM ${this.schema}."media"
+       WHERE id = $1
+         AND loai_media = 'image'
+         AND tieu_de ~ '^\\[detail-section:[a-z0-9_-]+(:p[0-9]+)?\\]'
+       RETURNING id`,
+      [id],
+    );
+    if (result.rowCount === 0) {
+      throw new NotFoundException(
+        'Không tìm thấy ảnh minh họa trong đoạn cần ẩn.',
+      );
+    }
+    return { hidden: true };
+  }
+
+  async hideSectionMedia(idValue: string): Promise<{ hidden: true }> {
+    const id = this.readPositiveInteger(idValue, 'Mã media minh họa');
+    const result = await this.getPool().query(
+      `DELETE FROM ${this.schema}."media"
+       WHERE id = $1
+         AND loai_media IN ('image', 'video')
+         AND tieu_de ~ '^\\[detail-section:[a-z0-9_-]+(:p[0-9]+)?\\]'
+       RETURNING id`,
+      [id],
+    );
+    if (result.rowCount === 0) {
+      throw new NotFoundException(
+        'Không tìm thấy media trong đoạn nội dung cần gỡ.',
+      );
+    }
+    return { hidden: true };
+  }
+
   async syncDriveMediaToLocal(
     onProgress?: (completed: number, total: number) => void,
   ): Promise<{

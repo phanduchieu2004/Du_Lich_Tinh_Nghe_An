@@ -37,6 +37,7 @@
         </summary>
         <div class="admin-explore-panel" id="adminExploreLinks" role="group" aria-label="Nội dung khám phá">
           <a href="/kham-pha?section=destinations">Điểm đến</a>
+          <a href="/mua-tham-quan"<% if (activeNavigation === '/mua-tham-quan') { %> aria-current="page"<% } %>>Mùa tham quan</a>
           <a href="/bat-dau-hanh-trinh">Bắt đầu hành trình</a>
           <a href="/le-hoi">Sự kiện</a>
           <a href="/kham-pha?section=services">Tour &amp; dịch vụ</a>
@@ -47,12 +48,14 @@
     <% } else if (isTemplateNavigation) { %>
       <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#appointments<% } else { %>/kham-pha?section=services<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.services">Tour &amp; dịch vụ</a>
       <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#services<% } else { %>/kham-pha?section=destinations<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.destinations">Điểm đến</a>
+      <a class="nav-link" href="/mua-tham-quan"<% if (activeNavigation === '/mua-tham-quan') { %> aria-current="page"<% } %>>Mùa tham quan</a>
       <a class="nav-link journey-start-link" href="/bat-dau-hanh-trinh"<% if (activeNavigation === '/bat-dau-hanh-trinh') { %> aria-current="page"<% } %><% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %>>Bắt đầu hành trình</a>
       <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#departments<% } else { %>/le-hoi<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.events">Sự kiện</a>
       <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#blog<% } else { %>/kham-pha?section=media<% } %>"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.library">Thư viện</a>
       <a class="nav-link" href="<% if (isTemplateHomeNavigation) { %>#journey<% } else { %>/vr360<% } %>"<% if (activeNavigation === '/vr360') { %> aria-current="page"<% } %><% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %>>VR 360°</a>
     <% } else { %>
       <a href="/kham-pha?section=destinations"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.destinations">Điểm đến</a>
+      <a href="/mua-tham-quan"<% if (activeNavigation === '/mua-tham-quan') { %> aria-current="page"<% } %><% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %>>Mùa tham quan</a>
       <a href="/le-hoi"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.events">Sự kiện</a>
       <a href="/kham-pha?section=services"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.services">Tour &amp; dịch vụ</a>
       <a href="/kham-pha?section=media"<% if (isAdminLoginNavigation) { %> aria-disabled="true" tabindex="-1"<% } %> data-site-i18n="nav.library">Thư viện</a>

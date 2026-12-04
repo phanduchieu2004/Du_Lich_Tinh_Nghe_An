@@ -38,6 +38,11 @@ export interface MapPlaceSectionImage {
   url: string;
 }
 
+export interface MapPlaceSectionMedia extends MapPlaceSectionImage {
+  type: 'image' | 'video';
+  thumbnail: string | null;
+}
+
 export interface MapPlace {
   id: string;
   source: MapPlaceSource;
@@ -47,6 +52,11 @@ export interface MapPlace {
   lat: number | null;
   lng: number | null;
   imageUrl: string | null;
+  bestTime?: string | null;
+  seasonDescription?: string | null;
+  photoSpots?: string | null;
+  seasonalActivities?: string | null;
+  weatherNotes?: string | null;
   images?: string[];
   coverImages?: string[];
   media?: MapPlaceMedia[];
@@ -57,6 +67,7 @@ export interface MapPlace {
   details?: { label: string; value: string }[];
   contentSections?: { key: string; title: string; value: string }[];
   sectionImages?: MapPlaceSectionImage[];
+  sectionMedia?: MapPlaceSectionMedia[];
   linkUrl?: string | null;
 }
 

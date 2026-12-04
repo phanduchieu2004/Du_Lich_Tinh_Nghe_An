@@ -51,6 +51,12 @@ describe('Admin database page', () => {
       page: 1,
       pageSize: 50,
     }),
+    updateAdminDestinationBestTime: vi.fn().mockResolvedValue({
+      id: 8,
+      thoi_diem_tham_quan_dep_nhat: 'Tháng 3–5',
+      mo_ta_thoi_diem_tham_quan: 'Cảnh sắc xanh tươi.',
+    }),
+    deleteAdminDestinationBestTime: vi.fn().mockResolvedValue({ deleted: true }),
     createRow: vi.fn().mockResolvedValue({ id: 9 }),
     updateRow: vi.fn().mockResolvedValue({ id: 8 }),
     deleteRow: vi.fn().mockResolvedValue({ deleted: true }),
@@ -92,6 +98,14 @@ describe('Admin database page', () => {
       total: 1,
       page: 1,
       pageSize: 50,
+    });
+    databaseEditorService.updateAdminDestinationBestTime.mockResolvedValue({
+      id: 8,
+      thoi_diem_tham_quan_dep_nhat: 'Tháng 3–5',
+      mo_ta_thoi_diem_tham_quan: 'Cảnh sắc xanh tươi.',
+    });
+    databaseEditorService.deleteAdminDestinationBestTime.mockResolvedValue({
+      deleted: true,
     });
     databaseEditorService.createRow.mockResolvedValue({ id: 9 });
     databaseEditorService.updateRow.mockResolvedValue({ id: 8 });
@@ -235,6 +249,25 @@ describe('Admin database page', () => {
         pageSize: 50,
       });
     await request(app.getHttpServer())
+      .patch('/api/admin/tourism/best-times/8')
+      .set('x-admin-request', '1')
+      .send({
+        bestTime: 'Tháng 3–5',
+        description: 'Cảnh sắc xanh tươi.',
+        photoSpots: 'Bờ hồ',
+        seasonalActivities: 'Ngắm hoa',
+        weatherNotes: 'Chuẩn bị áo mưa.',
+      })
+      .expect(200, {
+        id: 8,
+        thoi_diem_tham_quan_dep_nhat: 'Tháng 3–5',
+        mo_ta_thoi_diem_tham_quan: 'Cảnh sắc xanh tươi.',
+      });
+    await request(app.getHttpServer())
+      .delete('/api/admin/tourism/best-times/8')
+      .set('x-admin-request', '1')
+      .expect(200, { deleted: true });
+    await request(app.getHttpServer())
       .post('/api/admin/database-editor/tables/danh_nhan')
       .set('x-admin-request', '1')
       .send({ values: { ten: 'Tên mới' } })
@@ -264,6 +297,18 @@ describe('Admin database page', () => {
       'diem',
       2,
     );
+    expect(
+      databaseEditorService.updateAdminDestinationBestTime,
+    ).toHaveBeenCalledWith(8, {
+      bestTime: 'Tháng 3–5',
+      description: 'Cảnh sắc xanh tươi.',
+      photoSpots: 'Bờ hồ',
+      seasonalActivities: 'Ngắm hoa',
+      weatherNotes: 'Chuẩn bị áo mưa.',
+    });
+    expect(
+      databaseEditorService.deleteAdminDestinationBestTime,
+    ).toHaveBeenCalledWith(8);
     expect(databaseEditorService.createRow).toHaveBeenCalledWith(
       'danh_nhan',
       { values: { ten: 'Tên mới' } },

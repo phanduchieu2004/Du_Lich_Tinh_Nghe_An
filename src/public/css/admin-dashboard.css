@@ -717,6 +717,10 @@
   cursor: pointer;
 }
 
+.tourism-table-wrap .tourism-best-times-row {
+  cursor: default;
+}
+
 .tourism-table-wrap .tourism-data-row:hover,
 .tourism-table-wrap .tourism-data-row:focus {
   outline: none;
@@ -728,6 +732,45 @@
   font-size: 10px;
   font-weight: 750;
   white-space: nowrap;
+}
+
+.tourism-best-time-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.tourism-best-time-action {
+  min-height: 30px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fff;
+  color: #b91c1c;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  padding: 0 9px;
+}
+
+.tourism-best-time-action:hover {
+  background: #fff1f2;
+}
+
+.tourism-best-time-action.danger {
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+.tourism-best-time-action.danger:hover {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.tourism-best-time-cell {
+  min-width: 260px;
+  max-width: 480px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .tourism-empty {
@@ -758,6 +801,51 @@
 
 .festival-detail-dialog::backdrop {
   background: #0f172a88;
+}
+
+.best-time-place-name {
+  margin: 16px 0 4px;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+#best-time-form {
+  display: grid;
+  gap: 10px;
+}
+
+.best-time-editor-field {
+  display: grid;
+  gap: 6px;
+}
+
+.best-time-field-label {
+  color: #475569;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.best-time-editor-field textarea {
+  width: 100%;
+  min-height: 76px;
+  border: 1px solid #dfe4ec;
+  border-radius: 9px;
+  color: #172033;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.best-time-editor-field textarea:focus {
+  border-color: #f87171;
+  outline: 3px solid rgba(220, 38, 38, .1);
+}
+
+#best-time-value {
+  min-height: 92px;
 }
 
 .festival-detail-fields {

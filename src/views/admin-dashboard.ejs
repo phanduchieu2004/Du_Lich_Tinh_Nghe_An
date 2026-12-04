@@ -224,6 +224,7 @@
         <nav class="tourism-category-tabs" role="tablist" aria-label="Danh mục khu du lịch">
           <button type="button" class="active" data-tourism-category="destinations" role="tab" aria-selected="true">Quản lý điểm đến</button>
           <button type="button" data-tourism-category="festivals" role="tab" aria-selected="false">Quản lý lễ hội</button>
+          <button type="button" data-tourism-category="best-times" role="tab" aria-selected="false">Mùa tham quan</button>
         </nav>
         <div class="tourism-list-toolbar">
           <div>
@@ -231,7 +232,7 @@
             <span id="tourism-list-count" aria-live="polite"></span>
           </div>
           <form id="tourism-search-form" class="tourism-search-form">
-            <label class="sr-only" for="tourism-search">Tìm kiếm điểm đến hoặc lễ hội</label>
+            <label class="sr-only" for="tourism-search">Tìm kiếm điểm đến, lễ hội hoặc mùa tham quan</label>
             <input id="tourism-search" type="search" maxlength="200" placeholder="Tìm kiếm..." autocomplete="off">
             <button type="submit" class="button-secondary">Tìm</button>
           </form>
@@ -259,6 +260,40 @@
           <div class="database-dialog-actions">
             <button type="button" class="button-secondary" data-festival-dialog-close>Đóng</button>
           </div>
+        </dialog>
+        <dialog id="best-time-dialog" class="festival-detail-dialog" aria-labelledby="best-time-dialog-title">
+          <form id="best-time-form">
+            <div class="database-dialog-heading">
+              <div><span class="admin-section-kicker">THỜI ĐIỂM THAM QUAN</span><h3 id="best-time-dialog-title">Thêm gợi ý mùa tham quan</h3></div>
+              <button type="button" class="database-dialog-close" data-best-time-dialog-close aria-label="Đóng">×</button>
+            </div>
+            <p id="best-time-place-name" class="best-time-place-name"></p>
+            <label class="best-time-editor-field">
+              <span class="best-time-field-label">Thời điểm tham quan đẹp nhất *</span>
+              <textarea id="best-time-value" maxlength="4000" rows="3" required placeholder="Ví dụ: Tháng 3–5, thời tiết mát và cây cối xanh tốt."></textarea>
+            </label>
+            <label class="best-time-editor-field">
+              <span class="best-time-field-label">Mô tả cảnh quan và trải nghiệm</span>
+              <textarea id="best-time-description" maxlength="4000" rows="4" placeholder="Mô tả thời tiết, cảnh sắc và trải nghiệm nổi bật vào mùa này."></textarea>
+            </label>
+            <label class="best-time-editor-field">
+              <span class="best-time-field-label">Các điểm chụp ảnh đẹp</span>
+              <textarea id="best-time-photo-spots" maxlength="4000" rows="3" placeholder="Mỗi điểm chụp ảnh trên một dòng."></textarea>
+            </label>
+            <label class="best-time-editor-field">
+              <span class="best-time-field-label">Hoạt động và cảnh quan theo mùa</span>
+              <textarea id="best-time-seasonal-activities" maxlength="4000" rows="3" placeholder="Lễ hội, mùa hoa, mùa thu hoạch hoặc trải nghiệm đặc trưng."></textarea>
+            </label>
+            <label class="best-time-editor-field">
+              <span class="best-time-field-label">Lưu ý thời tiết và chuẩn bị</span>
+              <textarea id="best-time-weather-notes" maxlength="4000" rows="3" placeholder="Thời tiết, đường đi, trang phục hoặc vật dụng nên chuẩn bị."></textarea>
+            </label>
+            <p id="best-time-form-error" class="database-form-error" role="alert"></p>
+            <div class="database-dialog-actions">
+              <button type="button" class="button-secondary" data-best-time-dialog-close>Hủy</button>
+              <button type="submit" class="database-primary-button" id="best-time-save-button">Lưu gợi ý</button>
+            </div>
+          </form>
         </dialog>
       </section>
       <section id="media" class="panel admin-manager-panel" aria-labelledby="mediaManagerTitle">

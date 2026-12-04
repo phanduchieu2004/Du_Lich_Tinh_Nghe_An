@@ -58,6 +58,16 @@ Trong danh mục điểm du lịch, nút **Xem tọa độ** mở bản đồ n�
 `/ban-do` và phóng tới vị trí từ dữ liệu của điểm đó. Bản đồ kiểm tra tọa độ
 trong phạm vi Nghệ An trước khi đánh dấu.
 
+Trang `/mua-tham-quan` liệt kê các địa điểm đã có gợi ý mùa tham quan; chọn một
+thẻ để xem mô tả mùa, điểm chụp ảnh, hoạt động theo mùa, lưu ý thời tiết và ảnh
+liên quan. Quản trị viên có thể sửa nội dung mùa ngay tại trang chi tiết, gắn
+hoặc gỡ ảnh/video ở cuối từng đoạn bằng thư viện media của địa điểm và mở bản đồ
+nhỏ để xem đường đi. Nội dung mùa được lưu ở các cột riêng của điểm đến. Trước
+khi dùng các chức năng này, sao lưu CSDL và chạy
+`database/migrations/2026-12-03-add-seasonal-visit-content.sql` trên PostgreSQL;
+migration cũng điền nội dung mùa ban đầu cho Khu vực Giếng Cốc nếu bản ghi khớp
+thời điểm tham quan đã có và các trường chi tiết vẫn còn trống.
+
 ## Trang kiểm thử dữ liệu
 
 Trang `/test` liệt kê các bảng trong PostgreSQL schema `public` và hỗ trợ tìm kiếm,

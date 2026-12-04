@@ -12,6 +12,7 @@ import { TestModule } from './test/test.module.js';
 import { UserAuthModule } from './user-auth/user-auth.module.js';
 import { TourismAssistantModule } from './tro-ly/tro-ly.module.js';
 import { DestinationInteractionsModule } from './destination-interactions/destination-interactions.module.js';
+import { Vr360Module } from './vr360/vr360.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -36,6 +37,7 @@ const envFilePath = join(dirname(fileURLToPath(import.meta.url)), '..', '.env');
     UserAuthModule,
     DestinationInteractionsModule,
     TourismAssistantModule,
+    Vr360Module,
   ],
   controllers: [AppController],
 })

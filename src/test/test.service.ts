@@ -60,7 +60,7 @@ export interface TableRowsPage {
 }
 
 export interface AdminTourismPage {
-  category: 'destinations' | 'festivals';
+  category: 'destinations' | 'festivals' | 'best-times';
   rows: JsonRecord[];
   total: number;
   page: number;
@@ -532,33 +532,35 @@ export class TestService {
   }
 
   async getAdminTourismRows(
-    category: 'destinations' | 'festivals',
+    category: 'destinations' | 'festivals' | 'best-times',
     search: string,
     page: number,
   ): Promise<AdminTourismPage> {
     const tableName =
-      category === 'destinations' ? 'thuc_the_diem_den' : 'vhttdl_le_hoi';
+      category === 'festivals' ? 'vhttdl_le_hoi' : 'thuc_the_diem_den';
     const searchableColumns =
-      category === 'destinations'
-        ? [
-            'id',
-            'ma_thuc_the',
-            'ten_tieng_viet',
-            'loai_thuc_the',
-            'dia_chi_hien_hanh',
-          ]
-        : ['id', 'ten_le_hoi', 'ten_xa_phuong', 'dia_diem', 'noi_dung_chinh'];
+      category === 'festivals'
+        ? ['id', 'ten_le_hoi', 'ten_xa_phuong', 'dia_diem', 'noi_dung_chinh']
+        : category === 'best-times'
+          ? [
+              'id',
+              'ten_tieng_viet',
+              'thoi_diem_tham_quan_dep_nhat',
+              'mo_ta_thoi_diem_tham_quan',
+              'diem_chup_anh_dep',
+              'hoat_dong_theo_mua',
+              'luu_y_thoi_tiet',
+            ]
+          : [
+              'id',
+              'ma_thuc_the',
+              'ten_tieng_viet',
+              'loai_thuc_the',
+              'dia_chi_hien_hanh',
+            ];
     const selectedColumns =
-      category === 'destinations'
+      category === 'festivals'
         ? [
-            'id',
-            'ten_tieng_viet',
-            'loai_thuc_the',
-            'cap_xep_hang',
-            'dia_chi_hien_hanh',
-            'trang_thai',
-          ]
-        : [
             'id',
             'ten_le_hoi',
             'ten_xa_phuong',
@@ -568,7 +570,26 @@ export class TestService {
             'quy_mo',
             'noi_dung_chinh',
             'trang_thai',
-          ];
+          ]
+        : category === 'best-times'
+          ? [
+              'id',
+              'ten_tieng_viet',
+              'thoi_diem_tham_quan_dep_nhat',
+              'mo_ta_thoi_diem_tham_quan',
+              'diem_chup_anh_dep',
+              'hoat_dong_theo_mua',
+              'luu_y_thoi_tiet',
+              'trang_thai',
+            ]
+          : [
+              'id',
+              'ten_tieng_viet',
+              'loai_thuc_the',
+              'cap_xep_hang',
+              'dia_chi_hien_hanh',
+              'trang_thai',
+            ];
     const term = search.trim();
     const params: unknown[] = [];
     let where = '';
@@ -591,15 +612,121 @@ export class TestService {
       `SELECT ${selectedColumns.map((column) => this.quoteIdentifier(column)).join(', ')}
        FROM ${qualifiedTable} ${where}
        ORDER BY ${
-         category === 'destinations'
-           ? '"thu_tu_hien_thi" NULLS LAST, "id"'
-           : '"tu_ngay" NULLS LAST, "id"'
+         category === 'festivals'
+           ? '"tu_ngay" NULLS LAST, "id"'
+           : '"thu_tu_hien_thi" NULLS LAST, "id"'
        }
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, PAGE_SIZE, offset],
     );
 
     return { category, rows: rowsResult.rows, total, page, pageSize: PAGE_SIZE };
+  }
+
+  async updateAdminDestinationBestTime(
+    id: number,
+    input: unknown,
+  ): Promise<JsonRecord> {
+    if (!Number.isSafeInteger(id) || id < 1) {
+      throw new BadRequestException('Mã địa điểm không hợp lệ.');
+    }
+    if (
+      typeof input !== 'object' ||
+      input === null ||
+      Array.isArray(input) ||
+      !Object.hasOwn(input, 'bestTime')
+    ) {
+      throw new BadRequestException('Gợi ý mùa tham quan không hợp lệ.');
+    }
+
+    const body = input as Record<string, unknown>;
+    const editableFields = [
+      ['bestTime', 'thoi_diem_tham_quan_dep_nhat', true],
+      ['description', 'mo_ta_thoi_diem_tham_quan', false],
+      ['photoSpots', 'diem_chup_anh_dep', false],
+      ['seasonalActivities', 'hoat_dong_theo_mua', false],
+      ['weatherNotes', 'luu_y_thoi_tiet', false],
+    ] as const;
+    const assignments: string[] = [];
+    const values: unknown[] = [id];
+    for (const [key, column, required] of editableFields) {
+      if (!Object.hasOwn(body, key)) continue;
+      const value = body[key];
+      if (
+        typeof value !== 'string' ||
+        value.trim().length > 4000 ||
+        (required && !value.trim())
+      ) {
+        throw new BadRequestException(
+          required
+            ? 'Thời điểm tham quan phải có nội dung và không quá 4000 ký tự.'
+            : 'Nội dung mùa tham quan không hợp lệ hoặc vượt quá 4000 ký tự.',
+        );
+      }
+      values.push(value.trim() || null);
+      assignments.push(
+        `${this.quoteIdentifier(column)} = $${values.length}`,
+      );
+    }
+    if (!assignments.length) {
+      throw new BadRequestException(
+        'Hãy nhập ít nhất một nội dung mùa tham quan.',
+      );
+    }
+    const result = await this.getPool(true).query<JsonRecord>(
+      `UPDATE ${this.qualifiedTable('thuc_the_diem_den', 'public')}
+       SET ${assignments.join(', ')}
+       WHERE "id" = $1
+       RETURNING "id", "ten_tieng_viet", "thoi_diem_tham_quan_dep_nhat",
+                 "mo_ta_thoi_diem_tham_quan", "diem_chup_anh_dep",
+                 "hoat_dong_theo_mua", "luu_y_thoi_tiet"`,
+      values,
+    );
+    const row = result.rows[0];
+    if (!row) {
+      throw new NotFoundException('Không tìm thấy địa điểm cần cập nhật.');
+    }
+    return row;
+  }
+
+  async deleteAdminDestinationBestTime(id: number): Promise<{ deleted: true }> {
+    if (!Number.isSafeInteger(id) || id < 1) {
+      throw new BadRequestException('Mã địa điểm không hợp lệ.');
+    }
+    const result = await this.getPool(true).query(
+      `UPDATE ${this.qualifiedTable('thuc_the_diem_den', 'public')}
+       SET "thoi_diem_tham_quan_dep_nhat" = NULL,
+           "thoi_diem_tham_quan_dep_nhat_en" = NULL,
+           "mo_ta_thoi_diem_tham_quan" = NULL,
+           "mo_ta_thoi_diem_tham_quan_en" = NULL,
+           "diem_chup_anh_dep" = NULL,
+           "diem_chup_anh_dep_en" = NULL,
+           "hoat_dong_theo_mua" = NULL,
+           "hoat_dong_theo_mua_en" = NULL,
+           "luu_y_thoi_tiet" = NULL,
+           "luu_y_thoi_tiet_en" = NULL
+       WHERE "id" = $1
+         AND (
+           NULLIF(BTRIM("thoi_diem_tham_quan_dep_nhat"), '') IS NOT NULL
+           OR NULLIF(BTRIM("mo_ta_thoi_diem_tham_quan"), '') IS NOT NULL
+           OR NULLIF(BTRIM("diem_chup_anh_dep"), '') IS NOT NULL
+           OR NULLIF(BTRIM("hoat_dong_theo_mua"), '') IS NOT NULL
+           OR NULLIF(BTRIM("luu_y_thoi_tiet"), '') IS NOT NULL
+           OR NULLIF(BTRIM("thoi_diem_tham_quan_dep_nhat_en"), '') IS NOT NULL
+           OR NULLIF(BTRIM("mo_ta_thoi_diem_tham_quan_en"), '') IS NOT NULL
+           OR NULLIF(BTRIM("diem_chup_anh_dep_en"), '') IS NOT NULL
+           OR NULLIF(BTRIM("hoat_dong_theo_mua_en"), '') IS NOT NULL
+           OR NULLIF(BTRIM("luu_y_thoi_tiet_en"), '') IS NOT NULL
+         )
+       RETURNING "id"`,
+      [id],
+    );
+    if (result.rowCount === 0) {
+      throw new NotFoundException(
+        'Không tìm thấy gợi ý mùa tham quan cần xóa.',
+      );
+    }
+    return { deleted: true };
   }
 
   async getLibrary(

@@ -4,7 +4,7 @@
   }
 
   const IS_ENGLISH = window.siteLanguage === 'en';
-  const SECTION_IMAGE_TITLE_PREFIX = '[detail-section:';
+  const SECTION_MEDIA_TITLE_PREFIX = '[detail-section:';
   const placeId = decodeURIComponent(document.body.dataset.placeId || '');
   const floatingAudio = document.getElementById('floatingAudio');
   const floatingIcon = document.getElementById('floatingAudioIcon');
@@ -1371,7 +1371,7 @@
       .filter(Boolean);
   }
 
-  function openSectionImageViewer(images, startIndex, sectionTitle, trigger) {
+  function openSectionImageViewer(media, startIndex, sectionTitle, trigger) {
     const overlay = document.createElement('div');
     overlay.className = 'detail-section-image-viewer';
     overlay.setAttribute('role', 'dialog');
@@ -1382,6 +1382,9 @@
     const content = document.createElement('div');
     content.className = 'detail-section-image-viewer-content';
     const image = document.createElement('img');
+    const video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
     const caption = document.createElement('p');
     caption.className = 'detail-section-image-viewer-caption';
     const closeButton = document.createElement('button');
@@ -1411,21 +1414,34 @@
 
     let index = startIndex;
     const updateImage = () => {
-      image.src = images[index].url;
-      image.alt = `${sectionTitle} - ảnh ${index + 1}`;
-      caption.textContent = `${index + 1} / ${images.length}`;
+      video.pause();
+      const currentMedia = media[index];
+      if (currentMedia.type === 'video') {
+        image.hidden = true;
+        image.removeAttribute('src');
+        video.hidden = false;
+        video.src = currentMedia.url;
+      } else {
+        video.hidden = true;
+        video.removeAttribute('src');
+        image.hidden = false;
+        image.src = currentMedia.url;
+        image.alt = `${sectionTitle} - ảnh ${index + 1}`;
+      }
+      caption.textContent = `${index + 1} / ${media.length}`;
     };
     const closeViewer = () => {
+      video.pause();
       overlay.remove();
       trigger?.focus();
     };
     closeButton.addEventListener('click', closeViewer);
     previousButton.addEventListener('click', () => {
-      index = (index - 1 + images.length) % images.length;
+      index = (index - 1 + media.length) % media.length;
       updateImage();
     });
     nextButton.addEventListener('click', () => {
-      index = (index + 1) % images.length;
+      index = (index + 1) % media.length;
       updateImage();
     });
     overlay.addEventListener('click', (event) => {
@@ -1440,6 +1456,7 @@
       closeButton,
       previousButton,
       image,
+      video,
       nextButton,
       caption,
     );
@@ -1449,72 +1466,175 @@
     closeButton.focus();
   }
 
-  function appendSectionImageGallery(container, images, sectionTitle) {
-    const validImages = (images || []).flatMap((item) => {
-      const url = safeImageUrl(item?.url);
-      return url ? [{ url }] : [];
-    });
-    if (!validImages.length) return;
+  function createSectionMediaRemoveButton(mediaId, index, mediaType) {
+    if (!Number.isSafeInteger(Number(mediaId)) || Number(mediaId) <= 0) {
+      return null;
+    }
 
-    const visibleImages = validImages.slice(0, 4);
+    const hideButton = document.createElement('button');
+    hideButton.type = 'button';
+    hideButton.className = 'detail-section-media-hide';
+    hideButton.textContent = '×';
+    const mediaLabel = mediaType === 'video' ? 'video' : 'ảnh';
+    hideButton.title = IS_ENGLISH
+      ? 'Remove media from this section'
+      : `Gỡ ${mediaLabel} khỏi đoạn này`;
+    hideButton.setAttribute(
+      'aria-label',
+      IS_ENGLISH
+        ? `Remove media ${index + 1} from this section`
+        : `Gỡ ${mediaLabel} ${index + 1} khỏi đoạn này`,
+    );
+    hideButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      void removeSectionMediaFromParagraph(mediaId, hideButton);
+    });
+    return hideButton;
+  }
+
+  function appendSectionMediaRemoveButtons() {
+    document
+      .querySelectorAll('.detail-section-media-item[data-media-id]')
+      .forEach((frame, index) => {
+        if (frame.querySelector('.detail-section-media-hide')) return;
+        const button = createSectionMediaRemoveButton(
+          frame.dataset.mediaId,
+          index,
+          frame.dataset.mediaType,
+        );
+        if (button) frame.append(button);
+      });
+  }
+
+  function appendSectionMediaGallery(container, items, sectionTitle) {
+    const validMedia = (items || []).flatMap((item) => {
+      const url = safeImageUrl(item?.url);
+      return url
+        ? [{
+            id: item.id,
+            type: item.type === 'video' ? 'video' : 'image',
+            url,
+          }]
+        : [];
+    });
+    if (!validMedia.length) return;
+
+    const adminEditButton = document.getElementById('adminEditButton');
+    const canManageImages = Boolean(adminEditButton && !adminEditButton.hidden);
+    const visibleMedia = validMedia.slice(0, 4);
     const gallery = document.createElement('div');
     gallery.className = 'detail-section-media';
-    gallery.dataset.count = String(visibleImages.length);
-    gallery.dataset.total = String(validImages.length);
-    visibleImages.forEach(({ url }, index) => {
+    gallery.dataset.count = String(visibleMedia.length);
+    gallery.dataset.total = String(validMedia.length);
+    visibleMedia.forEach(({ id, type, url }, index) => {
       const frame = document.createElement('figure');
       frame.className = 'detail-section-media-item';
-      const openButton = document.createElement('button');
-      openButton.type = 'button';
-      openButton.className = 'detail-section-media-open';
-      openButton.setAttribute(
-        'aria-label',
-        `${IS_ENGLISH ? 'View image' : 'Xem ảnh'} ${index + 1} / ${validImages.length}`,
-      );
-      const image = document.createElement('img');
-      image.src = url;
-      image.alt = `${sectionTitle} - ảnh ${index + 1}`;
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      image.addEventListener(
-        'error',
-        () => {
-          const message = document.createElement('figcaption');
-          message.className = 'detail-section-media-error';
-          message.textContent = IS_ENGLISH
-            ? 'Unable to load this image.'
-            : 'Không thể tải ảnh minh họa.';
-          frame.replaceChildren(message);
-        },
-        { once: true },
-      );
-      openButton.append(image);
-      openButton.addEventListener('click', () => {
-        openSectionImageViewer(validImages, index, sectionTitle, openButton);
-      });
-      frame.append(openButton);
-      if (validImages.length > 4 && index === 3) {
+      if (id !== undefined && id !== null) {
+        frame.dataset.mediaId = String(id);
+      }
+      frame.dataset.mediaType = type;
+      if (type === 'video') {
+        const video = document.createElement('video');
+        video.className = 'detail-section-media-video';
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.setAttribute(
+          'aria-label',
+          `${IS_ENGLISH ? 'Video' : 'Video'} ${index + 1}`,
+        );
+        frame.append(video);
+      } else {
+        const openButton = document.createElement('button');
+        openButton.type = 'button';
+        openButton.className = 'detail-section-media-open';
+        openButton.setAttribute(
+          'aria-label',
+          `${IS_ENGLISH ? 'View image' : 'Xem ảnh'} ${index + 1} / ${validMedia.length}`,
+        );
+        const image = document.createElement('img');
+        image.src = url;
+        image.alt = `${sectionTitle} - ảnh ${index + 1}`;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.addEventListener(
+          'error',
+          () => {
+            const message = document.createElement('figcaption');
+            message.className = 'detail-section-media-error';
+            message.textContent = IS_ENGLISH
+              ? 'Unable to load this image.'
+              : 'Không thể tải ảnh minh họa.';
+            frame.replaceChildren(message);
+          },
+          { once: true },
+        );
+        openButton.append(image);
+        openButton.addEventListener('click', () => {
+          openSectionImageViewer(validMedia, index, sectionTitle, openButton);
+        });
+        frame.append(openButton);
+      }
+      if (validMedia.length > 4 && index === 3) {
         const moreButton = document.createElement('button');
         moreButton.type = 'button';
         moreButton.className = 'detail-section-media-more';
-        moreButton.textContent = `+${validImages.length - 4}`;
+        moreButton.textContent = `+${validMedia.length - 4}`;
         moreButton.setAttribute(
           'aria-label',
           IS_ENGLISH
-            ? `View ${validImages.length - 4} more images`
-            : `Xem thêm ${validImages.length - 4} ảnh`,
+            ? `View ${validMedia.length - 4} more media items`
+            : `Xem thêm ${validMedia.length - 4} mục`,
         );
         moreButton.addEventListener('click', () => {
-          openSectionImageViewer(validImages, 4, sectionTitle, moreButton);
+          openSectionImageViewer(validMedia, 4, sectionTitle, moreButton);
         });
         frame.append(moreButton);
+      }
+      if (canManageImages) {
+        const hideButton = createSectionMediaRemoveButton(id, index, type);
+        if (hideButton) frame.append(hideButton);
       }
       gallery.append(frame);
     });
     container.append(gallery);
   }
 
-  function sectionImageMarker(record) {
+  async function removeSectionMediaFromParagraph(mediaId, button) {
+    button.disabled = true;
+    try {
+      const response = await fetch(
+        `/api/media/section-media/${encodeURIComponent(mediaId)}`,
+        {
+          method: 'DELETE',
+          headers: { 'X-Admin-Request': '1' },
+        },
+      );
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        const message = Array.isArray(result.message)
+          ? result.message.join(', ')
+          : result.message;
+        throw new Error(message || 'Không thể gỡ media khỏi đoạn này.');
+      }
+      await loadPlaceEditor(activePlaceEditorId);
+      await loadDetail();
+      const status = document.getElementById('adminEditorStatus');
+      status.classList.remove('error');
+      status.textContent = IS_ENGLISH
+        ? 'Media removed from this section. The original file remains in Media.'
+        : 'Đã gỡ media khỏi đoạn này. Tệp gốc vẫn còn trong Media.';
+    } catch (error) {
+      button.disabled = false;
+      const status = document.getElementById('adminEditorStatus');
+      status.classList.add('error');
+      status.textContent =
+        error.message || 'Không thể gỡ media khỏi đoạn này.';
+    }
+  }
+
+  function sectionMediaMarker(record) {
     const title = adminRecordFieldValue(record, 'tieu_de');
     return typeof title === 'string'
       ? title.match(/^\[detail-section:([a-z0-9_-]+)(?::p([0-9]+))?\]/u)
@@ -1533,10 +1653,10 @@
     const mediaRecords = (editor?.groups || [])
       .flatMap((group) => group.records || [])
       .filter((record) => record.tableName === 'media');
-    const usedImageUrls = new Set(
+    const usedMediaUrls = new Set(
       mediaRecords
         .filter((record) => {
-          const marker = sectionImageMarker(record);
+          const marker = sectionMediaMarker(record);
           return (
             marker?.[1] === sectionKey &&
             Number(marker[2] || 0) === paragraphIndex
@@ -1545,23 +1665,24 @@
         .map(placeMediaImageUrl)
         .filter(Boolean),
     );
-    const availableImages = mediaRecords.filter((record) => {
-      const imageUrl = placeMediaImageUrl(record);
+    const availableMedia = mediaRecords.filter((record) => {
+      const mediaUrl = placeMediaImageUrl(record);
+      const mediaType = adminRecordFieldValue(record, 'loai_media');
       return (
         record.key?.id !== undefined &&
         record.key.id !== null &&
-        adminRecordFieldValue(record, 'loai_media') === 'image' &&
+        (mediaType === 'image' || mediaType === 'video') &&
         adminRecordFieldValue(record, 'anh_360') !== true &&
-        !sectionImageMarker(record) &&
-        imageUrl &&
-        !usedImageUrls.has(imageUrl)
+        !sectionMediaMarker(record) &&
+        mediaUrl &&
+        !usedMediaUrls.has(mediaUrl)
       );
     });
     const editorElement = document.createElement('div');
     editorElement.className = 'admin-detail-section-media-editor';
     editorElement.classList.add('admin-detail-inline-section-media-editor');
     const label = document.createElement('strong');
-    label.textContent = `Thêm ảnh minh họa cho đoạn ${paragraphIndex + 1}`;
+    label.textContent = `Thêm ảnh hoặc video cho đoạn ${paragraphIndex + 1}`;
     editorElement.append(label);
 
     const picker = document.createElement('div');
@@ -1569,21 +1690,34 @@
     const pickerButton = document.createElement('button');
     pickerButton.type = 'button';
     pickerButton.className = 'admin-detail-media-picker-trigger';
-    pickerButton.textContent = availableImages.length
-      ? 'Chọn ảnh trong Media của địa điểm'
-      : 'Không còn ảnh chưa chọn trong Media';
-    pickerButton.disabled = availableImages.length === 0;
+    pickerButton.textContent = availableMedia.length
+      ? 'Chọn ảnh/video trong Media của địa điểm'
+      : 'Không còn media chưa chọn trong Media';
+    pickerButton.disabled = availableMedia.length === 0;
     pickerButton.setAttribute('aria-haspopup', 'listbox');
     pickerButton.setAttribute('aria-expanded', 'false');
+
+    const pickerDropdown = document.createElement('div');
+    pickerDropdown.className = 'admin-detail-media-picker-dropdown';
+    pickerDropdown.hidden = true;
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'admin-detail-media-picker-search';
+    searchInput.placeholder = 'Tìm ảnh hoặc video...';
+    searchInput.setAttribute('aria-label', 'Tìm ảnh hoặc video trong Media');
 
     const imageList = document.createElement('div');
     imageList.className = 'admin-detail-media-picker-list';
     imageList.setAttribute('role', 'listbox');
     imageList.setAttribute(
       'aria-label',
-      `Ảnh Media của địa điểm cho đoạn ${paragraphIndex + 1}`,
+      `Media của địa điểm cho đoạn ${paragraphIndex + 1}`,
     );
-    imageList.hidden = true;
+    const emptySearchResult = document.createElement('p');
+    emptySearchResult.className = 'admin-detail-media-picker-empty';
+    emptySearchResult.textContent = 'Không tìm thấy media phù hợp.';
+    emptySearchResult.hidden = true;
+    pickerDropdown.append(searchInput, imageList, emptySearchResult);
 
     const preview = document.createElement('div');
     preview.className = 'admin-detail-media-hover-preview';
@@ -1598,27 +1732,38 @@
     const hidePreview = () => {
       preview.hidden = true;
     };
-    const showPreview = (imageRecord, anchor) => {
-      const imageUrl = placeMediaImageUrl(imageRecord);
-      if (!imageUrl) {
+    const showPreview = (mediaRecord, anchor) => {
+      const mediaType = adminRecordFieldValue(mediaRecord, 'loai_media');
+      const previewUrl =
+        mediaType === 'video'
+          ? safeImageUrl(adminRecordFieldValue(mediaRecord, 'thumbnail'))
+          : placeMediaImageUrl(mediaRecord);
+      if (!previewUrl && mediaType !== 'video') {
         hidePreview();
         return;
       }
 
       const title =
-        adminRecordFieldValue(imageRecord, 'tieu_de') ||
-        `Media #${imageRecord.key.id}`;
+        adminRecordFieldValue(mediaRecord, 'tieu_de') ||
+        `Media #${mediaRecord.key.id}`;
       previewImage.hidden = true;
-      previewCaption.textContent = String(title);
+      previewCaption.textContent =
+        mediaType === 'video' && !previewUrl
+          ? `▶ Video · ${title}`
+          : String(title);
       preview.hidden = false;
-      previewImage.onload = () => {
-        previewImage.hidden = false;
-      };
-      previewImage.onerror = () => {
-        previewImage.hidden = true;
-        previewCaption.textContent = 'Không thể tải ảnh xem trước.';
-      };
-      previewImage.src = imageUrl;
+      if (previewUrl) {
+        previewImage.onload = () => {
+          previewImage.hidden = false;
+        };
+        previewImage.onerror = () => {
+          previewImage.hidden = true;
+          previewCaption.textContent = 'Không thể tải ảnh xem trước.';
+        };
+        previewImage.src = previewUrl;
+      } else {
+        previewImage.removeAttribute('src');
+      }
 
       const anchorRect = anchor.getBoundingClientRect();
       const panelWidth = preview.offsetWidth;
@@ -1636,7 +1781,7 @@
       preview.style.top = `${top}px`;
     };
     const closeImageList = () => {
-      imageList.hidden = true;
+      pickerDropdown.hidden = true;
       pickerButton.setAttribute('aria-expanded', 'false');
       hidePreview();
       if (outsideListener) {
@@ -1647,7 +1792,7 @@
 
     const addImageButton = document.createElement('button');
     addImageButton.type = 'button';
-    addImageButton.textContent = 'Thêm ảnh vào đoạn';
+    addImageButton.textContent = 'Thêm media vào đoạn';
     addImageButton.disabled = true;
     const selectedPreview = document.createElement('div');
     selectedPreview.className = 'admin-detail-media-selected-preview';
@@ -1661,29 +1806,37 @@
       selectedPreview.hidden = selectedRecords.size === 0;
       addImageButton.disabled = selectedRecords.size === 0;
       addImageButton.textContent = selectedRecords.size
-        ? `Thêm ${selectedRecords.size} ảnh vào đoạn`
-        : 'Thêm ảnh vào đoạn';
+        ? `Thêm ${selectedRecords.size} mục vào đoạn`
+        : 'Thêm media vào đoạn';
       pickerButton.textContent = selectedRecords.size
-        ? `Đã chọn ${selectedRecords.size} ảnh - chọn thêm`
-        : availableImages.length
-          ? 'Chọn ảnh trong Media của địa điểm'
-          : 'Không còn ảnh chưa chọn trong Media';
+        ? `Đã chọn ${selectedRecords.size} mục - chọn thêm`
+        : availableMedia.length
+          ? 'Chọn ảnh/video trong Media của địa điểm'
+          : 'Không còn media chưa chọn trong Media';
       selectedRecords.forEach((record, recordId) => {
         const item = document.createElement('div');
         item.className = 'admin-detail-media-selected-item';
-        const image = document.createElement('img');
-        image.src = placeMediaImageUrl(record);
-        image.alt = '';
-        image.loading = 'lazy';
+        const mediaType = adminRecordFieldValue(record, 'loai_media');
+        let thumbnail;
+        if (mediaType === 'video') {
+          thumbnail = document.createElement('span');
+          thumbnail.className = 'admin-detail-media-video-placeholder';
+          thumbnail.textContent = '▶ Video';
+        } else {
+          thumbnail = document.createElement('img');
+          thumbnail.src = placeMediaImageUrl(record);
+          thumbnail.alt = '';
+          thumbnail.loading = 'lazy';
+        }
         const title = document.createElement('span');
         title.textContent =
-          adminRecordFieldValue(record, 'tieu_de') || `Media #${recordId}`;
+          `${mediaType === 'video' ? 'Video' : 'Ảnh'}: ${adminRecordFieldValue(record, 'tieu_de') || `Media #${recordId}`}`;
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
         removeButton.textContent = '×';
         removeButton.setAttribute(
           'aria-label',
-          `Bỏ ảnh ${title.textContent} khỏi danh sách đã chọn`,
+          `Bỏ ${mediaType === 'video' ? 'video' : 'ảnh'} ${title.textContent} khỏi danh sách đã chọn`,
         );
         removeButton.addEventListener('click', () => {
           selectedRecords.delete(recordId);
@@ -1691,7 +1844,7 @@
           option?.setAttribute('aria-selected', 'false');
           renderSelectedPreview();
         });
-        item.append(image, title, removeButton);
+        item.append(thumbnail, title, removeButton);
         selectedPreview.append(item);
       });
     };
@@ -1699,7 +1852,7 @@
       if (selectedRecords.size === 0) return;
       closeImageList();
       addImageButton.disabled = true;
-      void addSectionImages(
+      void addSectionMedia(
         sectionKey,
         paragraphIndex,
         section.title || sectionKey,
@@ -1712,40 +1865,62 @@
       });
     });
 
-    availableImages.forEach((imageRecord) => {
+    availableMedia.forEach((mediaRecord) => {
       const option = document.createElement('button');
       option.type = 'button';
       option.className = 'admin-detail-media-picker-option';
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', 'false');
-      option.dataset.mediaId = String(imageRecord.key.id);
+      option.dataset.mediaId = String(mediaRecord.key.id);
+      const mediaType = adminRecordFieldValue(mediaRecord, 'loai_media');
       const optionTitle =
-        adminRecordFieldValue(imageRecord, 'tieu_de') ||
-        `Media #${imageRecord.key.id}`;
-      const thumbnail = document.createElement('img');
-      thumbnail.src = placeMediaImageUrl(imageRecord);
-      thumbnail.alt = '';
-      thumbnail.loading = 'lazy';
-      thumbnail.decoding = 'async';
+        adminRecordFieldValue(mediaRecord, 'tieu_de') ||
+        `Media #${mediaRecord.key.id}`;
+      option.dataset.searchText =
+        `${mediaType === 'video' ? 'video' : 'image ảnh'} ${optionTitle} ${mediaRecord.key.id}`.toLocaleLowerCase();
+      let thumbnail;
+      if (mediaType === 'video') {
+        const thumbnailUrl = safeImageUrl(
+          adminRecordFieldValue(mediaRecord, 'thumbnail'),
+        );
+        if (thumbnailUrl) {
+          thumbnail = document.createElement('img');
+          thumbnail.src = thumbnailUrl;
+          thumbnail.alt = '';
+          thumbnail.loading = 'lazy';
+          thumbnail.decoding = 'async';
+        } else {
+          thumbnail = document.createElement('span');
+          thumbnail.className = 'admin-detail-media-video-placeholder';
+          thumbnail.textContent = '▶ Video';
+        }
+      } else {
+        thumbnail = document.createElement('img');
+        thumbnail.src = placeMediaImageUrl(mediaRecord);
+        thumbnail.alt = '';
+        thumbnail.loading = 'lazy';
+        thumbnail.decoding = 'async';
+      }
       const optionLabel = document.createElement('span');
-      optionLabel.textContent = optionTitle;
+      optionLabel.textContent =
+        `${mediaType === 'video' ? 'Video' : 'Ảnh'}: ${optionTitle}`;
       option.append(thumbnail, optionLabel);
-      option.setAttribute('aria-label', optionTitle);
+      option.setAttribute('aria-label', optionLabel.textContent);
       option.addEventListener('pointerenter', () => {
-        showPreview(imageRecord, option);
+        showPreview(mediaRecord, option);
       });
       option.addEventListener('pointerleave', hidePreview);
       option.addEventListener('focus', () => {
-        showPreview(imageRecord, option);
+        showPreview(mediaRecord, option);
       });
       option.addEventListener('blur', hidePreview);
       option.addEventListener('click', () => {
-        const recordId = String(imageRecord.key.id);
+        const recordId = String(mediaRecord.key.id);
         if (selectedRecords.has(recordId)) {
           selectedRecords.delete(recordId);
           option.setAttribute('aria-selected', 'false');
         } else {
-          selectedRecords.set(recordId, imageRecord);
+          selectedRecords.set(recordId, mediaRecord);
           option.setAttribute('aria-selected', 'true');
         }
         renderSelectedPreview();
@@ -1753,19 +1928,34 @@
       imageList.append(option);
     });
 
+    const filterMediaOptions = () => {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+      imageList.querySelectorAll('.admin-detail-media-picker-option').forEach(
+        (option) => {
+          const matches = option.dataset.searchText.includes(query);
+          option.hidden = !matches;
+          if (matches) visibleCount += 1;
+        },
+      );
+      emptySearchResult.hidden = visibleCount > 0;
+    };
+    searchInput.addEventListener('input', filterMediaOptions);
+
     pickerButton.addEventListener('click', () => {
-      if (!imageList.hidden) {
+      if (!pickerDropdown.hidden) {
         closeImageList();
         return;
       }
-      imageList.hidden = false;
+      pickerDropdown.hidden = false;
       pickerButton.setAttribute('aria-expanded', 'true');
+      searchInput.focus();
       outsideListener = (event) => {
         if (!picker.contains(event.target)) closeImageList();
       };
       document.addEventListener('pointerdown', outsideListener);
     });
-    imageList.addEventListener('keydown', (event) => {
+    pickerDropdown.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         closeImageList();
         pickerButton.focus();
@@ -1773,7 +1963,7 @@
     });
     pickerButton.addEventListener('pointerleave', hidePreview);
 
-    picker.append(pickerButton, addImageButton, imageList, preview);
+    picker.append(pickerButton, addImageButton, pickerDropdown, preview);
     editorElement.append(picker, selectedPreview, inlineStatus);
     recordElement.append(editorElement);
   }
@@ -1844,7 +2034,7 @@
           adminRecordFieldValue(record, 'loai_media') === 'image' &&
           adminRecordFieldValue(record, 'anh_360') !== true &&
           adminRecordFieldValue(record, 'trang_thai') !== false &&
-          !sectionImageMarker(record) &&
+          !sectionMediaMarker(record) &&
           placeMediaImageUrl(record),
       );
     const control = document.createElement('div');
@@ -2176,23 +2366,31 @@
       const secureUrl =
         uploaded.secureUrl || uploaded.url || uploaded.duong_dan_file;
       if (!secureUrl) throw new Error('Máy chủ không trả về đường dẫn media.');
-      const mediaId = record.key.id;
       const currentTitle = adminRecordFieldValue(record, 'tieu_de');
-      const updateResponse = await fetch(`/api/media/${encodeURIComponent(mediaId)}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Admin-Request': '1',
+      const updateResponse = await fetch(
+        `/api/admin/places/${encodeURIComponent(activePlaceEditorKey)}/editor`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Admin-Request': '1',
+          },
+          body: JSON.stringify({
+            updates: [
+              {
+                tableName: 'media',
+                key: record.key,
+                values: {
+                  loai_media: uploaded.resourceType,
+                  duong_dan_file: secureUrl,
+                  duong_dan_local: uploaded.localUrl,
+                  tieu_de: sectionMediaMarker(record) ? currentTitle : file.name,
+                },
+              },
+            ],
+          }),
         },
-        body: JSON.stringify({
-          targetType: 'destination',
-          targetId: Number(activePlaceEditorId),
-          loai_media: uploaded.resourceType,
-          duong_dan_file: secureUrl,
-          duong_dan_local: uploaded.localUrl,
-          tieu_de: sectionImageMarker(record) ? currentTitle : file.name,
-        }),
-      });
+      );
       if (!updateResponse.ok) {
         const result = await updateResponse.json().catch(() => ({}));
         throw new Error(result.message || 'Đã tải tệp nhưng không cập nhật được CSDL.');
@@ -2206,7 +2404,7 @@
     }
   }
 
-  async function addSectionImages(
+  async function addSectionMedia(
     sectionKey,
     paragraphIndex,
     sectionTitle,
@@ -2232,39 +2430,42 @@
       adminStatus.classList.toggle('error', isError);
       adminStatus.textContent = message;
     };
-    let selectedImages;
+    let selectedMedia;
     try {
-      selectedImages = mediaRecords.map((record, index) => {
+      selectedMedia = mediaRecords.map((record, index) => {
+        const mediaType = adminRecordFieldValue(record, 'loai_media');
         const fileUrl =
           adminRecordFieldValue(record, 'duong_dan_file') ||
           adminRecordFieldValue(record, 'duong_dan_local');
         if (
           !record.key?.id ||
+          (mediaType !== 'image' && mediaType !== 'video') ||
           typeof fileUrl !== 'string' ||
           !safeImageUrl(fileUrl)
         ) {
-          throw new Error(`Ảnh đã chọn thứ ${index + 1} không hợp lệ.`);
+          throw new Error(`Media đã chọn thứ ${index + 1} không hợp lệ.`);
         }
         return {
+          mediaType,
           fileUrl: fileUrl.trim(),
           localUrl: adminRecordFieldValue(record, 'duong_dan_local'),
         };
       });
     } catch (error) {
-      setStatus(error.message || 'Ảnh đã chọn không hợp lệ.', true);
+      setStatus(error.message || 'Media đã chọn không hợp lệ.', true);
       return;
     }
-    if (!selectedImages.length) {
-      setStatus('Hãy chọn ít nhất một ảnh để thêm.', true);
+    if (!selectedMedia.length) {
+      setStatus('Hãy chọn ít nhất một ảnh hoặc video để thêm.', true);
       return;
     }
 
     setStatus('');
     let addedCount = 0;
     let addError = null;
-    for (const [index, image] of selectedImages.entries()) {
+    for (const [index, media] of selectedMedia.entries()) {
       setStatus(
-        `Đang thêm ảnh ${index + 1}/${selectedImages.length} vào đoạn ${paragraphIndex + 1}...`,
+        `Đang thêm media ${index + 1}/${selectedMedia.length} vào đoạn ${paragraphIndex + 1}...`,
       );
       try {
         const response = await fetch('/api/media', {
@@ -2276,11 +2477,11 @@
           body: JSON.stringify({
             targetType: 'destination',
             targetId: Number(activePlaceEditorId),
-            loai_media: 'image',
-            tieu_de: `${SECTION_IMAGE_TITLE_PREFIX}${sectionKey}:p${paragraphIndex}] ${sectionTitle}`,
+            loai_media: media.mediaType,
+            tieu_de: `${SECTION_MEDIA_TITLE_PREFIX}${sectionKey}:p${paragraphIndex}] ${sectionTitle}`,
             mo_ta: sectionTitle,
-            duong_dan_file: image.fileUrl,
-            ...(image.localUrl ? { duong_dan_local: image.localUrl } : {}),
+            duong_dan_file: media.fileUrl,
+            ...(media.localUrl ? { duong_dan_local: media.localUrl } : {}),
             anh_360: false,
             trang_thai: true,
           }),
@@ -2291,7 +2492,7 @@
             ? result.message.join(', ')
             : result.message;
           throw new Error(
-            message || `Không thể thêm ảnh thứ ${index + 1} vào đoạn.`,
+            message || `Không thể thêm media thứ ${index + 1} vào đoạn.`,
           );
         }
         addedCount += 1;
@@ -2307,7 +2508,7 @@
         await loadDetail();
       } catch (error) {
         setStatus(
-          `Đã thêm ${addedCount}/${selectedImages.length} ảnh nhưng không thể tải lại nội dung: ${error.message || 'Lỗi không xác định.'}`,
+          `Đã thêm ${addedCount}/${selectedMedia.length} media nhưng không thể tải lại nội dung: ${error.message || 'Lỗi không xác định.'}`,
           true,
         );
         return;
@@ -2316,13 +2517,13 @@
     if (addError) {
       setStatus(
         addedCount
-          ? `Đã thêm ${addedCount}/${selectedImages.length} ảnh. ${addError.message || 'Các ảnh còn lại chưa được thêm.'}`
-          : addError.message || 'Không thể thêm ảnh vào đoạn nội dung.',
+          ? `Đã thêm ${addedCount}/${selectedMedia.length} media. ${addError.message || 'Các mục còn lại chưa được thêm.'}`
+          : addError.message || 'Không thể thêm media vào đoạn nội dung.',
         true,
       );
       return;
     }
-    setStatus(`Đã thêm ${addedCount} ảnh minh họa vào đoạn nội dung.`);
+    setStatus(`Đã thêm ${addedCount} mục ảnh/video vào đoạn nội dung.`);
   }
 
   function readAdminInputValue(input) {
@@ -2478,6 +2679,7 @@
       activePlaceEditorId = String(place.id);
       document.getElementById('adminEditButton').hidden = false;
       await loadPlaceEditor(activePlaceEditorId);
+      appendSectionMediaRemoveButtons();
       refreshInlineEditButtons();
       window.setTimeout(refreshInlineEditButtons, 500);
     } catch {
@@ -2610,6 +2812,13 @@
         (IS_ENGLISH ? 'Location information' : 'Thông tin địa điểm');
       document.getElementById('sourceLabel').textContent =
         place.sourceLabel || (IS_ENGLISH ? 'Tourism database' : 'CSDL du lịch');
+      const bestTimeSection = document.getElementById('detailBestTimeSection');
+      const bestTime = text(place.bestTime);
+      bestTimeSection.hidden = !bestTime;
+      document.getElementById('detailBestTimeLabel').textContent = IS_ENGLISH
+        ? 'BEST TIME TO VISIT'
+        : 'THỜI ĐIỂM THAM QUAN ĐẸP NHẤT';
+      document.getElementById('detailBestTime').textContent = bestTime;
 
       const selectedCoverImages = Array.isArray(place.coverImages)
         ? place.coverImages
@@ -2628,7 +2837,14 @@
           : 'Chưa có dữ liệu để hiển thị');
 
       const richParts = (place.details || [])
-        .filter((item) => !isIntroductionTitle(item.label))
+        .filter(
+          (item) =>
+            !isIntroductionTitle(item.label) &&
+            ![
+              normalize('Thời điểm tham quan đẹp nhất'),
+              normalize('Best time to visit'),
+            ].includes(normalize(item.label)),
+        )
         .map((item) => text(item.value) ? `${item.label}: ${item.value}` : '')
         .filter(Boolean);
       const richText = document.getElementById('detailRichText');
@@ -2668,14 +2884,16 @@
             mediaEditorSlot.dataset.sectionKey = section.key;
             mediaEditorSlot.dataset.paragraphIndex = String(paragraphIndex);
             articleSection.append(mediaEditorSlot);
-            const paragraphImages = (place.sectionImages || []).filter(
-              (image) =>
-                image.sectionKey === section.key &&
-                image.paragraphIndex === paragraphIndex,
+            const paragraphMedia = (
+              place.sectionMedia || place.sectionImages || []
+            ).filter(
+              (item) =>
+                item.sectionKey === section.key &&
+                item.paragraphIndex === paragraphIndex,
             );
-            appendSectionImageGallery(
+            appendSectionMediaGallery(
               articleSection,
-              paragraphImages,
+              paragraphMedia,
               section.title,
             );
           });

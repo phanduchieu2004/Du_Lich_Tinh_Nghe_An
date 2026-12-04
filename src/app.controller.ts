@@ -70,9 +70,44 @@ export class AppController {
     });
   }
 
+  @Get('mua-tham-quan')
+  getBestTimePage(
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    return this.renderForUserOrAdmin(request, response, 'mua-tham-quan', {
+      navigationActive: '/mua-tham-quan',
+    });
+  }
+
+  @Get('mua-tham-quan/:id')
+  getBestTimeDetailPage(
+    @Param('id') id: string,
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    return this.renderForUserOrAdmin(
+      request,
+      response,
+      'mua-tham-quan-chi-tiet',
+      {
+        placeId: id,
+        navigationActive: '/mua-tham-quan',
+      },
+    );
+  }
+
   @Get('vr360')
   getVr360(@Req() request: Request, @Res() response: Response): Promise<void> {
     return this.renderForUserOrAdmin(request, response, 'vr360');
+  }
+
+  @Get('vr360/integrated')
+  getIntegratedVr360(
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    return this.renderForUserOrAdmin(request, response, 'vr360-integrated');
   }
 
   @Get('chi-tiet/:id')

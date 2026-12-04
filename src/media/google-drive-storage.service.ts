@@ -13,21 +13,18 @@ import type { Readable } from 'node:stream';
 import type { UploadedMediaFile } from './media-upload.service.js';
 
 const DEFAULT_DRIVE_FOLDERS = {
-  root: '1CECg-nHTzK0M96J09OaSeggWlZcg4YNt',
-  images: '1WNB6KxTWp0Tiv_qbxlnrgDD5bPI_6b1F',
-  figures: '1yiulXdYjWNaUU-qZUlMPnfW4EDNaxuLV',
-  images360: '1RNlaS3UQyx8W-jVc7tBRfBhDGzsefSNt',
-  video: '1Dbzj3kNirBQHzLWoMFVpZ27_L9plzcuz',
-  audio: '1PmmRvoCWp0DwXfApBdhQAeAaU7MBxvDF',
-  artifacts: '1WNB6KxTWp0Tiv_qbxlnrgDD5bPI_6b1F',
-  amenities: '1WNB6KxTWp0Tiv_qbxlnrgDD5bPI_6b1F',
+  root: '1qQp6BTILKK1Z4MD8yj9G9LCQJjvgdtE8',
+  images: '1o4Ys1-QfAYkwJLKmQePLyZg-Xoy2_9i2',
+  figures: '1DZgL_1vJoEzgYv0GfJTD_-MfbmdtGvdt',
+  images360: '1hethJ_YxClTx4qreKlgKdowS-0zHocmr',
+  video: '1T8RnZRZjhdZ8enEdVs8mzxH0ocvrk-FP',
+  audio: '1TtgKwNvjjLnNMpUhBcgTO__yYqRx2qwB',
+  artifacts: '1oBXGkx6i1AWQFhugHxnXuqpxVkoegl0P',
+  amenities: '1LlzO5je0o514aQCM4Ag45HjllIe049bY',
 } as const;
 
 export type DriveMediaFolder =
-  | 'images360'
-  | 'figures'
-  | 'artifacts'
-  | 'amenities';
+  'images360' | 'figures' | 'artifacts' | 'amenities';
 
 export interface DriveMediaUpload {
   secureUrl: string;
@@ -232,11 +229,7 @@ export class GoogleDriveStorageService {
         for (const file of response.data.files ?? []) {
           if (!file.id || !file.name) continue;
           if (file.mimeType === 'application/vnd.google-apps.folder') {
-            await scanFolder(
-              file.id,
-              `${folderPath}/${file.name}`,
-              isPanorama,
-            );
+            await scanFolder(file.id, `${folderPath}/${file.name}`, isPanorama);
             continue;
           }
 
@@ -324,8 +317,9 @@ export class GoogleDriveStorageService {
       const contentLengthFromHeader = contentLengthHeader
         ? Number(contentLengthHeader)
         : null;
-      const contentRangeMatch =
-        contentRange?.match(/^bytes (\d+)-(\d+)\/\d+$/u);
+      const contentRangeMatch = contentRange?.match(
+        /^bytes (\d+)-(\d+)\/\d+$/u,
+      );
       const contentLengthFromRange = contentRangeMatch
         ? Number(contentRangeMatch[2]) - Number(contentRangeMatch[1]) + 1
         : null;
@@ -376,12 +370,15 @@ export class GoogleDriveStorageService {
     return this.driveClient;
   }
 
-  private get driveFolders(): Record<keyof typeof DEFAULT_DRIVE_FOLDERS, string> {
+  private get driveFolders(): Record<
+    keyof typeof DEFAULT_DRIVE_FOLDERS,
+    string
+  > {
     return {
-      root:
-        process.env.GOOGLE_DRIVE_FOLDER_ID || DEFAULT_DRIVE_FOLDERS.root,
+      root: process.env.GOOGLE_DRIVE_FOLDER_ID || DEFAULT_DRIVE_FOLDERS.root,
       images:
-        process.env.GOOGLE_DRIVE_IMAGES_FOLDER_ID || DEFAULT_DRIVE_FOLDERS.images,
+        process.env.GOOGLE_DRIVE_IMAGES_FOLDER_ID ||
+        DEFAULT_DRIVE_FOLDERS.images,
       figures:
         process.env.GOOGLE_DRIVE_FIGURES_FOLDER_ID ||
         DEFAULT_DRIVE_FOLDERS.figures,

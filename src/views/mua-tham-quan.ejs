@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8fb" />
+    <title>Mùa tham quan | Du lịch Nghệ An</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/tourism-assistant.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/trangchu-template.css" />
+    <link rel="stylesheet" href="/css/mua-tham-quan.css" />
+  </head>
+  <body class="best-time-public-page">
+    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
+    <main class="best-time-shell">
+      <nav class="best-time-breadcrumb" aria-label="Điều hướng">
+        <a href="/">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Mùa tham quan</span>
+      </nav>
+      <header class="best-time-intro">
+        <p class="best-time-eyebrow">GỢI Ý HÀNH TRÌNH</p>
+        <h1 id="bestTimePageTitle">Mùa tham quan đẹp nhất</h1>
+        <p id="bestTimePageDescription">
+          Khám phá thời điểm phù hợp để ghé thăm các điểm đến ở Nghệ An. Chọn
+          một địa điểm để xem thông tin, hình ảnh và nội dung chi tiết.
+        </p>
+      </header>
+
+      <section class="best-time-results" aria-labelledby="bestTimeResultsTitle">
+        <div class="best-time-toolbar">
+          <div>
+            <h2 id="bestTimeResultsTitle">Điểm đến có gợi ý mùa tham quan</h2>
+            <p id="bestTimeCount" aria-live="polite"></p>
+          </div>
+          <form id="bestTimeSearchForm" class="best-time-search">
+            <label>
+              <span class="visually-hidden">Tìm kiếm địa điểm</span>
+              <input
+                id="bestTimeSearch"
+                type="search"
+                maxlength="200"
+                autocomplete="off"
+                placeholder="Tìm tên địa điểm, khu vực..."
+              />
+            </label>
+            <label>
+              <span class="visually-hidden">Lọc theo loại địa điểm</span>
+              <select id="bestTimeType">
+                <option value="">Tất cả loại địa điểm</option>
+              </select>
+            </label>
+          </form>
+        </div>
+
+        <p id="bestTimeStatus" class="best-time-status" role="status" aria-live="polite"></p>
+        <div id="bestTimeCards" class="best-time-grid"></div>
+        <nav id="bestTimePagination" class="best-time-pagination" aria-label="Phân trang" hidden>
+          <button id="bestTimePrevious" type="button">Trang trước</button>
+          <span id="bestTimePageLabel"></span>
+          <button id="bestTimeNext" type="button">Trang sau</button>
+        </nav>
+      </section>
+      <footer class="best-time-footer">
+        <a href="/kham-pha?section=destinations">Khám phá tất cả điểm đến</a>
+      </footer>
+    </main>
+    <%- include('./partials/tourism-assistant') %>
+    <script src="/js/mua-tham-quan.js"></script>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8fb" />
+    <title>Thời điểm tham quan | Du lịch Nghệ An</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/tourism-assistant.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/trangchu-template.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <link rel="stylesheet" href="/css/mua-tham-quan.css" />
+  </head>
+  <body
+    class="best-time-public-page best-time-detail-page"
+    data-place-id="<%= placeId %>"
+  >
+    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
+    <main class="best-time-shell">
+      <nav class="best-time-breadcrumb" aria-label="Điều hướng">
+        <a id="bestTimeBackLink" href="/mua-tham-quan">Mùa tham quan</a>
+        <span aria-hidden="true">/</span>
+        <span id="bestTimeBreadcrumbName" aria-current="page">Đang tải...</span>
+      </nav>
+      <p id="bestTimeDetailStatus" class="best-time-status" role="status" aria-live="polite">
+        Đang tải thông tin mùa tham quan...
+      </p>
+      <article id="bestTimeDetailContent" class="best-time-detail-content" hidden>
+        <header class="best-time-detail-hero">
+          <div class="best-time-detail-image-wrap">
+            <img id="bestTimeDetailImage" alt="" />
+          </div>
+          <div class="best-time-detail-heading">
+            <p id="bestTimeDetailType" class="best-time-eyebrow"></p>
+            <h1 id="bestTimeDetailTitle"></h1>
+            <p id="bestTimeDetailAddress" class="best-time-detail-address"></p>
+            <div class="best-time-detail-highlight">
+              <span id="bestTimeDetailLabel">Thời điểm tham quan đẹp nhất</span>
+              <p id="bestTimeDetailSummary"></p>
+            </div>
+            <div class="best-time-detail-actions">
+              <button id="bestTimeDirectionsButton" class="best-time-map-link" type="button" hidden aria-expanded="false" aria-controls="bestTimeDirectionsPanel">
+                Chỉ đường
+              </button>
+              <a id="bestTimeMapLink" class="best-time-map-link" href="/ban-do" hidden>
+                Mở trên bản đồ
+              </a>
+              <% if (isAdmin) { %>
+                <button id="bestTimeEditButton" class="best-time-admin-edit" type="button" hidden>
+                  Chỉnh sửa nội dung mùa
+                </button>
+              <% } %>
+            </div>
+          </div>
+          <section id="bestTimeDirectionsPanel" class="best-time-directions-panel" hidden>
+            <p id="bestTimeDirectionsStatus" role="status" aria-live="polite"></p>
+            <div id="bestTimeDirectionsMap" class="best-time-directions-map" role="region" aria-label="Bản đồ chỉ đường"></div>
+            <ol id="bestTimeDirectionsSteps" class="best-time-directions-steps"></ol>
+          </section>
+        </header>
+        <% if (isAdmin) { %>
+          <p id="bestTimeAdminNotice" class="best-time-admin-notice" role="status" aria-live="polite"></p>
+        <% } %>
+
+        <div class="best-time-detail-sections">
+          <section id="bestTimeIntroductionSection" class="best-time-info-section" hidden>
+            <p id="bestTimeIntroductionKicker" class="best-time-section-kicker">GIỚI THIỆU</p>
+            <h2 id="bestTimeIntroductionTitle">Giới thiệu địa điểm</h2>
+            <div id="bestTimeIntroduction" class="best-time-detail-copy"></div>
+          </section>
+          <section id="bestTimeDescriptionSection" class="best-time-info-section" hidden>
+            <p id="bestTimeDescriptionKicker" class="best-time-section-kicker">MÔ TẢ MÙA THAM QUAN</p>
+            <h2 id="bestTimeDescriptionTitle">Mô tả mùa tham quan</h2>
+            <div id="bestTimeDescription" class="best-time-detail-copy"></div>
+          </section>
+          <section id="bestTimeDestinationSection" class="best-time-info-section best-time-destination-section" hidden>
+            <p id="bestTimeDestinationKicker" class="best-time-section-kicker">THÔNG TIN THAM QUAN</p>
+            <h2 id="bestTimeDestinationTitle">Thông tin tham quan</h2>
+            <div id="bestTimeDestinationSections" class="best-time-destination-sections"></div>
+          </section>
+          <section id="bestTimePhotoSpotsSection" class="best-time-info-section" hidden>
+            <p class="best-time-section-kicker">GÓC NHÌN ĐẸP</p>
+            <h2 id="bestTimePhotoSpotsTitle">Điểm chụp ảnh đẹp</h2>
+            <div id="bestTimePhotoSpots" class="best-time-detail-copy"></div>
+          </section>
+          <section id="bestTimeActivitiesSection" class="best-time-info-section" hidden>
+            <p class="best-time-section-kicker">TRẢI NGHIỆM THEO MÙA</p>
+            <h2 id="bestTimeActivitiesTitle">Hoạt động theo mùa</h2>
+            <div id="bestTimeActivities" class="best-time-detail-copy"></div>
+          </section>
+          <section id="bestTimeWeatherSection" class="best-time-info-section" hidden>
+            <p class="best-time-section-kicker">CHUẨN BỊ CHO CHUYẾN ĐI</p>
+            <h2 id="bestTimeWeatherTitle">Lưu ý thời tiết</h2>
+            <div id="bestTimeWeather" class="best-time-detail-copy"></div>
+          </section>
+        </div>
+      </article>
+    </main>
+    <% if (isAdmin) { %>
+      <dialog id="bestTimeEditDialog" class="best-time-edit-dialog">
+        <form id="bestTimeEditForm" class="best-time-edit-form">
+          <div class="best-time-edit-header">
+            <div>
+              <p class="best-time-section-kicker">QUẢN TRỊ NỘI DUNG</p>
+              <h2>Chỉnh sửa mùa tham quan</h2>
+              <p id="bestTimeEditPlaceName"></p>
+            </div>
+            <button type="button" id="bestTimeEditClose" class="best-time-edit-close" aria-label="Đóng">×</button>
+          </div>
+          <label>
+            Thời điểm tham quan đẹp nhất *
+            <textarea id="bestTimeEditValue" maxlength="4000" required></textarea>
+          </label>
+          <label>
+            Mô tả mùa tham quan
+            <textarea id="bestTimeEditDescription" maxlength="4000"></textarea>
+          </label>
+          <label>
+            Điểm chụp ảnh đẹp
+            <textarea id="bestTimeEditPhotoSpots" maxlength="4000"></textarea>
+          </label>
+          <label>
+            Hoạt động theo mùa
+            <textarea id="bestTimeEditActivities" maxlength="4000"></textarea>
+          </label>
+          <label>
+            Lưu ý thời tiết
+            <textarea id="bestTimeEditWeather" maxlength="4000"></textarea>
+          </label>
+          <p id="bestTimeEditStatus" class="best-time-edit-status" role="status" aria-live="polite"></p>
+          <div class="best-time-edit-actions">
+            <button id="bestTimeEditCancel" type="button">Hủy</button>
+            <button id="bestTimeEditSave" type="submit">Lưu thay đổi</button>
+          </div>
+        </form>
+      </dialog>
+    <% } %>
+    <%- include('./partials/tourism-assistant') %>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="/js/mua-tham-quan-chi-tiet.js"></script>
+  </body>
+</html>

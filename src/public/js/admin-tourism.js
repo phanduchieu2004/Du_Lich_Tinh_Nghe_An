@@ -26,6 +26,15 @@ const tourismColumns = {
     { key: 'den_ngay', label: 'Đến ngày' },
     { key: 'trang_thai', label: 'Trạng thái' },
   ],
+  'best-times': [
+    { key: 'id', label: 'Mã' },
+    { key: 'ten_tieng_viet', label: 'Tên điểm đến' },
+    {
+      key: 'thoi_diem_tham_quan_dep_nhat',
+      label: 'Thời điểm tham quan đẹp nhất',
+    },
+    { key: 'trang_thai', label: 'Trạng thái' },
+  ],
 };
 
 const tourismRows = document.querySelector('#tourism-rows');
@@ -33,6 +42,19 @@ const tourismColumnsElement = document.querySelector('#tourism-columns');
 const tourismSearch = document.querySelector('#tourism-search');
 const tourismNotice = document.querySelector('#tourism-notice');
 const tourismDialog = document.querySelector('#festival-detail-dialog');
+const bestTimeDialog = document.querySelector('#best-time-dialog');
+const bestTimeForm = document.querySelector('#best-time-form');
+const bestTimeValue = document.querySelector('#best-time-value');
+const bestTimeDescription = document.querySelector('#best-time-description');
+const bestTimePhotoSpots = document.querySelector('#best-time-photo-spots');
+const bestTimeSeasonalActivities = document.querySelector(
+  '#best-time-seasonal-activities',
+);
+const bestTimeWeatherNotes = document.querySelector('#best-time-weather-notes');
+const bestTimePlaceName = document.querySelector('#best-time-place-name');
+const bestTimeFormError = document.querySelector('#best-time-form-error');
+const bestTimeSaveButton = document.querySelector('#best-time-save-button');
+let editingBestTime = null;
 
 function tourismText(value) {
   if (value === null || value === undefined || value === '') return '—';
@@ -66,7 +88,8 @@ function renderTourismRows() {
   }
   const actionHeader = document.createElement('th');
   actionHeader.scope = 'col';
-  actionHeader.textContent = 'Chi tiết';
+  actionHeader.textContent =
+    tourismState.category === 'best-times' ? 'Thao tác' : 'Chi tiết';
   header.append(actionHeader);
   tourismColumnsElement.append(header);
 
@@ -86,13 +109,18 @@ function renderTourismRows() {
   for (const item of page.rows) {
     const row = document.createElement('tr');
     row.className = 'tourism-data-row';
+    if (tourismState.category === 'best-times') {
+      row.classList.add('tourism-best-times-row');
+    }
     row.dataset.recordId = String(item.id);
-    row.tabIndex = 0;
+    row.tabIndex = tourismState.category === 'best-times' ? -1 : 0;
     row.setAttribute(
       'aria-label',
-      tourismState.category === 'destinations'
-        ? `Mở chi tiết điểm đến ${tourismText(item.ten_tieng_viet)}`
-        : `Xem chi tiết lễ hội ${tourismText(item.ten_le_hoi)}`,
+      tourismState.category === 'best-times'
+        ? `Quản lý mùa tham quan của ${tourismText(item.ten_tieng_viet)}`
+        : tourismState.category === 'destinations'
+          ? `Mở chi tiết điểm đến ${tourismText(item.ten_tieng_viet)}`
+          : `Xem chi tiết lễ hội ${tourismText(item.ten_le_hoi)}`,
     );
     for (const column of columns) {
       if (column.key === 'trang_thai') {
@@ -103,15 +131,46 @@ function renderTourismRows() {
         badge.textContent = active ? 'Hoạt động' : 'Ngừng hoạt động';
         statusCell.append(badge);
         row.append(statusCell);
+      } else if (
+        tourismState.category === 'best-times' &&
+        column.key === 'thoi_diem_tham_quan_dep_nhat'
+      ) {
+        const cell = tourismCell(
+          item.thoi_diem_tham_quan_dep_nhat || 'Chưa cập nhật',
+        );
+        cell.classList.add('tourism-best-time-cell');
+        row.append(cell);
       } else {
         row.append(tourismCell(item[column.key]));
       }
     }
     const actionCell = document.createElement('td');
     actionCell.className = 'tourism-row-action';
-    const action = document.createElement('span');
-    action.textContent = 'Xem chi tiết →';
-    actionCell.append(action);
+    if (tourismState.category === 'best-times') {
+      actionCell.classList.add('tourism-best-time-actions');
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.className = 'tourism-best-time-action';
+      editButton.dataset.bestTimeAction = 'edit';
+      editButton.dataset.recordId = String(item.id);
+      editButton.textContent = item.thoi_diem_tham_quan_dep_nhat
+        ? 'Sửa'
+        : 'Thêm';
+      actionCell.append(editButton);
+      if (item.thoi_diem_tham_quan_dep_nhat) {
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'tourism-best-time-action danger';
+        deleteButton.dataset.bestTimeAction = 'delete';
+        deleteButton.dataset.recordId = String(item.id);
+        deleteButton.textContent = 'Xóa';
+        actionCell.append(deleteButton);
+      }
+    } else {
+      const action = document.createElement('span');
+      action.textContent = 'Xem chi tiết →';
+      actionCell.append(action);
+    }
     row.append(actionCell);
     tourismRows.append(row);
   }
@@ -120,7 +179,11 @@ function renderTourismRows() {
 function updateTourismControls() {
   const page = tourismState.page;
   document.querySelector('#tourism-list-title').textContent =
-    tourismState.category === 'destinations' ? 'Danh sách điểm đến' : 'Danh sách lễ hội';
+    tourismState.category === 'destinations'
+      ? 'Danh sách điểm đến'
+      : tourismState.category === 'best-times'
+        ? 'Mùa tham quan theo địa điểm'
+        : 'Danh sách lễ hội';
   document.querySelector('#tourism-list-count').textContent = page
     ? `${page.total.toLocaleString('vi-VN')} bản ghi`
     : '';
@@ -205,6 +268,102 @@ function openFestivalDetails(recordId) {
   tourismDialog.showModal();
 }
 
+function openBestTimeEditor(recordId) {
+  const place = tourismState.page?.rows.find(
+    (item) => String(item.id) === String(recordId),
+  );
+  if (!place) return;
+  editingBestTime = place;
+  bestTimePlaceName.textContent = tourismText(place.ten_tieng_viet);
+  bestTimeFormError.textContent = '';
+  bestTimeValue.value = place.thoi_diem_tham_quan_dep_nhat || '';
+  bestTimeDescription.value = place.mo_ta_thoi_diem_tham_quan || '';
+  bestTimePhotoSpots.value = place.diem_chup_anh_dep || '';
+  bestTimeSeasonalActivities.value = place.hoat_dong_theo_mua || '';
+  bestTimeWeatherNotes.value = place.luu_y_thoi_tiet || '';
+  document.querySelector('#best-time-dialog-title').textContent =
+    bestTimeValue.value ? 'Sửa gợi ý mùa tham quan' : 'Thêm gợi ý mùa tham quan';
+  bestTimeDialog.showModal();
+  bestTimeValue.focus();
+}
+
+async function requestBestTimeChange(recordId, method, value) {
+  const response = await fetch(
+    `/api/admin/tourism/best-times/${encodeURIComponent(recordId)}`,
+    {
+      method,
+      headers: {
+        'X-Admin-Request': '1',
+        ...(value === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(value === undefined ? {} : { body: JSON.stringify(value) }),
+    },
+  );
+  if (response.status === 401) {
+    location.href = '/admin/login';
+    throw new Error('Phiên đăng nhập đã hết hạn.');
+  }
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new Error(result.message || 'Không thể cập nhật mùa tham quan.');
+  }
+}
+
+async function saveBestTime(event) {
+  event.preventDefault();
+  if (!editingBestTime) return;
+  const bestTime = bestTimeValue.value.trim();
+  if (!bestTime) {
+    bestTimeFormError.textContent = 'Hãy nhập thời điểm tham quan đẹp nhất.';
+    bestTimeValue.focus();
+    return;
+  }
+
+  bestTimeSaveButton.disabled = true;
+  bestTimeFormError.textContent = '';
+  try {
+    await requestBestTimeChange(editingBestTime.id, 'PATCH', {
+      bestTime,
+      description: bestTimeDescription.value.trim(),
+      photoSpots: bestTimePhotoSpots.value.trim(),
+      seasonalActivities: bestTimeSeasonalActivities.value.trim(),
+      weatherNotes: bestTimeWeatherNotes.value.trim(),
+    });
+    bestTimeDialog.close();
+    await loadTourismRows(tourismState.pageNumber, tourismState.search);
+    if (tourismState.page) {
+      setTourismNotice('Đã lưu gợi ý mùa tham quan.');
+    }
+  } catch (error) {
+    bestTimeFormError.textContent =
+      error.message || 'Không thể lưu gợi ý mùa tham quan.';
+  } finally {
+    bestTimeSaveButton.disabled = false;
+  }
+}
+
+async function deleteBestTime(recordId) {
+  const place = tourismState.page?.rows.find(
+    (item) => String(item.id) === String(recordId),
+  );
+  if (!place || !confirm(`Xóa gợi ý mùa tham quan của "${place.ten_tieng_viet}"?`)) {
+    return;
+  }
+
+  try {
+    await requestBestTimeChange(recordId, 'DELETE');
+    await loadTourismRows(tourismState.pageNumber, tourismState.search);
+    if (tourismState.page) {
+      setTourismNotice('Đã xóa gợi ý mùa tham quan. Địa điểm vẫn được giữ nguyên.');
+    }
+  } catch (error) {
+    setTourismNotice(
+      error.message || 'Không thể xóa gợi ý mùa tham quan.',
+      true,
+    );
+  }
+}
+
 document.querySelectorAll('[data-tourism-category]').forEach((button) => {
   button.addEventListener('click', () => {
     tourismState.category = button.dataset.tourismCategory;
@@ -228,15 +387,28 @@ function openTourismRow(row) {
     location.href = url;
     return;
   }
-  openFestivalDetails(row.dataset.recordId);
+  if (tourismState.category === 'festivals') {
+    openFestivalDetails(row.dataset.recordId);
+  }
 }
 
 tourismRows.addEventListener('click', (event) => {
+  const action = event.target.closest('[data-best-time-action]');
+  if (action) {
+    if (action.dataset.bestTimeAction === 'edit') {
+      openBestTimeEditor(action.dataset.recordId);
+    } else if (action.dataset.bestTimeAction === 'delete') {
+      void deleteBestTime(action.dataset.recordId);
+    }
+    return;
+  }
+  if (tourismState.category === 'best-times') return;
   const row = event.target.closest('[data-record-id]');
   if (row) openTourismRow(row);
 });
 
 tourismRows.addEventListener('keydown', (event) => {
+  if (tourismState.category === 'best-times') return;
   const row = event.target.closest('[data-record-id]');
   if (row && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
@@ -259,6 +431,14 @@ document.querySelector('#tourism-next').addEventListener('click', () => {
 
 document.querySelectorAll('[data-festival-dialog-close]').forEach((button) => {
   button.addEventListener('click', () => tourismDialog.close());
+});
+
+bestTimeForm.addEventListener('submit', (event) => {
+  void saveBestTime(event);
+});
+
+document.querySelectorAll('[data-best-time-dialog-close]').forEach((button) => {
+  button.addEventListener('click', () => bestTimeDialog.close());
 });
 
 document.querySelector('[data-tab="tourism"]').addEventListener('click', () => {

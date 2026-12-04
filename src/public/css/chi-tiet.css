@@ -591,6 +591,16 @@ body.detail-page .detail-section-featured {
   border-top: 3px solid #dc2626;
 }
 
+.detail-best-time-copy {
+  margin: 0;
+  color: #334155;
+  font-family: Inter, sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 body.detail-page .detail-description,
 body.detail-page .detail-rich-text {
   color: #334155;
@@ -645,6 +655,15 @@ body.detail-page .detail-rich-text {
   object-position: center;
 }
 
+.detail-section-media-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #0f172a;
+}
+
 .detail-section-media-more {
   position: absolute;
   inset: 0;
@@ -658,6 +677,32 @@ body.detail-page .detail-rich-text {
   font-size: clamp(24px, 5vw, 42px);
   font-weight: 800;
   cursor: pointer;
+}
+
+.detail-section-media-hide {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 999px;
+  padding: 0;
+  background: rgba(127, 29, 29, .92);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.detail-section-media-hide:disabled {
+  opacity: .65;
+  cursor: progress;
 }
 
 .detail-section-image-viewer {
@@ -685,6 +730,12 @@ body.detail-page .detail-rich-text {
   width: 100%;
   max-height: calc(100vh - 100px);
   object-fit: contain;
+}
+
+.detail-section-image-viewer-content > video {
+  grid-column: 2;
+  width: 100%;
+  max-height: calc(100vh - 100px);
 }
 
 .detail-section-image-viewer-close,
@@ -729,6 +780,11 @@ body.detail-page .detail-rich-text {
 }
 
 .detail-section-media[data-count='1'] img {
+  height: auto;
+  max-height: 520px;
+}
+
+.detail-section-media[data-count='1'] .detail-section-media-video {
   height: auto;
   max-height: 520px;
 }
@@ -820,6 +876,40 @@ body.detail-page .detail-rich-text {
   cursor: not-allowed;
 }
 
+.admin-detail-media-picker-dropdown {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + 4px);
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #d5e0d9;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+}
+
+.admin-detail-media-picker-dropdown[hidden] {
+  display: none;
+}
+
+.admin-detail-media-picker-search {
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #edf1ee;
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-detail-media-picker-search:focus {
+  outline: 2px solid #7ba58d;
+  outline-offset: -2px;
+}
+
 .admin-detail-section-media-picker > button {
   min-height: 38px;
   border: 0;
@@ -840,20 +930,20 @@ body.detail-page .detail-rich-text {
 }
 
 .admin-detail-media-picker-list {
-  position: absolute;
-  z-index: 100;
-  top: calc(100% + 4px);
-  left: 0;
-  width: 100%;
-  max-height: min(320px, 50vh);
+  max-height: min(280px, 42vh);
   overflow-y: auto;
-  border: 1px solid #d5e0d9;
-  border-radius: 8px;
   background: #fff;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
 }
 
-.admin-detail-media-picker-list[hidden],
+.admin-detail-media-picker-empty {
+  margin: 0;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.admin-detail-media-picker-option[hidden],
+.admin-detail-media-picker-empty[hidden],
 .admin-detail-media-hover-preview[hidden] {
   display: none;
 }
@@ -881,6 +971,19 @@ body.detail-page .detail-rich-text {
   border-radius: 5px;
   background: #e2e8f0;
   object-fit: cover;
+}
+
+.admin-detail-media-video-placeholder {
+  display: grid;
+  flex: 0 0 64px;
+  place-items: center;
+  width: 64px;
+  height: 48px;
+  border-radius: 5px;
+  background: #1e293b;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 700;
 }
 
 .admin-detail-media-picker-option span {
@@ -923,6 +1026,12 @@ body.detail-page .detail-rich-text {
   aspect-ratio: 4 / 3;
   border-radius: 5px;
   object-fit: cover;
+}
+
+.admin-detail-media-selected-item .admin-detail-media-video-placeholder {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }
 
 .admin-detail-media-selected-item span {

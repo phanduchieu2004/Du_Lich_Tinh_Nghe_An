@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { raw } from 'express';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { NextFunction, Request, Response } from 'express';
@@ -24,6 +25,10 @@ async function bootstrap() {
     response.setHeader('Content-Security-Policy', 'frame-ancestors *');
     next();
   });
+  app.use(
+    ['/api/vr360-custom/upload', '/api/v1/vr360/scenes/upload'],
+    raw({ type: ['application/octet-stream', 'image/*'], limit: '45mb' }),
+  );
   configureViews(app);
   const appDirectory = dirname(fileURLToPath(import.meta.url));
   const migrationMediaDirectory = join(
@@ -32,11 +37,20 @@ async function bootstrap() {
     'migrations',
   );
   const databaseDirectory = join(process.cwd(), 'database');
+  const vr360AssetDirectory = join(
+    process.cwd(),
+    'vr360-api',
+    'assets',
+    'vr360',
+  );
   const legacyMediaDirectory = join(process.cwd(), '..', 'media');
   const localMediaDirectory = localMediaRootDirectory(
     process.env.MEDIA_STORAGE_DIRECTORY,
   );
   app.useStaticAssets(join(appDirectory, 'public'));
+  app.useStaticAssets(vr360AssetDirectory, {
+    prefix: '/vr360-assets/vr360',
+  });
   app.useStaticAssets(
     join(process.cwd(), 'node_modules', 'swagger-ui-dist'),
     { prefix: '/swagger-ui' },

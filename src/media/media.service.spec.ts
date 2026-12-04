@@ -1251,6 +1251,53 @@ describe('MediaService', () => {
     );
   });
 
+  it('hides only a section-image attachment without deleting its source media', async () => {
+    const query = vi.fn(async () => ({ rows: [{ id: 7 }], rowCount: 1 }));
+    const service = createService(query);
+
+    await expect(service.hideSectionImage('7')).resolves.toEqual({
+      hidden: true,
+    });
+
+    const [sql, values] = query.mock.calls[0] ?? [];
+    expect(sql).toContain(`DELETE FROM "public"."media"`);
+    expect(sql).toContain("loai_media = 'image'");
+    expect(sql).toContain('tieu_de ~');
+    expect(values).toEqual([7]);
+  });
+
+  it('does not hide regular media through the section-image action', async () => {
+    const query = vi.fn(async () => ({ rows: [], rowCount: 0 }));
+    const service = createService(query);
+
+    await expect(service.hideSectionImage('7')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
+  it('allows removing a video assignment but protects regular video records', async () => {
+    const query = vi.fn(async () => ({ rows: [{ id: 8 }], rowCount: 1 }));
+    const service = createService(query);
+
+    await expect(service.hideSectionMedia('8')).resolves.toEqual({
+      hidden: true,
+    });
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "loai_media IN ('image', 'video')",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain('tieu_de ~');
+    expect(query.mock.calls[0]?.[1]).toEqual([8]);
+  });
+
+  it('rejects a regular video record from the section-media removal action', async () => {
+    const query = vi.fn(async () => ({ rows: [], rowCount: 0 }));
+    const service = createService(query);
+
+    await expect(service.hideSectionMedia('8')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
   it('deletes all image metadata and related panorama settings atomically', async () => {
     const query = vi.fn(async (sql: string) => ({
       rows: [],

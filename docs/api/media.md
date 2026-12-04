@@ -29,8 +29,14 @@ Tên tệp có thể trùng; mỗi bản ghi được phân biệt bằng ID và
 | `GET` | `/api/media/drive/{fileId}` | Proxy ảnh, âm thanh hoặc video từ Drive |
 | `POST` | `/api/media` | Tạo metadata |
 | `PATCH` | `/api/media/{id}` | Cập nhật metadata |
+| `DELETE` | `/api/media/section-media/{id}` | Gỡ ảnh/video khỏi đoạn nội dung; giữ nguyên media nguồn và tệp Drive |
+| `DELETE` | `/api/media/section-images/{id}` | Tương thích ngược: ẩn ảnh khỏi đoạn nội dung, giữ nguyên tệp Drive |
 | `DELETE` | `/api/media/{id}` | Xóa bản ghi metadata |
 | `DELETE` | `/api/media/images` | Xóa mọi bản ghi ảnh và cấu hình panorama/hotspot; giữ nguyên audio/video và tệp Drive/local |
+
+Ảnh/video được thêm vào đoạn nội dung có bản ghi liên kết riêng. Dùng endpoint
+`DELETE /api/media/section-media/{id}` để gỡ khỏi đoạn đó; bản ghi media nguồn
+và tệp Drive không bị xóa, nên có thể chọn thêm lại sau.
 
 Ảnh chỉ được tải lên và quản lý trên Google Drive. Thư viện local chỉ phục vụ
 audio/video; không có tab ảnh local, tự nhập ảnh local hoặc sao chép ảnh Drive
@@ -52,6 +58,11 @@ dụng phân loại tệp vào các thư mục Drive tương ứng: `GOOGLE_DRIV
 Khi có `targetType` và `targetId`, ứng dụng tạo/tham chiếu thư mục con theo địa
 điểm. Ảnh danh nhân có thể truyền `storageFolder=figures`; ảnh 360° dùng
 `storageFolder=images360`.
+Trong hộp thoại nhập media tự động, ảnh được lưu theo thư mục nguồn tương đối
+nếu một thư mục cha có tên `danh-nhan`/`figures`, `tien-ich`/`amenities` hoặc
+`hien-vat`/`artifacts`; tên tiếng Việt có dấu cũng được nhận diện. Lựa chọn
+Ảnh 360° được ưu tiên; nếu không có thư mục phân loại, mục tiêu Hiện vật vẫn
+được lưu vào thư mục `artifacts`, còn ảnh khác dùng thư mục `images`.
 Video tải mới được chuyển sang MP4 H.264/AAC và audio sang MP3 bằng FFmpeg.
 Tại trang `/media`, nút **Tối ưu phát** chuyển đổi các bản ghi audio/video Drive
 đã có; bản ghi sẽ trỏ sang tệp mới, còn tệp nguồn vẫn được giữ trên Drive.

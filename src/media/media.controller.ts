@@ -389,6 +389,16 @@ export class MediaController {
     return this.mediaService.deleteAllImages();
   }
 
+  @Delete('section-media/:id')
+  hideSectionMedia(@Param('id') id: string) {
+    return this.mediaService.hideSectionMedia(id);
+  }
+
+  @Delete('section-images/:id')
+  hideSectionImage(@Param('id') id: string) {
+    return this.mediaService.hideSectionImage(id);
+  }
+
   @Delete(':id')
   delete(@Param('id') id: string) {
     return this.mediaService.delete(id);

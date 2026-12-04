@@ -1447,6 +1447,34 @@
         return '';
       }
 
+      function getBatchStorageFolder(relativePath, targetType) {
+        if (batchStorageFolderSelect.value === 'images360') return 'images360';
+
+        const folderAliases = {
+          'danh-nhan': 'figures',
+          figures: 'figures',
+          'tien-ich': 'amenities',
+          amenities: 'amenities',
+          'hien-vat': 'artifacts',
+          artifacts: 'artifacts',
+        };
+        const sourceFolders = relativePath.split(/[\\/]+/u).slice(0, -1);
+        let storageFolder = null;
+        for (const sourceFolder of sourceFolders) {
+          const normalized = sourceFolder
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/gu, '')
+            .replace(/đ/giu, 'd')
+            .toLocaleLowerCase('en-US')
+            .replace(/[^a-z0-9]+/gu, '-')
+            .replace(/^-+|-+$/gu, '');
+          if (Object.hasOwn(folderAliases, normalized)) {
+            storageFolder = folderAliases[normalized];
+          }
+        }
+        return storageFolder || (targetType === 'artifact' ? 'artifacts' : null);
+      }
+
       async function uploadBatch(input) {
         const files = Array.from(input.files || []);
         if (files.length === 0 || state.batchUploading) return;
@@ -1537,18 +1565,9 @@
                   `${slugBatchName(audioTitle)}-${String(index + 1).padStart(3, '0')}`,
                 );
               }
-              if (
-                el('batchStorageProvider').value === 'drive' &&
-                mediaType === 'image' &&
-                batchStorageFolderSelect.value === 'images360'
-              ) {
-                uploadParams.set('storageFolder', 'images360');
-              } else if (
-                el('batchStorageProvider').value === 'drive' &&
-                mediaType === 'image' &&
-                target.targetType === 'artifact'
-              ) {
-                uploadParams.set('storageFolder', 'artifacts');
+              if (el('batchStorageProvider').value === 'drive' && mediaType === 'image') {
+                const storageFolder = getBatchStorageFolder(relativePath, target.targetType);
+                if (storageFolder) uploadParams.set('storageFolder', storageFolder);
               }
               uploadParams.set('storageProvider', el('batchStorageProvider').value);
               const upload = await api(`/api/media/upload?${uploadParams}`, { method: 'POST', body: form });
