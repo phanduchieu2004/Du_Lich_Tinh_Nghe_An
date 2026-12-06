@@ -217,6 +217,7 @@ describe('AdminAuthController role switching', () => {
       .expect(/data-tourism-category="festivals"/)
       .expect(/id="tourism-rows"/)
       .expect(/id="tourism-add-destination"/)
+      .expect(/id="tourism-add-festival"/)
       .expect(/id="destination-survey-form"/)
       .expect(/data-survey-language="en"/)
       .expect(/data-survey-language="lo"/)

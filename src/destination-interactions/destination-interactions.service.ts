@@ -15,6 +15,7 @@ export interface DestinationIdentity {
 export interface DestinationInteractionStats extends DestinationIdentity {
   likeCount: number;
   commentCount: number;
+  visitCount: number;
   ratingCount: number;
   averageRating: number | null;
   userRating: number | null;
@@ -35,6 +36,7 @@ interface DestinationStatsRow {
   id: string;
   likeCount: number | string;
   commentCount: number | string;
+  visitCount: number | string;
   ratingCount: number | string;
   averageRating: number | string | null;
   userRating: number | null;
@@ -101,12 +103,24 @@ export class DestinationInteractionsService implements OnModuleDestroy {
            ON requested.destination_source = comment.nguon_diem_den
           AND requested.destination_id = comment.ma_diem_den
          GROUP BY comment.nguon_diem_den, comment.ma_diem_den
+       ),
+       visit_stats AS (
+         SELECT
+           visit.nguon_diem_den AS destination_source,
+           visit.ma_diem_den AS destination_id,
+           COUNT(*) AS visit_count
+         FROM public.luot_tham_quan AS visit
+         JOIN requested
+           ON requested.destination_source = visit.nguon_diem_den
+          AND requested.destination_id = visit.ma_diem_den
+         GROUP BY visit.nguon_diem_den, visit.ma_diem_den
        )
        SELECT
          requested.destination_source AS source,
          requested.destination_id AS id,
          COALESCE(action_stats.like_count, 0)::integer AS "likeCount",
          COALESCE(comment_stats.comment_count, 0)::integer AS "commentCount",
+         COALESCE(visit_stats.visit_count, 0)::integer AS "visitCount",
          COALESCE(action_stats.rating_count, 0)::integer AS "ratingCount",
          action_stats.average_rating AS "averageRating",
          action_stats.user_rating AS "userRating",
@@ -115,6 +129,7 @@ export class DestinationInteractionsService implements OnModuleDestroy {
        FROM requested
        LEFT JOIN action_stats USING (destination_source, destination_id)
        LEFT JOIN comment_stats USING (destination_source, destination_id)
+       LEFT JOIN visit_stats USING (destination_source, destination_id)
        ORDER BY requested.destination_source, requested.destination_id`,
       [
         uniqueDestinations.map((destination) => destination.source),
@@ -128,6 +143,7 @@ export class DestinationInteractionsService implements OnModuleDestroy {
       id: row.id,
       likeCount: Number(row.likeCount),
       commentCount: Number(row.commentCount),
+      visitCount: Number(row.visitCount),
       ratingCount: Number(row.ratingCount),
       averageRating:
         row.averageRating === null ? null : Number(row.averageRating),

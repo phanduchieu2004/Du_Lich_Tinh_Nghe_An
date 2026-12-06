@@ -384,7 +384,20 @@ function createDestinationActions(item) {
   pin.className = 'destination-pin-button';
   pin.textContent = '📌';
 
-  actions.append(like, comments, rating, pin);
+  const visits = document.createElement('span');
+  visits.className = 'destination-visit-stat';
+  const visitIcon = document.createElement('span');
+  visitIcon.className = 'destination-action-icon';
+  visitIcon.setAttribute('aria-hidden', 'true');
+  visitIcon.textContent = '⌖';
+  const visitLabel = document.createElement('span');
+  visitLabel.textContent = localizedText('Lượt tham quan', 'Visits');
+  const visitTotal = document.createElement('span');
+  visitTotal.className = 'destination-visit-total';
+  visitTotal.textContent = '0';
+  visits.append(visitIcon, visitLabel, visitTotal);
+
+  actions.append(like, comments, rating, visits, pin);
   return actions;
 }
 
@@ -436,12 +449,21 @@ function createDestinationCard(item, compact = false, pinned = false) {
   }
 
   const content = document.createElement('span');
+  const categoryRow = document.createElement('span');
+  categoryRow.className = 'destination-card-category-row';
   const category = document.createElement('small');
   category.textContent =
     text(item.type) || localizedText('Điểm đến', 'Destination');
+  const isActive = !/^(?:đang ẩn|hidden)$/iu.test(text(item.status));
+  const status = document.createElement('span');
+  status.className = `destination-card-status${isActive ? '' : ' is-inactive'}`;
+  status.textContent = isActive
+    ? localizedText('Hoạt động', 'Active')
+    : localizedText('Không hoạt động', 'Inactive');
+  categoryRow.append(category, status);
   const heading = document.createElement('strong');
   heading.textContent = title;
-  content.append(category, heading);
+  content.append(categoryRow, heading);
   if (!compact) {
     const summaryText = plainText(item.shortDescription);
     if (summaryText) {
@@ -789,6 +811,7 @@ function emptyDestinationInteractionState(identity) {
     ...identity,
     likeCount: 0,
     commentCount: 0,
+    visitCount: 0,
     ratingCount: 0,
     averageRating: null,
     userRating: null,
@@ -849,7 +872,7 @@ async function loadDestinationInteractions(destinations) {
 
 function updateDestinationInteractionCards() {
   document
-    .querySelectorAll('#destination-catalog .destination-main-card')
+    .querySelectorAll('.destination-main-card')
     .forEach((card) => {
       const identity = {
         source: card.dataset.destinationSource,
@@ -883,6 +906,9 @@ function updateDestinationInteractionCards() {
       );
       comments.querySelector('.destination-comment-count').textContent =
         String(state.commentCount);
+
+      const visitCount = card.querySelector('.destination-visit-total');
+      visitCount.textContent = String(state.visitCount);
 
       card
         .querySelectorAll('[data-destination-action="rating"]')

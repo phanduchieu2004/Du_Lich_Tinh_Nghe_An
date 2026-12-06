@@ -1149,6 +1149,9 @@
       const state = document.createElement('span');
       const metrics = document.createElement('div');
       const action = document.createElement('span');
+      const panel = root.querySelector(
+        `[data-statistics-panel="${name}"]`,
+      );
       card.type = 'button';
       card.className = 'statistics-record-card';
       card.setAttribute('aria-haspopup', 'dialog');
@@ -1159,7 +1162,7 @@
           ? String(record.name || '?').trim().slice(0, 1).toLocaleUpperCase(locale)
           : 'Chưa có ảnh minh họa';
       image.alt = `Ảnh minh họa ${record.name || definition.label}`;
-      image.loading = 'lazy';
+      image.loading = panel?.hidden ? 'lazy' : 'eager';
       if (definition.image === 'avatar') {
         imageFrame.classList.add('is-avatar');
         image.remove();
@@ -1599,6 +1602,13 @@
     root.querySelectorAll('[data-statistics-panel]').forEach((panel) => {
       panel.hidden = panel.dataset.statisticsPanel !== selectedTab;
     });
+    const definition = recordCardDefinitions[selectedTab];
+    if (loadedStatistics && definition) {
+      renderRecordCards(
+        selectedTab,
+        loadedStatistics.engagement[definition.dataKey] || [],
+      );
+    }
     if (updateUrl) {
       const url = new URL(window.location.href);
       if (selectedTab === 'overview') url.searchParams.delete('tab');

@@ -61,6 +61,7 @@ const bestTimeSaveButton = document.querySelector('#best-time-save-button');
 const addDestinationButton = document.querySelector(
   '#tourism-add-destination',
 );
+const addFestivalButton = document.querySelector('#tourism-add-festival');
 let editingBestTime = null;
 const destinationSurveyDialog = document.querySelector(
   '#destination-survey-dialog',
@@ -119,7 +120,14 @@ const surveyTableConfig = {
 const surveyLocales = {
   vi: {
     title: 'Thêm khu du lịch',
+    destinationKicker: 'PHIẾU KHẢO SÁT ĐIỂM ĐẾN',
     intro: 'Nhập thông tin bằng các tab ngôn ngữ và loại phiếu. Các nhóm trường có thể thu gọn; nội dung dài sẽ tự mở rộng.',
+    festivalTitle: 'Thêm lễ hội',
+    festivalKicker: 'PHIẾU KHẢO SÁT LỄ HỘI',
+    festivalIntro: 'Nhập thông tin lễ hội bằng các tab ngôn ngữ. Các nhóm trường có thể thu gọn; nội dung dài sẽ tự mở rộng.',
+    festivalSave: 'Tạo lễ hội',
+    festival: 'Lễ hội',
+    festivalMediaIntro: 'Chọn ảnh, video hoặc audio để tải lên và tự động gắn vào lễ hội sau khi tạo.',
     save: 'Lưu phiếu khảo sát',
     loading: 'Đang tải cấu trúc các phiếu...',
     destination: 'Khu du lịch',
@@ -147,7 +155,14 @@ const surveyLocales = {
   },
   en: {
     title: 'Add tourist destination',
+    destinationKicker: 'DESTINATION SURVEY FORM',
     intro: 'Enter information using the language and record tabs. Field groups can be collapsed; long text expands as you type.',
+    festivalTitle: 'Add festival',
+    festivalKicker: 'FESTIVAL SURVEY FORM',
+    festivalIntro: 'Enter festival information in each language tab. Field groups can be collapsed; long text expands as you type.',
+    festivalSave: 'Create festival',
+    festival: 'Festival',
+    festivalMediaIntro: 'Choose images, video, or audio to upload and attach to the festival after it is created.',
     save: 'Save survey',
     loading: 'Loading survey fields...',
     destination: 'Destination',
@@ -175,7 +190,14 @@ const surveyLocales = {
   },
   lo: {
     title: 'ເພີ່ມແຫຼ່ງທ່ອງທ່ຽວ',
+    destinationKicker: 'ແບບສຳຫຼວດແຫຼ່ງທ່ອງທ່ຽວ',
     intro: 'ປ້ອນຂໍ້ມູນຜ່ານແຖບພາສາ ແລະ ປະເພດແບບຟອມ. ສາມາດພັບກຸ່ມຟິວໄດ້; ຂໍ້ຄວາມຍາວຈະຂະຫຍາຍຕາມການພິມ.',
+    festivalTitle: 'ເພີ່ມງານບຸນ',
+    festivalKicker: 'ແບບສຳຫຼວດງານບຸນ',
+    festivalIntro: 'ປ້ອນຂໍ້ມູນງານບຸນໃນແຕ່ລະແຖບພາສາ. ສາມາດພັບກຸ່ມຟິວໄດ້; ຂໍ້ຄວາມຍາວຈະຂະຫຍາຍຕາມການພິມ.',
+    festivalSave: 'ສ້າງງານບຸນ',
+    festival: 'ງານບຸນ',
+    festivalMediaIntro: 'ເລືອກຮູບພາບ, ວິດີໂອ ຫຼື ສຽງ ເພື່ອອັບໂຫຼດ ແລະ ແນບກັບງານບຸນຫຼັງຈາກສ້າງແລ້ວ.',
     save: 'ບັນທຶກແບບສຳຫຼວດ',
     loading: 'ກຳລັງໂຫຼດຟິວແບບສຳຫຼວດ...',
     destination: 'ແຫຼ່ງທ່ອງທ່ຽວ',
@@ -204,6 +226,7 @@ const surveyLocales = {
 };
 const destinationSurveyLabelsEn = {
   ma_thuc_the: 'Destination code',
+  ma_thuc_the_nguon: 'Source record code',
   ma_cha: 'Parent area code',
   cap_do: 'Level',
   loai_thuc_the: 'Destination type',
@@ -215,6 +238,9 @@ const destinationSurveyLabelsEn = {
   ten_hien_vat: 'Artifact name',
   ten_danh_nhan: 'Historical figure name',
   ten_tien_ich: 'Amenity name',
+  ten_le_hoi: 'Festival name',
+  ten_le_hoi_en: 'Festival name (English)',
+  ten_le_hoi_lo: 'Festival name (Lao)',
   ten_khac: 'Other names',
   phan_nhom: 'Category',
   cap_xep_hang: 'Classification',
@@ -257,6 +283,22 @@ const destinationSurveyLabelsEn = {
   ma_muc: 'Section code',
   thu_tu: 'Display order',
   dia_chi_hien_hanh: 'Current address',
+  dia_diem: 'Festival location',
+  dia_diem_en: 'Festival location (English)',
+  dia_diem_lo: 'Festival location (Lao)',
+  ten_xa_phuong: 'Commune or ward',
+  ten_xa_phuong_en: 'Commune or ward (English)',
+  ten_xa_phuong_lo: 'Commune or ward (Lao)',
+  tu_ngay: 'Start date',
+  den_ngay: 'End date',
+  quy_mo: 'Scale',
+  quy_mo_en: 'Scale (English)',
+  quy_mo_lo: 'Scale (Lao)',
+  noi_dung_chinh: 'Main content',
+  noi_dung_chinh_en: 'Main content (English)',
+  noi_dung_chinh_lo: 'Main content (Lao)',
+  nguon_api: 'Data source',
+  logo: 'Festival image or logo',
   mo_ta_chung: 'Introduction',
   lich_su_hinh_thanh: 'History',
   gia_tri_noi_bat: 'Highlights',
@@ -267,6 +309,7 @@ const destinationSurveyLabelsEn = {
 };
 const destinationSurveyLabelsLo = {
   ma_thuc_the: 'ລະຫັດແຫຼ່ງທ່ອງທ່ຽວ',
+  ma_thuc_the_nguon: 'ລະຫັດລາຍການຕົ້ນສະບັບ',
   ma_cha: 'ລະຫັດພື້ນທີ່ແມ່',
   cap_do: 'ລະດັບ',
   loai_thuc_the: 'ປະເພດແຫຼ່ງທ່ອງທ່ຽວ',
@@ -278,6 +321,9 @@ const destinationSurveyLabelsLo = {
   ten_hien_vat: 'ຊື່ວັດຖຸຈັດສະແດງ',
   ten_danh_nhan: 'ຊື່ບຸກຄົນສຳຄັນ',
   ten_tien_ich: 'ຊື່ສິ່ງອຳນວຍຄວາມສະດວກ',
+  ten_le_hoi: 'ຊື່ງານບຸນ',
+  ten_le_hoi_en: 'ຊື່ງານບຸນພາສາອັງກິດ',
+  ten_le_hoi_lo: 'ຊື່ງານບຸນພາສາລາວ',
   ten_khac: 'ຊື່ອື່ນ',
   phan_nhom: 'ໝວດໝູ່',
   cap_xep_hang: 'ລະດັບການຈັດປະເພດ',
@@ -287,6 +333,22 @@ const destinationSurveyLabelsLo = {
   nguoi_lien_he: 'ຜູ້ຕິດຕໍ່',
   so_dien_thoai: 'ເບີໂທຕິດຕໍ່',
   dia_chi_hien_hanh: 'ທີ່ຢູ່ປັດຈຸບັນ',
+  dia_diem: 'ສະຖານທີ່ຈັດງານບຸນ',
+  dia_diem_en: 'ສະຖານທີ່ຈັດງານບຸນພາສາອັງກິດ',
+  dia_diem_lo: 'ສະຖານທີ່ຈັດງານບຸນພາສາລາວ',
+  ten_xa_phuong: 'ຊື່ຕາແສງ ຫຼື ເມືອງ',
+  ten_xa_phuong_en: 'ຊື່ຕາແສງ ຫຼື ເມືອງພາສາອັງກິດ',
+  ten_xa_phuong_lo: 'ຊື່ຕາແສງ ຫຼື ເມືອງພາສາລາວ',
+  tu_ngay: 'ວັນເລີ່ມຕົ້ນ',
+  den_ngay: 'ວັນສິ້ນສຸດ',
+  quy_mo: 'ຂະໜາດ',
+  quy_mo_en: 'ຂະໜາດພາສາອັງກິດ',
+  quy_mo_lo: 'ຂະໜາດພາສາລາວ',
+  noi_dung_chinh: 'ເນື້ອໃນຫຼັກ',
+  noi_dung_chinh_en: 'ເນື້ອໃນຫຼັກພາສາອັງກິດ',
+  noi_dung_chinh_lo: 'ເນື້ອໃນຫຼັກພາສາລາວ',
+  nguon_api: 'ແຫຼ່ງຂໍ້ມູນ',
+  logo: 'ຮູບພາບ ຫຼື ໂລໂກ້ງານບຸນ',
   dia_chi_cu: 'ທີ່ຢູ່ເກົ່າ',
   vi_do: 'ເສັ້ນຂະໜານ',
   kinh_do: 'ເສັ້ນແວງ',
@@ -349,7 +411,9 @@ const surveyPanelIntros = {
   },
 };
 let destinationSurveyColumns = { vi: [], en: [], lo: [] };
+let festivalSurveyColumns = { vi: [], en: [], lo: [] };
 let relatedSurveyColumns = { vi: {}, en: {}, lo: {} };
+let activeSurveyType = 'destination';
 let destinationSurveyLanguage =
   window.siteLanguage === 'en' || window.siteLanguage === 'lo'
     ? window.siteLanguage
@@ -364,13 +428,25 @@ let destinationSurveyMedia = [];
 let destinationSurveyPlace = null;
 let nextSurveyEntryId = 1;
 
+function getActiveSurveyColumns(language) {
+  const columns =
+    activeSurveyType === 'festival'
+      ? festivalSurveyColumns
+      : destinationSurveyColumns;
+  return columns[language] || [];
+}
+
 const destinationSurveyLabels = {
   ma_thuc_the: 'Mã điểm đến',
+  ma_thuc_the_nguon: 'Mã hồ sơ nguồn',
   ma_cha: 'Mã khu vực cha',
   cap_do: 'Cấp độ',
   loai_thuc_the: 'Loại hình điểm đến',
   ten_tieng_viet: 'Tên điểm đến',
   ten_tieng_anh: 'Tên tiếng Anh',
+  ten_le_hoi: 'Tên lễ hội',
+  ten_le_hoi_en: 'Tên lễ hội tiếng Anh',
+  ten_le_hoi_lo: 'Tên lễ hội tiếng Lào',
   ten_khac: 'Tên gọi khác',
   phan_nhom: 'Phân nhóm',
   cap_xep_hang: 'Xếp hạng',
@@ -380,6 +456,22 @@ const destinationSurveyLabels = {
   nguoi_lien_he: 'Người liên hệ',
   so_dien_thoai: 'Số điện thoại liên hệ',
   dia_chi_hien_hanh: 'Địa chỉ hiện nay',
+  dia_diem: 'Địa điểm tổ chức',
+  dia_diem_en: 'Địa điểm tổ chức tiếng Anh',
+  dia_diem_lo: 'Địa điểm tổ chức tiếng Lào',
+  ten_xa_phuong: 'Tên xã, phường',
+  ten_xa_phuong_en: 'Tên xã, phường tiếng Anh',
+  ten_xa_phuong_lo: 'Tên xã, phường tiếng Lào',
+  tu_ngay: 'Từ ngày',
+  den_ngay: 'Đến ngày',
+  quy_mo: 'Quy mô',
+  quy_mo_en: 'Quy mô tiếng Anh',
+  quy_mo_lo: 'Quy mô tiếng Lào',
+  noi_dung_chinh: 'Nội dung chính',
+  noi_dung_chinh_en: 'Nội dung chính tiếng Anh',
+  noi_dung_chinh_lo: 'Nội dung chính tiếng Lào',
+  nguon_api: 'Nguồn dữ liệu',
+  logo: 'Ảnh hoặc logo lễ hội',
   dia_chi_cu: 'Địa chỉ trước đây',
   vi_do: 'Vĩ độ',
   kinh_do: 'Kinh độ',
@@ -455,6 +547,18 @@ function surveyFieldLabel(column, language = destinationSurveyLanguage) {
 }
 
 function surveyFieldGroup(name) {
+  if (activeSurveyType === 'festival') {
+    if (/^(dia_diem|ten_xa_phuong|vi_do|kinh_do|tu_ngay|den_ngay)/u.test(name)) {
+      return surveyLocales[destinationSurveyLanguage].location;
+    }
+    if (/^(trang_thai|ngay_tao|ngay_cap_nhat|created_at|updated_at)/u.test(name)) {
+      return surveyLocales[destinationSurveyLanguage].status;
+    }
+    if (/^(ma_|ten_le_hoi|nguon_api|logo)/u.test(name)) {
+      return surveyLocales[destinationSurveyLanguage].info;
+    }
+    return surveyLocales[destinationSurveyLanguage].content;
+  }
   if (
     /^(ma_thuc_the|ma_cha|cap_do|loai_thuc_the|ten_|phan_nhom|cap_xep_hang|so_quyet_dinh)/u.test(
       name,
@@ -561,7 +665,7 @@ function createSurveyControl(column, index, valueKey, language, required) {
 function renderDestinationSurvey() {
   destinationSurveyFields.replaceChildren();
   const grouped = new Map();
-  const visibleColumns = destinationSurveyColumns[destinationSurveyLanguage]
+  const visibleColumns = getActiveSurveyColumns(destinationSurveyLanguage)
     .filter(isSurveyColumnEditable)
     .filter((column) => {
       const fieldLanguage = surveyFieldLanguage(column.columnName);
@@ -775,9 +879,14 @@ function renderSurveyMediaEntries() {
 
 function updateSurveyLocaleCopy() {
   const copy = surveyLocales[destinationSurveyLanguage];
-  document.querySelector('#destination-survey-title').textContent = copy.title;
-  document.querySelector('.destination-survey-intro').textContent = copy.intro;
-  destinationSurveySave.textContent = copy.save;
+  const isFestival = activeSurveyType === 'festival';
+  document.querySelector('#destination-survey-kicker').textContent =
+    isFestival ? copy.festivalKicker : copy.destinationKicker;
+  document.querySelector('#destination-survey-title').textContent =
+    isFestival ? copy.festivalTitle : copy.title;
+  document.querySelector('.destination-survey-intro').textContent =
+    isFestival ? copy.festivalIntro : copy.intro;
+  destinationSurveySave.textContent = isFestival ? copy.festivalSave : copy.save;
   document.querySelector(
     '[data-destination-survey-close]:not(.database-dialog-close)',
   ).textContent = copy.cancel;
@@ -798,12 +907,20 @@ function updateSurveyLocaleCopy() {
     figures: copy.figures,
     media: copy.media,
   })) {
-    document.querySelector(`[data-survey-tab="${key}"]`).textContent = label;
+    const tab = document.querySelector(`[data-survey-tab="${key}"]`);
+    const availableInFestivalForm =
+      key === 'destination' || key === 'media';
+    tab.hidden = isFestival && !availableInFestivalForm;
+    tab.textContent =
+      key === 'destination' && isFestival ? copy.festival : label;
     const intro = document.querySelector(
       `[data-survey-panel="${key}"] > .destination-survey-intro`,
     );
     if (intro) {
-      intro.textContent = surveyPanelIntros[destinationSurveyLanguage][key];
+      intro.textContent =
+        key === 'media' && isFestival
+          ? copy.festivalMediaIntro
+          : surveyPanelIntros[destinationSurveyLanguage][key];
     }
     const addButton = document.querySelector(`[data-add-survey-record="${key}"]`);
     if (addButton) addButton.textContent = `+ ${copy.addRecord[key]}`;
@@ -862,6 +979,18 @@ async function loadDestinationSurveySchemas() {
   }
 }
 
+async function loadFestivalSurveySchemas() {
+  const results = await Promise.all(
+    ['vi', 'en', 'lo'].map(async (language) => [
+      language,
+      await loadSurveyTable('vhttdl_le_hoi', language),
+    ]),
+  );
+  for (const [language, result] of results) {
+    festivalSurveyColumns[language] = result.columns;
+  }
+}
+
 function selectSurveyTab(tab) {
   document.querySelectorAll('[data-survey-tab]').forEach((button) => {
     const selected = button.dataset.surveyTab === tab;
@@ -876,6 +1005,7 @@ function selectSurveyTab(tab) {
 }
 
 async function openDestinationSurvey() {
+  activeSurveyType = 'destination';
   destinationSurveyError.textContent = '';
   destinationSurveyProgress.textContent = '';
   destinationSurveyLoading.classList.remove('error');
@@ -889,7 +1019,8 @@ async function openDestinationSurvey() {
   destinationSurveyPlace = null;
   destinationSurveySave.disabled = false;
   destinationSurveySave.textContent = surveyLocales.vi.save;
-  destinationSurveyLoading.textContent = surveyLocales.vi.loading;
+  destinationSurveyLoading.textContent =
+    surveyLocales[destinationSurveyLanguage].loading;
   document.querySelector('#destination-survey-storage').value = 'drive';
   selectSurveyTab('destination');
   updateSurveyLocaleCopy();
@@ -907,6 +1038,50 @@ async function openDestinationSurvey() {
           ? `ແບບສຳຫຼວດມີ ${destinationSurveyColumns.lo.length} ຟິວ ແລະ ແບບຟອມທີ່ກ່ຽວຂ້ອງ.`
           : `Phiếu khảo sát có ${destinationSurveyColumns.vi.length} trường khu du lịch và các phiếu liên quan.`
       : 'Không tìm thấy trường dữ liệu khảo sát.';
+  } catch (error) {
+    destinationSurveyLoading.textContent = error.message;
+    destinationSurveyLoading.classList.add('error');
+  }
+}
+
+async function openFestivalSurvey() {
+  activeSurveyType = 'festival';
+  destinationSurveyError.textContent = '';
+  destinationSurveyProgress.textContent = '';
+  destinationSurveyLoading.classList.remove('error');
+  destinationSurveyLanguage =
+    window.siteLanguage === 'en' || window.siteLanguage === 'lo'
+      ? window.siteLanguage
+      : 'vi';
+  destinationSurveyValues = {};
+  destinationSurveyEntries = { artifacts: [], amenities: [], figures: [] };
+  destinationSurveyMedia = [];
+  destinationSurveyPlace = null;
+  destinationSurveySave.textContent =
+    surveyLocales[destinationSurveyLanguage].festivalSave;
+  destinationSurveyLoading.textContent =
+    surveyLocales[destinationSurveyLanguage].loading;
+  document.querySelector('#destination-survey-storage').value = 'drive';
+  selectSurveyTab('destination');
+  updateSurveyLocaleCopy();
+  destinationSurveySave.disabled = true;
+  destinationSurveyDialog.showModal();
+  try {
+    await loadFestivalSurveySchemas();
+    renderDestinationSurvey();
+    destinationSurveySave.disabled = false;
+    const fieldCount = getActiveSurveyColumns(destinationSurveyLanguage)
+      .filter(isSurveyColumnEditable)
+      .filter((column) => {
+        const fieldLanguage = surveyFieldLanguage(column.columnName);
+        return !fieldLanguage || fieldLanguage === destinationSurveyLanguage;
+      }).length;
+    destinationSurveyLoading.textContent =
+      destinationSurveyLanguage === 'en'
+        ? `Survey includes ${fieldCount} festival fields.`
+        : destinationSurveyLanguage === 'lo'
+          ? `ແບບສຳຫຼວດມີ ${fieldCount} ຟິວງານບຸນ.`
+          : `Phiếu khảo sát có ${fieldCount} trường lễ hội.`;
   } catch (error) {
     destinationSurveyLoading.textContent = error.message;
     destinationSurveyLoading.classList.add('error');
@@ -944,7 +1119,7 @@ function collectDestinationSurveyValues() {
     if (value !== undefined) values[input.dataset.columnName] = value;
   }
   for (const language of ['vi', 'en', 'lo']) {
-    const columns = destinationSurveyColumns[language] || [];
+    const columns = getActiveSurveyColumns(language);
     for (const column of columns) {
       const value = destinationSurveyValues[column.columnName];
       if (value === undefined || value === '') continue;
@@ -1071,6 +1246,7 @@ async function saveRelatedSurveyEntries() {
 }
 
 async function saveSurveyMedia() {
+  const targetType = activeSurveyType === 'festival' ? 'festival' : 'destination';
   for (const entry of destinationSurveyMedia) {
     if (entry.saved) continue;
     if (!entry.file && !entry.uploaded) {
@@ -1080,7 +1256,7 @@ async function saveSurveyMedia() {
       const formData = new FormData();
       formData.append('file', entry.file);
       const params = new URLSearchParams({
-        targetType: 'destination',
+        targetType,
         targetId: String(destinationSurveyPlace.id),
         storageProvider: entry.file.type.startsWith('image/')
           ? 'drive'
@@ -1111,7 +1287,7 @@ async function saveSurveyMedia() {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        targetType: 'destination',
+        targetType,
         targetId: destinationSurveyPlace.id,
         loai_media: mediaType,
         tieu_de: entry.title || entry.file?.name || '',
@@ -1125,7 +1301,14 @@ async function saveSurveyMedia() {
     });
     const savedMedia = await mediaResponse.json().catch(() => ({}));
     if (!mediaResponse.ok) {
-      throw new Error(savedMedia.message || 'Đã tải tệp nhưng không thể gắn vào khu du lịch.');
+      throw new Error(
+        savedMedia.message ||
+          localizedTourismText(
+            'Đã tải tệp nhưng không thể gắn vào nội dung.',
+            'The file was uploaded but could not be attached to the record.',
+            'ອັບໂຫຼດໄຟລ໌ແລ້ວ ແຕ່ບໍ່ສາມາດແນບກັບລາຍການໄດ້.',
+          ),
+      );
     }
     entry.saved = true;
   }
@@ -1137,18 +1320,56 @@ async function submitDestinationSurvey(event) {
   destinationSurveyError.textContent = '';
   destinationSurveySave.disabled = true;
   try {
+    const isFestival = activeSurveyType === 'festival';
     if (!destinationSurveyPlace) {
       const values = collectDestinationSurveyValues();
-      const created = await createSurveyRecord('thuc_the_diem_den', values);
-      if (!created.id) throw new Error('Máy chủ chưa trả về mã khu du lịch mới tạo.');
+      const created = await createSurveyRecord(
+        isFestival ? 'vhttdl_le_hoi' : 'thuc_the_diem_den',
+        values,
+      );
+      if (!created.id) {
+        throw new Error(
+          isFestival
+            ? 'Máy chủ chưa trả về mã lễ hội mới tạo.'
+            : 'Máy chủ chưa trả về mã khu du lịch mới tạo.',
+        );
+      }
       destinationSurveyPlace = {
         id: created.id,
         ma_thuc_the: created.ma_thuc_the || values.ma_thuc_the,
       };
-      destinationSurveyProgress.textContent =
-        `${surveyLocales[destinationSurveyLanguage].savingRelated} ${values.ten_tieng_viet || destinationSurveyPlace.ma_thuc_the}...`;
-      destinationSurveySave.textContent =
-        surveyLocales[destinationSurveyLanguage].save;
+      destinationSurveyProgress.textContent = isFestival
+        ? localizedTourismText(
+            'Đã tạo lễ hội. Đang lưu media đính kèm...',
+            'Festival created. Saving attached media...',
+            'ສ້າງງານບຸນແລ້ວ. ກຳລັງບັນທຶກສື່ທີ່ແນບ...',
+          )
+        : `${surveyLocales[destinationSurveyLanguage].savingRelated} ${values.ten_tieng_viet || destinationSurveyPlace.ma_thuc_the}...`;
+      destinationSurveySave.textContent = isFestival
+        ? surveyLocales[destinationSurveyLanguage].festivalSave
+        : surveyLocales[destinationSurveyLanguage].save;
+    }
+    if (isFestival) {
+      await saveSurveyMedia();
+      await loadTourismRows(1, '');
+      destinationSurveyDialog.close();
+      if (tourismState.page) {
+        const festivalName = destinationSurveyValues.ten_le_hoi?.trim();
+        setTourismNotice(
+          localizedTourismText(
+            festivalName
+              ? `Đã tạo lễ hội ${festivalName}.`
+              : 'Đã tạo lễ hội.',
+            festivalName
+              ? `Festival ${festivalName} created.`
+              : 'Festival created.',
+            festivalName
+              ? `ສ້າງງານບຸນ ${festivalName} ແລ້ວ.`
+              : 'ສ້າງງານບຸນແລ້ວ.',
+          ),
+        );
+      }
+      return;
     }
     await saveRelatedSurveyEntries();
     await saveSurveyMedia();
@@ -1348,6 +1569,7 @@ function renderTourismRows() {
 function updateTourismControls() {
   const page = tourismState.page;
   addDestinationButton.hidden = tourismState.category !== 'destinations';
+  addFestivalButton.hidden = tourismState.category !== 'festivals';
   document.querySelector('#tourism-list-title').textContent =
     tourismState.category === 'destinations'
       ? 'Danh sách điểm đến'
@@ -1664,6 +1886,10 @@ addDestinationButton.addEventListener('click', () => {
   void openDestinationSurvey();
 });
 
+addFestivalButton.addEventListener('click', () => {
+  void openFestivalSurvey();
+});
+
 document.querySelectorAll('[data-survey-language]').forEach((button) => {
   button.addEventListener('click', () => {
     destinationSurveyLanguage = button.dataset.surveyLanguage;
@@ -1722,6 +1948,11 @@ addDestinationButton.textContent = localizedTourismText(
   '+ Add destination',
   '+ ເພີ່ມແຫຼ່ງທ່ອງທ່ຽວ',
 );
+addFestivalButton.textContent = localizedTourismText(
+  '+ Thêm lễ hội',
+  '+ Add festival',
+  '+ ເພີ່ມງານບຸນ',
+);
 document.querySelector('#tourism-excel-template').textContent =
   localizedTourismText('Mẫu Excel chuẩn', 'Excel template', 'ແມ່ແບບ Excel');
 document.querySelector('#tourism-excel-export').textContent =
@@ -1765,9 +1996,15 @@ document.querySelectorAll('[data-destination-survey-close]').forEach((button) =>
       hasPendingSurvey &&
       !confirm(
         localizedTourismText(
-          'Đã tạo điểm đến nhưng còn phiếu chưa lưu. Bạn có muốn đóng không?',
-          'The destination has been created, but some forms are unsaved. Close anyway?',
-          'ສ້າງຈຸດໝາຍແລ້ວ ແຕ່ຍັງມີແບບຟອມທີ່ບໍ່ໄດ້ບັນທຶກ. ຕ້ອງການປິດບໍ?',
+          activeSurveyType === 'festival'
+            ? 'Đã tạo lễ hội nhưng còn media chưa lưu. Bạn có muốn đóng không?'
+            : 'Đã tạo điểm đến nhưng còn phiếu chưa lưu. Bạn có muốn đóng không?',
+          activeSurveyType === 'festival'
+            ? 'The festival has been created, but some media is unsaved. Close anyway?'
+            : 'The destination has been created, but some forms are unsaved. Close anyway?',
+          activeSurveyType === 'festival'
+            ? 'ສ້າງງານບຸນແລ້ວ ແຕ່ຍັງມີສື່ທີ່ບໍ່ໄດ້ບັນທຶກ. ຕ້ອງການປິດບໍ?'
+            : 'ສ້າງຈຸດໝາຍແລ້ວ ແຕ່ຍັງມີແບບຟອມທີ່ບໍ່ໄດ້ບັນທຶກ. ຕ້ອງການປິດບໍ?',
         ),
       )
     ) {
