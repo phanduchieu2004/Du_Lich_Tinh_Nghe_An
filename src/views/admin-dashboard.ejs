@@ -25,7 +25,7 @@
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h4l2.2-6 4.1 12 2.2-6H21" /></svg>
           TRUNG TÂM QUẢN TRỊ
         </span>
-        <h1 id="adminDashboardTitle">Quản trị <span>hệ thống</span></h1>
+        <h1 id="adminDashboardTitle"><span class="admin-hero-title-prefix" data-site-i18n="admin.title-prefix">Quản trị</span> <span data-site-i18n="admin.title-accent">hệ thống</span></h1>
         <p>Quản lý dữ liệu du lịch và tài khoản người dùng trên nền tảng Du lịch Nghệ An.</p>
         <div class="admin-hero-actions">
           <button type="button" class="admin-hero-primary" data-dashboard-tab="database">
@@ -73,30 +73,30 @@
     </section>
 
     <section class="admin-summary" aria-label="Tổng quan quản trị">
-      <article class="admin-summary-card" data-summary-kind="areas">
+      <a class="admin-summary-card" data-summary-kind="areas" href="/admin/statistics?tab=areas">
         <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="9" r="2.3" /></svg>
         </span>
         <div><span class="admin-summary-label">Khu vực</span><strong data-dashboard-stat="areasTotal">—</strong><small class="admin-summary-status" data-dashboard-status="areas"><span data-dashboard-active="areas">— hoạt động</span><span data-dashboard-inactive="areas">— không hoạt động</span></small></div>
-      </article>
-      <article class="admin-summary-card" data-summary-kind="destinations">
+      </a>
+      <a class="admin-summary-card" data-summary-kind="destinations" href="/admin/statistics?tab=destinations">
         <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" /><circle cx="12" cy="12" r="9" /></svg>
         </span>
         <div><span class="admin-summary-label">Điểm đến</span><strong data-dashboard-stat="destinationsTotal">—</strong><small class="admin-summary-status" data-dashboard-status="destinations"><span data-dashboard-active="destinations">— hoạt động</span><span data-dashboard-inactive="destinations">— không hoạt động</span></small></div>
-      </article>
-      <article class="admin-summary-card" data-summary-kind="festivals">
+      </a>
+      <a class="admin-summary-card" data-summary-kind="festivals" href="/admin/statistics?tab=festivals">
         <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg>
         </span>
         <div><span class="admin-summary-label">Lễ hội</span><strong data-dashboard-stat="festivalsTotal">—</strong><small class="admin-summary-status" data-dashboard-status="festivals"><span data-dashboard-active="festivals">— hoạt động</span><span data-dashboard-inactive="festivals">— không hoạt động</span></small></div>
-      </article>
-      <article class="admin-summary-card" data-summary-kind="users">
+      </a>
+      <a class="admin-summary-card" data-summary-kind="users" href="/admin/statistics?tab=accounts">
         <span class="admin-summary-icon admin-summary-icon-red" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.2a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 3 4.5V20" /></svg>
         </span>
         <div><span class="admin-summary-label">Tài khoản</span><strong data-dashboard-stat="usersTotal">—</strong><small class="admin-summary-status" data-dashboard-status="users"><span data-dashboard-active="users">— hoạt động</span><span data-dashboard-inactive="users">— không hoạt động</span></small></div>
-      </article>
+      </a>
     </section>
 
     <section class="admin-workspace" aria-label="Quản lý hệ thống">
@@ -220,6 +220,21 @@
       <section id="tourism" class="panel tourism-panel" aria-labelledby="tourismTitle">
         <div class="section-heading">
           <div><span class="admin-section-kicker">ĐIỂM ĐẾN &amp; LỄ HỘI</span><h2 id="tourismTitle">Quản lý khu du lịch</h2><p>Chọn danh mục để xem danh sách. Bấm vào một điểm đến để mở trang chi tiết.</p></div>
+          <div class="tourism-heading-actions">
+            <details class="tourism-actions-disclosure" id="tourism-actions">
+              <summary id="tourism-actions-summary">Các chức năng</summary>
+              <div class="tourism-actions-content">
+                <button type="button" class="tourism-add-button" id="tourism-add-destination">+ Thêm khu du lịch</button>
+                <div class="tourism-excel-actions">
+                  <button type="button" class="button-secondary" id="tourism-excel-template">Mẫu Excel chuẩn</button>
+                  <button type="button" class="button-secondary" id="tourism-excel-export">Xuất Excel</button>
+                  <button type="button" class="tourism-excel-import" id="tourism-excel-add">Thêm bằng Excel</button>
+                  <button type="button" class="tourism-excel-update" id="tourism-excel-update">Cập nhật Excel</button>
+                  <input id="tourism-excel-import" class="tourism-excel-file-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Chọn tệp Excel">
+                </div>
+              </div>
+            </details>
+          </div>
         </div>
         <nav class="tourism-category-tabs" role="tablist" aria-label="Danh mục khu du lịch">
           <button type="button" class="active" data-tourism-category="destinations" role="tab" aria-selected="true">Quản lý điểm đến</button>
@@ -230,11 +245,13 @@
           <div>
             <strong id="tourism-list-title">Điểm đến</strong>
             <span id="tourism-list-count" aria-live="polite"></span>
+            <span id="tourism-selected-count" class="tourism-selected-count" aria-live="polite"></span>
           </div>
           <form id="tourism-search-form" class="tourism-search-form">
             <label class="sr-only" for="tourism-search">Tìm kiếm điểm đến, lễ hội hoặc mùa tham quan</label>
             <input id="tourism-search" type="search" maxlength="200" placeholder="Tìm kiếm..." autocomplete="off">
             <button type="submit" class="button-secondary">Tìm</button>
+            <button type="button" class="button-secondary tourism-export-selected" id="tourism-export-selected" disabled>Xuất mục đã chọn</button>
           </form>
         </div>
         <p id="tourism-notice" class="tourism-notice" role="status" aria-live="polite"></p>
@@ -292,6 +309,64 @@
             <div class="database-dialog-actions">
               <button type="button" class="button-secondary" data-best-time-dialog-close>Hủy</button>
               <button type="submit" class="database-primary-button" id="best-time-save-button">Lưu gợi ý</button>
+            </div>
+          </form>
+        </dialog>
+        <dialog id="destination-survey-dialog" class="festival-detail-dialog destination-survey-dialog" aria-labelledby="destination-survey-title">
+          <form id="destination-survey-form">
+            <div class="database-dialog-heading">
+              <div><span class="admin-section-kicker">PHIẾU KHẢO SÁT ĐIỂM ĐẾN</span><h3 id="destination-survey-title">Thêm khu du lịch</h3></div>
+              <button type="button" class="database-dialog-close" data-destination-survey-close aria-label="Đóng">×</button>
+            </div>
+            <p class="destination-survey-intro">Nhập thông tin theo các trường dữ liệu điểm đến. Sau khi tạo, bạn có thể bổ sung nội dung chi tiết và media trong trang chi tiết.</p>
+            <p id="destination-survey-loading" class="tourism-notice" role="status" aria-live="polite"></p>
+            <nav class="destination-survey-languages" role="tablist" aria-label="Ngôn ngữ phiếu khảo sát">
+              <button type="button" class="active" data-survey-language="vi" role="tab" aria-selected="true">Tiếng Việt</button>
+              <button type="button" data-survey-language="en" role="tab" aria-selected="false">English</button>
+              <button type="button" data-survey-language="lo" role="tab" aria-selected="false">ພາສາລາວ</button>
+            </nav>
+            <nav class="destination-survey-tabs" role="tablist" aria-label="Loại phiếu khảo sát">
+              <button type="button" class="active" data-survey-tab="destination" role="tab" aria-selected="true">Khu du lịch</button>
+              <button type="button" data-survey-tab="artifacts" role="tab" aria-selected="false">Hiện vật</button>
+              <button type="button" data-survey-tab="amenities" role="tab" aria-selected="false">Tiện ích</button>
+              <button type="button" data-survey-tab="figures" role="tab" aria-selected="false">Danh nhân</button>
+              <button type="button" data-survey-tab="media" role="tab" aria-selected="false">Ảnh, video, audio</button>
+            </nav>
+            <section class="destination-survey-tab-panel active" data-survey-panel="destination">
+              <div id="destination-survey-fields" class="destination-survey-fields"></div>
+            </section>
+            <section class="destination-survey-tab-panel" data-survey-panel="artifacts" hidden>
+              <p class="destination-survey-intro">Thêm hiện vật thuộc khu du lịch này. Mỗi phiếu hiện vật có thể thu gọn để dễ theo dõi.</p>
+              <div id="destination-survey-artifacts" class="destination-survey-related-list"></div>
+              <button type="button" class="button-secondary" data-add-survey-record="artifacts">+ Thêm phiếu hiện vật</button>
+            </section>
+            <section class="destination-survey-tab-panel" data-survey-panel="amenities" hidden>
+              <p class="destination-survey-intro">Thêm tiện ích, dịch vụ và thông tin vận hành thuộc khu du lịch này.</p>
+              <div id="destination-survey-amenities" class="destination-survey-related-list"></div>
+              <button type="button" class="button-secondary" data-add-survey-record="amenities">+ Thêm phiếu tiện ích</button>
+            </section>
+            <section class="destination-survey-tab-panel" data-survey-panel="figures" hidden>
+              <p class="destination-survey-intro">Thêm danh nhân gắn với khu du lịch này.</p>
+              <div id="destination-survey-figures" class="destination-survey-related-list"></div>
+              <button type="button" class="button-secondary" data-add-survey-record="figures">+ Thêm phiếu danh nhân</button>
+            </section>
+            <section class="destination-survey-tab-panel" data-survey-panel="media" hidden>
+              <p class="destination-survey-intro">Chọn ảnh, video hoặc audio để tải lên và tự động gắn vào khu du lịch sau khi tạo.</p>
+              <label class="destination-survey-storage">
+                <span>Nơi lưu tệp</span>
+                <select id="destination-survey-storage">
+                  <option value="drive">Google Drive</option>
+                  <option value="local">Máy chủ ứng dụng</option>
+                </select>
+              </label>
+              <div id="destination-survey-media" class="destination-survey-related-list"></div>
+              <button type="button" class="button-secondary" id="destination-survey-add-media">+ Thêm tệp media</button>
+            </section>
+            <p id="destination-survey-progress" class="destination-survey-progress" role="status" aria-live="polite"></p>
+            <p id="destination-survey-error" class="database-form-error" role="alert"></p>
+            <div class="database-dialog-actions">
+              <button type="button" class="button-secondary" data-destination-survey-close>Hủy</button>
+              <button type="submit" class="database-primary-button" id="destination-survey-save">Tạo khu du lịch</button>
             </div>
           </form>
         </dialog>

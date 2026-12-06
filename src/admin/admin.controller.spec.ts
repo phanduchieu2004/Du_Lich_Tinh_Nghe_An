@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import ExcelJS from 'exceljs';
 import {
   AdminAuthController,
   AdminManagementController,
@@ -14,8 +15,33 @@ import { UserAuthService } from '../user-auth/user-auth.service.js';
 import { configureViews } from '../configure-views.js';
 import { TestService } from '../test/test.service.js';
 
+const EXPECTED_EXCEL_CELL_BORDER = {
+  top: { style: 'thin', color: { argb: 'FFB7B7B7' } },
+  right: { style: 'thin', color: { argb: 'FFB7B7B7' } },
+  bottom: { style: 'thin', color: { argb: 'FFB7B7B7' } },
+  left: { style: 'thin', color: { argb: 'FFB7B7B7' } },
+};
+
 describe('AdminAuthController role switching', () => {
   let app: INestApplication;
+  const emptyEngagement = {
+    totals: {
+      likeCount: 0,
+      ratingCount: 0,
+      averageRating: null,
+      commentCount: 0,
+      visitCount: 0,
+      uniqueVisitors: 0,
+      pinCount: 0,
+    },
+    timeline: [],
+    ratingsByScore: [],
+    areas: [],
+    destinations: [],
+    festivals: [],
+    seasons: [],
+    accounts: [],
+  };
   const adminAuthService = {
     login: vi.fn().mockResolvedValue({
       token: 'admin-session-token',
@@ -26,6 +52,7 @@ describe('AdminAuthController role switching', () => {
       email: 'admin@example.com',
     }),
     getStatistics: vi.fn().mockResolvedValue({
+      period: 'month',
       summary: {
         locations: 7,
         activeLocations: 5,
@@ -43,10 +70,65 @@ describe('AdminAuthController role switching', () => {
       locationLevels: [{ level: 'point', total: 5, active: 4 }],
       mediaTypes: [{ type: 'image', total: 8, active: 7 }],
       userRegistrations: [{ month: '2025-01', total: 3 }],
+      engagement: emptyEngagement,
     }),
+    getStatisticsInteractions: vi.fn().mockResolvedValue({
+      period: 'month',
+      type: 'rating',
+      page: 1,
+      pageSize: 50,
+      total: 1,
+      rows: [{
+        id: 'rating-1',
+        type: 'rating',
+        accountId: 'user-1',
+        accountName: 'Nguyễn An',
+        targetName: 'Khu du lịch mẫu',
+        rating: 5,
+        content: null,
+        occurredAt: '2026-12-01T10:00:00.000Z',
+      }],
+    }),
+  };
+  const databaseEditorService = {
+    getRows: vi.fn().mockResolvedValue({
+      columns: [{ columnName: 'ma_thuc_the' }],
+      primaryKey: ['id'],
+      rows: [],
+      total: 0,
+      pageSize: 50,
+    }),
+    getAdminExcelTable: vi.fn().mockResolvedValue({
+      columns: [{ columnName: 'ma_thuc_the' }],
+      rows: [],
+    }),
+    importExcel: vi.fn().mockResolvedValue({
+      totalRows: 2,
+      tables: [{ tableName: 'thuc_the_diem_den', rowCount: 2 }],
+      warnings: [],
+    }),
+  };
+  const placeEditorService = {
+    getEditor: vi.fn().mockResolvedValue({ groups: [] }),
   };
 
   beforeEach(async () => {
+    databaseEditorService.getRows.mockResolvedValue({
+      columns: [{ columnName: 'ma_thuc_the' }],
+      primaryKey: ['id'],
+      rows: [],
+      total: 0,
+      pageSize: 50,
+    });
+    databaseEditorService.getAdminExcelTable.mockResolvedValue({
+      columns: [{ columnName: 'ma_thuc_the' }],
+      rows: [],
+    });
+    databaseEditorService.importExcel.mockResolvedValue({
+      totalRows: 2,
+      tables: [{ tableName: 'thuc_the_diem_den', rowCount: 2 }],
+      warnings: [],
+    });
     adminAuthService.login.mockResolvedValue({
       token: 'admin-session-token',
       email: 'admin@example.com',
@@ -56,6 +138,7 @@ describe('AdminAuthController role switching', () => {
       email: 'admin@example.com',
     });
     adminAuthService.getStatistics.mockResolvedValue({
+      period: 'month',
       summary: {
         locations: 7,
         activeLocations: 5,
@@ -73,6 +156,7 @@ describe('AdminAuthController role switching', () => {
       locationLevels: [{ level: 'point', total: 5, active: 4 }],
       mediaTypes: [{ type: 'image', total: 8, active: 7 }],
       userRegistrations: [{ month: '2025-01', total: 3 }],
+      engagement: emptyEngagement,
     });
     const moduleRef = await Test.createTestingModule({
       controllers: [
@@ -82,8 +166,8 @@ describe('AdminAuthController role switching', () => {
       ],
       providers: [
         { provide: AdminAuthService, useValue: adminAuthService },
-        { provide: AdminPlaceEditorService, useValue: {} },
-        { provide: TestService, useValue: {} },
+        { provide: AdminPlaceEditorService, useValue: placeEditorService },
+        { provide: TestService, useValue: databaseEditorService },
         AdminSessionGuard,
       ],
     }).compile();
@@ -132,6 +216,22 @@ describe('AdminAuthController role switching', () => {
       .expect(/data-tourism-category="destinations"/)
       .expect(/data-tourism-category="festivals"/)
       .expect(/id="tourism-rows"/)
+      .expect(/id="tourism-add-destination"/)
+      .expect(/id="destination-survey-form"/)
+      .expect(/data-survey-language="en"/)
+      .expect(/data-survey-language="lo"/)
+      .expect(/data-survey-tab="artifacts"/)
+      .expect(/data-survey-tab="amenities"/)
+      .expect(/data-survey-tab="figures"/)
+      .expect(/data-survey-tab="media"/)
+      .expect(/id="tourism-excel-template"/)
+      .expect(/id="tourism-excel-export"/)
+      .expect(/id="tourism-actions-summary"/)
+      .expect(/class="tourism-actions-disclosure" id="tourism-actions"/)
+      .expect(/id="tourism-export-selected"/)
+      .expect(/id="tourism-excel-add"/)
+      .expect(/id="tourism-excel-update"/)
+      .expect(/id="tourism-excel-import"/)
       .expect(/src="\/js\/admin-tourism.js"/)
       .expect(/data-database-locale="vi"/)
       .expect(/data-database-locale="en"/)
@@ -144,6 +244,10 @@ describe('AdminAuthController role switching', () => {
       .expect(/data-dashboard-stat="festivalsTotal"/)
       .expect(/data-dashboard-stat="usersTotal"/)
       .expect(/data-dashboard-status="festivals"/)
+      .expect(/class="admin-summary-card" data-summary-kind="areas" href="\/admin\/statistics\?tab=areas"/)
+      .expect(/class="admin-summary-card" data-summary-kind="destinations" href="\/admin\/statistics\?tab=destinations"/)
+      .expect(/class="admin-summary-card" data-summary-kind="festivals" href="\/admin\/statistics\?tab=festivals"/)
+      .expect(/class="admin-summary-card" data-summary-kind="users" href="\/admin\/statistics\?tab=accounts"/)
       .expect(/data-tab="media"/)
       .expect(/data-tab="handbooks"/)
       .expect(
@@ -159,7 +263,9 @@ describe('AdminAuthController role switching', () => {
         expect(navigation).toBeDefined();
         expect(navigation).toContain('/bat-dau-hanh-trinh');
         expect(navigation).toContain('/le-hoi');
-        expect(navigation).toContain('/kham-pha?section=services');
+        expect(navigation).toContain(
+          '/bat-dau-hanh-trinh?group=services#journeyBuilder',
+        );
         expect(navigation).toContain('/kham-pha?section=media');
         expect(navigation).toContain('/vr360');
         expect(navigation).not.toContain('href="/media"');
@@ -175,6 +281,302 @@ describe('AdminAuthController role switching', () => {
       .expect(/id="adminLogoutButton"/);
   });
 
+  it('downloads the multi-table Excel template', async () => {
+    const columns = [
+      {
+        columnName: 'ten_tieng_viet',
+        dataType: 'text',
+        isNullable: 'NO',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: false,
+      },
+    ];
+    databaseEditorService.getAdminExcelTable.mockResolvedValue({
+      columns,
+      rows: [],
+    });
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/tourism/excel/template')
+      .expect(200)
+      .expect(
+        'content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      )
+      .buffer(true)
+      .parse((result, callback) => {
+        const chunks: Buffer[] = [];
+        result.on('data', (chunk: Buffer) => chunks.push(chunk));
+        result.on('end', () => callback(null, Buffer.concat(chunks)));
+      })
+      .expect((result) => {
+        expect(result.headers['content-disposition']).toContain(
+          'mau-nhap-du-lich-nghe-an.xlsx',
+        );
+      });
+    expect(databaseEditorService.getAdminExcelTable).toHaveBeenCalledWith(
+      'thuc_the_diem_den',
+      false,
+    );
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(response.body);
+    const worksheet = workbook.getWorksheet('thuc_the_diem_den');
+    expect(worksheet?.getCell(1, 1).value).toBe('Tên tiếng Việt');
+    expect(worksheet?.getCell(1, 1).font.color?.argb).toBe('FF000000');
+    expect(worksheet?.getCell(1, 1).fill).toMatchObject({
+      fgColor: { argb: 'FFFFFFFF' },
+    });
+    expect(worksheet?.getCell(1, 1).border).toMatchObject(
+      EXPECTED_EXCEL_CELL_BORDER,
+    );
+    expect(worksheet?.getCell(2, 1).border).toMatchObject(
+      EXPECTED_EXCEL_CELL_BORDER,
+    );
+    expect(worksheet?.getCell(2, 1).alignment.vertical).toBe('middle');
+    expect(worksheet?.getCell(2, 1).alignment.wrapText).not.toBe(true);
+    expect(worksheet?.properties.defaultRowHeight).toBe(20);
+    expect(worksheet?.getRow(1).height).toBe(24);
+    expect(worksheet?.getColumn(1).width).toBeGreaterThan(14);
+    const columnMapping = workbook.getWorksheet('_excel_column_mapping');
+    expect(columnMapping?.state).toBe('veryHidden');
+    expect(columnMapping?.getCell(2, 1).value).toBe('thuc_the_diem_den');
+    expect(columnMapping?.getCell(2, 2).value).toBe(1);
+    expect(columnMapping?.getCell(2, 3).value).toBe('ten_tieng_viet');
+  });
+
+  it('exports records with one-line cells and the same Vietnamese-only styling', async () => {
+    const columns = [
+      {
+        columnName: 'ten_tieng_viet',
+        dataType: 'text',
+        isNullable: 'NO',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: false,
+      },
+    ];
+    databaseEditorService.getAdminExcelTable.mockResolvedValue({
+      columns,
+      rows: [{
+        ten_tieng_viet:
+          'Khu du lịch mẫu có nội dung dài được giữ trên một dòng trong ô Excel',
+      }],
+    });
+
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/tourism/excel/export/destinations')
+      .expect(200)
+      .buffer(true)
+      .parse((result, callback) => {
+        const chunks: Buffer[] = [];
+        result.on('data', (chunk: Buffer) => chunks.push(chunk));
+        result.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(response.body);
+    const worksheet = workbook.getWorksheet('thuc_the_diem_den');
+    expect(worksheet?.getCell(1, 1).value).toBe('Tên tiếng Việt');
+    expect(worksheet?.getCell(1, 1).font.color?.argb).toBe('FF000000');
+    expect(worksheet?.getCell(1, 1).fill).toMatchObject({
+      fgColor: { argb: 'FFFFFFFF' },
+    });
+    expect(worksheet?.getCell(2, 1).value).toBe(
+      'Khu du lịch mẫu có nội dung dài được giữ trên một dòng trong ô Excel',
+    );
+    expect(worksheet?.getCell(2, 1).font.color?.argb).toBe('FF000000');
+    expect(worksheet?.getCell(2, 1).fill).toMatchObject({
+      fgColor: { argb: 'FFFFFFFF' },
+    });
+    expect(worksheet?.getCell(1, 1).border).toMatchObject(
+      EXPECTED_EXCEL_CELL_BORDER,
+    );
+    expect(worksheet?.getCell(2, 1).border).toMatchObject(
+      EXPECTED_EXCEL_CELL_BORDER,
+    );
+    expect(worksheet?.getCell(2, 1).alignment.vertical).toBe('middle');
+    expect(worksheet?.getCell(2, 1).alignment.wrapText).not.toBe(true);
+    expect(worksheet?.properties.defaultRowHeight).toBe(20);
+    expect(worksheet?.getRow(1).height).toBe(24);
+  });
+
+  it('exports selected destinations with every import workbook sheet', async () => {
+    databaseEditorService.getAdminExcelTable.mockResolvedValue({
+      columns: [
+        {
+          columnName: 'ten_tieng_viet',
+          dataType: 'text',
+          isNullable: 'NO',
+          columnDefault: null,
+          isIdentity: 'NO',
+          isGenerated: 'NEVER',
+          isPrimaryKey: false,
+        },
+      ],
+      rows: [
+        { id: 42, ten_tieng_viet: 'Khu đã chọn', ma_thuc_the: 'NA-42' },
+        {
+          id: 43,
+          ten_tieng_viet: 'Điểm con',
+          ma_thuc_the: 'NA-42-01',
+          ma_cha: 'NA-42',
+        },
+      ],
+    });
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/tourism/excel/export/destinations?ids=42')
+      .expect(200)
+      .buffer(true)
+      .parse((result, callback) => {
+        const chunks: Buffer[] = [];
+        result.on('data', (chunk: Buffer) => chunks.push(chunk));
+        result.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(response.body);
+    expect(
+      workbook.worksheets
+        .filter((sheet) => sheet.name !== '_excel_column_mapping')
+        .map((sheet) => sheet.name),
+    ).toEqual([
+      'thuc_the_diem_den',
+      'noi_dung_chi_tiet',
+      'hien_vat',
+      'tien_ich',
+      'chi_tiet_tien_ich',
+      'danh_nhan',
+      'chi_tiet_danh_nhan',
+    ]);
+    expect(workbook.getWorksheet('thuc_the_diem_den')?.getCell(2, 1).value).toBe(
+      'Khu đã chọn',
+    );
+    expect(workbook.getWorksheet('thuc_the_diem_den')?.getCell(3, 1).value).toBe(
+      'Điểm con',
+    );
+    expect(placeEditorService.getEditor).toHaveBeenCalledWith(42);
+  });
+
+  it('exports the complete statistics workbook for the selected period', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/statistics/excel/export?period=year')
+      .expect(200)
+      .expect(
+        'content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      )
+      .buffer(true)
+      .parse((result, callback) => {
+        const chunks: Buffer[] = [];
+        result.on('data', (chunk: Buffer) => chunks.push(chunk));
+        result.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(response.body);
+    const worksheet = workbook.getWorksheet('Tổng quan');
+    expect(worksheet?.getCell(2, 1).alignment.vertical).toBe('middle');
+    expect(worksheet?.getCell(2, 1).alignment.wrapText).not.toBe(true);
+    expect(worksheet?.properties.defaultRowHeight).toBe(20);
+    expect(worksheet?.getRow(1).height).toBe(24);
+    expect(adminAuthService.getStatistics).toHaveBeenCalledWith('year');
+  });
+
+  it('exports a selected statistics record as a focused Excel report', async () => {
+    adminAuthService.getStatistics.mockResolvedValueOnce({
+      period: 'week',
+      summary: {
+        locations: 1,
+        activeLocations: 1,
+        media: 0,
+        activeMedia: 0,
+        users: 0,
+        activeUsers: 0,
+      },
+      overview: {
+        areas: { total: 0, active: 0 },
+        destinations: { total: 1, active: 1 },
+        festivals: { total: 0, active: 0 },
+        users: { total: 0, active: 0 },
+      },
+      locationLevels: [],
+      mediaTypes: [],
+      userRegistrations: [],
+      engagement: {
+        ...emptyEngagement,
+        destinations: [{
+          id: '42',
+          name: 'Bảo tàng Nghệ An',
+          active: true,
+          level: 'point',
+          likeCount: 1,
+          ratingCount: 2,
+          averageRating: 4.5,
+          commentCount: 3,
+          visitCount: 4,
+          uniqueVisitors: 2,
+        }],
+      },
+    });
+    const response = await request(app.getHttpServer())
+      .get(
+        '/api/admin/statistics/excel/export-record?period=week&type=destinations&id=42',
+      )
+      .expect(200)
+      .buffer(true)
+      .parse((result, callback) => {
+        const chunks: Buffer[] = [];
+        result.on('data', (chunk: Buffer) => chunks.push(chunk));
+        result.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(response.body);
+    const worksheet = workbook.getWorksheet('Báo cáo chi tiết');
+    let visitCount: unknown;
+    worksheet?.eachRow((row) => {
+      if (row.getCell(1).value === 'Lượt tham quan') {
+        visitCount = row.getCell(2).value;
+      }
+    });
+
+    expect(visitCount).toBe(4);
+    expect(adminAuthService.getStatistics).toHaveBeenCalledWith('week');
+  });
+
+  it('imports an Excel workbook through the guarded tourism endpoint', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tourism/excel/import')
+      .set('X-Admin-Request', '1')
+      .attach('file', Buffer.from('fake workbook'), 'tourism.xlsx')
+      .expect(201, {
+        totalRows: 2,
+        tables: [{ tableName: 'thuc_the_diem_den', rowCount: 2 }],
+        warnings: [],
+      });
+    expect(databaseEditorService.importExcel).toHaveBeenCalledWith(
+      expect.any(Buffer),
+      true,
+      true,
+      'add',
+    );
+  });
+
+  it('passes update mode to the guarded tourism Excel importer', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tourism/excel/import')
+      .set('X-Admin-Request', '1')
+      .field('mode', 'update')
+      .attach('file', Buffer.from('fake workbook'), 'tourism.xlsx')
+      .expect(201);
+    expect(databaseEditorService.importExcel).toHaveBeenCalledWith(
+      expect.any(Buffer),
+      true,
+      true,
+      'update',
+    );
+  });
+
   it('renders the protected statistics page and navigation link', async () => {
     await request(app.getHttpServer())
       .get('/admin/statistics')
@@ -183,7 +585,41 @@ describe('AdminAuthController role switching', () => {
       .expect(/href="\/admin\/statistics" aria-current="page"/)
       .expect(/id="locationPieChart"/)
       .expect(/id="mediaBarChart"/)
-      .expect(/id="userLineChart"/);
+      .expect(/id="userLineChart"/)
+      .expect(/data-statistics-tab="overview"/)
+      .expect(/data-statistics-tab="areas"/)
+      .expect(/data-statistics-tab="destinations"/)
+      .expect(/data-statistics-tab="festivals"/)
+      .expect(/data-statistics-tab="seasons"/)
+      .expect(/data-statistics-tab="accounts"/)
+      .expect(/id="engagementChart"/)
+      .expect(/id="engagementTimelineChart"/)
+      .expect(/id="statisticsPeriod"/)
+      .expect(/id="statisticsExport"/)
+      .expect(/id="statisticsOverviewRatingStars"/)
+      .expect(/id="statisticsOverviewRatingCount"/)
+      .expect(/data-overview-interaction="like"/)
+      .expect(/data-overview-interaction="rating"/)
+      .expect(/data-overview-interaction="comment"/)
+      .expect(/id="ratingDistributionChart"/)
+      .expect(/id="areaStatisticsCards"/)
+      .expect(/id="destinationStatisticsCards"/)
+      .expect(/id="festivalStatisticsCards"/)
+      .expect(/id="seasonStatisticsCards"/)
+      .expect(/id="accountStatisticsCards"/)
+      .expect(/data-record-pagination="areas"/)
+      .expect(/data-record-pagination="destinations"/)
+      .expect(/data-record-pagination="festivals"/)
+      .expect(/data-record-pagination="seasons"/)
+      .expect(/data-record-pagination="accounts"/)
+      .expect(/data-chart-page="destinations"/)
+      .expect(/id="statisticsDetailDialog"/)
+      .expect(/id="statisticsDetailExport"/)
+      .expect(/id="statisticsDetailExportStatus"/)
+      .expect(/id="statisticsInteractionDialog"/)
+      .expect(/id="statisticsRecordColumnChart"/)
+      .expect(/id="statisticsRecordPieChart"/)
+      .expect(/id="accountsStatisticsPage"/);
   });
 
   it('redirects unauthenticated visitors away from the statistics page', async () => {
@@ -199,6 +635,7 @@ describe('AdminAuthController role switching', () => {
       .get('/api/admin/statistics')
       .expect(200)
       .expect({
+        period: 'month',
         summary: {
           locations: 7,
           activeLocations: 5,
@@ -216,14 +653,83 @@ describe('AdminAuthController role switching', () => {
         locationLevels: [{ level: 'point', total: 5, active: 4 }],
         mediaTypes: [{ type: 'image', total: 8, active: 7 }],
         userRegistrations: [{ month: '2025-01', total: 3 }],
+        engagement: emptyEngagement,
       });
-    expect(adminAuthService.getStatistics).toHaveBeenCalledTimes(1);
+    expect(adminAuthService.getStatistics).toHaveBeenCalledWith('month');
+  });
+
+  it('passes the requested time period to the statistics service', async () => {
+    adminAuthService.getStatistics.mockResolvedValueOnce({
+      period: 'week',
+      summary: {
+        locations: 7,
+        activeLocations: 5,
+        media: 10,
+        activeMedia: 9,
+        users: 6,
+        activeUsers: 5,
+      },
+      overview: {
+        areas: { total: 2, active: 1 },
+        destinations: { total: 5, active: 4 },
+        festivals: { total: 4, active: 3 },
+        users: { total: 6, active: 5 },
+      },
+      locationLevels: [],
+      mediaTypes: [],
+      userRegistrations: [],
+      engagement: emptyEngagement,
+    });
+
+    await request(app.getHttpServer())
+      .get('/api/admin/statistics?period=week')
+      .expect(200)
+      .expect((response) => {
+        expect(response.body.period).toBe('week');
+      });
+
+    expect(adminAuthService.getStatistics).toHaveBeenCalledWith('week');
   });
 
   it('requires an admin session for the statistics API', async () => {
     adminAuthService.getAdminForRequest.mockResolvedValueOnce(null);
     await request(app.getHttpServer()).get('/api/admin/statistics').expect(401);
     expect(adminAuthService.getStatistics).not.toHaveBeenCalled();
+  });
+
+  it('serves account-level interactions for the selected period and page', async () => {
+    await request(app.getHttpServer())
+      .get(
+        '/api/admin/statistics/interactions?period=week&type=rating&page=2&scope=database&targetId=42&includeDescendants=true',
+      )
+      .expect(200)
+      .expect((response) => {
+        expect(response.body.type).toBe('rating');
+        expect(response.body.rows[0]).toMatchObject({
+          accountName: 'Nguyễn An',
+          targetName: 'Khu du lịch mẫu',
+          rating: 5,
+        });
+      });
+
+    expect(adminAuthService.getStatisticsInteractions).toHaveBeenCalledWith(
+      'week',
+      'rating',
+      2,
+      {
+        scope: 'database',
+        targetId: '42',
+        includeDescendants: 'true',
+      },
+    );
+  });
+
+  it('requires an admin session to view account-level interactions', async () => {
+    adminAuthService.getAdminForRequest.mockResolvedValueOnce(null);
+    await request(app.getHttpServer())
+      .get('/api/admin/statistics/interactions?type=comment')
+      .expect(401);
+    expect(adminAuthService.getStatisticsInteractions).not.toHaveBeenCalled();
   });
 
   it('shows but disables feature navigation until an admin signs in', async () => {
@@ -246,6 +752,9 @@ describe('AdminAuthController role switching', () => {
         );
         expect(response.text).toContain(
           'class="login-card admin-login-card"',
+        );
+        expect(response.text).toContain(
+          'class="page-back-arrow" href="/" aria-label="Về trang du lịch công khai"',
         );
         expect(response.text).toContain('id="login-form"');
         expect(response.text).toContain('id="adminPasswordVisibility"');

@@ -16,8 +16,20 @@
           <h3>Điểm đến đã ghim</h3>
           <p class="destination-category-count">Danh sách riêng của bạn</p>
         </div>
+        <button
+          class="destination-pinned-toggle"
+          id="destinationPinnedToggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="destinationPinnedGrid"
+        >
+          <span data-pinned-toggle-label>Hiện danh sách</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
       </div>
-      <div class="resource-grid destination-pinned-grid" id="destinationPinnedGrid"></div>
+      <div class="resource-grid destination-pinned-grid" id="destinationPinnedGrid" hidden></div>
     </section>
     <% } %>
     <div class="destination-category-list" data-feed="destinations"></div>

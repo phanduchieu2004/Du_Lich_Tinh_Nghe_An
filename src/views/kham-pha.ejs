@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f4f7f5" />
-    <title><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến &amp; di sản<% } %> | Du lịch Nghệ An</title>
+    <title data-site-i18n="<%= isFestivalPage ? 'explore.festival-page-title' : 'explore.page-title' %>"><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến &amp; di sản<% } %> | Du lịch Nghệ An</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -45,11 +45,11 @@
         <nav class="content-breadcrumb" aria-label="Breadcrumb">
           <a href="/">Trang chủ</a>
           <span aria-hidden="true">/</span>
-          <span<% if (!isFestivalPage) { %> data-site-i18n="explore.eyebrow"<% } %>><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến<% } %></span>
+          <span data-site-i18n="<%= isFestivalPage ? 'explore.festival-breadcrumb' : 'explore.breadcrumb' %>"><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến<% } %></span>
         </nav>
-        <p class="eyebrow"<% if (!isFestivalPage) { %> data-site-i18n="explore.eyebrow"<% } %>><% if (isFestivalPage) { %>LỄ HỘI &amp; SỰ KIỆN<% } else { %>ĐIỂM ĐẾN &amp; DI SẢN<% } %></p>
-        <h1<% if (!isFestivalPage) { %> data-site-i18n="explore.title"<% } %>><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến &amp; di sản<% } %></h1>
-        <p<% if (!isFestivalPage) { %> data-site-i18n="explore.description"<% } %>>
+        <p class="eyebrow" data-site-i18n="<%= isFestivalPage ? 'explore.festival-eyebrow' : 'explore.eyebrow' %>"><% if (isFestivalPage) { %>LỄ HỘI &amp; SỰ KIỆN<% } else { %>ĐIỂM ĐẾN &amp; DI SẢN<% } %></p>
+        <h1 data-site-i18n="<%= isFestivalPage ? 'explore.festival-title' : 'explore.title' %>"><% if (isFestivalPage) { %>Lễ hội &amp; sự kiện<% } else { %>Điểm đến &amp; di sản<% } %></h1>
+        <p data-site-i18n="<%= isFestivalPage ? 'explore.festival-description' : 'explore.description' %>">
           <% if (isFestivalPage) { %>
           Lễ hội truyền thống và sự kiện văn hóa, thể thao, du lịch được tổng hợp
           từ dữ liệu của Nghệ An.
@@ -105,7 +105,7 @@
       </form>
     </dialog>
     <%- include('./partials/tourism-assistant') %>
-    <script src="/js/kham-pha.js"></script>
+    <script type="module" src="/js/kham-pha.js"></script>
     <script type="module" src="/js/kham-pha-panorama.js"></script>
   </body>
 </html>

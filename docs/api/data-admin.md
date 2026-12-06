@@ -90,6 +90,9 @@ Máy chủ trả `{ "ok": true }` và đặt cookie `admin_session` (HttpOnly, t
 | `GET`          | `/api/admin/places/{id}/editor`             | Cookie quản trị                       |
 | `PATCH`        | `/api/admin/places/{id}/editor`             | Cookie và header `x-admin-request: 1` |
 
+`GET /api/admin/statistics?period=day|week|month|year` lọc tương tác theo kỳ:
+30 ngày, 12 tuần, 12 tháng hoặc 5 năm gần nhất. Mặc định là `month`.
+
 Các request thay đổi dữ liệu phải có header `x-admin-request: 1`. Khu vực dùng
 các trường `code`, `parentRegionId` (mã `ma_thuc_the` của khu vực cha),
 `level` (`zone`, `sub-zone`, `point`),
@@ -144,9 +147,32 @@ triển.
 | `PATCH` | `/api/admin/database-editor/tables/{table}` | Cập nhật theo `{ "key": ..., "values": { ... } }` |
 | `DELETE` | `/api/admin/database-editor/tables/{table}` | Xóa theo `{ "key": ... }` |
 | `GET` | `/api/admin/tourism/{category}?q=&page=1` | Danh sách rút gọn; `category` là `destinations` hoặc `festivals` |
+| `GET` | `/api/admin/tourism/excel/template` | Tải workbook mẫu cho điểm đến, nội dung, hiện vật, tiện ích và danh nhân |
+| `GET` | `/api/admin/tourism/excel/export/{category}?ids=42,43` | Xuất bản ghi đã chọn theo đầy đủ cột; tối đa 500 mã. Điểm đến gồm các bản ghi con và các sheet nội dung, hiện vật, tiện ích, danh nhân, media liên quan |
+| `GET` | `/api/admin/tourism/excel/export/{category}` | Xuất toàn bộ dữ liệu của danh mục `destinations`, `festivals` hoặc `best-times` |
+| `POST` | `/api/admin/tourism/excel/import` | Nhập workbook `.xlsx` (multipart fields `file`, `mode=add|update`, tối đa 20 MB) |
+| `GET` | `/api/admin/statistics/interactions?period=month&type=rating&page=1&scope=database&targetId=42` | Xem tài khoản, điểm đến, thời gian và nội dung tương tác; `type` là `like`, `rating`, `comment`, `visit` hoặc `uniqueVisitors`; tối đa 50 dòng mỗi trang. `scope` có thể là `database`, `festivals` hoặc `account`; khu vực hỗ trợ `includeDescendants=true` |
+| `GET` | `/api/admin/statistics/excel/export?period=month` | Xuất workbook nhiều sheet theo số liệu thống kê và kỳ đã chọn |
+| `GET` | `/api/admin/statistics/excel/export-record?period=month&type=destinations&id=42` | Xuất workbook báo cáo chi tiết cho một khu vực, điểm đến, lễ hội, mùa hoặc tài khoản |
 
 Tất cả route trên cần cookie `admin_session`. Các phương thức ghi cần thêm
 `x-admin-request: 1`. Tham số `language` nhận `vi`, `en` hoặc `lo`.
+Workbook mẫu và workbook xuất hiển thị nhãn tiếng Việt có dấu trên nền trắng,
+chữ đen. Nội dung ô hiển thị trên một dòng với chiều cao hàng cố định; chọn ô
+dài vẫn xem được đầy đủ giá trị trong thanh công thức. Mã cột
+được giữ trong sheet metadata ẩn để nhập lại đúng cột; các sheet
+hỗ trợ gồm
+`thuc_the_diem_den`, `noi_dung_chi_tiet`, `hien_vat`, `tien_ich`,
+`chi_tiet_tien_ich`, `danh_nhan` và `chi_tiet_danh_nhan`. Nhập Excel quản trị
+dùng schema `public` và chạy toàn bộ workbook trong một giao dịch. Media được
+tải qua `/api/media/upload` rồi tạo metadata qua `POST /api/media`.
+
+Chế độ `add` là mặc định và từ chối mã `ma_thuc_the` đã có trong bảng
+`thuc_the_diem_den`. Chế độ `update` đối chiếu theo mã này: bản ghi đã có sẽ
+được cập nhật bằng các ô có dữ liệu, ô trống được giữ nguyên; mã chưa có sẽ
+được thêm mới. Nếu mã trong workbook lặp, thiếu hoặc không khớp với `id` được
+cung cấp, toàn bộ workbook bị từ chối và trả danh sách lỗi để hiển thị trong
+thông báo quản trị.
 
 ## Quản lý media
 
@@ -192,8 +218,9 @@ không cần cookie đăng nhập; chi tiết xem [API media](media.md).
 | `POST`      | `/api/user/logout`   | Đăng xuất; cần `x-user-request: 1`                       |
 
 Đăng nhập đặt cookie HttpOnly `user_session`; gửi cookie với
-`credentials: 'include'`. Trang đăng nhập là `/dang-nhap`, trang tài khoản là
-`/tai-khoan`. Lỗi đăng nhập hoặc phiên hết hạn trả HTTP 401.
+`credentials: 'include'`. Trang đăng nhập là `/dang-nhap`; sau đăng nhập hoặc
+đăng ký, người dùng được chuyển về `/`. Đường dẫn tài khoản cũ `/tai-khoan`
+cũng chuyển về `/`. Lỗi đăng nhập hoặc phiên hết hạn trả HTTP 401.
 
 ## Lỗi
 

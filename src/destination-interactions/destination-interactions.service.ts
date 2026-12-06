@@ -73,30 +73,34 @@ export class DestinationInteractionsService implements OnModuleDestroy {
        ),
        action_stats AS (
          SELECT
-           action.destination_source,
-           action.destination_id,
-           COUNT(*) FILTER (WHERE action.action = 'like') AS like_count,
-           COUNT(*) FILTER (WHERE action.action = 'rating') AS rating_count,
-           AVG(action.rating) FILTER (WHERE action.action = 'rating') AS average_rating,
-           MAX(action.rating) FILTER (
-             WHERE action.action = 'rating' AND action.user_id::text = $3
+           action.nguon_diem_den AS destination_source,
+           action.ma_diem_den AS destination_id,
+           COUNT(*) FILTER (WHERE action.loai_tuong_tac = 'like') AS like_count,
+           COUNT(*) FILTER (WHERE action.loai_tuong_tac = 'rating') AS rating_count,
+           AVG(action.so_sao) FILTER (WHERE action.loai_tuong_tac = 'rating') AS average_rating,
+           MAX(action.so_sao) FILTER (
+             WHERE action.loai_tuong_tac = 'rating' AND action.nguoi_dung_id::text = $3
            ) AS user_rating,
-           BOOL_OR(action.user_id::text = $3)
-             FILTER (WHERE action.action = 'like') AS liked,
-           BOOL_OR(action.user_id::text = $3)
-             FILTER (WHERE action.action = 'pin') AS pinned
-         FROM public.destination_user_actions AS action
-         JOIN requested USING (destination_source, destination_id)
-         GROUP BY action.destination_source, action.destination_id
+           BOOL_OR(action.nguoi_dung_id::text = $3)
+             FILTER (WHERE action.loai_tuong_tac = 'like') AS liked,
+           BOOL_OR(action.nguoi_dung_id::text = $3)
+             FILTER (WHERE action.loai_tuong_tac = 'pin') AS pinned
+         FROM public.tuong_tac_diem_den AS action
+         JOIN requested
+           ON requested.destination_source = action.nguon_diem_den
+          AND requested.destination_id = action.ma_diem_den
+         GROUP BY action.nguon_diem_den, action.ma_diem_den
        ),
        comment_stats AS (
          SELECT
-           comment.destination_source,
-           comment.destination_id,
+           comment.nguon_diem_den AS destination_source,
+           comment.ma_diem_den AS destination_id,
            COUNT(*) AS comment_count
-         FROM public.destination_comments AS comment
-         JOIN requested USING (destination_source, destination_id)
-         GROUP BY comment.destination_source, comment.destination_id
+         FROM public.binh_luan_diem_den AS comment
+         JOIN requested
+           ON requested.destination_source = comment.nguon_diem_den
+          AND requested.destination_id = comment.ma_diem_den
+         GROUP BY comment.nguon_diem_den, comment.ma_diem_den
        )
        SELECT
          requested.destination_source AS source,
@@ -144,34 +148,34 @@ export class DestinationInteractionsService implements OnModuleDestroy {
       created_at: Date;
     }>(
       `WITH recent_comments AS (
-         SELECT comment_id
-         FROM public.destination_comments
-         WHERE destination_source = $1
-           AND destination_id = $2
-         ORDER BY created_at DESC, comment_id DESC
+         SELECT ma_binh_luan
+         FROM public.binh_luan_diem_den
+         WHERE nguon_diem_den = $1
+           AND ma_diem_den = $2
+         ORDER BY thoi_gian_tao DESC, ma_binh_luan DESC
          LIMIT 50
        ),
        selected_comments AS (
-         SELECT comment_id
+         SELECT ma_binh_luan
          FROM recent_comments
          UNION
-         SELECT comment.parent_comment_id
-         FROM public.destination_comments AS comment
+         SELECT comment.ma_binh_luan_cha
+         FROM public.binh_luan_diem_den AS comment
          JOIN recent_comments AS recent
-           ON recent.comment_id = comment.comment_id
-         WHERE comment.parent_comment_id IS NOT NULL
+           ON recent.ma_binh_luan = comment.ma_binh_luan
+         WHERE comment.ma_binh_luan_cha IS NOT NULL
        )
        SELECT
-         comment.comment_id::text AS id,
-         comment.parent_comment_id::text AS parent_comment_id,
+         comment.ma_binh_luan::text AS id,
+         comment.ma_binh_luan_cha::text AS parent_comment_id,
          account.full_name AS author,
-         comment.content,
-         comment.created_at
-       FROM public.destination_comments AS comment
+         comment.noi_dung AS content,
+         comment.thoi_gian_tao AS created_at
+       FROM public.binh_luan_diem_den AS comment
        JOIN selected_comments AS selected
-         ON selected.comment_id = comment.comment_id
-       JOIN public.users AS account ON account.id = comment.user_id
-       ORDER BY comment.created_at DESC, comment.comment_id DESC`,
+         ON selected.ma_binh_luan = comment.ma_binh_luan
+       JOIN public.users AS account ON account.id = comment.nguoi_dung_id
+       ORDER BY comment.thoi_gian_tao DESC, comment.ma_binh_luan DESC`,
       [destination.source, destination.id],
     );
     return result.rows.map((row) => ({
@@ -208,11 +212,11 @@ export class DestinationInteractionsService implements OnModuleDestroy {
       throw new BadRequestException('Đánh giá phải từ 1 đến 5 sao.');
     }
     await this.getPool().query(
-      `INSERT INTO public.destination_user_actions
-         (user_id, destination_source, destination_id, action, rating)
+      `INSERT INTO public.tuong_tac_diem_den
+         (nguoi_dung_id, nguon_diem_den, ma_diem_den, loai_tuong_tac, so_sao)
        VALUES ($1, $2, $3, 'rating', $4)
-       ON CONFLICT (user_id, destination_source, destination_id, action)
-       DO UPDATE SET rating = EXCLUDED.rating`,
+       ON CONFLICT (nguoi_dung_id, nguon_diem_den, ma_diem_den, loai_tuong_tac)
+       DO UPDATE SET so_sao = EXCLUDED.so_sao`,
       [userId, destination.source, destination.id, rating],
     );
   }
@@ -232,8 +236,8 @@ export class DestinationInteractionsService implements OnModuleDestroy {
     }
     if (parentCommentId === null) {
       await this.getPool().query(
-        `INSERT INTO public.destination_comments
-           (user_id, destination_source, destination_id, content)
+        `INSERT INTO public.binh_luan_diem_den
+           (nguoi_dung_id, nguon_diem_den, ma_diem_den, noi_dung)
          VALUES ($1, $2, $3, $4)`,
         [userId, destination.source, destination.id, content],
       );
@@ -241,15 +245,15 @@ export class DestinationInteractionsService implements OnModuleDestroy {
     }
 
     const result = await this.getPool().query(
-      `INSERT INTO public.destination_comments
-         (user_id, destination_source, destination_id, content, parent_comment_id)
-       SELECT $1, $2, $3, $4, parent.comment_id
-       FROM public.destination_comments AS parent
-       WHERE parent.comment_id = $5::bigint
-         AND parent.destination_source = $2
-         AND parent.destination_id = $3
-         AND parent.parent_comment_id IS NULL
-       RETURNING comment_id`,
+      `INSERT INTO public.binh_luan_diem_den
+         (nguoi_dung_id, nguon_diem_den, ma_diem_den, noi_dung, ma_binh_luan_cha)
+       SELECT $1, $2, $3, $4, parent.ma_binh_luan
+       FROM public.binh_luan_diem_den AS parent
+       WHERE parent.ma_binh_luan = $5::bigint
+         AND parent.nguon_diem_den = $2
+         AND parent.ma_diem_den = $3
+         AND parent.ma_binh_luan_cha IS NULL
+       RETURNING ma_binh_luan`,
       [userId, destination.source, destination.id, content, parentCommentId],
     );
     if (result.rowCount !== 1) {
@@ -267,21 +271,21 @@ export class DestinationInteractionsService implements OnModuleDestroy {
   ): Promise<void> {
     if (enabled) {
       await this.getPool().query(
-        `INSERT INTO public.destination_user_actions
-           (user_id, destination_source, destination_id, action)
+        `INSERT INTO public.tuong_tac_diem_den
+           (nguoi_dung_id, nguon_diem_den, ma_diem_den, loai_tuong_tac)
          VALUES ($1, $2, $3, $4)
-         ON CONFLICT (user_id, destination_source, destination_id, action)
+         ON CONFLICT (nguoi_dung_id, nguon_diem_den, ma_diem_den, loai_tuong_tac)
          DO NOTHING`,
         [userId, destination.source, destination.id, action],
       );
       return;
     }
     await this.getPool().query(
-      `DELETE FROM public.destination_user_actions
-       WHERE user_id = $1
-         AND destination_source = $2
-         AND destination_id = $3
-         AND action = $4`,
+      `DELETE FROM public.tuong_tac_diem_den
+       WHERE nguoi_dung_id = $1
+         AND nguon_diem_den = $2
+         AND ma_diem_den = $3
+         AND loai_tuong_tac = $4`,
       [userId, destination.source, destination.id, action],
     );
   }

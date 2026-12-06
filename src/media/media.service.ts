@@ -543,21 +543,33 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     const result = await this.getPool().query<{
       duong_dan_file: string;
     }>(
-      `SELECT media.duong_dan_file
+      `SELECT COALESCE(
+         CASE
+           WHEN BTRIM(media.thumbnail) LIKE '/api/media/drive/%'
+             OR BTRIM(media.thumbnail) ILIKE 'https://drive.google.com/%'
+             THEN NULLIF(BTRIM(media.thumbnail), '')
+         END,
+         media.duong_dan_file,
+         NULLIF(BTRIM(destination.logo), '')
+       ) AS duong_dan_file
        FROM ${this.schema}."thuc_the_diem_den" destination
-       JOIN ${this.schema}."media" media
-         ON media.ma_thuc_the = destination.id::text
-        AND media.doi_tuong_loai = 'thuc_the_diem_den'
-        AND media.loai_media = 'image'
-        AND media.anh_360 IS NOT TRUE
-        AND COALESCE(media.trang_thai, TRUE)
-        AND (
-          media.duong_dan_file LIKE '/api/media/drive/%'
-          OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
-        )
+       LEFT JOIN LATERAL (
+         SELECT media.thumbnail, media.duong_dan_file
+         FROM ${this.schema}."media" media
+         WHERE media.ma_thuc_the = destination.id::text
+           AND media.doi_tuong_loai = 'thuc_the_diem_den'
+           AND media.loai_media = 'image'
+           AND media.anh_360 IS NOT TRUE
+           AND COALESCE(media.trang_thai, TRUE)
+           AND (
+             media.duong_dan_file LIKE '/api/media/drive/%'
+             OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
+           )
+         ORDER BY media.thu_tu_hien_thi NULLS LAST, media.id
+         LIMIT 1
+       ) media ON TRUE
        WHERE destination.id = $1
          AND COALESCE(destination.trang_thai, TRUE)
-       ORDER BY media.thu_tu_hien_thi NULLS LAST, media.id
        LIMIT 1`,
       [destinationId],
     );

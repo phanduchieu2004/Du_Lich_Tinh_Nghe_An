@@ -98,10 +98,11 @@ cách mềm để giữ các liên kết dữ liệu hiện có.
 
 ### Cổng đăng nhập người dùng
 
-Người dùng đăng nhập tại `/dang-nhap`; trang tài khoản sau đăng nhập là
-`/tai-khoan`. Tài khoản được quản trị viên tạo trong `/admin`. Phiên đăng nhập
-người dùng được lưu riêng trong `user_sessions`, có thời hạn 8 giờ và tự khóa
-15 phút sau 5 lần nhập sai liên tiếp.
+Người dùng đăng nhập tại `/dang-nhap`; sau khi đăng nhập hoặc tạo tài khoản,
+người dùng được chuyển về trang chủ. Đường dẫn tài khoản cũ `/tai-khoan` cũng
+chuyển về trang chủ. Tài khoản được quản trị viên tạo trong `/admin`. Phiên
+đăng nhập người dùng được lưu riêng trong `user_sessions`, có thời hạn 8 giờ và
+tự khóa 15 phút sau 5 lần nhập sai liên tiếp.
 
 Để tạo dữ liệu thử nghiệm trong môi trường phát triển, chạy lần lượt migration
 `database/migrations/20261121_user_portal.sql`, sau đó chạy
@@ -109,6 +110,24 @@ người dùng được lưu riêng trong `user_sessions`, có thời hạn 8 gi
 có mật khẩu `1`; chỉ dùng trong môi trường phát triển và tuyệt đối không dùng
 hoặc triển khai mật khẩu này trên production. Email mẫu là
 `demo.admin@dulich.local` và `demo.user@dulich.local`.
+
+### Lịch sử tham quan người dùng
+
+Tab **Lịch sử tham quan** trong `/bat-dau-hanh-trinh` hiển thị những điểm người
+dùng đăng nhập tự đánh dấu đã ghé, gồm thứ tự, thời gian máy chủ ghi nhận, tọa
+độ và ảnh; mỗi lần ghé lại được lưu thành một lượt riêng. Thêm điểm vào hành
+trình rồi chọn **Đánh dấu đã đi** sau khi tham quan. Đây là nhật ký do người
+dùng xác nhận, không phải tính năng theo dõi GPS liên tục. Đường dẫn cũ
+`/lich-su-tham-quan` chuyển thẳng vào tab này.
+
+Trước khi dùng, chạy migration
+`database/migrations/2026-12-05-add-user-travel-history.sql` trên PostgreSQL.
+Lịch sử và metadata ảnh nằm trong các bảng riêng liên kết với `public.users`;
+không lưu danh sách hoặc tệp ảnh dạng mảng trên bảng người dùng. Ảnh JPEG, PNG
+và WebP (tối đa 10 MB mỗi ảnh, 10 ảnh cho mỗi lượt ghé) được lưu trong thư mục
+riêng tư `database/media/travel-history` mặc định, hoặc dưới
+`MEDIA_STORAGE_DIRECTORY` nếu đã cấu hình. Ảnh chỉ được phục vụ qua API có xác
+thực và kiểm tra quyền sở hữu.
 
 ### Tải ảnh và liên kết đa phương tiện
 

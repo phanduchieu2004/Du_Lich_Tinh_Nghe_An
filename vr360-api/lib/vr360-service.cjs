@@ -2655,6 +2655,114 @@ function formatPublicTourSummary(baseUrl, t, lang = "vi", overrideDefaultScene =
   };
 }
 
+const SCENE_SCOPE_STOP_WORDS = new Set([
+  "ba",
+  "biet",
+  "chu",
+  "cu",
+  "dac",
+  "di",
+  "diem",
+  "gia",
+  "khu",
+  "nha",
+  "ong",
+  "quan",
+  "quoc",
+  "tham",
+  "tich",
+  "vuc"
+]);
+
+function normalizeSceneScopeText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function filterPublicTourDetailForTarget(detail, targetType, targetId, targetTitle = "") {
+  if (!detail || !Array.isArray(detail.scenes)) return detail;
+
+  const links = Array.isArray(detail.targetLinks) ? detail.targetLinks : [];
+  const normalizedType = normalizeTargetType(targetType);
+  const cleanTargetId = String(targetId || "").trim();
+  const targetLink = cleanTargetId
+    ? links.find((link) =>
+        (!normalizedType || normalizeTargetType(link.targetType) === normalizedType) &&
+        String(link.targetId || "").trim() === cleanTargetId
+      )
+    : links.find((link) =>
+        normalizeSceneScopeText(link.name) === normalizeSceneScopeText(targetTitle)
+      );
+
+  if (!targetLink) {
+    throw new Error("Tour VR360 không được liên kết với điểm du lịch này.");
+  }
+  if (links.length <= 1) return detail;
+
+  const defaultScene = String(targetLink.defaultScene || "");
+  const defaultSceneFamily = defaultScene.replace(/\(\d+\)$/, "");
+  const familyScenes = defaultSceneFamily
+    ? detail.scenes.filter((scene) =>
+        [scene.id, scene.name].some((value) =>
+          String(value || "").startsWith(defaultSceneFamily)
+        )
+      )
+    : [];
+  const targetTerms = normalizeSceneScopeText(targetLink.name || targetTitle)
+    .split(" ")
+    .filter((term) => term.length >= 3 && !SCENE_SCOPE_STOP_WORDS.has(term));
+  const namedScenes = targetTerms.length >= 2
+    ? detail.scenes.filter((scene) => {
+        const sceneText = normalizeSceneScopeText([
+          scene.label,
+          scene.name,
+          scene.i18n && scene.i18n.label && scene.i18n.label.vi
+        ].filter(Boolean).join(" "));
+        return targetTerms.every((term) => sceneText.includes(term));
+      })
+    : [];
+  let scopedScenes = detail.scenes.filter((scene) =>
+    familyScenes.includes(scene) || namedScenes.includes(scene)
+  );
+
+  if (!scopedScenes.length && defaultScene) {
+    scopedScenes = detail.scenes.filter((scene) =>
+      String(scene.id || scene.name || "") === defaultScene
+    );
+  }
+  if (!scopedScenes.length) {
+    throw new Error("Không tìm thấy ảnh VR360 thuộc điểm du lịch này.");
+  }
+
+  const scopedSceneIds = new Set(scopedScenes.flatMap((scene) => [
+    String(scene.id || ""),
+    String(scene.name || "")
+  ]));
+  const scenes = scopedScenes.map((scene) => ({
+    ...scene,
+    hotspots: Array.isArray(scene.hotspots)
+      ? scene.hotspots.filter((hotspot) =>
+          !hotspot.targetScene || scopedSceneIds.has(String(hotspot.targetScene))
+        )
+      : scene.hotspots
+  }));
+  const preferredDefaultScene = defaultScene && scopedSceneIds.has(defaultScene)
+    ? defaultScene
+    : String(scenes[0].id || scenes[0].name);
+
+  return {
+    ...detail,
+    defaultScene: preferredDefaultScene,
+    sceneCount: scenes.length,
+    scenes
+  };
+}
+
 function formatPublicTourDetail(baseUrl, rawTourData, tourInfo, lang = "vi", overrideDefaultScene = null) {
   const prefix = String(baseUrl || "");
   const normLang = ["vi", "en", "lo"].includes(String(lang || "vi").toLowerCase())
@@ -3552,7 +3660,13 @@ function buildVr360OpenApiSpec(baseUrl) {
       },
       "/api/v1/vr360/tours/{idOrKey}": {
         get: {
-          summary: "Chi tiết các cảnh 360°, góc nhìn chuẩn hóa [-180,180] & danh sách hotspot liên kết",
+          summary: "Chi tiết cảnh 360°; có thể giới hạn theo targetType + targetId để chỉ trả ảnh của một điểm",
+          parameters: [
+            { name: "targetType", in: "query", schema: { type: "string", enum: ["destination", "festival", "cultural-event", "artifact"] } },
+            { name: "targetId", in: "query", schema: { type: "string" }, example: "46" },
+            { name: "targetTitle", in: "query", schema: { type: "string" } },
+            { name: "lang", in: "query", schema: { type: "string", enum: ["vi", "en", "lo"] }, example: "vi" }
+          ],
           responses: { "200": { description: "Chi tiết cấu trúc cảnh 360°" } }
         }
       },
@@ -3592,6 +3706,7 @@ module.exports = {
   resolveTourByIdentifier,
   formatPublicTourSummary,
   formatPublicTourDetail,
+  filterPublicTourDetailForTarget,
   resolveForSourceWeb,
   buildPlaceVr360Package,
   generateMissingPlacesSeedSql,

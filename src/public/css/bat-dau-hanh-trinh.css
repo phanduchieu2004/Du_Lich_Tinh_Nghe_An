@@ -155,7 +155,7 @@
 }
 
 .journey-button-primary:hover {
-  background: #b91c1c;
+  filter: brightness(1.08);
   box-shadow: 0 10px 24px #061e1744;
 }
 
@@ -353,9 +353,10 @@
 }
 
 .journey-group-filters button:hover {
-  border-color: #fecaca;
-  background: #fff1f2;
-  color: #b91c1c;
+  border-color: #d1d5db;
+  background: #f8fafc;
+  color: #334155;
+  filter: brightness(1.04);
 }
 
 .journey-group-filters button[aria-pressed="true"] {
@@ -378,6 +379,7 @@
 }
 
 .journey-place-card {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -390,8 +392,37 @@
 
 .journey-place-card:hover {
   transform: translateY(-2px);
-  border-color: #d1e4da;
+  border-color: #fca5a5;
   box-shadow: 0 10px 24px #1c362913;
+}
+
+.journey-place-card.is-visited {
+  border-color: #e6c45b;
+  background: #fff9e6;
+  box-shadow: 0 0 0 1px #f4d875;
+}
+
+.journey-place-card.is-visited .journey-place-content {
+  background: #fffaf0;
+}
+
+.journey-place-card-detail-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.journey-place-card-detail-link:focus-visible {
+  outline: 3px solid #b91c1c;
+  outline-offset: -3px;
+}
+
+.journey-place-content > button,
+.journey-place-content > .journey-destination-interactions,
+.journey-place-content > .journey-place-details {
+  position: relative;
+  z-index: 2;
 }
 
 .journey-place-image {
@@ -399,6 +430,21 @@
   height: 136px;
   overflow: hidden;
   background: linear-gradient(135deg, #dcece3, #eff4ef 65%, #d4e4dc);
+}
+
+.journey-place-visited-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 2;
+  padding: 5px 8px;
+  border: 1px solid #e8c34f;
+  border-radius: 999px;
+  background: #fff1b8;
+  color: #775600;
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
 }
 
 .journey-place-image img {
@@ -566,6 +612,25 @@
   cursor: not-allowed;
 }
 
+.journey-remove-later {
+  min-height: 34px;
+  margin-top: 8px;
+  border: 1px solid #e5ece8;
+  border-radius: 9px;
+  background: #fff;
+  color: #66776f;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.journey-remove-later:hover {
+  border-color: #fecaca;
+  background: #fff1f2;
+  color: #b91c1c;
+}
+
 .journey-load-more {
   display: block;
   min-height: 42px;
@@ -631,6 +696,390 @@
   font-weight: 800;
 }
 
+.journey-history-panel {
+  min-width: 0;
+}
+
+.journey-history-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: none;
+  overflow: visible;
+  gap: 14px;
+  margin: 0 0 14px;
+}
+
+.journey-history-list .journey-place-type {
+  z-index: 2;
+}
+
+.journey-visited-place-card {
+  cursor: pointer;
+}
+
+.journey-visited-place-card:focus-visible {
+  outline: 3px solid #168263;
+  outline-offset: 3px;
+}
+
+.journey-visited-summary {
+  margin: 0 0 12px;
+  color: #64766d;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.journey-visited-open-button {
+  width: max-content;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #c62828;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  text-align: left;
+  cursor: pointer;
+}
+
+.journey-visited-open-button:hover {
+  color: #b91c1c;
+  text-decoration: underline;
+}
+
+.journey-visited-revisit-button {
+  width: 100%;
+  min-height: 35px;
+  margin-top: 5px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fff1f2;
+  color: #b91c1c;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.journey-visited-revisit-button:hover:not(:disabled) {
+  border-color: #dc2626;
+  background: #fee2e2;
+}
+
+.journey-visited-revisit-button:disabled {
+  border-color: #e4ece7;
+  background: #f5f7f6;
+  color: #89968f;
+  cursor: not-allowed;
+}
+
+.travel-visit-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.travel-visit-page-count {
+  min-width: 90px;
+  color: #68796f;
+  font-size: 12px;
+  text-align: center;
+}
+
+.travel-visit-page-button,
+.travel-visit-add-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #dfe9e4;
+  border-radius: 50%;
+  background: #fff;
+  color: #315b44;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.travel-visit-page-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.travel-visit-add-button {
+  margin-left: auto;
+  border-color: #a9d8bd;
+  background: #edf8f1;
+  color: #176e51;
+  font-size: 22px;
+}
+
+.travel-visit-add-button:hover:not(:disabled) {
+  background: #fff1f2;
+}
+
+.travel-visit-add-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.journey-history-list .journey-visited-place-card {
+  height: 100%;
+}
+
+.journey-history-list .travel-visit-item {
+  min-width: 0;
+}
+
+.journey-history-list[hidden] {
+  display: none;
+}
+
+.travel-visit-dialog {
+  position: relative;
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88vh, 820px);
+  overflow: auto;
+  padding: 26px;
+  border: 1px solid #dfe9e3;
+  border-radius: 18px;
+  background: #fff;
+  color: #253a32;
+  box-shadow: 0 24px 80px rgba(15, 41, 28, 0.28);
+}
+
+.travel-visit-dialog::backdrop {
+  background: rgba(15, 32, 24, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.travel-visit-dialog-dismiss {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  margin: -12px -12px 4px 0;
+}
+
+.travel-visit-dialog-dismiss button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #e3ebe6;
+  border-radius: 50%;
+  background: #fff;
+  color: #53665b;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.travel-visit-dialog-place {
+  margin: 0 0 18px;
+  padding-right: 20px;
+}
+
+.travel-visit-dialog-place h2 {
+  margin: 0;
+  color: #1d3d2e;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(22px, 4vw, 30px);
+}
+
+.travel-visit-dialog-place p {
+  margin: 6px 0 0;
+  color: #6f7d75;
+  font-size: 13px;
+}
+
+.journey-area-survey-header {
+  margin: 0 0 14px;
+  padding-right: 20px;
+}
+
+.journey-area-survey-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+
+.journey-area-survey-header p {
+  margin: 0 0 5px;
+  color: #9a6b00;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.journey-area-survey-header h2 {
+  margin: 0;
+  color: #294536;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(20px, 4vw, 27px);
+}
+
+.journey-area-survey-question {
+  margin: 0 0 5px;
+  color: #31453c;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.journey-area-survey-progress {
+  margin: 0 0 14px;
+  color: #64766d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.journey-area-survey-places {
+  display: grid;
+  gap: 8px;
+  max-height: min(45vh, 360px);
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-area-survey-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e5ece7;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.journey-area-survey-place.is-visited {
+  border-color: #e6c45b;
+  background: #fff9e6;
+}
+
+.journey-area-survey-place-name {
+  min-width: 0;
+  color: #31453c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.journey-area-survey-state {
+  color: #956b08;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.journey-area-survey-place.is-visited .journey-area-survey-state {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #ffecab;
+  color: #775600;
+}
+
+.journey-area-survey-add {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid #e6c45b;
+  border-radius: 7px;
+  background: #fff5cf;
+  color: #775600;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.journey-area-survey-add:hover:not(:disabled) {
+  background: #ffecab;
+}
+
+.journey-area-survey-add:disabled {
+  border-color: #e5ece7;
+  background: #f5f7f6;
+  color: #89968f;
+  cursor: not-allowed;
+}
+
+.journey-area-survey-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.journey-area-survey-footer button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #e6c45b;
+  border-radius: 8px;
+  background: #fff1b8;
+  color: #775600;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.travel-visit-detail {
+  margin-top: 14px;
+  padding: 17px;
+  border: 1px solid #e3ebe6;
+  border-radius: 13px;
+  background: #fbfcfb;
+}
+
+.travel-visit-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.travel-visit-detail-header h3 {
+  flex: 1 1 180px;
+  margin: 0;
+  color: #294536;
+  font-family: Outfit, sans-serif;
+  font-size: 17px;
+}
+
+.travel-visit-detail .travel-visit-order {
+  margin: 0 0 8px;
+}
+
+.travel-visit-detail .travel-visit-time {
+  padding: 0;
+  text-align: left;
+}
+
+.travel-visit-detail .travel-visit-coordinates {
+  margin: 0 0 12px;
+}
+
+.travel-visit-detail .travel-visit-photos {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 9px;
+  padding: 0 0 12px;
+}
+
+.travel-visit-detail .travel-photo-form {
+  display: grid;
+  padding: 14px 0 0;
+  border-top: 1px solid #e8eee9;
+}
+
+.travel-visit-detail .travel-photo-form button {
+  width: max-content;
+}
+
 .journey-itinerary-hint {
   margin: 9px 0 14px;
   color: #7a8a82;
@@ -673,6 +1122,17 @@
   background: #fafcfb;
 }
 
+.journey-stop-item.is-visited {
+  border-color: #e6c45b;
+  background: #fff8df;
+}
+
+.journey-stop-details {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
 .journey-stop-number {
   display: grid;
   width: 24px;
@@ -682,6 +1142,22 @@
   background: #e7f3ed;
   color: #0c6d5b;
   font-size: 11px;
+  font-weight: 800;
+}
+
+.journey-stop-item.is-visited .journey-stop-number {
+  background: #f7d96c;
+  color: #6b4c00;
+}
+
+.journey-stop-visited-badge {
+  width: max-content;
+  padding: 3px 7px;
+  border: 1px solid #e8c34f;
+  border-radius: 999px;
+  background: #fff1b8;
+  color: #775600;
+  font-size: 9px;
   font-weight: 800;
 }
 
@@ -720,6 +1196,36 @@
 .journey-stop-controls button:disabled {
   opacity: 0.38;
   cursor: not-allowed;
+}
+
+.journey-stop-visit {
+  width: max-content;
+  min-height: 27px;
+  padding: 3px 8px;
+  border: 1px solid #cfe5d9;
+  border-radius: 7px;
+  background: #eef8f1;
+  color: #176e51;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.journey-stop-visit:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fff1f2;
+}
+
+.journey-stop-item.is-visited .journey-stop-visit {
+  border-color: #e6c45b;
+  background: #fff1b8;
+  color: #775600;
+}
+
+.journey-stop-visit:disabled {
+  color: #5d7468;
+  cursor: default;
 }
 
 .journey-transport {
@@ -799,6 +1305,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .journey-history-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .journey-catalog {
     padding: 16px;
   }
@@ -849,6 +1359,10 @@
   .journey-stop-list {
     max-height: 260px;
   }
+
+  .travel-visit-dialog {
+    padding: 20px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -882,6 +1396,11 @@
   }
 
   .journey-place-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .journey-history-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }

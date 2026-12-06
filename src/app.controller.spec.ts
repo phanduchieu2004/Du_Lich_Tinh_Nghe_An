@@ -50,16 +50,55 @@ describe('AppController access', () => {
       '/chi-tiet/1',
       '/chuc-nang',
     ]) {
-      await request(app.getHttpServer()).get(path).expect(200);
+      const response = await request(app.getHttpServer()).get(path).expect(200);
+      expect(response.text.match(/id="backToTopButton"/g)).toHaveLength(1);
+      expect(response.text).toContain('aria-label="Về đầu trang"');
     }
   });
 
-  it('keeps the existing 360 viewer and exposes the integrated tour catalogue', async () => {
-    const existingViewer = await request(app.getHttpServer())
+  it('renders user navigation links directly instead of an Explore dropdown', async () => {
+    for (const path of [
+      '/',
+      '/kham-pha?section=destinations',
+      '/mua-tham-quan',
+      '/chi-tiet/1',
+      '/vr360',
+    ]) {
+      const response = await request(app.getHttpServer())
+        .get(path)
+        .expect(200);
+      const navigation = response.text.match(
+        /<nav class="main-nav user-navigation"[^>]*>([\s\S]*?)<\/nav>/,
+      )?.[1];
+      expect(navigation).toBeDefined();
+      expect(navigation).not.toContain('<details class="admin-explore-menu"');
+      expect(navigation).toContain('>Điểm đến</a>');
+      expect(navigation).toContain('>Mùa tham quan</a>');
+      expect(navigation).toContain('>Bắt đầu hành trình</a>');
+      expect(navigation).toContain('>Sự kiện</a>');
+      expect(navigation).toContain('>Tour &amp; dịch vụ</a>');
+      expect(navigation).toContain('>Thư viện</a>');
+      expect(navigation).toContain('>VR 360°</a>');
+    }
+  });
+
+  it('renders the test VR360 viewer and gates its editor controls to admins', async () => {
+    const publicViewer = await request(app.getHttpServer())
       .get('/vr360')
       .expect(200);
-    expect(existingViewer.text).toContain('id="viewer-container"');
-    expect(existingViewer.text).toContain('href="/vr360/integrated"');
+    expect(publicViewer.text).toContain(
+      'class="vr-mobile-back page-back-arrow" href="/"',
+    );
+    expect(publicViewer.text).toContain('id="viewer-container"');
+    expect(publicViewer.text).toContain('id="btnZoomIn"');
+    expect(publicViewer.text).toContain('/api/v1/vr360/tours?lang=');
+    expect(publicViewer.text).toContain(
+      'vr360Tours = hasSceneScope ? matchingTours : catalog.tours;',
+    );
+    expect(publicViewer.text).toContain(
+      "if (targetId) detailParams.set('targetId', targetId);",
+    );
+    expect(publicViewer.text).not.toContain('id="btnAddHotspot"');
 
     const integratedViewer = await request(app.getHttpServer())
       .get('/vr360/integrated')
@@ -68,6 +107,17 @@ describe('AppController access', () => {
     expect(integratedViewer.text).toContain(
       '<script src="/js/vr360-du-lich.js" defer></script>',
     );
+
+    adminAuthService.getAdminForRequest.mockResolvedValue({
+      id: 'admin-1',
+      email: 'admin@example.com',
+    });
+    const adminViewer = await request(app.getHttpServer())
+      .get('/vr360')
+      .expect(200);
+    expect(adminViewer.text).toContain('id="btnAddHotspot"');
+    expect(adminViewer.text).toContain('id="btnEditScene"');
+    expect(adminViewer.text).toContain('const IS_ADMIN = true;');
   });
 
   it('uses the saved Nghệ An logo in the shared navigation and map header', async () => {
@@ -177,11 +227,24 @@ describe('AppController access', () => {
     expect(response.text).toContain(
       'class="site-header atlas-navigation template-navigation scrolled" id="navbar"',
     );
-    expect(response.text).toContain('href="/kham-pha?section=services"');
+    expect(response.text).toContain(
+      'href="/bat-dau-hanh-trinh?group=services#journeyBuilder"',
+    );
     expect(response.text).toContain('href="/bat-dau-hanh-trinh"');
     expect(response.text).toContain('href="/vr360"');
     expect(response.text).toContain('class="font-body detail-page"');
+    expect(response.text).not.toContain('detail-source-label');
+    expect(response.text).not.toContain('id="sourceLabel"');
     expect(response.text).toContain('id="detailImage"');
+    expect(response.text).toMatch(
+      /class="detail-cover">[\s\S]*id="backButton"[\s\S]*id="detailImage"/,
+    );
+    expect(response.text).toContain('id="backToTopButton"');
+    expect(response.text).toContain('class="detail-actions detail-actions-row"');
+    expect(response.text).toMatch(
+      /class="detail-summary-card">[\s\S]*id="detailAddJourneyButton"/,
+    );
+    expect(response.text).toContain('Thêm vào hành trình');
     expect(response.text).toContain('/css/trangchu-template.css');
   });
 
@@ -202,6 +265,9 @@ describe('AppController access', () => {
     expect(response.text).toContain(
       'class="destination-category-list" data-feed="destinations"',
     );
+    expect(response.text).toContain('id="destinationPinnedToggle"');
+    expect(response.text).toContain('aria-expanded="false"');
+    expect(response.text).toContain('id="destinationPinnedGrid" hidden');
     expect(response.text).toContain('id="destinationPanoramaBackground"');
     expect(response.text).toContain(
       '<script type="module" src="/js/kham-pha-panorama.js"></script>',
@@ -216,6 +282,19 @@ describe('AppController access', () => {
 
     expect(response.text).toContain('id="journeyPlaces"');
     expect(response.text).toContain('id="journeyStops"');
+    expect(response.text).toContain('data-group="later"');
+    expect(response.text).toContain('data-group="visited"');
+    expect(response.text).toContain('id="travelHistoryList"');
+    expect(response.text).toContain('id="travelVisitDialog"');
+    expect(response.text).toContain('id="travelVisitDialogContent"');
+    expect(response.text).toContain('id="journeyDestinationCommentsDialog"');
+    expect(response.text).not.toContain('data-user-history-link');
+    expect(response.text).toContain(
+      '<script src="/js/destination-interactions-widget.js"></script>',
+    );
+    expect(response.text).toContain(
+      '<script src="/js/user-travel-history.js"></script>',
+    );
     expect(response.text).toContain('href="/bat-dau-hanh-trinh" aria-current="page"');
     expect(response.text).toContain(
       '<script src="/js/bat-dau-hanh-trinh.js"></script>',
@@ -235,6 +314,8 @@ describe('AppController access', () => {
       expect(response.text).toContain('data-state-for="le-hoi"');
       expect(response.text).toContain('data-state-for="su-kien"');
       expect(response.text).toContain('id="destinationCommentsDialog"');
+      expect(response.text).toContain('id="destinationPinnedToggle"');
+      expect(response.text).toContain('id="destinationPinnedGrid" hidden');
       expect(response.text).not.toContain('id="eventMonths"');
       expect(response.text).not.toContain('data-panel="destinations"');
     }
@@ -264,6 +345,10 @@ describe('AppController access', () => {
     expect(detailPage.text).toContain('id="bestTimeDirectionsButton"');
     expect(detailPage.text).toContain('id="bestTimeDirectionsMap"');
     expect(detailPage.text).toContain('id="bestTimeMapLink"');
+    expect(detailPage.text).toContain(
+      'id="bestTimeBackLink" class="page-back-arrow"',
+    );
+    expect(detailPage.text).toContain('aria-label="Mùa tham quan"');
     expect(detailPage.text).not.toContain('bestTimeGallerySection');
     expect(detailPage.text).not.toContain('bestTimeFullDetailLink');
     expect(detailPage.text).toContain(
@@ -282,8 +367,35 @@ describe('AppController access', () => {
       .expect(200)
       .expect(/action="\/kham-pha"/)
       .expect(/id="featuredDestinations"/)
+      .expect(/id="journeyDestinationCommentsDialog"/)
+      .expect(
+        /<script src="\/js\/destination-interactions-widget.js"><\/script>/,
+      )
       .expect(/id="homeEvents"/)
       .expect(/id="homeMedia"/)
+      .expect(/class="hero-badge/)
+      .expect(/home-search-label/)
+      .expect(/id="tripSearchForm"/)
+      .expect(/aria-label="Chủ đề khám phá"/)
+      .expect(/aria-label="Gợi ý tìm kiếm"/)
+      .expect(/data-query="Làng Sen" data-section="events"/)
+      .expect(/Không gian 360°/)
+      .expect(/Tư liệu &amp; Hiện vật/)
+      .expect(/Thuyết minh số/)
+      .expect(/Đánh thức di sản xứ Nghệ/)
+      .expect(/Chạm từng bước chân số/)
+      .expect(/sóng biếc Cửa Lò/)
+      .expect(/Khám phá bản đồ số/)
+      .expect((response) =>
+        expect(response.text).not.toContain('id="scroll-top"'),
+      )
+      .expect(/href="\/vr360"[^>]*>[\s\S]*Thư viện số 360°/)
+      .expect((response) =>
+        expect(response.text).not.toContain('id="heroSlides"'),
+      )
+      .expect((response) =>
+        expect(response.text).not.toContain('hero-floating-card'),
+      )
       .expect(/data-carousel-target="featuredDestinations"/)
       .expect(/data-carousel-target="homeEvents"/)
       .expect(/class="home-data-grid home-carousel-track"/)
@@ -296,6 +408,9 @@ describe('AppController access', () => {
       )
       .expect(/class="header-map" href="#journey"/)
       .expect(/id="journey-steps"/)
+      .expect(/class="card-medical journey-step-card text-center" data-step="01"/)
+      .expect(/data-step="02"/)
+      .expect(/data-step="03"/)
       .expect(/href="\/bat-dau-hanh-trinh" class="btn-primary text-base py-3.5 px-8"/)
       .expect((response) =>
         expect(response.text).not.toMatch(
@@ -309,7 +424,9 @@ describe('AppController access', () => {
       .expect(
         /<a class="value-card" href="#tourismAssistantLauncher" data-open-tourism-assistant/,
       )
-      .expect(/<a class="value-card" href="\/kham-pha\?section=services"/)
+      .expect(
+        /<a class="value-card" href="\/bat-dau-hanh-trinh\?group=services#journeyBuilder"/,
+      )
       .expect(/<a class="value-card" href="\/vr360"/)
       .expect(/href="\/ban-do"/)
       .expect(/href="\/vr360"/);
@@ -323,7 +440,10 @@ describe('AppController access', () => {
 
     for (const [path, pageScript] of [
       ['/', '<script type="module" src="/js/trangchu.js"></script>'],
-      ['/kham-pha', '<script src="/js/kham-pha.js"></script>'],
+      [
+        '/kham-pha',
+        '<script type="module" src="/js/kham-pha.js"></script>',
+      ],
       ['/chi-tiet/44', '<script src="/js/chi-tiet.js"></script>'],
     ]) {
       const response = await request(app.getHttpServer()).get(path).expect(200);
@@ -347,7 +467,7 @@ describe('AppController access', () => {
       '/kham-pha?section=destinations',
       '/kham-pha?section=events',
       '/le-hoi',
-      '/kham-pha?section=services',
+      '/bat-dau-hanh-trinh?group=services',
       '/kham-pha?section=media',
       '/vr360',
     ]) {

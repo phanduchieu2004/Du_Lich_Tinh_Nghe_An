@@ -1,8 +1,7 @@
 .home-panorama-edit-button {
-  position: absolute;
+  position: relative;
   z-index: 12;
-  top: 18px;
-  right: max(20px, calc((100% - 1220px) / 2));
+  flex: none;
   min-height: 38px;
   padding: 0 14px;
   border: 1px solid #ffffff70;
@@ -16,7 +15,7 @@
 }
 
 .home-panorama-edit-button:hover {
-  background: #0c6d5b;
+  filter: brightness(1.08);
 }
 
 .destination-panorama-manager {
@@ -187,11 +186,6 @@
 }
 
 @media (max-width: 650px) {
-  .home-panorama-edit-button {
-    top: 12px;
-    right: 12px;
-  }
-
   .destination-panorama-manager-columns {
     grid-template-columns: minmax(0, 1fr);
     max-height: 58vh;

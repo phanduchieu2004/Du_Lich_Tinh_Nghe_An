@@ -11,7 +11,9 @@
   const sendButton = form.querySelector('[type="submit"]');
   const FEMALE_VIETNAMESE_VOICE =
     /hoai.?my|linh|mai|female|woman|zira|aria|jenny|samantha/iu;
-  const english = window.siteLanguage === 'en';
+  const language = window.siteLanguage || 'vi';
+  const english = language === 'en';
+  const lao = language === 'lo';
   let speechVoices = [];
 
   if (english) {
@@ -53,6 +55,47 @@
       'label[for="tourismAssistantQuestion"]',
     ).textContent = 'Your question';
     sendButton.setAttribute('aria-label', 'Send question');
+  }
+
+  if (lao) {
+    launcher.setAttribute('aria-label', 'ເປີດຜູ້ຊ່ວຍການທ່ອງທ່ຽວເງະອານ');
+    launcher.querySelector('span:last-child').textContent =
+      'ຖາມຜູ້ຊ່ວຍການທ່ອງທ່ຽວ';
+    document.querySelector('.tourism-assistant-header p').textContent =
+      'ທ່ອງທ່ຽວເງະອານ';
+    document.getElementById('tourismAssistantTitle').textContent =
+      'ຜູ້ຊ່ວຍການທ່ອງທ່ຽວ';
+    document.querySelector('.tourism-assistant-header div > span').textContent =
+      'ຄົ້ນຫາຈາກຖານຂໍ້ມູນການທ່ອງທ່ຽວ';
+    closeButton.setAttribute('aria-label', 'ປິດໜ້າຕ່າງສົນທະນາ');
+    document.querySelector('.tourism-assistant-length span').textContent =
+      'ຄວາມຍາວຂອງຄຳຕອບ';
+    lengthSelect.options[0].textContent = 'ສະຫຼຸບ';
+    lengthSelect.options[1].textContent = 'ປົກກະຕິ';
+    lengthSelect.options[2].textContent = 'ລະອຽດ';
+    messages.querySelector('.tourism-assistant-message p').textContent =
+      'ສະບາຍດີ! ຂ້ອຍຊ່ວຍຄົ້ນຫາຈຸດໝາຍ, ແຫຼ່ງມໍລະດົກ, ງານບຸນ ແລະ ຂໍ້ມູນການຢ້ຽມຊົມໃນແຂວງເງະອານຈາກຖານຂໍ້ມູນໄດ້.';
+    messages
+      .querySelector('.tourism-assistant-suggestions')
+      .setAttribute('aria-label', 'ຄຳຖາມແນະນຳ');
+    [
+      'ແຫຼ່ງປະຫວັດສາດກິມລຽນຢູ່ໃສ?',
+      'ແນະນຳຈຸດໝາຍໃນແຂວງເງະອານ',
+      'ຄ່າເຂົ້າຊົມແຫຼ່ງປະຫວັດສາດກິມລຽນເທົ່າໃດ?',
+    ].forEach((question, index) => {
+      const button = messages.querySelectorAll(
+        '.tourism-assistant-suggestions button',
+      )[index];
+      button.textContent = question;
+      button.dataset.assistantQuestion = question;
+    });
+    micButton.setAttribute('aria-label', 'ປ້ອນຄຳຖາມດ້ວຍສຽງ');
+    micButton.title = 'ປ້ອນຄຳຖາມດ້ວຍສຽງ';
+    questionInput.placeholder = 'ຖາມກ່ຽວກັບຈຸດໝາຍ, ແຫຼ່ງມໍລະດົກ ຫຼື ງານບຸນ...';
+    document.querySelector(
+      'label[for="tourismAssistantQuestion"]',
+    ).textContent = 'ຄຳຖາມຂອງທ່ານ';
+    sendButton.setAttribute('aria-label', 'ສົ່ງຄຳຖາມ');
   }
 
   if ('speechSynthesis' in window) {
@@ -98,9 +141,11 @@
         const link = document.createElement('a');
         link.href = source.url;
         link.textContent =
-          window.siteLanguage === 'en'
+          english
             ? `View details: ${source.name}`
-            : `Xem chi tiết: ${source.name}`;
+            : lao
+              ? `ເບິ່ງລາຍລະອຽດ: ${source.name}`
+              : `Xem chi tiết: ${source.name}`;
         sourceList.append(link);
       });
       message.append(sourceList);
@@ -111,9 +156,11 @@
       speak.className = 'tourism-assistant-speak';
       speak.type = 'button';
       speak.textContent =
-        window.siteLanguage === 'en'
+        english
           ? '🔊 Listen to the answer'
-          : '🔊 Nghe tiếng Việt (ưu tiên giọng nữ)';
+          : lao
+            ? '🔊 ຟັງຄຳຕອບ'
+            : '🔊 Nghe tiếng Việt (ưu tiên giọng nữ)';
       speak.addEventListener('click', () => {
         const { female, fallback } = getVietnameseVoice();
         window.speechSynthesis.cancel();
@@ -121,27 +168,39 @@
         const englishVoice = speechVoices.find((voice) =>
           /^en(?:-|$)/iu.test(voice.lang),
         );
-        const english = window.siteLanguage === 'en';
-        utterance.lang = english ? 'en-US' : 'vi-VN';
-        utterance.voice = english ? englishVoice || null : female || fallback || null;
+        const laoVoice = speechVoices.find((voice) =>
+          /^lo(?:-|$)/iu.test(voice.lang),
+        );
+        utterance.lang = english ? 'en-US' : lao ? 'lo-LA' : 'vi-VN';
+        utterance.voice = english
+          ? englishVoice || null
+          : lao
+            ? laoVoice || null
+            : female || fallback || null;
         utterance.rate = 0.94;
-        utterance.pitch = english || female ? 1 : 1.12;
+        utterance.pitch = english || laoVoice || female ? 1 : 1.12;
         status.classList.remove('is-error');
         status.textContent = english
           ? englishVoice
             ? `Reading in English (${englishVoice.name}).`
             : 'Reading in English with the default available voice.'
-          : female
-            ? `Đang đọc bằng giọng nữ tiếng Việt (${female.name}).`
-            : fallback
-              ? 'Thiết bị chưa có giọng nữ tiếng Việt; đang dùng giọng tiếng Việt khả dụng.'
-              : 'Thiết bị chưa có giọng tiếng Việt; đang thử giọng mặc định.';
+          : lao
+            ? laoVoice
+              ? `ກຳລັງອ່ານດ້ວຍສຽງພາສາລາວ (${laoVoice.name}).`
+              : 'ອຸປະກອນບໍ່ມີສຽງພາສາລາວ; ກຳລັງໃຊ້ສຽງເລີ່ມຕົ້ນ.'
+            : female
+              ? `Đang đọc bằng giọng nữ tiếng Việt (${female.name}).`
+              : fallback
+                ? 'Thiết bị chưa có giọng nữ tiếng Việt; đang dùng giọng tiếng Việt khả dụng.'
+                : 'Thiết bị chưa có giọng tiếng Việt; đang thử giọng mặc định.';
         utterance.addEventListener('end', () => {
           status.textContent = '';
         });
         utterance.addEventListener('error', () => {
           status.classList.add('is-error');
-          status.textContent = 'Không thể phát giọng đọc trên thiết bị này.';
+          status.textContent = lao
+            ? 'ອຸປະກອນນີ້ບໍ່ສາມາດຫຼິ້ນສຽງອ່ານໄດ້.'
+            : 'Không thể phát giọng đọc trên thiết bị này.';
         });
         window.speechSynthesis.speak(utterance);
       });
@@ -162,7 +221,9 @@
     status.classList.remove('is-error');
     status.textContent = english
       ? 'Searching the tourism database...'
-      : 'Đang tra cứu CSDL du lịch...';
+      : lao
+        ? 'ກຳລັງຄົ້ນຫາໃນຖານຂໍ້ມູນການທ່ອງທ່ຽວ...'
+        : 'Đang tra cứu CSDL du lịch...';
     try {
       const response = await fetch(
         window.siteApiUrl('/api/tro-ly-du-lich/chat'),
@@ -185,14 +246,18 @@
           message ||
             (english
               ? `The server returned HTTP ${response.status}`
-              : `Máy chủ trả về HTTP ${response.status}`),
+              : lao
+                ? `ເຊີບເວີຕອບກັບດ້ວຍ HTTP ${response.status}`
+                : `Máy chủ trả về HTTP ${response.status}`),
         );
       }
       if (typeof result?.answer !== 'string') {
         throw new Error(
           english
             ? 'The response from the server is invalid.'
-            : 'Dữ liệu trả lời từ máy chủ không hợp lệ.',
+            : lao
+              ? 'ຂໍ້ມູນຄຳຕອບຈາກເຊີບເວີບໍ່ຖືກຕ້ອງ.'
+              : 'Dữ liệu trả lời từ máy chủ không hợp lệ.',
         );
       }
       addMessage(
@@ -207,10 +272,14 @@
         error instanceof Error
           ? english
             ? `Unable to search: ${error.message}`
-            : `Không thể tra cứu: ${error.message}`
+            : lao
+              ? `ບໍ່ສາມາດຄົ້ນຫາໄດ້: ${error.message}`
+              : `Không thể tra cứu: ${error.message}`
           : english
             ? 'Unable to connect to the tourism assistant.'
-            : 'Không thể kết nối với trợ lý du lịch.';
+            : lao
+              ? 'ບໍ່ສາມາດເຊື່ອມຕໍ່ຫາຜູ້ຊ່ວຍການທ່ອງທ່ຽວໄດ້.'
+              : 'Không thể kết nối với trợ lý du lịch.';
       console.error('Không thể gửi câu hỏi tới trợ lý du lịch.', error);
     } finally {
       sendButton.disabled = false;
@@ -254,25 +323,31 @@
       status.classList.add('is-error');
       status.textContent = english
         ? 'This browser does not support voice input.'
-        : 'Trình duyệt này chưa hỗ trợ nhập câu hỏi bằng giọng nói.';
+        : lao
+          ? 'ເບຣາວເຊີນີ້ບໍ່ຮອງຮັບການປ້ອນຄຳຖາມດ້ວຍສຽງ.'
+          : 'Trình duyệt này chưa hỗ trợ nhập câu hỏi bằng giọng nói.';
       return;
     }
     const recognition = new SpeechRecognition();
-    recognition.lang = window.siteLanguage === 'en' ? 'en-US' : 'vi-VN';
+    recognition.lang = english ? 'en-US' : lao ? 'lo-LA' : 'vi-VN';
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     micButton.classList.add('is-recording');
     status.classList.remove('is-error');
     status.textContent = english
       ? 'Listening. Speech recognition is handled by your browser...'
-      : 'Đang nghe. Nhận diện giọng nói được xử lý bởi trình duyệt của bạn...';
+      : lao
+        ? 'ກຳລັງຟັງ. ເບຣາວເຊີເປັນຜູ້ປະມວນຜົນການຮັບຮູ້ສຽງ...'
+        : 'Đang nghe. Nhận diện giọng nói được xử lý bởi trình duyệt của bạn...';
     recognition.addEventListener('result', (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript;
       if (transcript) questionInput.value = `${questionInput.value} ${transcript}`.trim();
     });
     recognition.addEventListener('error', (event) => {
       status.classList.add('is-error');
-      status.textContent = `Không nhận diện được giọng nói: ${event.error}.`;
+      status.textContent = lao
+        ? `ບໍ່ສາມາດຮັບຮູ້ສຽງໄດ້: ${event.error}.`
+        : `Không nhận diện được giọng nói: ${event.error}.`;
     });
     recognition.addEventListener('end', () => {
       micButton.classList.remove('is-recording');

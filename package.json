@@ -9,7 +9,7 @@
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"e2e/**/*.ts\"",
     "start": "nest start",
     "start:dev": "concurrently --names backend,pwa \"nest start --watch\" \"npm run dev --prefix pwa\"",
     "start:dev:server": "nest start --watch",
@@ -19,7 +19,7 @@
     "demo:seed": "node scripts/seed-demo-accounts.mjs",
     "media:google-auth": "node scripts/refresh-google-drive-token.mjs",
     "media:sync-local": "npm run build && node scripts/sync-drive-media-to-local.mjs",
-    "lint": "oxlint --type-aware src/ test/",
+    "lint": "oxlint --type-aware src/ e2e/",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",

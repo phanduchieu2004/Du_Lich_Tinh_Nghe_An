@@ -1,0 +1,259 @@
+.travel-history-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at 8% 0,
+      rgba(97, 184, 135, 0.11),
+      transparent 28rem
+    ),
+    #f6f8f6;
+  color: #233a30;
+  font-family: Inter, sans-serif;
+}
+
+.travel-history-page {
+  width: min(1120px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: clamp(38px, 7vw, 82px) 0 72px;
+}
+
+.travel-history-heading {
+  max-width: 760px;
+  margin-bottom: 30px;
+}
+
+.travel-history-eyebrow {
+  margin: 0 0 9px;
+  color: #168263;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.travel-history-heading h1 {
+  margin: 0;
+  color: #173a2d;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.08;
+}
+
+.travel-history-heading > p:last-child {
+  margin: 14px 0 0;
+  color: #65766d;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.travel-history-heading strong {
+  color: #254c3b;
+}
+
+.travel-history-status,
+.travel-history-login {
+  margin: 0 0 18px;
+  color: #63756a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.travel-history-status.error {
+  color: #a53d34;
+}
+
+.travel-history-login a {
+  color: #087c62;
+  font-weight: 750;
+}
+
+.travel-history-list {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.travel-history-empty {
+  padding: clamp(24px, 5vw, 44px);
+  border: 1px dashed #cbd9d0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #6a7b71;
+  line-height: 1.7;
+}
+
+.travel-visit-card {
+  overflow: hidden;
+  border: 1px solid #e1e9e3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgba(32, 71, 51, 0.06);
+}
+
+.travel-visit-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px 18px;
+}
+
+.travel-visit-order {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #eaf5ee;
+  color: #197354;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.travel-visit-header h2 {
+  margin: 0;
+  color: #1d3d2e;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(20px, 3vw, 27px);
+  line-height: 1.25;
+}
+
+.travel-visit-time {
+  flex: 0 0 auto;
+  padding-top: 6px;
+  color: #6f7d75;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.travel-visit-coordinates {
+  margin: 0 24px 18px;
+  color: #74837a;
+  font-size: 12px;
+}
+
+.travel-visit-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  padding: 0 24px 20px;
+}
+
+.travel-visit-photo {
+  overflow: hidden;
+  border: 1px solid #e6ece8;
+  border-radius: 12px;
+  background: #f3f6f4;
+  color: #64746a;
+  text-decoration: none;
+}
+
+.travel-visit-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.travel-visit-photo time {
+  display: block;
+  padding: 8px 10px;
+  font-size: 10px;
+}
+
+.travel-visit-no-photos {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed #dbe5de;
+  border-radius: 10px;
+  color: #7a8980;
+  font-size: 12px;
+}
+
+.travel-photo-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid #edf1ee;
+  background: #fbfcfb;
+}
+
+.travel-photo-form label {
+  flex: 1 1 260px;
+  color: #53665b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.travel-photo-form input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  color: #607268;
+  font: inherit;
+  font-size: 12px;
+}
+
+.travel-photo-form button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #087e63;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.travel-photo-form button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.travel-photo-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 620px) {
+  .travel-history-page {
+    width: min(100% - 24px, 1120px);
+  }
+
+  .travel-visit-header {
+    display: grid;
+    gap: 10px;
+    padding: 18px 17px 14px;
+  }
+
+  .travel-visit-time {
+    padding: 0;
+    text-align: left;
+  }
+
+  .travel-visit-coordinates {
+    margin: 0 17px 15px;
+  }
+
+  .travel-visit-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 17px 16px;
+  }
+
+  .travel-photo-form {
+    padding: 14px 17px 17px;
+  }
+}

@@ -20,13 +20,37 @@
         <h1>Thống kê hệ thống</h1>
         <p>Theo dõi dữ liệu điểm đến, thư viện media và người dùng từ cơ sở dữ liệu.</p>
       </div>
-      <button class="statistics-refresh" id="statisticsRefresh" type="button">
-        <span aria-hidden="true">↻</span> Làm mới số liệu
-      </button>
+      <div class="statistics-heading-actions">
+        <button class="statistics-refresh" id="statisticsExport" type="button">
+          Xuất báo cáo Excel
+        </button>
+        <button class="statistics-refresh" id="statisticsRefresh" type="button">
+          <span aria-hidden="true">↻</span> Làm mới số liệu
+        </button>
+      </div>
     </header>
 
     <p class="statistics-status" id="statisticsStatus" role="status" aria-live="polite">Đang tải số liệu...</p>
+    <div class="statistics-period-filter">
+      <label for="statisticsPeriod">Thống kê tương tác theo</label>
+      <select id="statisticsPeriod">
+        <option value="day">Ngày (30 ngày gần nhất)</option>
+        <option value="week">Tuần (12 tuần gần nhất)</option>
+        <option value="month" selected>Tháng (12 tháng gần nhất)</option>
+        <option value="year">Năm (5 năm gần nhất)</option>
+      </select>
+    </div>
 
+    <nav class="statistics-tabs" role="tablist" aria-label="Danh mục thống kê">
+      <button id="statisticsTabOverview" class="statistics-tab" type="button" role="tab" data-statistics-tab="overview" aria-controls="statisticsPanelOverview" aria-selected="true">Tổng quan Nghệ An</button>
+      <button id="statisticsTabAreas" class="statistics-tab" type="button" role="tab" data-statistics-tab="areas" aria-controls="statisticsPanelAreas" aria-selected="false">Khu vực</button>
+      <button id="statisticsTabDestinations" class="statistics-tab" type="button" role="tab" data-statistics-tab="destinations" aria-controls="statisticsPanelDestinations" aria-selected="false">Điểm du lịch</button>
+      <button id="statisticsTabFestivals" class="statistics-tab" type="button" role="tab" data-statistics-tab="festivals" aria-controls="statisticsPanelFestivals" aria-selected="false">Lễ hội</button>
+      <button id="statisticsTabSeasons" class="statistics-tab" type="button" role="tab" data-statistics-tab="seasons" aria-controls="statisticsPanelSeasons" aria-selected="false">Mùa tham quan</button>
+      <button id="statisticsTabAccounts" class="statistics-tab" type="button" role="tab" data-statistics-tab="accounts" aria-controls="statisticsPanelAccounts" aria-selected="false">Tài khoản</button>
+    </nav>
+
+    <section id="statisticsPanelOverview" class="statistics-panel" data-statistics-panel="overview" role="tabpanel" aria-labelledby="statisticsTabOverview">
     <section class="statistics-summary" aria-label="Các chỉ số tổng quan">
       <article class="summary-card">
         <span class="summary-icon summary-icon-red" aria-hidden="true">⌖</span>
@@ -46,7 +70,38 @@
       </article>
     </section>
 
+    <section class="statistics-summary statistics-engagement-summary" aria-label="Tương tác du lịch toàn tỉnh">
+      <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="like" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Lượt thích</p><strong data-stat="likeCount">—</strong><small>Theo kỳ đã chọn</small></div></button>
+      <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="rating" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Lượt đánh giá</p><strong data-stat="ratingCount">—</strong><small>Theo kỳ đã chọn</small></div></button>
+      <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="rating" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Điểm đánh giá trung bình</p><span class="statistics-overview-rating"><span class="statistics-rating-stars" id="statisticsOverviewRatingStars" role="img" aria-label="Chưa có đánh giá"></span><strong data-stat="averageRating">—</strong></span><small><span id="statisticsOverviewRatingCount">—</span> lượt đánh giá trong kỳ</small></div></button>
+      <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="comment" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Bình luận</p><strong data-stat="commentCount">—</strong><small>Bao gồm phản hồi trong kỳ</small></div></button>
+      <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="visit" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Lượt tham quan đã ghi nhận</p><strong data-stat="visitCount">—</strong><small>Theo kỳ đã chọn</small></div></button>
+      <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="uniqueVisitors" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Du khách đã tham quan</p><strong data-stat="uniqueVisitors">—</strong><small>Tài khoản khác nhau trong kỳ</small></div></button>
+    </section>
+
     <section class="statistics-charts" aria-label="Biểu đồ thống kê">
+      <article class="chart-card chart-card-line">
+        <div class="chart-heading">
+          <div><span class="chart-kicker">TỔNG TƯƠNG TÁC</span><h2>Thích, đánh giá, bình luận và tham quan</h2></div>
+          <span class="chart-badge" id="statisticsPeriodSummary">12 tháng gần nhất</span>
+        </div>
+        <div class="chart-visual chart-visual-wide"><svg id="engagementChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ các lượt tương tác du lịch"></svg></div>
+      </article>
+      <article class="chart-card chart-card-line">
+        <div class="chart-heading">
+          <div><span class="chart-kicker">DIỄN BIẾN THEO THỜI GIAN</span><h2>Tương tác theo kỳ thống kê</h2></div>
+          <span class="chart-badge">Thích · đánh giá · bình luận · tham quan</span>
+        </div>
+        <div class="chart-visual chart-visual-wide"><svg id="engagementTimelineChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ tương tác theo thời gian"></svg></div>
+        <ul class="chart-legend chart-legend-inline" id="engagementTimelineLegend"></ul>
+      </article>
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div><span class="chart-kicker">CHẤT LƯỢNG ĐÁNH GIÁ</span><h2>Phân bố số sao</h2></div>
+          <span class="chart-badge">1–5 sao</span>
+        </div>
+        <div class="chart-visual chart-visual-wide"><svg id="ratingDistributionChart" viewBox="0 0 640 300" role="img" aria-label="Biểu đồ phân bố đánh giá theo số sao"></svg></div>
+      </article>
       <article class="chart-card chart-card-pie">
         <div class="chart-heading">
           <div><span class="chart-kicker">CẤU TRÚC ĐIỂM ĐẾN</span><h2>Phân bố theo cấp độ</h2></div>
@@ -75,6 +130,108 @@
       </article>
     </section>
     <p class="statistics-footnote">Biểu đồ được tổng hợp từ dữ liệu thực trong hệ thống; số đăng ký được tính theo thời điểm tạo tài khoản.</p>
+    </section>
+
+    <section id="statisticsPanelAreas" class="statistics-panel" data-statistics-panel="areas" role="tabpanel" aria-labelledby="statisticsTabAreas" hidden>
+      <header class="statistics-panel-heading"><div><span class="chart-kicker">PHÂN TÍCH THEO KHU VỰC</span><h2>Khu vực và mức độ tương tác</h2><p>Số liệu tương tác được cộng từ các điểm du lịch thuộc khu vực.</p></div></header>
+      <article class="chart-card"><div class="chart-heading"><div><span class="chart-kicker">MỨC ĐỘ QUAN TÂM</span><h2>Khu vực theo lượt tương tác</h2></div></div><div class="chart-visual chart-visual-wide"><svg id="areaActivityChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ tương tác theo khu vực"></svg></div><nav class="chart-pagination" aria-label="Chuyển nhóm khu vực"><button type="button" data-chart-page="areas" data-direction="previous" aria-label="Xem 7 khu vực trước">← Trước</button><span id="areaActivityPage" aria-live="polite">1 / 1</span><button type="button" data-chart-page="areas" data-direction="next" aria-label="Xem 7 khu vực tiếp theo">Tiếp →</button></nav></article>
+      <div class="statistics-table-card">
+        <div class="statistics-table-heading"><h3>Danh sách khu vực</h3><label class="statistics-search"><span class="visually-hidden">Tìm khu vực</span><input type="search" data-statistics-search="areas" placeholder="Tìm khu vực..."></label></div>
+        <div class="statistics-record-grid" id="areaStatisticsCards" aria-label="Các khu vực, chọn một ô để xem thống kê chi tiết"></div>
+        <nav class="statistics-record-pagination" data-record-pagination="areas" aria-label="Phân trang danh sách khu vực"><button type="button" data-record-page="areas" data-direction="previous">← Quay lại</button><span id="areaStatisticsPage" aria-live="polite">1 / 1</span><button type="button" data-record-page="areas" data-direction="next">Xem thêm →</button></nav>
+      </div>
+    </section>
+
+    <section id="statisticsPanelDestinations" class="statistics-panel" data-statistics-panel="destinations" role="tabpanel" aria-labelledby="statisticsTabDestinations" hidden>
+      <header class="statistics-panel-heading"><div><span class="chart-kicker">PHÂN TÍCH THEO ĐIỂM ĐẾN</span><h2>Thống kê từng điểm du lịch</h2><p>Trạng thái, lượt thích, đánh giá, bình luận và lượt tham quan theo từng địa điểm.</p></div></header>
+      <article class="chart-card"><div class="chart-heading"><div><span class="chart-kicker">ĐIỂM DU LỊCH NỔI BẬT</span><h2>Điểm đến theo lượt tương tác</h2></div></div><div class="chart-visual chart-visual-wide"><svg id="destinationActivityChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ tương tác theo điểm du lịch"></svg></div><nav class="chart-pagination" aria-label="Chuyển nhóm điểm du lịch"><button type="button" data-chart-page="destinations" data-direction="previous" aria-label="Xem 7 điểm du lịch trước">← Trước</button><span id="destinationActivityPage" aria-live="polite">1 / 1</span><button type="button" data-chart-page="destinations" data-direction="next" aria-label="Xem 7 điểm du lịch tiếp theo">Tiếp →</button></nav></article>
+      <div class="statistics-table-card">
+        <div class="statistics-table-heading"><h3>Danh sách điểm du lịch</h3><label class="statistics-search"><span class="visually-hidden">Tìm điểm du lịch</span><input type="search" data-statistics-search="destinations" placeholder="Tìm điểm du lịch..."></label></div>
+        <div class="statistics-record-grid" id="destinationStatisticsCards" aria-label="Các điểm du lịch, chọn một ô để xem thống kê chi tiết"></div>
+        <nav class="statistics-record-pagination" data-record-pagination="destinations" aria-label="Phân trang danh sách điểm du lịch"><button type="button" data-record-page="destinations" data-direction="previous">← Quay lại</button><span id="destinationStatisticsPage" aria-live="polite">1 / 1</span><button type="button" data-record-page="destinations" data-direction="next">Xem thêm →</button></nav>
+      </div>
+    </section>
+
+    <section id="statisticsPanelFestivals" class="statistics-panel" data-statistics-panel="festivals" role="tabpanel" aria-labelledby="statisticsTabFestivals" hidden>
+      <header class="statistics-panel-heading"><div><span class="chart-kicker">PHÂN TÍCH LỄ HỘI</span><h2>Thống kê từng lễ hội</h2><p>Mức độ hoạt động và tương tác của các hồ sơ lễ hội trong hệ thống.</p></div></header>
+      <article class="chart-card"><div class="chart-heading"><div><span class="chart-kicker">LỄ HỘI NỔI BẬT</span><h2>Lượt tương tác theo lễ hội</h2></div></div><div class="chart-visual chart-visual-wide"><svg id="festivalActivityChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ tương tác theo lễ hội"></svg></div><nav class="chart-pagination" aria-label="Chuyển nhóm lễ hội"><button type="button" data-chart-page="festivals" data-direction="previous" aria-label="Xem 7 lễ hội trước">← Trước</button><span id="festivalsActivityPage" aria-live="polite">1 / 1</span><button type="button" data-chart-page="festivals" data-direction="next" aria-label="Xem 7 lễ hội tiếp theo">Tiếp →</button></nav></article>
+      <div class="statistics-table-card">
+        <div class="statistics-table-heading"><h3>Danh sách lễ hội</h3><label class="statistics-search"><span class="visually-hidden">Tìm lễ hội</span><input type="search" data-statistics-search="festivals" placeholder="Tìm lễ hội..."></label></div>
+        <div class="statistics-record-grid" id="festivalStatisticsCards" aria-label="Các lễ hội, chọn một ô để xem thống kê chi tiết"></div>
+        <nav class="statistics-record-pagination" data-record-pagination="festivals" aria-label="Phân trang danh sách lễ hội"><button type="button" data-record-page="festivals" data-direction="previous">← Quay lại</button><span id="festivalsStatisticsPage" aria-live="polite">1 / 1</span><button type="button" data-record-page="festivals" data-direction="next">Xem thêm →</button></nav>
+      </div>
+    </section>
+
+    <section id="statisticsPanelSeasons" class="statistics-panel" data-statistics-panel="seasons" role="tabpanel" aria-labelledby="statisticsTabSeasons" hidden>
+      <header class="statistics-panel-heading"><div><span class="chart-kicker">PHÂN TÍCH MÙA THAM QUAN</span><h2>Điểm đến theo mùa tham quan</h2><p>Thống kê các điểm đến đã có gợi ý thời điểm tham quan và tương tác tương ứng.</p></div></header>
+      <article class="chart-card"><div class="chart-heading"><div><span class="chart-kicker">GỢI Ý ĐƯỢC QUAN TÂM</span><h2>Điểm đến theo lượt tương tác</h2></div></div><div class="chart-visual chart-visual-wide"><svg id="seasonActivityChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ tương tác với điểm đến theo mùa"></svg></div><nav class="chart-pagination" aria-label="Chuyển nhóm mùa tham quan"><button type="button" data-chart-page="seasons" data-direction="previous" aria-label="Xem 7 điểm trước">← Trước</button><span id="seasonsActivityPage" aria-live="polite">1 / 1</span><button type="button" data-chart-page="seasons" data-direction="next" aria-label="Xem 7 điểm tiếp theo">Tiếp →</button></nav></article>
+      <div class="statistics-table-card">
+        <div class="statistics-table-heading"><h3>Danh sách gợi ý mùa tham quan</h3><label class="statistics-search"><span class="visually-hidden">Tìm mùa tham quan</span><input type="search" data-statistics-search="seasons" placeholder="Tìm địa điểm hoặc mùa..."></label></div>
+        <div class="statistics-record-grid" id="seasonStatisticsCards" aria-label="Các gợi ý mùa tham quan, chọn một ô để xem thống kê chi tiết"></div>
+        <nav class="statistics-record-pagination" data-record-pagination="seasons" aria-label="Phân trang danh sách mùa tham quan"><button type="button" data-record-page="seasons" data-direction="previous">← Quay lại</button><span id="seasonsStatisticsPage" aria-live="polite">1 / 1</span><button type="button" data-record-page="seasons" data-direction="next">Xem thêm →</button></nav>
+      </div>
+    </section>
+
+    <section id="statisticsPanelAccounts" class="statistics-panel" data-statistics-panel="accounts" role="tabpanel" aria-labelledby="statisticsTabAccounts" hidden>
+      <header class="statistics-panel-heading"><div><span class="chart-kicker">HOẠT ĐỘNG TÀI KHOẢN</span><h2>Tương tác của từng tài khoản</h2><p>Thống kê lượt thích, đánh giá, ghim, bình luận và lượt tham quan đã ghi nhận.</p></div></header>
+      <article class="chart-card"><div class="chart-heading"><div><span class="chart-kicker">TÀI KHOẢN TÍCH CỰC</span><h2>Top tài khoản theo số tương tác</h2></div></div><div class="chart-visual chart-visual-wide"><svg id="accountActivityChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ tương tác theo tài khoản"></svg></div><nav class="chart-pagination" aria-label="Chuyển nhóm tài khoản"><button type="button" data-chart-page="accounts" data-direction="previous" aria-label="Xem 7 tài khoản trước">← Trước</button><span id="accountsActivityPage" aria-live="polite">1 / 1</span><button type="button" data-chart-page="accounts" data-direction="next" aria-label="Xem 7 tài khoản tiếp theo">Tiếp →</button></nav></article>
+      <div class="statistics-table-card">
+        <div class="statistics-table-heading"><h3>Danh sách tài khoản</h3><label class="statistics-search"><span class="visually-hidden">Tìm tài khoản</span><input type="search" data-statistics-search="accounts" placeholder="Tìm tài khoản..."></label></div>
+        <div class="statistics-record-grid" id="accountStatisticsCards" aria-label="Các tài khoản, chọn một ô để xem thống kê chi tiết"></div>
+        <nav class="statistics-record-pagination" data-record-pagination="accounts" aria-label="Phân trang danh sách tài khoản"><button type="button" data-record-page="accounts" data-direction="previous">← Quay lại</button><span id="accountsStatisticsPage" aria-live="polite">1 / 1</span><button type="button" data-record-page="accounts" data-direction="next">Xem thêm →</button></nav>
+      </div>
+    </section>
+
+    <dialog class="statistics-detail-dialog" id="statisticsDetailDialog" aria-labelledby="statisticsDetailTitle">
+      <div class="statistics-detail-content">
+        <header class="statistics-detail-heading">
+          <div>
+            <span class="chart-kicker" id="statisticsDetailKicker"></span>
+            <h2 id="statisticsDetailTitle"></h2>
+            <p id="statisticsDetailDescription"></p>
+          </div>
+          <div class="statistics-detail-heading-actions">
+            <button class="statistics-detail-export" id="statisticsDetailExport" type="button">Xuất báo cáo Excel</button>
+            <button class="statistics-detail-close statistics-detail-dismiss" id="statisticsDetailClose" type="button" aria-label="Đóng thống kê chi tiết"></button>
+          </div>
+        </header>
+        <p class="statistics-detail-export-status" id="statisticsDetailExportStatus" role="status" aria-live="polite"></p>
+        <div class="statistics-detail-metrics" id="statisticsDetailMetrics"></div>
+        <div class="statistics-detail-charts">
+          <article class="chart-card statistics-detail-chart-card">
+            <div class="chart-heading"><div><span class="chart-kicker">SO SÁNH SỐ LIỆU</span><h2>Biểu đồ cột tương tác</h2></div></div>
+            <div class="chart-visual chart-visual-wide"><svg id="statisticsRecordColumnChart" viewBox="0 0 640 300" role="img" aria-label="Biểu đồ cột thống kê chi tiết"></svg></div>
+          </article>
+          <article class="chart-card statistics-detail-chart-card">
+            <div class="chart-heading"><div><span class="chart-kicker">TỶ TRỌNG TƯƠNG TÁC</span><h2>Biểu đồ tròn</h2></div></div>
+            <div class="pie-layout">
+              <div class="chart-visual"><svg id="statisticsRecordPieChart" viewBox="0 0 240 240" role="img" aria-label="Biểu đồ tròn thống kê chi tiết"></svg></div>
+              <ul class="chart-legend" id="statisticsRecordPieLegend"></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="statistics-detail-dialog statistics-interaction-dialog" id="statisticsInteractionDialog" aria-labelledby="statisticsInteractionTitle">
+      <div class="statistics-detail-content">
+        <header class="statistics-detail-heading">
+          <div>
+            <span class="chart-kicker" id="statisticsInteractionKicker"></span>
+            <h2 id="statisticsInteractionTitle"></h2>
+            <p id="statisticsInteractionDescription"></p>
+          </div>
+          <button class="statistics-detail-close statistics-detail-dismiss" id="statisticsInteractionClose" type="button" aria-label="Đóng danh sách tương tác"></button>
+        </header>
+        <p class="statistics-interaction-status" id="statisticsInteractionStatus" role="status" aria-live="polite"></p>
+        <div class="statistics-interaction-list" id="statisticsInteractionList"></div>
+        <nav class="statistics-interaction-pagination" id="statisticsInteractionPagination" aria-label="Phân trang danh sách tương tác" hidden>
+          <button class="statistics-detail-close" id="statisticsInteractionPrevious" type="button">← Trước</button>
+          <span id="statisticsInteractionPage" aria-live="polite">1 / 1</span>
+          <button class="statistics-detail-close" id="statisticsInteractionNext" type="button">Tiếp →</button>
+        </nav>
+      </div>
+    </dialog>
   </main>
   <script src="/js/admin-statistics.js" defer></script>
 </body>

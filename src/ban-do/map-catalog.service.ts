@@ -60,6 +60,12 @@ export interface MapCatalog {
   failures: MapCatalogFailure[];
 }
 
+export interface MapDestinationImage {
+  id: string;
+  name: string | null;
+  imageUrl: string | null;
+}
+
 export interface MapCoordinates {
   lat: number;
   lng: number;
@@ -181,6 +187,45 @@ export class MapCatalogService implements OnModuleDestroy {
   private lastGeocodeAt = 0;
 
   constructor(private readonly configService: ConfigService) {}
+
+  async getDestinationImages(): Promise<MapDestinationImage[]> {
+    const result = await this.getPool().query<MapDestinationImage>(
+      `SELECT
+         e.id::text AS id,
+         e.ten_tieng_viet AS name,
+         COALESCE(cover.duong_dan_file, e.logo) AS "imageUrl"
+       FROM ${this.qualifiedTable('thuc_the_diem_den')} e
+       LEFT JOIN LATERAL (
+         SELECT CASE WHEN m.anh_360 IS TRUE
+                   THEN '/api/public/panoramas/360/' || m.id::text || '/image'
+                   ELSE COALESCE(m.thumbnail, m.duong_dan_file)
+                 END AS duong_dan_file
+         FROM ${this.qualifiedTable('media')} m
+         WHERE m.ma_thuc_the = e.id::text
+           AND m.doi_tuong_loai = 'thuc_the_diem_den'
+           AND m.loai_media = 'image'
+           AND COALESCE(m.trang_thai, TRUE)
+           AND COALESCE(m.tieu_de, '') !~ '^\\[detail-section:[a-z0-9_-]+\\]'
+           AND COALESCE(m.thumbnail, m.duong_dan_file) IS NOT NULL
+         ORDER BY m.thu_tu_hien_thi NULLS LAST, m.id
+         LIMIT 1
+       ) cover ON TRUE
+       WHERE COALESCE(e.trang_thai, TRUE)
+       ORDER BY e.thu_tu_hien_thi NULLS LAST, e.id`,
+    );
+
+    return result.rows.map((row) => {
+      const imageUrl = this.safeImageUrl(row.imageUrl);
+      return {
+        ...row,
+        imageUrl:
+          imageUrl?.startsWith('/api/public/media/drive/') &&
+          /^\d+$/u.test(row.id)
+            ? `/api/public/destinations/${encodeURIComponent(row.id)}/image`
+            : imageUrl,
+      };
+    });
+  }
 
   async getCatalog(language: SiteLanguage = 'vi'): Promise<MapCatalog> {
     const result = await this.getPool().query<MapCatalogRow>(

@@ -1,9 +1,57 @@
 import ExcelJS from 'exceljs';
+import { BadRequestException } from '@nestjs/common';
 import { TestService } from './test.service.js';
 
 describe('TestService Excel import', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it('loads all permitted Excel columns and rows without paginated count queries', async () => {
+    vi.stubEnv('DB_PASSWORD', 'test-password');
+    const columns = [
+      {
+        columnName: 'id',
+        dataType: 'integer',
+        isNullable: 'NO',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: true,
+      },
+      {
+        columnName: 'ten_tieng_viet',
+        dataType: 'text',
+        isNullable: 'YES',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: false,
+      },
+    ];
+    const pool = {
+      query: vi
+        .fn()
+        .mockResolvedValueOnce({ rows: columns })
+        .mockResolvedValueOnce({
+          rows: [{ id: 1, ten_tieng_viet: 'Khu du lịch mẫu' }],
+        }),
+    };
+    const service = new TestService();
+    Reflect.set(service, 'pool', pool);
+
+    await expect(
+      service.getAdminExcelTable('thuc_the_diem_den', true),
+    ).resolves.toEqual({
+      columns,
+      rows: [{ id: 1, ten_tieng_viet: 'Khu du lịch mẫu' }],
+    });
+
+    expect(pool.query).toHaveBeenCalledTimes(2);
+    expect(pool.query.mock.calls[1]?.[0]).toContain(
+      'ORDER BY "id"',
+    );
+    expect(pool.query.mock.calls[1]?.[0]).not.toContain('LIMIT');
   });
 
   it('reports the missing PostgreSQL password instead of a generic error', async () => {
@@ -112,8 +160,9 @@ describe('TestService Excel import', () => {
       query: vi
         .fn()
         .mockResolvedValueOnce({ rows: columns })
-        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
-        .mockResolvedValueOnce({ rows: [{ id: 3, ten: 'Tên' }] }),
+        .mockResolvedValueOnce({
+          rows: [{ id: 3, ten: 'Tên', __admin_total: '1' }],
+        }),
     };
     const service = new TestService();
     Reflect.set(service, 'pool', pool);
@@ -128,12 +177,48 @@ describe('TestService Excel import', () => {
 
     expect(pool.query.mock.calls[0]?.[1]?.[0]).toBe('public');
     expect(pool.query.mock.calls[1]?.[0]).toContain(
+      'SELECT "id", "ten", COUNT(*) OVER()::text AS "__admin_total"',
+    );
+    expect(pool.query.mock.calls[1]?.[0]).toContain(
       'FROM "public"."danh_nhan"',
     );
-    expect(pool.query.mock.calls[2]?.[0]).toContain(
-      'SELECT "id", "ten" FROM "public"."danh_nhan"',
-    );
-    expect(pool.query.mock.calls[2]?.[0]).not.toContain('SELECT *');
+    expect(pool.query.mock.calls[1]?.[0]).not.toContain('SELECT *');
+    expect(pool.query).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses an exact count when a requested page has no rows', async () => {
+    vi.stubEnv('DB_PASSWORD', 'test-password');
+    const columns = [{
+      tableName: 'danh_nhan',
+      columnName: 'id',
+      dataType: 'integer',
+      udtName: 'int4',
+      isNullable: 'NO',
+      columnDefault: null,
+      isIdentity: 'NO',
+      isGenerated: 'NEVER',
+      isPrimaryKey: true,
+    }];
+    const pool = {
+      query: vi
+        .fn()
+        .mockResolvedValueOnce({ rows: columns })
+        .mockResolvedValueOnce({ rows: [] })
+        .mockResolvedValueOnce({ rows: [{ count: '51' }] }),
+    };
+    const service = new TestService();
+    Reflect.set(service, 'pool', pool);
+
+    await expect(
+      service.getRows('danh_nhan', '', 2, true, true),
+    ).resolves.toMatchObject({
+      rows: [],
+      total: 51,
+      page: 2,
+    });
+
+    expect(pool.query).toHaveBeenCalledTimes(3);
+    expect(pool.query.mock.calls[2]?.[0]).toContain('COUNT(*)::text AS count');
   });
 
   it('returns localized columns and searches only the selected language', async () => {
@@ -165,14 +250,11 @@ describe('TestService Excel import', () => {
       query: vi
         .fn()
         .mockResolvedValueOnce({ rows: columns })
-        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
-        .mockResolvedValueOnce({ rows: [{ id: 1 }] })
+        .mockResolvedValueOnce({ rows: [{ id: 1, __admin_total: '1' }] })
         .mockResolvedValueOnce({ rows: columns })
-        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
-        .mockResolvedValueOnce({ rows: [{ id: 1 }] })
+        .mockResolvedValueOnce({ rows: [{ id: 1, __admin_total: '1' }] })
         .mockResolvedValueOnce({ rows: columns })
-        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
-        .mockResolvedValueOnce({ rows: [{ id: 1 }] }),
+        .mockResolvedValueOnce({ rows: [{ id: 1, __admin_total: '1' }] }),
     };
     const service = new TestService();
     Reflect.set(service, 'pool', pool);
@@ -227,18 +309,19 @@ describe('TestService Excel import', () => {
     expect(pool.query.mock.calls[1]?.[0]).not.toContain(
       '"name_en"::text ILIKE $1',
     );
-    expect(pool.query.mock.calls[4]?.[0]).toContain(
+    expect(pool.query.mock.calls[3]?.[0]).toContain(
       '"name_en"::text ILIKE $1',
     );
-    expect(pool.query.mock.calls[4]?.[0]).not.toContain(
+    expect(pool.query.mock.calls[3]?.[0]).not.toContain(
       '"name"::text ILIKE $1',
     );
-    expect(pool.query.mock.calls[7]?.[0]).toContain(
+    expect(pool.query.mock.calls[5]?.[0]).toContain(
       '"name_lo"::text ILIKE $1',
     );
-    expect(pool.query.mock.calls[7]?.[0]).not.toContain(
+    expect(pool.query.mock.calls[5]?.[0]).not.toContain(
       '"name_en"::text ILIKE $1',
     );
+    expect(pool.query).toHaveBeenCalledTimes(6);
   });
 
   it('returns only the display fields needed by tourism management categories', async () => {
@@ -246,13 +329,12 @@ describe('TestService Excel import', () => {
     const pool = {
       query: vi
         .fn()
-        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
         .mockResolvedValueOnce({
-          rows: [{ id: 3, ten_tieng_viet: 'Địa điểm' }],
+          rows: [{ id: 3, ten_tieng_viet: 'Địa điểm', __admin_total: '1' }],
         })
-        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
-        .mockResolvedValueOnce({ rows: [{ id: '7', ten_le_hoi: 'Lễ hội' }] })
-        .mockResolvedValueOnce({ rows: [{ count: '1' }] })
+        .mockResolvedValueOnce({
+          rows: [{ id: '7', ten_le_hoi: 'Lễ hội', __admin_total: '1' }],
+        })
         .mockResolvedValueOnce({
           rows: [{
             id: 3,
@@ -263,6 +345,7 @@ describe('TestService Excel import', () => {
             hoat_dong_theo_mua: 'Ngắm hoa',
             luu_y_thoi_tiet: 'Chuẩn bị áo mưa.',
             trang_thai: true,
+            __admin_total: '1',
           }],
         }),
     };
@@ -306,27 +389,28 @@ describe('TestService Excel import', () => {
     expect(pool.query.mock.calls[0]?.[0]).toContain(
       'FROM "public"."thuc_the_diem_den"',
     );
-    expect(pool.query.mock.calls[1]?.[0]).toContain(
+    expect(pool.query.mock.calls[0]?.[0]).toContain('COUNT(*) OVER()');
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
       'SELECT "id", "ten_tieng_viet", "loai_thuc_the", "cap_xep_hang", "dia_chi_hien_hanh", "trang_thai"',
+    );
+    expect(pool.query.mock.calls[0]?.[0]).not.toContain('raw_data');
+    expect(pool.query.mock.calls[1]?.[0]).toContain(
+      'FROM "public"."vhttdl_le_hoi"',
+    );
+    expect(pool.query.mock.calls[1]?.[0]).toContain(
+      'SELECT "id", "ten_le_hoi", "ten_xa_phuong", "dia_diem", "tu_ngay", "den_ngay", "quy_mo", "noi_dung_chinh", "trang_thai"',
     );
     expect(pool.query.mock.calls[1]?.[0]).not.toContain('raw_data');
     expect(pool.query.mock.calls[2]?.[0]).toContain(
-      'FROM "public"."vhttdl_le_hoi"',
-    );
-    expect(pool.query.mock.calls[3]?.[0]).toContain(
-      'SELECT "id", "ten_le_hoi", "ten_xa_phuong", "dia_diem", "tu_ngay", "den_ngay", "quy_mo", "noi_dung_chinh", "trang_thai"',
-    );
-    expect(pool.query.mock.calls[3]?.[0]).not.toContain('raw_data');
-    expect(pool.query.mock.calls[4]?.[0]).toContain(
       'FROM "public"."thuc_the_diem_den"',
     );
-    expect(pool.query.mock.calls[4]?.[0]).toContain(
+    expect(pool.query.mock.calls[2]?.[0]).toContain(
       '"thoi_diem_tham_quan_dep_nhat"::text ILIKE $1',
     );
-    expect(pool.query.mock.calls[5]?.[0]).toContain(
+    expect(pool.query.mock.calls[2]?.[0]).toContain(
       'SELECT "id", "ten_tieng_viet", "thoi_diem_tham_quan_dep_nhat", "mo_ta_thoi_diem_tham_quan", "diem_chup_anh_dep", "hoat_dong_theo_mua", "luu_y_thoi_tiet", "trang_thai"',
     );
-    expect(pool.query.mock.calls[5]?.[0]).not.toContain('raw_data');
+    expect(pool.query.mock.calls[2]?.[0]).not.toContain('raw_data');
   });
 
   it('updates or clears only the destination best-time field', async () => {
@@ -486,7 +570,7 @@ describe('TestService Excel import', () => {
       'Mã hiện vật',
       'Tên hiện vật',
       '3D',
-      'Phiên bản dữ liệu',
+      'Phiên bản khảo sát',
     ]);
     workbookSheet.addRow(['OB-01', 'Bộ phản gỗ', 'Có', 1]);
     const shortVersionSheet = workbook.addWorksheet('1c_hien_vat');
@@ -497,6 +581,10 @@ describe('TestService Excel import', () => {
       'Phiên dữ liệu',
     ]);
     shortVersionSheet.addRow(['OB-02', 'Án thư', 'Không', 2]);
+    const columnMapping = workbook.addWorksheet('_excel_column_mapping');
+    columnMapping.state = 'veryHidden';
+    columnMapping.addRow(['worksheet_name', 'column_number', 'column_name']);
+    columnMapping.addRow([workbookSheet.name, 4, 'version_data']);
 
     const result = await service.importExcel(
       Buffer.from(await workbook.xlsx.writeBuffer()),
@@ -535,6 +623,7 @@ describe('TestService Excel import', () => {
       isGenerated: 'NEVER',
       isPrimaryKey: options.primaryKey ?? false,
     });
+
     const columns = [
       metadata('thuc_the_diem_den', 'id', 'integer', {
         nullable: 'NO',
@@ -760,6 +849,136 @@ describe('TestService Excel import', () => {
       expect.stringContaining('INSERT INTO "public"."media"'),
       [true, entityIds.get('CHILD')],
     );
+  });
+
+  it('rejects duplicate destination codes in add mode and merges updates by code', async () => {
+    vi.stubEnv('DB_PASSWORD', 'test-password');
+    const columns = [
+      {
+        tableName: 'thuc_the_diem_den',
+        columnName: 'id',
+        dataType: 'integer',
+        udtName: 'int4',
+        isNullable: 'NO',
+        columnDefault: "nextval('thuc_the_diem_den_id_seq'::regclass)",
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: true,
+      },
+      {
+        tableName: 'thuc_the_diem_den',
+        columnName: 'ma_thuc_the',
+        dataType: 'character varying',
+        udtName: 'varchar',
+        isNullable: 'NO',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: false,
+      },
+      {
+        tableName: 'thuc_the_diem_den',
+        columnName: 'ten_tieng_viet',
+        dataType: 'character varying',
+        udtName: 'varchar',
+        isNullable: 'NO',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: false,
+      },
+      {
+        tableName: 'thuc_the_diem_den',
+        columnName: 'mo_ta_ngan',
+        dataType: 'text',
+        udtName: 'text',
+        isNullable: 'YES',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: false,
+      },
+    ];
+    const makeImportService = (
+      existingRows: Array<{ id: number; ma_thuc_the: string }>,
+    ) => {
+      const insertValues: unknown[][] = [];
+      const client = {
+        query: vi.fn(async (statement: string, values: unknown[] = []) => {
+          if (statement.includes('WHERE BTRIM("ma_thuc_the") = ANY($1::text[])')) {
+            return { rows: existingRows, rowCount: existingRows.length };
+          }
+          if (statement.includes('INSERT INTO "public"."thuc_the_diem_den"')) {
+            insertValues.push(values);
+            return { rows: [{ id: 42 }], rowCount: 1 };
+          }
+          return { rows: [], rowCount: 1 };
+        }),
+        release: vi.fn(),
+      };
+      const pool = {
+        query: vi.fn(async (statement: string) => {
+          if (statement.includes('information_schema.tables')) {
+            return { rows: [{ tableName: 'thuc_the_diem_den' }] };
+          }
+          if (statement.includes('information_schema.columns')) {
+            return { rows: columns };
+          }
+          return { rows: [] };
+        }),
+        connect: vi.fn(async () => client),
+      };
+      const service = new TestService();
+      Reflect.set(service, 'pool', pool);
+      return { service, client, insertValues };
+    };
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('thuc_the_diem_den');
+    worksheet.addRow(['ma_thuc_the', 'ten_tieng_viet', 'mo_ta_ngan']);
+    worksheet.addRow(['NA-001', 'Tên mới', null]);
+    worksheet.addRow(['NA-002', 'Điểm mới', 'Mô tả mới']);
+    const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
+
+    const addImport = makeImportService([{ id: 41, ma_thuc_the: 'NA-001' }]);
+    let duplicateError: unknown;
+    try {
+      await addImport.service.importExcel(buffer, true, true, 'add');
+    } catch (error) {
+      duplicateError = error;
+    }
+    expect(duplicateError).toBeInstanceOf(BadRequestException);
+    if (!(duplicateError instanceof BadRequestException)) {
+      throw new Error('Expected duplicate import to fail with a client error.');
+    }
+    expect(duplicateError.getResponse()).toMatchObject({
+      message: expect.stringContaining('đã tồn tại'),
+      errors: [expect.stringContaining('NA-001')],
+    });
+    expect(
+      addImport.client.query.mock.calls.some(([statement]) =>
+        statement.includes('INSERT INTO "public"."thuc_the_diem_den"'),
+      ),
+    ).toBe(false);
+
+    const updateImport = makeImportService([{ id: 41, ma_thuc_the: 'NA-001' }]);
+    await expect(
+      updateImport.service.importExcel(buffer, true, true, 'update'),
+    ).resolves.toMatchObject({
+      createdDestinations: 1,
+      updatedDestinations: 1,
+    });
+    const updateStatement = updateImport.client.query.mock.calls.find(
+      ([statement]) =>
+        statement.includes('INSERT INTO "public"."thuc_the_diem_den"'),
+    );
+    expect(updateStatement?.[0]).toContain('ON CONFLICT ("id") DO UPDATE SET');
+    expect(updateImport.insertValues[0]).toEqual(['NA-001', 'Tên mới', 41]);
+    expect(updateStatement?.[0]).not.toContain('"mo_ta_ngan"');
+    expect(updateImport.insertValues[1]).toEqual([
+      'NA-002',
+      'Điểm mới',
+      'Mô tả mới',
+    ]);
   });
 
   it('recognizes every provided destination field label during Excel import', async () => {
@@ -1143,7 +1362,7 @@ describe('TestService Excel import', () => {
     const worksheet = workbook.addWorksheet('phan_khu');
     worksheet.addRow([
       'Mã khu vực',
-      'Tên khu vực',
+      'Tên khu vực\n[ten_phan_khu]',
       'Diện tích (m²)',
       'Giá trị giáo dục',
       'Cột không tồn tại',

@@ -134,6 +134,7 @@
       width: 100%;
       height: 100%;
     }
+    #viewer-container > iframe { display:block; width:100%; height:100%; border:0; background:#050507; }
 
     /* Fallback Viewer (if WebGL fails) */
     .vr-fallback {
@@ -272,6 +273,9 @@
       background: var(--orange);
       box-shadow: 0 0 8px var(--orange);
     }
+    .vr-scene-menu-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .vr-scene-menu-copy strong { color:inherit; font-size:12px; line-height:1.4; }
+    .vr-scene-menu-copy small { color:var(--muted); font-size:10px; line-height:1.35; }
 
     /* Mobile Menu Toggle Button */
     .vr-menu-toggle {
@@ -306,8 +310,12 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      max-width: calc(100vw - 32px);
+      overflow-x: auto;
+      scrollbar-width: none;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
     }
+    .vr-toolbar::-webkit-scrollbar { display:none; }
     .vr-tool-btn {
       width: 36px;
       height: 36px;
@@ -420,6 +428,7 @@
       z-index: 30;
       transition: transform 0.2s, background 0.2s;
     }
+    .vr-creator-open .vr-next-pill { display: none !important; }
     .vr-next-pill:hover {
       background: #fff;
       transform: translateX(-50%) translateY(-2px);
@@ -481,7 +490,8 @@
       left: 0;
       right: 0;
       height: 96px;
-      background: linear-gradient(0deg, rgba(8, 17, 15, 0.95) 0%, rgba(8, 17, 15, 0.6) 70%, transparent 100%);
+      /* Keep controls inside the embedded viewer from showing through the parent filmstrip. */
+      background: rgba(8, 17, 15, 0.96);
       z-index: 30;
       display: flex;
       align-items: center;
@@ -544,6 +554,34 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .vr-thumb-actions {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: none;
+      gap: 3px;
+      z-index: 4;
+    }
+    .vr-thumb-item:hover .vr-thumb-actions {
+      display: inline-flex;
+    }
+    .vr-thumb-act-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .vr-thumb-act-btn.edit { background: rgba(2, 132, 199, 0.94); }
+    .vr-thumb-act-btn.del { background: rgba(220, 38, 38, 0.92); }
+    .vr-thumb-act-btn:hover { transform: scale(1.1); }
+    .vr-tool-btn.admin-edit { color: #7dd3fc; }
+    .vr-tool-btn.admin-del { color: #fda4af; }
+    .vr-tool-btn.admin-restore { color: #fde68a; }
 
     /* Info Modal / Narration Panel */
     .vr-modal-backdrop {
@@ -728,6 +766,7 @@
   </script>
   <!-- Leaflet for Mini-map -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script src="/vr360-assets/js/vr360-sdk.js"></script>
 </head>
 <body>
   <div class="vr-app" id="vrApp">
@@ -783,12 +822,17 @@
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
       </button>
-      <a class="vr-tool-btn" href="/vr360/integrated" title="Mở danh mục tour VR360 tích hợp" aria-label="Mở danh mục tour VR360 tích hợp">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
-        </svg>
-      </a>
+      <button class="vr-tool-btn" id="btnZoomOut" title="Thu nhỏ" aria-label="Thu nhỏ"><span aria-hidden="true">−</span></button>
+      <button class="vr-tool-btn" id="btnZoomIn" title="Phóng to" aria-label="Phóng to"><span aria-hidden="true">＋</span></button>
+      <button class="vr-tool-btn" id="btnZoomReset" title="Đặt lại mức thu phóng" aria-label="Đặt lại thu phóng"><span aria-hidden="true">1×</span></button>
+      <% if (isAdmin) { %>
+        <button class="vr-tool-btn" id="btnAddHotspot" title="Thêm cảnh 360° mới / Điểm nối / Điểm thông tin" aria-label="Thêm điểm 360°"><span aria-hidden="true">⌖</span></button>
+        <button class="vr-tool-btn admin-edit" id="btnEditScene" title="Chỉnh sửa cảnh đang xem (tên, mô tả, góc mở đầu, đổi ảnh)" aria-label="Sửa cảnh đang xem"><span aria-hidden="true">✎</span></button>
+        <button class="vr-tool-btn admin-del" id="btnDeleteScene" title="Xóa hoặc ẩn cảnh đang xem khỏi Tour" aria-label="Xóa hoặc ẩn cảnh"><span aria-hidden="true">🗑</span></button>
+        <button class="vr-tool-btn admin-restore" id="btnRestoreTour" style="display:none" title="Khôi phục lại các cảnh/điểm nối gốc đã ẩn hoặc chỉnh sửa" aria-label="Khôi phục mặc định"><span aria-hidden="true">↺</span></button>
+      <% } else { %>
+        <button class="vr-tool-btn" type="button" disabled title="Đăng nhập tài khoản quản trị để thêm / sửa / xóa điểm 360°" aria-label="Đăng nhập để quản trị"><span aria-hidden="true">⌖</span></button>
+      <% } %>
     </nav>
 
     <!-- Weather Widget -->
@@ -863,11 +907,6 @@
   </div>
 
   <script type="module">
-    import { Viewer } from '@photo-sphere-viewer/core';
-    import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
-    import { AutorotatePlugin } from '@photo-sphere-viewer/autorotate-plugin';
-    import { GyroscopePlugin } from '@photo-sphere-viewer/gyroscope-plugin';
-
     // ==========================================
     // 1. TOUR DATA DEFINITION (Mẫu dữ liệu VR 360)
     // ==========================================
@@ -996,6 +1035,13 @@
     let markersPlugin = null;
     let autorotatePlugin = null;
     let gyroscopePlugin = null;
+    let vr360Embed = null;
+    let vr360Tours = [];
+    let activeTourId = '';
+    let activeTourKey = '';
+    let zoomHfov = 95;
+    let gyroEnabled = false;
+    let autoRotateEnabled = true;
     let miniMap = null;
     let miniMapMarkers = [];
 
@@ -1038,6 +1084,10 @@
     const thumbsBarEl = document.getElementById('thumbsBar');
     const nextPillBtn = document.getElementById('nextPillBtn');
     const nextPillLabel = document.getElementById('nextPillLabel');
+    window.addEventListener('message', (event) => {
+      if (event.source !== vr360Embed?.iframe.contentWindow || event.data?.source !== 'nghean-vr360' || event.data?.event !== 'creatorDialogChanged') return;
+      document.body.classList.toggle('vr-creator-open', Boolean(event.data.open));
+    });
     const langBadge = document.getElementById('langBadge');
     const sceneParams = new URLSearchParams(window.location.search);
     const targetType = sceneParams.get('targetType') || '';
@@ -1050,6 +1100,14 @@
     const btnFullscreen = document.getElementById('btnFullscreen');
     const btnNarration = document.getElementById('btnNarration');
     const btnHome = document.getElementById('btnHome');
+    const btnZoomIn = document.getElementById('btnZoomIn');
+    const btnZoomOut = document.getElementById('btnZoomOut');
+    const btnZoomReset = document.getElementById('btnZoomReset');
+    const IS_ADMIN = <%= Boolean(isAdmin) %>;
+    const btnAddHotspot = document.getElementById('btnAddHotspot');
+    const btnEditScene = document.getElementById('btnEditScene');
+    const btnDeleteScene = document.getElementById('btnDeleteScene');
+    const btnRestoreTour = document.getElementById('btnRestoreTour');
     const infoModalBackdrop = document.getElementById('infoModalBackdrop');
     const modalTitle = document.getElementById('modalTitle');
     const modalContent = document.getElementById('modalContent');
@@ -1099,133 +1157,110 @@
         .toLocaleLowerCase('vi');
     }
 
-    function publicPanoramaImageUrl(panorama) {
-      const source = String(panorama.duong_dan_file ?? '');
-      if (/^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(source)) {
-        return `/api/public/panoramas/360/${encodeURIComponent(panorama.id)}/image`;
-      }
-      return source;
-    }
-
-    function panoramaImageCandidates(scene) {
-      return [...new Set([scene.panorama, scene.primaryPanorama].filter(Boolean))];
-    }
-
-    function canDecodePanorama(url) {
-      return new Promise((resolve) => {
-        const image = new Image();
-        let settled = false;
-        const timeout = window.setTimeout(() => finish(false), 12000);
-        const finish = (loaded) => {
-          if (settled) return;
-          settled = true;
-          window.clearTimeout(timeout);
-          resolve(loaded);
-        };
-        image.onload = () => {
-          if (typeof image.decode !== 'function') {
-            finish(true);
-            return;
-          }
-          image.decode().then(() => finish(true)).catch(() => finish(false));
-        };
-        image.onerror = () => finish(false);
-        image.src = url;
-      });
-    }
-
-    function hideUnavailableScene(sceneId, switchIfCurrent = true) {
-      const wasCurrentScene = currentSceneId === sceneId;
-      const remainingScenes = TOUR_DATA.scenes.filter((scene) => scene.id !== sceneId);
-      if (remainingScenes.length === TOUR_DATA.scenes.length) return;
-      TOUR_DATA.scenes = remainingScenes;
-      if (TOUR_DATA.startScene === sceneId) {
-        TOUR_DATA.startScene = TOUR_DATA.scenes[0]?.id || '';
-      }
-      renderSceneMenu();
-      renderThumbnails();
-      if (!TOUR_DATA.scenes.length) showScopedEmptyState(true);
-      else if (wasCurrentScene && switchIfCurrent) {
-        currentSceneId = '';
-        void switchScene(TOUR_DATA.scenes[0].id);
-      }
-    }
-
     async function load360Catalog() {
-      const response = await fetch('/api/public/panoramas/360');
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const panoramas = await response.json();
-      if (!Array.isArray(panoramas)) {
-        throw new Error('Dữ liệu panorama 360° không hợp lệ.');
+      const catalogResponse = await fetch(`/api/v1/vr360/tours?lang=${encodeURIComponent(currentLang)}`);
+      const catalog = await catalogResponse.json();
+      if (!catalogResponse.ok || !catalog.ok || !Array.isArray(catalog.tours)) {
+        throw new Error(catalog.error || `HTTP ${catalogResponse.status}`);
       }
-      const publicPanoramas = panoramas.filter((panorama) =>
-        ['destination', 'festival', 'cultural-event'].includes(panorama.target_type),
-      );
-      if (!publicPanoramas.length) return !hasSceneScope;
+      const titleMatches = (tour) => (tour.targetLinks || []).some((link) =>
+        normalizeTargetTitle(link.name || link.targetTitle || '') === normalizedTargetTitle,
+      ) || normalizeTargetTitle(tour.title || '') === normalizedTargetTitle;
+      const matchingTours = catalog.tours.filter((tour) => {
+        const links = tour.targetLinks || [];
+        if (targetType && targetId && links.some((link) =>
+          link.targetType === targetType && String(link.targetId) === targetId,
+        )) return true;
+        return Boolean(normalizedTargetTitle && titleMatches(tour));
+      });
+      vr360Tours = hasSceneScope ? matchingTours : catalog.tours;
+      const selectedTour = hasSceneScope ? matchingTours[0] : catalog.tours[0];
+      if (!selectedTour) return false;
+      return loadApiTour(selectedTour, new URLSearchParams(window.location.search).get('scene') || '');
+    }
 
-      let selectedPanoramas = publicPanoramas;
-      if (hasSceneScope) {
-        const byTargetId = targetType && targetId
-          ? publicPanoramas.filter(
-              (panorama) =>
-                panorama.target_type === targetType &&
-                String(panorama.target_id) === targetId,
-            )
-          : [];
-        const byTitle = normalizedTargetTitle
-          ? publicPanoramas.filter(
-              (panorama) =>
-                normalizeTargetTitle(panorama.object_title) === normalizedTargetTitle,
-            )
-          : [];
-        selectedPanoramas = byTargetId.length ? byTargetId : byTitle;
-        if (!selectedPanoramas.length) return false;
+    async function loadApiTour(selectedTour, requestedScene = '') {
+      const detailParams = new URLSearchParams({ lang: currentLang });
+      if (targetType) detailParams.set('targetType', targetType);
+      if (targetId) detailParams.set('targetId', targetId);
+      if (targetTitle) detailParams.set('targetTitle', targetTitle);
+      const detailResponse = await fetch(`/api/v1/vr360/tours/${encodeURIComponent(selectedTour.id)}?${detailParams}`);
+      const detailPayload = await detailResponse.json();
+      if (!detailResponse.ok || !detailPayload.ok || !Array.isArray(detailPayload.data?.scenes)) {
+        throw new Error(detailPayload.error || `HTTP ${detailResponse.status}`);
       }
-
-      TOUR_DATA.scenes = selectedPanoramas.map((panorama) => {
-        const title = panorama.tieu_de || panorama.object_title || `Ảnh 360° #${panorama.id}`;
-        const englishTitle = panorama.tieu_de_en || title;
-        const lat = toCoordinate(panorama.vi_do, -90, 90);
-        const lng = toCoordinate(panorama.kinh_do, -180, 180);
-        const primaryPanorama = publicPanoramaImageUrl(panorama);
+      const detail = detailPayload.data;
+      activeTourId = String(selectedTour.id);
+      activeTourKey = selectedTour.tourKey;
+      selectedTour.scopedSceneCount = detail.scenes.length;
+      const targetLink = targetType && targetId
+        ? selectedTour.targetLinks?.find((link) =>
+            link.targetType === targetType && String(link.targetId) === targetId,
+          )
+        : selectedTour.targetLinks?.find((link) =>
+            normalizeTargetTitle(link.name || '') === normalizedTargetTitle,
+          );
+      const primaryLink = targetLink || selectedTour.primaryTarget || selectedTour.targetLinks?.[0] || {};
+      TOUR_DATA.id = selectedTour.id;
+      TOUR_DATA.tourKey = selectedTour.tourKey;
+      TOUR_DATA.targetType = primaryLink.targetType || targetType;
+      TOUR_DATA.targetId = primaryLink.targetId || targetId;
+      TOUR_DATA.targetTitle = targetTitle || primaryLink.name || selectedTour.title;
+      TOUR_DATA.title = { vi: selectedTour.title || 'Tour VR360 Nghệ An', en: selectedTour.i18n?.title?.en || selectedTour.title };
+      TOUR_DATA.subtitle = { vi: selectedTour.commune || 'Du lịch Nghệ An', en: selectedTour.commune || 'Nghe An Tourism' };
+      TOUR_DATA.scenes = detail.scenes.map((scene) => {
+        const vi = scene.i18n?.label?.vi || scene.label || scene.name || scene.id;
+        const en = scene.i18n?.label?.en || vi;
+        const thumbnail = scene.thumbnailUrl || '';
         return {
-          id: String(panorama.id),
-          mediaId: panorama.id,
-          title: { vi: title, en: englishTitle },
-          panorama: primaryPanorama,
-          primaryPanorama,
-          thumbnail: primaryPanorama,
-          initialView: { yaw: 0, pitch: 0, fov: 90 },
-          lat,
-          lng,
-          description: {
-            vi: panorama.mo_ta || title,
-            en: panorama.mo_ta_en || englishTitle
-          },
-          hotspots: (Array.isArray(panorama.hotspots) ? panorama.hotspots : []).map((hotspot) => {
-            const targetTitle = hotspot.targetTitle || `Ảnh 360° #${hotspot.targetId}`;
-            return {
-              id: `media-hotspot-${hotspot.id}`,
-              type: 'scene',
-              target: String(hotspot.targetId),
-              label: { vi: targetTitle, en: targetTitle },
-              yaw: Number(hotspot.yaw),
-              pitch: Number(hotspot.pitch)
-            };
-          })
+          id: String(scene.id),
+          title: { vi, en },
+          panorama: thumbnail,
+          thumbnail,
+          initialView: { yaw: Number(scene.view?.yaw) || 0, pitch: Number(scene.view?.pitch) || 0, fov: Number(scene.view?.hfov) || 90 },
+          lat: toCoordinate(scene.latitude ?? scene.lat, -90, 90),
+          lng: toCoordinate(scene.longitude ?? scene.lng, -180, 180),
+          description: { vi: scene.description || vi, en: scene.description || en },
+          hotspots: (scene.hotspots || []).map((spot, index) => ({ id: `api-${scene.id}-${index}`, type: 'scene', target: String(spot.targetScene || ''), label: { vi: spot.targetLabel || '', en: spot.i18n?.targetLabel?.en || spot.targetLabel || '' }, yaw: Number(spot.yaw) || 0, pitch: Number(spot.pitch) || 0 })),
         };
       });
 
-      const requestedScene = new URLSearchParams(window.location.search).get('scene');
       TOUR_DATA.startScene = TOUR_DATA.scenes.some((scene) => scene.id === requestedScene)
         ? requestedScene
-        : TOUR_DATA.scenes[0].id;
+        : String(detail.defaultScene || TOUR_DATA.scenes[0].id);
       currentSceneId = TOUR_DATA.startScene;
+      const sceneNames = new Map(TOUR_DATA.scenes.map((scene) => [scene.id, getText(scene.title)]));
+      TOUR_DATA.scenes.forEach((scene) => scene.hotspots.forEach((spot) => {
+        if (sceneNames.has(spot.target)) spot.label = { vi: sceneNames.get(spot.target), en: sceneNames.get(spot.target) };
+      }));
       const locatedScene = TOUR_DATA.scenes.find((scene) => scene.lat !== null && scene.lng !== null);
       if (locatedScene) {
         TOUR_DATA.weather = { lat: locatedScene.lat, lon: locatedScene.lng, label: getText(locatedScene.title) };
       }
       return true;
+    }
+
+    async function openApiTour(tour) {
+      if (String(tour.id) === activeTourId) return;
+      try {
+        await loadApiTour(tour);
+        vr360Embed?.destroy();
+        vr360Embed = null;
+        renderSceneMenu();
+        renderThumbnails();
+        updateUI();
+        initViewer();
+        if (miniMap) {
+          miniMap.remove();
+          miniMap = null;
+          miniMapMarkers = [];
+        }
+        initMiniMap();
+        loadWeather();
+        menuPanel.classList.remove('open');
+      } catch (error) {
+        showToast(`Không tải được tour: ${error.message || 'Vui lòng thử lại.'}`);
+      }
     }
 
     function showScopedEmptyState(loadFailed = false) {
@@ -1281,89 +1316,77 @@
 
     async function initViewer() {
       const container = document.getElementById('viewer-container');
-      let startScene = TOUR_DATA.scenes.find(s => s.id === currentSceneId) || TOUR_DATA.scenes[0];
-      while (startScene) {
-        let loadedPanorama = null;
-        for (const candidate of panoramaImageCandidates(startScene)) {
-          if (await canDecodePanorama(candidate)) {
-            loadedPanorama = candidate;
-            break;
+      const startScene = TOUR_DATA.scenes.find(s => s.id === currentSceneId) || TOUR_DATA.scenes[0];
+      const sdk = new window.NgheAnVR360();
+      vr360Embed = sdk.mountViewer(container, {
+        targetType: TOUR_DATA.targetType,
+        targetId: TOUR_DATA.targetId,
+        targetTitle: TOUR_DATA.targetTitle,
+        id: TOUR_DATA.id,
+        tour: activeTourKey,
+        scene: startScene.id,
+        lang: currentLang,
+        autoRotate: true,
+        readOnly: <%= !isAdmin %>,
+        chromeless: true,
+        width: '100%',
+        height: '100%',
+        borderRadius: '0',
+      });
+      vr360Embed.onTourLoaded((event) => {
+        if (btnRestoreTour) {
+          btnRestoreTour.style.display = event.hasAdminCustomizations ? 'grid' : 'none';
+        }
+      });
+      vr360Embed.onTourUpdated((event) => {
+        if (btnRestoreTour) {
+          btnRestoreTour.style.display = event.hasAdminCustomizations ? 'grid' : 'none';
+        }
+        if (Array.isArray(event.scenes) && event.scenes.length > 0) {
+          const prevById = new Map(TOUR_DATA.scenes.map((s) => [s.id, s]));
+          TOUR_DATA.scenes = event.scenes.map((sc) => {
+            const old = prevById.get(sc.name) || {};
+            const vi = sc.label || old.title?.vi || sc.name;
+            const en = sc.labelEn || old.title?.en || vi;
+            return {
+              ...old,
+              id: String(sc.name),
+              title: { vi, en },
+              panorama: sc.thumbnailUrl || old.panorama || '',
+              thumbnail: sc.thumbnailUrl || old.thumbnail || '',
+              description: {
+                vi: sc.description !== undefined ? sc.description : (old.description?.vi || vi),
+                en: old.description?.en || en,
+              },
+              isCustom: Boolean(sc.isCustom),
+              isModified: Boolean(sc.isModified),
+            };
+          });
+          if (event.defaultScene && TOUR_DATA.scenes.some((s) => s.id === event.defaultScene)) {
+            TOUR_DATA.startScene = event.defaultScene;
           }
-        }
-        if (loadedPanorama) {
-          startScene.panorama = loadedPanorama;
-          startScene.thumbnail = loadedPanorama;
-          currentSceneId = startScene.id;
-          TOUR_DATA.startScene = startScene.id;
-          break;
-        }
-        console.warn(`Đã ẩn ảnh 360° không tải được: ${getText(startScene.title)}`);
-        hideUnavailableScene(startScene.id, false);
-        startScene = TOUR_DATA.scenes[0];
-      }
-      if (!startScene) return false;
-      updateUI();
-
-      // Check WebGL support
-      if (!isWebGLSupported()) {
-        const fallback = document.getElementById('fallbackViewer');
-        const fallbackImg = document.getElementById('fallbackImg');
-        fallback.classList.add('active');
-        fallbackImg.src = startScene.panorama;
-        return true;
-      }
-
-      // Check reduced motion preference
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      viewer = new Viewer({
-        container: container,
-        panorama: startScene.panorama,
-        caption: getText(startScene.title),
-        defaultYaw: startScene.initialView?.yaw || 0,
-        defaultPitch: startScene.initialView?.pitch || 0,
-        defaultZoomLvl: 50,
-        minFov: 40,
-        maxFov: 100,
-        mousewheelCtrlKey: false,
-        navbar: false, // We use custom floating topbar/toolbar
-        plugins: [
-          [MarkersPlugin, {}],
-          [AutorotatePlugin, {
-            autostartDelay: prefersReducedMotion ? null : 3500,
-            autorotateSpeed: '1.2rpm'
-          }],
-          [GyroscopePlugin, {
-            touchmove: true
-          }]
-        ]
-      });
-
-      markersPlugin = viewer.getPlugin(MarkersPlugin);
-      autorotatePlugin = viewer.getPlugin(AutorotatePlugin);
-      gyroscopePlugin = viewer.getPlugin(GyroscopePlugin);
-
-      // Handle Hotspot clicks
-      markersPlugin.addEventListener('select-marker', ({ marker }) => {
-        const data = marker.data;
-        if (!data) return;
-
-        if (data.type === 'scene' && data.target) {
-          switchScene(data.target);
-        } else if (data.type === 'info') {
-          openInfoModal(getText(data.label), getText(data.content));
+          if (!TOUR_DATA.scenes.some((s) => s.id === currentSceneId)) {
+            currentSceneId = TOUR_DATA.scenes[0].id;
+          }
+          const activeMeta = vr360Tours.find((t) => String(t.id) === activeTourId);
+          if (activeMeta) activeMeta.sceneCount = TOUR_DATA.scenes.length;
+          renderSceneMenu();
+          renderThumbnails();
+          updateUI();
         }
       });
-
-      // Pause autorotate on user drag
-      viewer.addEventListener('position-updated', () => {
-        if (miniMap && miniMapMarkers.length > 0) {
-          // Can update orientation indicator if needed
+      vr360Embed.onSceneChange((event) => {
+        const changedScene = TOUR_DATA.scenes.find((scene) => scene.id === event.sceneName);
+        if (changedScene && changedScene.id !== currentSceneId) {
+          currentSceneId = changedScene.id;
+          const currentUrl = new URL(window.location.href);
+          currentUrl.searchParams.set('scene', changedScene.id);
+          window.history.replaceState(null, '', currentUrl);
+          updateUI();
+          syncMiniMapActiveScene(changedScene);
         }
       });
-
-      renderCurrentSceneMarkers(startScene);
-      return true;
+      if (!window.NgheAnVR360) throw new Error('SDK VR360 chưa được tải.');
     }
 
     function renderCurrentSceneMarkers(scene) {
@@ -1386,57 +1409,59 @@
     // ==========================================
     // 5. SCENE SWITCHING
     // ==========================================
+    function syncMiniMapActiveScene(targetScene) {
+      if (!miniMap || !targetScene) return;
+      miniMapMarkers.forEach(({ id, marker }) => {
+        const isActive = id === targetScene.id;
+        marker.setStyle({
+          radius: isActive ? 8 : 6,
+          fillColor: isActive ? '#f97316' : '#14836e',
+        });
+      });
+      if (Number.isFinite(targetScene.lat) && Number.isFinite(targetScene.lng)) {
+        miniMap.panTo([targetScene.lat, targetScene.lng], { animate: true });
+      }
+    }
+
     async function switchScene(sceneId) {
       if (isTransitioning || sceneId === currentSceneId) return;
       const targetScene = TOUR_DATA.scenes.find(s => s.id === sceneId);
       if (!targetScene) return;
 
       isTransitioning = true;
-      let loadedPanorama = null;
+      currentSceneId = sceneId;
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set('scene', sceneId);
+      window.history.replaceState(null, '', currentUrl);
+
+      // Update UI elements
+      updateUI();
+
       try {
-        for (const candidate of panoramaImageCandidates(targetScene)) {
-          try {
-            if (viewer) {
-              await viewer.setPanorama(candidate, {
-                transition: 600,
-                showLoader: true,
-                yaw: targetScene.initialView?.yaw || 0,
-                pitch: targetScene.initialView?.pitch || 0
-              });
-            } else {
-              if (!await canDecodePanorama(candidate)) continue;
-              const fallbackImg = document.getElementById('fallbackImg');
-              if (fallbackImg) fallbackImg.src = candidate;
-            }
-            loadedPanorama = candidate;
-            break;
-          } catch (error) {
-            console.warn(`Không thể tải ảnh 360° "${getText(targetScene.title)}".`, error);
-          }
+        if (vr360Embed) {
+          vr360Embed.setScene(targetScene.id);
+        } else if (viewer) {
+          await viewer.setPanorama(targetScene.panorama, {
+            transition: { effect: 'fade', rotation: true, speed: 900 },
+            showLoader: false,
+            yaw: targetScene.initialView?.yaw || 0,
+            pitch: targetScene.initialView?.pitch || 0
+          });
+          renderCurrentSceneMarkers(targetScene);
+        } else {
+          // Fallback image update
+          const fallbackImg = document.getElementById('fallbackImg');
+          if (fallbackImg) fallbackImg.src = targetScene.panorama;
         }
 
-        if (!loadedPanorama) {
-          hideUnavailableScene(sceneId);
-          return;
-        }
-
-        targetScene.panorama = loadedPanorama;
-        targetScene.thumbnail = loadedPanorama;
-        currentSceneId = sceneId;
-        const currentUrl = new URL(window.location.href);
-        currentUrl.searchParams.set('scene', sceneId);
-        window.history.replaceState(null, '', currentUrl);
-        updateUI();
-        if (viewer) renderCurrentSceneMarkers(targetScene);
-
-        // Update minimap focus
-        if (miniMap && Number.isFinite(targetScene.lat) && Number.isFinite(targetScene.lng)) {
-          miniMap.panTo([targetScene.lat, targetScene.lng], { animate: true });
-        }
+        // Update minimap focus & active pin
+        syncMiniMapActiveScene(targetScene);
+      } catch (err) {
+        showToast('Lỗi khi nạp cảnh: ' + (err.message || 'Thử lại sau'));
       } finally {
         setTimeout(() => {
           isTransitioning = false;
-        }, 700);
+        }, vr360Embed ? 120 : 650);
       }
     }
 
@@ -1459,13 +1484,22 @@
 
       // Update Scene Menu active state
       document.querySelectorAll('.vr-scene-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.id === currentSceneId);
+        el.classList.toggle('active', el.dataset.tourId === activeTourId);
       });
 
-      // Update Thumbnails active state
+      // Update Thumbnails active state & keep active card centered smoothly without rebuilding DOM
+      let activeThumbEl = null;
       document.querySelectorAll('.vr-thumb-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.id === currentSceneId);
+        const isStartBadge = el.dataset.id === '__start__';
+        const isActive = isStartBadge
+          ? currentSceneId === TOUR_DATA.startScene
+          : el.dataset.id === currentSceneId;
+        el.classList.toggle('active', isActive);
+        if (!isStartBadge && isActive) activeThumbEl = el;
       });
+      if (activeThumbEl) {
+        activeThumbEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
 
       // Update Language Badge
       langBadge.textContent = currentLang.toUpperCase();
@@ -1482,18 +1516,21 @@
 
     function renderSceneMenu() {
       sceneListEl.replaceChildren();
-      TOUR_DATA.scenes.forEach(scene => {
+      vr360Tours.forEach(tour => {
         const item = document.createElement('button');
-        item.className = `vr-scene-item${scene.id === currentSceneId ? ' active' : ''}`;
-        item.dataset.id = scene.id;
+        item.className = `vr-scene-item${String(tour.id) === activeTourId ? ' active' : ''}`;
+        item.dataset.tourId = String(tour.id);
+        const scopedTarget = targetType && targetId
+          ? tour.targetLinks?.find((link) =>
+              link.targetType === targetType && String(link.targetId) === targetId,
+            )
+          : null;
+        const primary = scopedTarget || tour.primaryTarget || tour.targetLinks?.[0] || {};
         item.innerHTML = `
           <span class="vr-scene-dot"></span>
-          <span>${escapeHtml(getText(scene.title))}</span>
+          <span class="vr-scene-menu-copy"><strong>${escapeHtml(tour.title || 'Tour VR360')}</strong><small>${escapeHtml(primary.name || tour.commune || '')} · ${Number(tour.scopedSceneCount ?? tour.sceneCount) || 0} cảnh</small></span>
         `;
-        item.addEventListener('click', () => {
-          switchScene(scene.id);
-          menuPanel.classList.remove('open');
-        });
+        item.addEventListener('click', () => openApiTour(tour));
         sceneListEl.appendChild(item);
       });
     }
@@ -1503,7 +1540,8 @@
 
       // First item is VR 360 Badge button
       const vrBadgeItem = document.createElement('div');
-      vrBadgeItem.className = 'vr-thumb-item active';
+      vrBadgeItem.className = `vr-thumb-item${currentSceneId === TOUR_DATA.startScene ? ' active' : ''}`;
+      vrBadgeItem.dataset.id = '__start__';
       vrBadgeItem.style.background = 'linear-gradient(135deg, #14836e, #0c4d41)';
       vrBadgeItem.style.display = 'grid';
       vrBadgeItem.style.placeItems = 'center';
@@ -1514,6 +1552,9 @@
           <div style="font-size: 9px; opacity: 0.8; font-weight: 500;">BẢN ĐỒ ẢO</div>
         </div>
       `;
+      vrBadgeItem.addEventListener('pointerenter', () => {
+        vr360Embed?.prefetchScene?.(TOUR_DATA.startScene);
+      });
       vrBadgeItem.addEventListener('click', () => {
         switchScene(TOUR_DATA.startScene);
       });
@@ -1527,14 +1568,37 @@
         thumb.innerHTML = `
           <img src="${escapeHtml(scene.thumbnail || scene.panorama)}" alt="${escapeHtml(getText(scene.title))}" loading="lazy" />
           <span class="vr-thumb-badge">0${index + 1}</span>
+          ${IS_ADMIN ? `
+            <span class="vr-thumb-actions">
+              <button type="button" class="vr-thumb-act-btn edit" data-thumb-edit="${escapeHtml(scene.id)}" title="Sửa cảnh này">✎</button>
+              <button type="button" class="vr-thumb-act-btn del" data-thumb-del="${escapeHtml(scene.id)}" title="Xóa / Ẩn cảnh này">×</button>
+            </span>
+          ` : ''}
           <span class="vr-thumb-title">${escapeHtml(getText(scene.title))}</span>
         `;
-        const image = thumb.querySelector('img');
-        image.addEventListener('error', () => {
-          console.warn(`Đã ẩn ảnh 360° không tải được: ${getText(scene.title)}`);
-          hideUnavailableScene(scene.id);
+        let hoverTimer = null;
+        thumb.addEventListener('pointerenter', () => {
+          if (hoverTimer) clearTimeout(hoverTimer);
+          hoverTimer = setTimeout(() => {
+            vr360Embed?.prefetchScene?.(scene.id);
+          }, 120);
         });
-        thumb.addEventListener('click', () => {
+        thumb.addEventListener('pointerleave', () => {
+          if (hoverTimer) {
+            clearTimeout(hoverTimer);
+            hoverTimer = null;
+          }
+        });
+        thumb.querySelector('[data-thumb-edit]')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          vr360Embed?.openEditSceneDialog?.(scene.id);
+        });
+        thumb.querySelector('[data-thumb-del]')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          vr360Embed?.deleteScene?.(scene.id);
+        });
+        thumb.addEventListener('click', (ev) => {
+          if (ev.target.closest('.vr-thumb-act-btn')) return;
           switchScene(scene.id);
         });
         thumbsBarEl.appendChild(thumb);
@@ -1665,7 +1729,7 @@
     // ==========================================
     // Gyroscope / VR toggle
     btnGyro.addEventListener('click', async () => {
-      if (!gyroscopePlugin) return;
+      if (!vr360Embed) return;
       try {
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
           const res = await DeviceOrientationEvent.requestPermission();
@@ -1674,11 +1738,13 @@
             return;
           }
         }
-        if (gyroscopePlugin.isEnabled()) {
-          gyroscopePlugin.stop();
+        if (gyroEnabled) {
+          gyroEnabled = false;
+          vr360Embed.setGyroscope(false);
           btnGyro.classList.remove('active');
         } else {
-          gyroscopePlugin.start();
+          gyroEnabled = true;
+          vr360Embed.setGyroscope(true);
           btnGyro.classList.add('active');
           showToast(t('toast_gyro_toggle'));
         }
@@ -1689,16 +1755,44 @@
 
     // Auto-rotate toggle
     btnAutoRotate.addEventListener('click', () => {
-      if (!autorotatePlugin) return;
-      if (autorotatePlugin.isEnabled()) {
-        autorotatePlugin.stop();
+      if (!vr360Embed) return;
+      if (autoRotateEnabled) {
+        autoRotateEnabled = false;
+        vr360Embed.setAutoRotate(false);
         btnAutoRotate.classList.remove('active');
         showToast(t('toast_autorotate_off'));
       } else {
-        autorotatePlugin.start();
+        autoRotateEnabled = true;
+        vr360Embed.setAutoRotate(true);
         btnAutoRotate.classList.add('active');
         showToast(t('toast_autorotate_on'));
       }
+    });
+
+    btnZoomIn.addEventListener('click', () => {
+      zoomHfov = Math.max(35, zoomHfov - 10);
+      vr360Embed?.setZoom(zoomHfov);
+    });
+    btnZoomOut.addEventListener('click', () => {
+      zoomHfov = Math.min(120, zoomHfov + 10);
+      vr360Embed?.setZoom(zoomHfov);
+    });
+    btnZoomReset.addEventListener('click', () => {
+      zoomHfov = 95;
+      vr360Embed?.setZoom(zoomHfov);
+    });
+    btnAddHotspot?.addEventListener('click', () => {
+      vr360Embed?.setAddPointMode(true);
+      showToast('Chọn vị trí trên ảnh 360° để thêm cảnh mới, điểm nối hoặc ghim thông tin.');
+    });
+    btnEditScene?.addEventListener('click', () => {
+      vr360Embed?.openEditSceneDialog?.(currentSceneId);
+    });
+    btnDeleteScene?.addEventListener('click', () => {
+      vr360Embed?.deleteScene?.(currentSceneId);
+    });
+    btnRestoreTour?.addEventListener('click', () => {
+      vr360Embed?.restoreTourDefaults?.();
     });
 
     // Fullscreen toggle
@@ -1725,6 +1819,7 @@
       renderSceneMenu();
       renderThumbnails();
       updateUI();
+      vr360Embed?.setLanguage(currentLang);
       const scene = TOUR_DATA.scenes.find(s => s.id === currentSceneId);
       if (scene) renderCurrentSceneMarkers(scene);
     });
@@ -1734,7 +1829,14 @@
       switchScene(TOUR_DATA.startScene);
     });
 
-    // Next Scene Pill button
+    // Next Scene Pill button (prefetch on hover for zero-latency click)
+    nextPillBtn.addEventListener('pointerenter', () => {
+      const sceneIndex = TOUR_DATA.scenes.findIndex(s => s.id === currentSceneId);
+      const nextIndex = (sceneIndex + 1) % TOUR_DATA.scenes.length;
+      if (TOUR_DATA.scenes[nextIndex]) {
+        vr360Embed?.prefetchScene?.(TOUR_DATA.scenes[nextIndex].id);
+      }
+    });
     nextPillBtn.addEventListener('click', () => {
       const sceneIndex = TOUR_DATA.scenes.findIndex(s => s.id === currentSceneId);
       const nextIndex = (sceneIndex + 1) % TOUR_DATA.scenes.length;
@@ -1796,10 +1898,9 @@
       renderSceneMenu();
       renderThumbnails();
       updateUI();
-      if (await initViewer()) {
-        initMiniMap();
-        loadWeather();
-      }
+      initViewer();
+      initMiniMap();
+      loadWeather();
     }
   </script>
 </body>

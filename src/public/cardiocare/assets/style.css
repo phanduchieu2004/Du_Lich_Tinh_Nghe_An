@@ -7,8 +7,7 @@ html {
 .btn-primary-dark {
   box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35);
 }
-#preloader.hidden,
-#scroll-top {
+#preloader.hidden {
   opacity: 0;
   visibility: hidden;
 }
@@ -221,8 +220,7 @@ html {
   text-decoration: none;
 }
 .btn-outline-dark:hover {
-  background: #dc2626;
-  color: #fff;
+  filter: brightness(1.08);
 }
 .faq-question:hover,
 .section-tag {
@@ -302,7 +300,6 @@ html {
   transition: transform 0.3s;
   flex-shrink: 0;
 }
-#scroll-top,
 .dept-card {
   transition: 0.3s;
   cursor: pointer;
@@ -318,32 +315,10 @@ html {
   height: 2px;
   background: linear-gradient(to right, #dc2626, #fca5a5);
 }
-#scroll-top {
-  position: fixed;
-  bottom: 28px;
-  right: 28px;
-  width: 48px;
-  height: 48px;
-  background: var(--gradient);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
-  z-index: 100;
-  border: none;
-}
 .blog-card,
 .dept-card {
   border-radius: 16px;
   overflow: hidden;
-}
-#scroll-top.visible {
-  opacity: 1;
-  visibility: visible;
-}
-#scroll-top:hover {
-  transform: translateY(-3px) scale(1.05);
 }
 .dark body {
   color: #e2e8f0;

@@ -46,8 +46,7 @@
     'cam-nang': '/api/tai-nguyen/cam-nang',
     'cam-nang-atlas': '/api/handbooks',
   };
-  const SAVED_ITINERARY_KEY = 'atlas-nghe-an-itinerary';
-  const MAX_ITINERARY_STOPS = 10;
+  const SAVED_FOR_LATER_KEY = 'atlas-nghe-an-later-places';
   let audioItems = [];
   let activeDetailContentSections = [];
   let activeJourneyPlace = null;
@@ -100,6 +99,9 @@
         if (/^\/(?:media-files|uploads)\//u.test(url.pathname)) {
           return url.href;
         }
+        if (/^\/images\/tourism\/[a-z-]+\.svg$/u.test(url.pathname)) {
+          return url.href;
+        }
       }
       if (url.hostname === 'drive.google.com' && url.protocol === 'https:' && !url.username && !url.password) {
         const pathId = url.pathname.match(/(?:^|\/)file\/d\/([A-Za-z0-9_-]+)/u)?.[1];
@@ -128,6 +130,38 @@
       return null;
     }
     return url;
+  }
+
+  function defaultDetailImage(title) {
+    const normalizedTitle = normalize(title);
+    if (
+      normalizedTitle.includes('cua lo') ||
+      normalizedTitle.includes('bien') ||
+      normalizedTitle.includes('beach')
+    ) {
+      return '/images/tourism/cua-lo-beach.svg';
+    }
+    if (
+      normalizedTitle.includes('pu mat') ||
+      normalizedTitle.includes('thac') ||
+      normalizedTitle.includes('rung') ||
+      normalizedTitle.includes('nature')
+    ) {
+      return '/images/tourism/pu-mat-landscape.svg';
+    }
+    return '/images/tourism/kim-lien-village.svg';
+  }
+
+  function randomDestinationImage(images) {
+    const candidates = (Array.isArray(images) ? images : []).filter(
+      (image) =>
+        safeUrl(image) &&
+        !/^\/api\/public\/panoramas\/360\/\d+\/image$/u.test(
+          new URL(image, window.location.origin).pathname,
+        ),
+    );
+    if (!candidates.length) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
   function placeMediaImageUrl(record) {
@@ -879,6 +913,18 @@
       .toLocaleLowerCase('vi');
   }
 
+  function groupContentSections(sections) {
+    const groups = new Map();
+    sections.forEach((section) => {
+      const titleKey = normalize(section.title);
+      if (!groups.has(titleKey)) {
+        groups.set(titleKey, { title: section.title, sections: [] });
+      }
+      groups.get(titleKey).sections.push(section);
+    });
+    return [...groups.values()];
+  }
+
   function isIntroductionTitle(value) {
     return ['gioi thieu', 'introduction'].includes(normalize(value));
   }
@@ -889,98 +935,108 @@
     detailJourneyStatus.hidden = false;
   }
 
+  function getActivePlaceLaterKey() {
+    const placeId = String(activeJourneyPlace?.id ?? '').trim();
+    if (!placeId) return null;
+    return JSON.stringify([
+      activeJourneyPlace.source || 'database',
+      placeId,
+    ]);
+  }
+
+  function readSavedForLater() {
+    const saved = window.localStorage.getItem(SAVED_FOR_LATER_KEY);
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    if (
+      !Array.isArray(parsed) ||
+      parsed.some((key) => {
+        if (typeof key !== 'string') return true;
+        try {
+          const identity = JSON.parse(key);
+          return (
+            !Array.isArray(identity) ||
+            identity.length !== 2 ||
+            identity.some((value) => typeof value !== 'string' || !value)
+          );
+        } catch {
+          return true;
+        }
+      })
+    ) {
+      throw new Error('Dữ liệu danh sách Đi sau không đúng định dạng.');
+    }
+    return [...new Set(parsed)];
+  }
+
+  function updateJourneyActionState(isSaved) {
+    detailAddJourneyLabel.textContent = IS_ENGLISH
+      ? isSaved
+        ? 'Remove from journey'
+        : 'Add to journey'
+      : isSaved
+        ? 'Bỏ khỏi danh sách hành trình'
+        : 'Thêm vào hành trình';
+    detailAddJourneyButton.setAttribute('aria-pressed', String(isSaved));
+  }
+
   function configureJourneyAction(place) {
     activeJourneyPlace = place;
     detailAddJourneyButton.hidden = false;
-    detailAddJourneyLabel.textContent = IS_ENGLISH
-      ? 'Add to itinerary'
-      : 'Thêm vào hành trình';
-
-    const hasCoordinates =
-      place.lat != null &&
-      place.lng != null &&
-      !(typeof place.lat === 'string' && !place.lat.trim()) &&
-      !(typeof place.lng === 'string' && !place.lng.trim()) &&
-      Number.isFinite(Number(place.lat)) &&
-      Number.isFinite(Number(place.lng));
-    detailAddJourneyButton.disabled = !hasCoordinates;
-    detailAddJourneyButton.title = hasCoordinates
-      ? ''
-      : IS_ENGLISH
-        ? 'This place has no coordinates and cannot be added.'
-        : 'Địa điểm chưa có tọa độ nên chưa thể thêm vào hành trình.';
-    detailJourneyStatus.hidden = hasCoordinates;
-    detailJourneyStatus.classList.toggle('is-error', !hasCoordinates);
-    if (!hasCoordinates) {
-      detailJourneyStatus.textContent = detailAddJourneyButton.title;
+    detailAddJourneyButton.disabled = false;
+    detailJourneyStatus.hidden = true;
+    const key = getActivePlaceLaterKey();
+    if (!key) {
+      detailAddJourneyButton.disabled = true;
+      detailAddJourneyButton.title = IS_ENGLISH
+        ? 'This place has no valid ID.'
+        : 'Địa điểm không có mã hợp lệ.';
+      return;
+    }
+    detailAddJourneyButton.title = '';
+    try {
+      updateJourneyActionState(readSavedForLater().includes(key));
+    } catch (error) {
+      console.error('Không thể đọc danh sách Đi sau:', error);
+      showJourneyStatus(
+        IS_ENGLISH
+          ? 'Could not load your journey list. Please reload the page.'
+          : 'Không thể đọc danh sách hành trình. Vui lòng tải lại trang.',
+        true,
+      );
     }
   }
 
-  function addActivePlaceToJourney() {
+  function toggleActivePlaceForLater() {
     if (!activeJourneyPlace || detailAddJourneyButton.disabled) return;
-
-    const placeId = String(activeJourneyPlace.id ?? '').trim();
-    if (!placeId) {
-      showJourneyStatus(
-        IS_ENGLISH ? 'This place has no valid ID.' : 'Địa điểm không có mã hợp lệ.',
-        true,
-      );
-      return;
-    }
-
+    const key = getActivePlaceLaterKey();
+    if (!key) return;
     try {
-      const saved = window.localStorage.getItem(SAVED_ITINERARY_KEY);
-      let itinerary = { placeIds: [], profile: 'driving' };
-      if (saved) {
-        itinerary = JSON.parse(saved);
-        if (
-          !itinerary ||
-          !Array.isArray(itinerary.placeIds) ||
-          !['driving', 'walking'].includes(itinerary.profile)
-        ) {
-          throw new Error('Dữ liệu lộ trình đã lưu không đúng định dạng.');
-        }
-      }
-
-      const placeIds = [...new Set(
-        itinerary.placeIds.filter(
-          (id) => typeof id === 'string' && id.trim(),
-        ),
-      )];
-      if (placeIds.includes(placeId)) {
-        showJourneyStatus(
-          IS_ENGLISH
-            ? 'This place is already in your itinerary.'
-            : 'Điểm đến này đã có trong hành trình.',
-        );
-        return;
-      }
-      if (placeIds.length >= MAX_ITINERARY_STOPS) {
-        showJourneyStatus(
-          IS_ENGLISH
-            ? `An itinerary can contain up to ${MAX_ITINERARY_STOPS} places.`
-            : `Hành trình đã đủ ${MAX_ITINERARY_STOPS} điểm.`,
-          true,
-        );
-        return;
-      }
-
-      placeIds.push(placeId);
+      const savedKeys = readSavedForLater();
+      const isSaved = savedKeys.includes(key);
+      const nextKeys = isSaved
+        ? savedKeys.filter((savedKey) => savedKey !== key)
+        : [...savedKeys, key];
       window.localStorage.setItem(
-        SAVED_ITINERARY_KEY,
-        JSON.stringify({ placeIds, profile: itinerary.profile }),
+        SAVED_FOR_LATER_KEY,
+        JSON.stringify(nextKeys),
       );
+      updateJourneyActionState(!isSaved);
       showJourneyStatus(
-        IS_ENGLISH
-          ? 'Added to your itinerary. You can arrange stops on the Start a Journey page.'
-          : 'Đã thêm vào hành trình. Bạn có thể sắp xếp các điểm tại trang Bắt đầu hành trình.',
+        isSaved
+          ? IS_ENGLISH
+            ? 'Removed from your itinerary.'
+            : 'Đã xóa khỏi danh sách hành trình.'
+          : IS_ENGLISH
+            ? 'Added to your itinerary. Find it on the Plan your journey page.'
+            : 'Đã thêm vào hành trình. Bạn có thể xem trong trang Bắt đầu hành trình.',
       );
     } catch (error) {
-      console.error('Không thể thêm địa điểm vào hành trình:', error);
+      console.error('Không thể cập nhật danh sách Đi sau:', error);
       showJourneyStatus(
         IS_ENGLISH
-          ? 'Could not save this place to your itinerary.'
-          : 'Không thể lưu địa điểm vào hành trình. Vui lòng thử lại.',
+          ? 'Could not update your journey list. Please try again.'
+          : 'Không thể cập nhật danh sách hành trình. Vui lòng thử lại.',
         true,
       );
     }
@@ -1201,7 +1257,6 @@
     document.title = `${title} | Atlas Nghệ An`;
     document.getElementById('detailTitle').textContent = title;
     document.getElementById('detailType').textContent = feed.replaceAll('-', ' ');
-    document.getElementById('sourceLabel').textContent =     IS_ENGLISH ? 'Detailed information' : 'Thông tin chi tiết';
     document.getElementById('detailAddress').textContent =
       text(item.address || item.diaDiem || item.tenXaPhuong) ||
       (IS_ENGLISH ? 'Location is not available' : 'Chưa có dữ liệu địa điểm');
@@ -2015,7 +2070,7 @@
     status.classList.remove('error');
     status.textContent = mediaIds.length
       ? `Đã lưu ${mediaIds.length} ảnh đầu trang thành công.`
-      : 'Đã đặt trang dùng toàn bộ ảnh Media.';
+      : 'Đã xóa danh sách ảnh bìa. Khu vực ảnh bìa sẽ để trống.';
   }
 
   function renderCoverImageEditor(editor) {
@@ -2056,9 +2111,27 @@
     availableHeading.textContent = IS_ENGLISH
       ? 'Available images'
       : 'Ảnh có thể chọn';
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'admin-detail-media-picker-search';
+    searchInput.placeholder = IS_ENGLISH
+      ? 'Search images...'
+      : 'Tìm ảnh...';
     const availableList = document.createElement('div');
-    availableList.className = 'detail-cover-admin-available';
-    availableSection.append(availableHeading, availableList);
+    availableList.className =
+      'detail-cover-admin-available admin-detail-media-picker-list';
+    const emptySearchResult = document.createElement('p');
+    emptySearchResult.className = 'admin-detail-media-picker-empty';
+    emptySearchResult.textContent = IS_ENGLISH
+      ? 'No matching images.'
+      : 'Không tìm thấy ảnh phù hợp.';
+    emptySearchResult.hidden = images.length > 0;
+    availableSection.append(
+      availableHeading,
+      searchInput,
+      availableList,
+      emptySearchResult,
+    );
 
     const selectedSection = document.createElement('section');
     const selectedHeading = document.createElement('h3');
@@ -2095,13 +2168,18 @@
     };
 
     images.forEach((record) => {
-      const option = document.createElement('label');
-      option.className = 'detail-cover-admin-option';
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.dataset.mediaId = String(record.key.id);
-      checkbox.checked = selectedIds.includes(String(record.key.id));
-      option.classList.toggle('selected', checkbox.checked);
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className =
+        'admin-detail-media-picker-option detail-cover-admin-option';
+      const id = String(record.key.id);
+      const isSelected = selectedIds.includes(id);
+      option.dataset.mediaId = id;
+      option.dataset.searchText = (
+        `${adminRecordFieldValue(record, 'tieu_de') || `Media #${id}`}`
+      ).toLocaleLowerCase('vi');
+      option.setAttribute('aria-selected', String(isSelected));
+      option.classList.toggle('selected', isSelected);
       const thumbnail = document.createElement('img');
       thumbnail.src = placeMediaImageUrl(record);
       thumbnail.alt = '';
@@ -2115,20 +2193,35 @@
       );
       const title = document.createElement('span');
       title.textContent =
-        adminRecordFieldValue(record, 'tieu_de') ||
-        `Media #${record.key.id}`;
-      checkbox.addEventListener('change', () => {
-        const id = String(record.key.id);
-        option.classList.toggle('selected', checkbox.checked);
-        if (checkbox.checked) {
-          if (!selectedIds.includes(id)) selectedIds.push(id);
+        adminRecordFieldValue(record, 'tieu_de') || `Media #${id}`;
+      option.append(thumbnail, title);
+      option.setAttribute('aria-label', title.textContent);
+      option.addEventListener('click', () => {
+        if (selectedIds.includes(id)) {
+          selectedIds = selectedIds.filter(
+            (selectedId) => selectedId !== id,
+          );
         } else {
-          selectedIds = selectedIds.filter((selectedId) => selectedId !== id);
+          selectedIds.push(id);
         }
+        const isNowSelected = selectedIds.includes(id);
+        option.setAttribute('aria-selected', String(isNowSelected));
+        option.classList.toggle('selected', isNowSelected);
         renderSelectedImages();
       });
-      option.append(checkbox, thumbnail, title);
       availableList.append(option);
+    });
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLocaleLowerCase('vi');
+      let visibleCount = 0;
+      availableList
+        .querySelectorAll('.detail-cover-admin-option')
+        .forEach((option) => {
+          option.hidden = !option.dataset.searchText.includes(query);
+          if (!option.hidden) visibleCount += 1;
+        });
+      emptySearchResult.hidden = visibleCount > 0;
     });
 
     function renderSelectedImages() {
@@ -2137,8 +2230,8 @@
         const empty = document.createElement('p');
         empty.className = 'detail-cover-admin-empty';
         empty.textContent = IS_ENGLISH
-          ? 'No limit is set. All available Media images will be used.'
-          : 'Chưa giới hạn ảnh. Trang sẽ dùng toàn bộ ảnh Media.';
+          ? 'No cover images selected. The cover image area will remain empty.'
+          : 'Chưa chọn ảnh bìa. Khu vực ảnh bìa sẽ để trống.';
         selectedList.append(empty);
       }
 
@@ -2187,10 +2280,11 @@
         );
         removeButton.addEventListener('click', () => {
           selectedIds = selectedIds.filter((selectedId) => selectedId !== id);
-          const checkbox = availableList.querySelector(
-            `input[data-media-id="${id}"]`,
+          const option = availableList.querySelector(
+            `[data-media-id="${id}"]`,
           );
-          if (checkbox) checkbox.checked = false;
+          option?.setAttribute('aria-selected', 'false');
+          option?.classList.remove('selected');
           renderSelectedImages();
         });
         item.append(moveButton(-1), moveButton(1), removeButton);
@@ -2810,8 +2904,6 @@
         place.type ||
         place.sourceLabel ||
         (IS_ENGLISH ? 'Location information' : 'Thông tin địa điểm');
-      document.getElementById('sourceLabel').textContent =
-        place.sourceLabel || (IS_ENGLISH ? 'Tourism database' : 'CSDL du lịch');
       const bestTimeSection = document.getElementById('detailBestTimeSection');
       const bestTime = text(place.bestTime);
       bestTimeSection.hidden = !bestTime;
@@ -2823,9 +2915,13 @@
       const selectedCoverImages = Array.isArray(place.coverImages)
         ? place.coverImages
         : [];
+      const defaultImage =
+        randomDestinationImage(place.images) ||
+        safeUrl(place.imageUrl) ||
+        defaultDetailImage(placeTitle);
       setDetailImageSlides(
-        selectedCoverImages.length ? selectedCoverImages : place.images,
-        selectedCoverImages.length ? null : place.imageUrl,
+        selectedCoverImages.length ? selectedCoverImages : [defaultImage],
+        null,
         placeTitle,
       );
 
@@ -2853,8 +2949,10 @@
             (section) => text(section.title) && text(section.value),
           )
         : [];
-      const sections = activeDetailContentSections.filter(
-        (section) => !isIntroductionTitle(section.title),
+      const sections = groupContentSections(
+        activeDetailContentSections.filter(
+          (section) => !isIntroductionTitle(section.title),
+        ),
       );
       configureJourneyAction(place);
       const toc = document.getElementById('detailToc');
@@ -2874,32 +2972,38 @@
           const heading = document.createElement('h3');
           heading.textContent = section.title;
           articleSection.append(heading);
-          const paragraphs = splitContentParagraphs(section.value);
-          paragraphs.forEach((paragraph, paragraphIndex) => {
-            const content = document.createElement('p');
-            content.textContent = paragraph;
-            articleSection.append(content);
-            const mediaEditorSlot = document.createElement('div');
-            mediaEditorSlot.className = 'detail-section-media-admin-slot';
-            mediaEditorSlot.dataset.sectionKey = section.key;
-            mediaEditorSlot.dataset.paragraphIndex = String(paragraphIndex);
-            articleSection.append(mediaEditorSlot);
-            const paragraphMedia = (
-              place.sectionMedia || place.sectionImages || []
-            ).filter(
-              (item) =>
-                item.sectionKey === section.key &&
-                item.paragraphIndex === paragraphIndex,
-            );
-            appendSectionMediaGallery(
-              articleSection,
-              paragraphMedia,
-              section.title,
-            );
+          section.sections.forEach((contentSection) => {
+            const paragraphs = splitContentParagraphs(contentSection.value);
+            paragraphs.forEach((paragraph, paragraphIndex) => {
+              const content = document.createElement('p');
+              content.textContent = paragraph;
+              articleSection.append(content);
+              const mediaEditorSlot = document.createElement('div');
+              mediaEditorSlot.className = 'detail-section-media-admin-slot';
+              mediaEditorSlot.dataset.sectionKey = contentSection.key;
+              mediaEditorSlot.dataset.paragraphIndex = String(paragraphIndex);
+              articleSection.append(mediaEditorSlot);
+              const paragraphMedia = (
+                place.sectionMedia || place.sectionImages || []
+              ).filter(
+                (item) =>
+                  item.sectionKey === contentSection.key &&
+                  item.paragraphIndex === paragraphIndex,
+              );
+              appendSectionMediaGallery(
+                articleSection,
+                paragraphMedia,
+                section.title,
+              );
+            });
           });
           appendInlineEditButton(
             articleSection,
-            [section.key, heading.textContent, paragraphs[0] || ''],
+            [
+              ...section.sections.map((item) => item.key),
+              ...section.sections.map((item) => item.value),
+              heading.textContent,
+            ],
             `Chỉnh sửa ${heading.textContent}`,
           );
           richText.append(articleSection);
@@ -2981,7 +3085,7 @@
       status.textContent = error.message || 'Không thể mở trình chỉnh sửa.';
     }
   });
-  detailAddJourneyButton.addEventListener('click', addActivePlaceToJourney);
+  detailAddJourneyButton.addEventListener('click', toggleActivePlaceForLater);
   document.getElementById('adminEditorClose').addEventListener('click', () => {
     document.getElementById('adminEditor').hidden = true;
     document.getElementById('adminEditButton').setAttribute('aria-expanded', 'false');

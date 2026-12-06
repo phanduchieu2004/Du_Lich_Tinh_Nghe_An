@@ -6,3 +6,13 @@ body {
 body *:not(code):not(pre):not(svg):not(path) {
   font-family: inherit !important;
 }
+
+@media (max-width: 767px) {
+  body p:not(.text-center):not(.text-left):not([role="status"]):not(.missing-data) {
+    text-align: justify;
+    text-align-last: left;
+    text-justify: inter-word;
+    overflow-wrap: break-word;
+    line-height: 1.7;
+  }
+}

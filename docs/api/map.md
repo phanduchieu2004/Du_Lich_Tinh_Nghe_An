@@ -5,6 +5,7 @@ Các endpoint trả JSON. Thay `{BASE_URL}` bằng domain đang chạy ứng d�
 | Phương thức | Endpoint | Ghi chú |
 | --- | --- | --- |
 | `GET` | `/api/map/catalog?lang=vi` | Danh mục hợp nhất và trạng thái nguồn |
+| `GET` | `/api/map/destination-images` | ID, tên và URL ảnh điểm đến theo nguồn của catalog công khai |
 | `GET` | `/api/map/places?lang=vi` | Chỉ mảng `places` |
 | `GET` | `/api/map/places/{id}/records?lang=vi` | Hiện vật và tiện ích thuộc địa điểm cùng các khu vực con |
 | `GET` | `/api/map/heritage?lang=vi` | Điểm thuộc nhóm di sản |
@@ -26,6 +27,16 @@ Kết quả có dạng `{ "places": [...], "failures": [...] }`. Mỗi mục có
 trường có thể `null` hoặc không có giá trị. `contentSections` là mảng các
 `{ "key", "title", "value" }`; `media` là mảng audio/video với `type`, `title`,
 `url` và `thumbnail`.
+
+## Ảnh điểm đến
+
+```http
+GET {BASE_URL}/api/map/destination-images
+```
+
+Kết quả là mảng `{ "id", "name", "imageUrl" }` dùng cùng quy tắc chọn và chuẩn
+hóa URL ảnh với catalog công khai. `imageUrl` có thể `null` khi chưa có ảnh.
+Endpoint này không yêu cầu đăng nhập.
 
 Định vị yêu cầu mục đã được nạp trong catalog hiện tại. Nếu mục thiếu tọa độ,
 máy chủ có thể tra theo địa chỉ; nếu không có địa chỉ, trả lỗi 400. Ví dụ:

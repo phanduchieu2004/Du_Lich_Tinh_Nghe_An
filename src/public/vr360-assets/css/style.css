@@ -364,7 +364,7 @@ body:has(.detail-drawer.open) .leaflet-bottom.leaflet-right {
 }
 
 .btn-header.primary:hover {
-  background: #047857;
+  filter: brightness(1.08);
   color: #ffffff;
 }
 
@@ -1149,7 +1149,7 @@ body:has(.detail-drawer.open) .leaflet-bottom.leaflet-right {
 }
 
 .btn-block:hover {
-  background: #047857;
+  filter: brightness(1.08);
 }
 
 .btn-icon-outline {
@@ -1539,7 +1539,7 @@ body.sidebar-collapsed .map-top-stack {
 }
 
 .csdl-layers-btn:hover {
-  background: #047857;
+  filter: brightness(1.08);
 }
 
 .csdl-layers-popover {
@@ -1898,7 +1898,7 @@ body.sidebar-collapsed .csdl-info-card {
 }
 
 .csdl-info-btn.primary:hover {
-  background: #047857;
+  filter: brightness(1.08);
 }
 
 /* =========================================================================
@@ -2080,7 +2080,7 @@ body.sidebar-collapsed .csdl-info-card {
 }
 
 .drawer-action-btn.primary:hover:not(:disabled) {
-  background: #047857;
+  filter: brightness(1.08);
 }
 
 .drawer-action-btn:disabled {
@@ -2301,7 +2301,7 @@ body.sidebar-collapsed .csdl-info-card {
 }
 
 .vr-btn-primary:hover {
-  background: #047857;
+  filter: brightness(1.08);
 }
 
 .vr-btn-secondary {
@@ -2891,7 +2891,7 @@ body.sidebar-collapsed .csdl-info-card {
 }
 
 .vr-tool-btn.close:hover {
-  background: #dc2626;
+  filter: brightness(1.08);
 }
 
 .vr-studio-stage {
@@ -3117,7 +3117,7 @@ body.sidebar-collapsed .csdl-info-card {
 
 .pnlm-hotspot-base.vr-portal-hotspot:hover .vr-portal-inner {
   transform: translate(-50%, -50%) scale(1.08);
-  background: #065f46;
+  filter: brightness(1.1);
   border-color: #ffffff;
 }
 
@@ -3605,7 +3605,7 @@ body.sidebar-collapsed .csdl-info-card {
 }
 
 .vr-banner-mini-btn.primary:hover {
-  background: #047857;
+  filter: brightness(1.08);
 }
 
 .vr-banner-mini-btn:hover {
@@ -3654,7 +3654,7 @@ body.sidebar-collapsed .csdl-info-card {
 }
 
 .pnlm-hotspot-base.vr-portal-hotspot:hover .vr-portal-inner.is-info-spot {
-  background: #075985;
+  filter: brightness(1.1);
   border-color: #ffffff;
 }
 
@@ -3956,8 +3956,8 @@ body.is-vr-readonly .vr-diy-hint {
 
 .vr-creator-dropzone:hover,
 .vr-creator-dropzone.dragover {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: #6ee7b7;
+  background: rgba(220, 38, 38, 0.08);
+  border-color: #fca5a5;
 }
 
 .vr-creator-preview {
@@ -4047,7 +4047,7 @@ body.is-vr-readonly .vr-diy-hint {
 }
 
 .vr-diy-add-btn:hover {
-  background: #047857;
+  filter: brightness(1.08);
 }
 
 /* =========================================================================
@@ -4091,8 +4091,9 @@ body.is-vr-readonly .vr-diy-hint {
 }
 
 .vr-zoom-step-btn:hover {
-  background: var(--primary-accent);
-  border-color: #6ee7b7;
+  background: rgba(220, 38, 38, 0.18);
+  border-color: #fca5a5;
+  color: #fff;
 }
 
 .vr-zoom-slider {
@@ -4166,4 +4167,8 @@ body.is-vr-readonly .vr-diy-hint {
     top: 12px;
     right: 72px;
   }
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.08);
 }

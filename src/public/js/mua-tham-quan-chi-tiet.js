@@ -844,7 +844,9 @@
 
   function updateLabels() {
     document.title = `${labels.title} | Du lịch Nghệ An`;
-    document.getElementById('bestTimeBackLink').textContent = labels.back;
+    const backLink = document.getElementById('bestTimeBackLink');
+    backLink.setAttribute('aria-label', labels.back);
+    backLink.title = labels.back;
     setText('bestTimeDetailLabel', labels.bestTime);
     setText('bestTimeIntroductionTitle', labels.introduction);
     setText('bestTimeIntroductionKicker', labels.introductionKicker);

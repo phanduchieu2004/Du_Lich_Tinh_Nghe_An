@@ -898,6 +898,9 @@ describe('MediaService', () => {
     expect(query.mock.calls[0]?.[0]).toContain(
       'COALESCE(destination.trang_thai, TRUE)',
     );
+    expect(query.mock.calls[0]?.[0]).toContain('LEFT JOIN LATERAL');
+    expect(query.mock.calls[0]?.[0]).toContain('destination.logo');
+    expect(query.mock.calls[0]?.[0]).toContain('media.thumbnail');
     expect(downloadMedia).toHaveBeenCalledWith(
       'AbCdEf1234567890',
       'bytes=0-10',

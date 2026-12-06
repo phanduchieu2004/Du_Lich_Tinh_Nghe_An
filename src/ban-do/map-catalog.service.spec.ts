@@ -28,6 +28,42 @@ describe('MapCatalogService', () => {
     return { service, query };
   }
 
+  it('returns destination image URLs normalized like the public map catalog', async () => {
+    const { service, query } = createService([
+      {
+        id: '4289',
+        name: 'Eo Gio',
+        imageUrl: '/api/media/drive/AbCdEf1234567890',
+      },
+      {
+        id: '4282',
+        name: 'Bảo tàng Nghệ An',
+        imageUrl: '/media-files/destinations/museum.jpg',
+      },
+      { id: '1199', name: 'Bảo tàng Nghệ An', imageUrl: null },
+    ]);
+
+    await expect(service.getDestinationImages()).resolves.toEqual([
+      {
+        id: '4289',
+        name: 'Eo Gio',
+        imageUrl: '/api/public/destinations/4289/image',
+      },
+      {
+        id: '4282',
+        name: 'Bảo tàng Nghệ An',
+        imageUrl: '/media-files/destinations/museum.jpg',
+      },
+      { id: '1199', name: 'Bảo tàng Nghệ An', imageUrl: null },
+    ]);
+    expect(query.mock.calls[0]?.[0]).toContain(
+      'FROM "public"."thuc_the_diem_den" e',
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "m.doi_tuong_loai = 'thuc_the_diem_den'",
+    );
+  });
+
   it('builds map places from PostgreSQL rows and their media records', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);

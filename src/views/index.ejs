@@ -454,8 +454,9 @@
             <label class="site-language-switch">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
               <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language">
-                <option value="vi">VI</option>
-                <option value="en">EN</option>
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">English</option>
+                <option value="lo">ພາສາລາວ</option>
               </select>
             </label>
             <% if (isAdmin) { %>
@@ -576,6 +577,7 @@
   <% } else { %>
     <script src="/js/user-session-nav.js" defer></script>
   <% } %>
+  <%- include('./partials/back-to-top') %>
   <%- include('./partials/tourism-assistant') %>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>

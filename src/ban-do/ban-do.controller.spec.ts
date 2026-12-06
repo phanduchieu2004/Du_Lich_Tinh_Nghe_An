@@ -19,6 +19,7 @@ describe('BanDoController user access', () => {
   };
   const mapCatalogService = {
     getCatalog: vi.fn().mockResolvedValue({ places: [] }),
+    getDestinationImages: vi.fn().mockResolvedValue([]),
     locatePlace: vi.fn(),
   };
   const adminAuthService = {
@@ -58,6 +59,14 @@ describe('BanDoController user access', () => {
       .expect(200)
       .expect({ places: [] });
     expect(mapCatalogService.getCatalog).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows anonymous visitors to read canonical destination image URLs', async () => {
+    await request(app.getHttpServer())
+      .get('/api/map/destination-images')
+      .expect(200)
+      .expect([]);
+    expect(mapCatalogService.getDestinationImages).toHaveBeenCalledOnce();
   });
 
   it('keeps external geocoding and route calculation behind authentication', async () => {

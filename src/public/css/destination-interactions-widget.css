@@ -1,0 +1,287 @@
+.journey-destination-interactions {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  align-items: center;
+  column-gap: 4px;
+  row-gap: 2px;
+  margin: 10px 0;
+}
+
+.journey-destination-interactions > .destination-like-button,
+.journey-destination-interactions > .destination-comments-button {
+  display: inline-flex;
+  width: max-content;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid #e6ebf0;
+  border-radius: 8px;
+  background: #fff;
+  color: #43556b;
+  font:
+    600 11px/1 Inter,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.journey-destination-interactions > .destination-like-button:hover,
+.journey-destination-interactions > .destination-comments-button:hover {
+  border-color: #fca5a5;
+  background: #fff1f2;
+}
+
+.journey-destination-interactions .destination-like-button.is-liked {
+  border-color: #fecaca;
+  background: #fff1f2;
+  color: #b91c1c;
+}
+
+.journey-destination-interactions .destination-action-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.journey-destination-interactions .destination-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+}
+
+.journey-destination-interactions .destination-rating-stars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.journey-destination-interactions .destination-rating-stars button {
+  min-width: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.journey-destination-interactions .destination-rating-stars button:hover,
+.journey-destination-interactions .destination-rating-stars button.is-selected {
+  color: #e6a51a;
+}
+
+.journey-destination-interactions .destination-rating-summary {
+  color: #64748b;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.journey-destination-interaction-status {
+  grid-column: 1 / -1;
+  min-height: 0;
+  margin: 0;
+  color: #087c62;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.journey-destination-interaction-status:empty {
+  display: none;
+}
+
+.journey-destination-interaction-status.is-error,
+.destination-comments-status.is-error {
+  color: #ad3b2d;
+}
+
+.destination-comments-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(86vh, 760px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #dfe9e3;
+  border-radius: 16px;
+  background: #fff;
+  color: #253a32;
+  box-shadow: 0 24px 80px rgba(15, 41, 28, 0.28);
+}
+
+.destination-comments-dialog::backdrop {
+  background: rgba(15, 32, 24, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.destination-comments-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.destination-comments-header h2 {
+  margin: 0;
+  color: #1d3d2e;
+  font-family: Outfit, sans-serif;
+  font-size: 22px;
+}
+
+.destination-comments-header form {
+  margin: 0;
+}
+
+.destination-comments-header button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #e3ebe6;
+  border-radius: 50%;
+  background: #fff;
+  color: #53665b;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.destination-comments-status,
+.destination-comments-login {
+  margin: 12px 0;
+  color: #697970;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.destination-comments-list {
+  display: grid;
+  max-height: 42vh;
+  gap: 10px;
+  overflow: auto;
+}
+
+.destination-comment {
+  padding: 12px;
+  border: 1px solid #e5ece7;
+  border-radius: 11px;
+  background: #fbfcfb;
+}
+
+.destination-comment-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 12px;
+  color: #354c3f;
+  font-size: 11px;
+}
+
+.destination-comment-header time {
+  color: #839087;
+  font-size: 10px;
+}
+
+.destination-comment > p {
+  margin: 8px 0 0;
+  color: #53665b;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.journey-destination-comment-reply {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #087c62;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.destination-comment-replies {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0 14px;
+  padding-left: 10px;
+  border-left: 2px solid #dcebe1;
+}
+
+.destination-comments-login a {
+  display: inline-block;
+  margin-left: 8px;
+  color: #087c62;
+  font-weight: 750;
+}
+
+.destination-comments-login[hidden],
+.destination-comment-form[hidden] {
+  display: none;
+}
+
+.destination-comment-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e9efeb;
+}
+
+.destination-comment-form label {
+  color: #53665b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.destination-comment-form textarea {
+  width: 100%;
+  min-height: 82px;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid #dfe9e4;
+  border-radius: 9px;
+  color: #253a32;
+  font: inherit;
+  font-size: 12px;
+}
+
+.destination-comment-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.destination-comment-form-actions button {
+  min-height: 35px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #087e63;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.destination-comment-form-actions button[type='button'] {
+  border: 1px solid #e0e9e3;
+  background: #fff;
+  color: #53665b;
+}
+
+.destination-comment-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 520px) {
+  .destination-comments-dialog {
+    padding: 17px;
+  }
+}

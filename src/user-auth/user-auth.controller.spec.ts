@@ -71,11 +71,11 @@ describe('User authentication portals', () => {
     expect(clearedAdminCookie).toContain('Expires=');
   });
 
-  it('redirects unauthenticated account requests to the user portal', async () => {
+  it('redirects the retired account page to the home page', async () => {
     await request(app.getHttpServer())
       .get('/tai-khoan')
       .expect(302)
-      .expect('Location', '/dang-nhap');
+      .expect('Location', '/');
   });
 
   it('renders the shared navigation on user sign-in and registration pages', async () => {
@@ -89,6 +89,13 @@ describe('User authentication portals', () => {
     }
   });
 
+  it('sends newly registered users to the home page', async () => {
+    await request(app.getHttpServer())
+      .get('/dang-ky')
+      .expect(200)
+      .expect(/data-redirect="\/"/);
+  });
+
   it('uses the centered layout on the user sign-in page', async () => {
     await request(app.getHttpServer())
       .get('/dang-nhap')
@@ -100,6 +107,11 @@ describe('User authentication portals', () => {
   it('returns to a safe requested page after sign-in', async () => {
     await request(app.getHttpServer())
       .get('/dang-nhap')
+      .expect(200)
+      .expect(/data-redirect="\/"/);
+
+    await request(app.getHttpServer())
+      .get('/dang-nhap')
       .query({ returnTo: '/kham-pha?section=destinations' })
       .expect(200)
       .expect(/data-redirect="\/kham-pha\?section=destinations"/);
@@ -108,10 +120,10 @@ describe('User authentication portals', () => {
       .get('/dang-nhap')
       .query({ returnTo: '//example.com' })
       .expect(200)
-      .expect(/data-redirect="\/tai-khoan"/);
+      .expect(/data-redirect="\/"/);
   });
 
-  it('shows the shared user navigation on the account page', async () => {
+  it('redirects authenticated users away from the retired account page', async () => {
     userAuthService.getUserForRequest.mockResolvedValue({
       id: '18',
       email: 'user@example.com',
@@ -120,13 +132,8 @@ describe('User authentication portals', () => {
 
     await request(app.getHttpServer())
       .get('/tai-khoan')
-      .expect(200)
-      .expect(/data-site-navigation/)
-      .expect(/data-user-session-control/)
-      .expect(/Mở bản đồ/)
-      .expect((response) => {
-        expect(response.text).not.toContain('id="adminLogoutButton"');
-      });
+      .expect(302)
+      .expect('Location', '/');
   });
 
   it('creates a persistent user session when remember me is selected', async () => {

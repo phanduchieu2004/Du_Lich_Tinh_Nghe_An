@@ -45,6 +45,34 @@
         }
       }
     },
+    "/api/map/destination-images": {
+      "get": {
+        "tags": ["Map"],
+        "summary": "Danh sách URL ảnh điểm đến theo catalog công khai",
+        "responses": {
+          "200": {
+            "description": "ID, tên và URL ảnh đã chuẩn hóa của từng điểm đến",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "name", "imageUrl"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "name": { "type": ["string", "null"] },
+                      "imageUrl": { "type": ["string", "null"] }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
     "/api/map/places": {
       "get": {
         "tags": ["Map"],

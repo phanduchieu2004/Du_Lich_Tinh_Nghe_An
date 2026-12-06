@@ -130,6 +130,7 @@ interface PreparedImportRow {
 
 interface PreparedImportSheet {
   tableName: string;
+  schemaName: string;
   columns: ColumnMetadata[];
   rows: PreparedImportRow[];
   parentTableName?: string;
@@ -156,7 +157,11 @@ export interface ExcelImportResult {
   totalRows: number;
   tables: Array<{ tableName: string; rowCount: number }>;
   warnings: string[];
+  createdDestinations?: number;
+  updatedDestinations?: number;
 }
+
+export type TourismExcelImportMode = 'add' | 'update';
 
 const IMPORT_TABLE_ALIASES: Record<string, string> = {
   mau_1b_khu_vuc: 'thuc_the_diem_den',
@@ -303,6 +308,7 @@ const MAX_EXCEL_ROWS = 10_000;
 const MAX_EXCEL_COLUMNS = 300;
 const MAX_EXCEL_SHEETS = 100;
 const MAX_IMPORT_ERRORS = 100;
+const EXCEL_COLUMN_MAPPING_SHEET = '_excel_column_mapping';
 
 @Injectable()
 export class TestService {
@@ -498,17 +504,17 @@ export class TestService {
       table.schemaName,
     );
     const pool = this.getPool(allowProduction);
-    const countResult = await pool.query<{ count: string }>(
-      `SELECT COUNT(*)::text AS count FROM ${qualifiedTable} ${where}`,
-      params,
-    );
-    const total = Number(countResult.rows[0]?.count ?? 0);
     const offset = (page - 1) * PAGE_SIZE;
     const selectColumns = columns
       .map(({ columnName }) => this.quoteIdentifier(columnName))
       .join(', ');
+    let totalAlias = '__admin_total';
+    while (columns.some(({ columnName }) => columnName === totalAlias)) {
+      totalAlias += '_';
+    }
     const rowsResult = await pool.query<JsonRecord>(
-      `SELECT ${selectColumns} FROM ${qualifiedTable} ${where}
+      `SELECT ${selectColumns}, COUNT(*) OVER()::text AS ${this.quoteIdentifier(totalAlias)}
+       FROM ${qualifiedTable} ${where}
        ORDER BY ${
          columns
            .filter((column) => column.isPrimaryKey)
@@ -518,13 +524,26 @@ export class TestService {
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, PAGE_SIZE, offset],
     );
+    let total = Number(rowsResult.rows[0]?.[totalAlias] ?? 0);
+    if (rowsResult.rows.length === 0) {
+      const countResult = await pool.query<{ count: string }>(
+        `SELECT COUNT(*)::text AS count FROM ${qualifiedTable} ${where}`,
+        params,
+      );
+      total = Number(countResult.rows[0]?.count ?? 0);
+    }
+    const rows = rowsResult.rows.map((row) => {
+      const visibleRow = { ...row };
+      delete visibleRow[totalAlias];
+      return visibleRow;
+    });
 
     return {
       table: table.tableName,
       schema: table.schemaName,
       columns,
       primaryKey,
-      rows: rowsResult.rows,
+      rows,
       total,
       page,
       pageSize: PAGE_SIZE,
@@ -602,14 +621,12 @@ export class TestService {
 
     const qualifiedTable = this.qualifiedTable(tableName, 'public');
     const pool = this.getPool(true);
-    const countResult = await pool.query<{ count: string }>(
-      `SELECT COUNT(*)::text AS count FROM ${qualifiedTable} ${where}`,
-      params,
-    );
-    const total = Number(countResult.rows[0]?.count ?? 0);
     const offset = (page - 1) * PAGE_SIZE;
+    const selectedColumnsSql = selectedColumns
+      .map((column) => this.quoteIdentifier(column))
+      .join(', ');
     const rowsResult = await pool.query<JsonRecord>(
-      `SELECT ${selectedColumns.map((column) => this.quoteIdentifier(column)).join(', ')}
+      `SELECT ${selectedColumnsSql}, COUNT(*) OVER()::text AS "__admin_total"
        FROM ${qualifiedTable} ${where}
        ORDER BY ${
          category === 'festivals'
@@ -619,8 +636,42 @@ export class TestService {
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, PAGE_SIZE, offset],
     );
+    let total = Number(rowsResult.rows[0]?.__admin_total ?? 0);
+    if (rowsResult.rows.length === 0) {
+      const countResult = await pool.query<{ count: string }>(
+        `SELECT COUNT(*)::text AS count FROM ${qualifiedTable} ${where}`,
+        params,
+      );
+      total = Number(countResult.rows[0]?.count ?? 0);
+    }
+    const rows = rowsResult.rows.map((row) => {
+      const visibleRow = { ...row };
+      delete visibleRow.__admin_total;
+      return visibleRow;
+    });
 
-    return { category, rows: rowsResult.rows, total, page, pageSize: PAGE_SIZE };
+    return { category, rows, total, page, pageSize: PAGE_SIZE };
+  }
+
+  async getAdminExcelTable(
+    tableName: string,
+    includeRows: boolean,
+  ): Promise<{ columns: ColumnMetadata[]; rows: JsonRecord[] }> {
+    const table = await this.getTable(tableName, true, true);
+    if (!includeRows) return { columns: table.columns, rows: [] };
+
+    const selectedColumns = table.columns
+      .map(({ columnName }) => this.quoteIdentifier(columnName))
+      .join(', ');
+    const primaryKeyColumns = table.columns
+      .filter((column) => column.isPrimaryKey)
+      .map(({ columnName }) => this.quoteIdentifier(columnName));
+    const result = await this.getPool(true).query<JsonRecord>(
+      `SELECT ${selectedColumns}
+       FROM ${this.qualifiedTable(table.tableName, table.schemaName)}
+       ORDER BY ${primaryKeyColumns.join(', ') || '1'}`,
+    );
+    return { columns: table.columns, rows: result.rows };
   }
 
   async updateAdminDestinationBestTime(
@@ -1038,8 +1089,22 @@ export class TestService {
     return { deleted: true };
   }
 
-  async importExcel(buffer: Buffer): Promise<ExcelImportResult> {
-    const prepared = await this.prepareExcelImport(buffer);
+  async importExcel(
+    buffer: Buffer,
+    allowProduction = false,
+    adminView = false,
+    tourismImportMode: TourismExcelImportMode | null = null,
+  ): Promise<ExcelImportResult> {
+    if (tourismImportMode && !adminView) {
+      throw new BadRequestException(
+        'Chế độ nhập Excel du lịch chỉ dành cho quản trị viên.',
+      );
+    }
+    const prepared = await this.prepareExcelImport(
+      buffer,
+      allowProduction,
+      adminView,
+    );
     if (prepared.errors.length > 0) {
       throw new BadRequestException(
         this.toImportError(prepared, prepared.errors),
@@ -1056,16 +1121,29 @@ export class TestService {
       );
     }
 
-    const client = await this.getPool().connect();
+    const client = await this.getPool(allowProduction).connect();
     try {
       await client.query('BEGIN');
       await client.query("SET LOCAL statement_timeout = '30s'");
-      await this.insertPreparedRows(client, prepared);
+      const destinationCounts = tourismImportMode
+        ? await this.prepareTourismImportMode(
+            client,
+            prepared,
+            tourismImportMode,
+          )
+        : null;
+      await this.insertPreparedRows(
+        client,
+        prepared,
+        tourismImportMode !== 'add',
+      );
       await this.syncImportSequences(client, prepared);
       await client.query('COMMIT');
-      return this.toImportResult(prepared);
+      const result = this.toImportResult(prepared);
+      return destinationCounts ? { ...result, ...destinationCounts } : result;
     } catch (error) {
       await client.query('ROLLBACK');
+      if (error instanceof BadRequestException) throw error;
       throw new BadRequestException({
         message: this.formatImportError(error),
         errors: [this.formatImportError(error)],
@@ -1245,8 +1323,12 @@ export class TestService {
     );
   }
 
-  private async prepareExcelImport(buffer: Buffer): Promise<PreparedWorkbook> {
-    this.ensureTestMode();
+  private async prepareExcelImport(
+    buffer: Buffer,
+    allowProduction = false,
+    adminView = false,
+  ): Promise<PreparedWorkbook> {
+    if (!allowProduction) this.ensureTestMode();
     if (buffer.length === 0 || buffer.length > MAX_EXCEL_BYTES) {
       return {
         sheets: [],
@@ -1293,8 +1375,45 @@ export class TestService {
       };
     }
 
-    const { tables: knownTables } = await this.getTables();
-    const columnResult = await this.getPool().query<
+    const columnMappingsByWorksheet = new Map<
+      string,
+      Map<number, string>
+    >();
+    const columnMappingWorksheet = workbook.getWorksheet(
+      EXCEL_COLUMN_MAPPING_SHEET,
+    );
+    if (columnMappingWorksheet?.state === 'veryHidden') {
+      columnMappingWorksheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return;
+        const worksheetName = row.getCell(1).value;
+        const columnNumber = row.getCell(2).value;
+        const columnName = row.getCell(3).value;
+        if (
+          typeof worksheetName !== 'string' ||
+          !workbook.getWorksheet(worksheetName) ||
+          typeof columnNumber !== 'number' ||
+          !Number.isSafeInteger(columnNumber) ||
+          columnNumber < 1 ||
+          columnNumber > MAX_EXCEL_COLUMNS ||
+          typeof columnName !== 'string' ||
+          !/^[a-z][a-z0-9_]*$/iu.test(columnName)
+        ) {
+          return;
+        }
+        const mappings =
+          columnMappingsByWorksheet.get(worksheetName) ??
+          new Map<number, string>();
+        mappings.set(columnNumber, columnName);
+        columnMappingsByWorksheet.set(worksheetName, mappings);
+      });
+    }
+
+    const schemaName = adminView ? 'public' : this.schemaName;
+    const { tables: knownTables } = await this.getTables(
+      allowProduction,
+      adminView,
+    );
+    const columnResult = await this.getPool(allowProduction).query<
       ColumnMetadata & { tableName: string }
     >(
       `SELECT
@@ -1321,20 +1440,20 @@ export class TestService {
        FROM information_schema.columns c
        WHERE c.table_schema = $1 AND c.table_name = ANY($2::text[])
        ORDER BY c.table_name, c.ordinal_position`,
-      [this.schemaName, knownTables],
+      [schemaName, knownTables],
     );
     const tablesByName = new Map<string, TableMetadata>();
     for (const { tableName, ...column } of columnResult.rows) {
       const table = tablesByName.get(tableName) ?? {
         tableName,
-        schemaName: this.schemaName,
+        schemaName,
         columns: [],
       };
       table.columns.push(column);
       tablesByName.set(tableName, table);
     }
 
-    const foreignKeyResult = await this.getPool().query<ImportForeignKey>(
+    const foreignKeyResult = await this.getPool(allowProduction).query<ImportForeignKey>(
       `SELECT
          con.conname AS "constraintName",
          child.relname AS "childTable",
@@ -1357,7 +1476,7 @@ export class TestService {
        WHERE con.contype = 'f'
          AND child_schema.nspname = $1
          AND parent_schema.nspname = $1`,
-      [this.schemaName],
+      [schemaName],
     );
     const foreignKeys = this.addInferredImportForeignKeys(
       foreignKeyResult.rows,
@@ -1388,6 +1507,7 @@ export class TestService {
     };
 
     for (const worksheet of workbook.worksheets) {
+      if (worksheet.name === EXCEL_COLUMN_MAPPING_SHEET) continue;
       const headerRow = worksheet.getRow(1);
       if (!headerRow.hasValues) {
         addError(`Sheet "${worksheet.name}": thiếu dòng tiêu đề ở dòng 1.`);
@@ -1491,7 +1611,12 @@ export class TestService {
         if (typeof value !== 'string') continue;
 
         const columnName = value.trim();
-        const normalizedName = this.normalizeImportHeader(columnName);
+        const resolvedColumnName =
+          columnMappingsByWorksheet
+            .get(worksheet.name)
+            ?.get(columnNumber) ?? columnName;
+        const normalizedName =
+          this.normalizeImportHeader(resolvedColumnName);
         if (seenHeaders.has(normalizedName)) {
           addError(
             `Sheet "${worksheet.name}": tiêu đề "${columnName}" bị lặp.`,
@@ -1513,7 +1638,7 @@ export class TestService {
           );
           const mappedName = this.resolveImportColumnName(
             tableName,
-            columnName,
+            resolvedColumnName,
             columnsByName,
           );
           const column = columnsByName.get(mappedName);
@@ -1735,6 +1860,7 @@ export class TestService {
         if (!mapping) continue;
         sheets.push({
           tableName,
+          schemaName,
           columns: mapping.table.columns,
           rows,
           parentTableName:
@@ -1819,7 +1945,11 @@ export class TestService {
     headerName: string,
     availableColumns?: Map<string, ColumnMetadata> | Set<string>,
   ): string {
-    const normalizedName = this.normalizeImportHeader(headerName);
+    const explicitColumnName =
+      /\[([a-z][a-z0-9_]*)\]\s*$/iu.exec(headerName)?.[1];
+    const normalizedName = this.normalizeImportHeader(
+      explicitColumnName ?? headerName,
+    );
     const alias = IMPORT_COLUMN_ALIASES[tableName]?.[normalizedName];
     const aliasNames = Array.isArray(alias) ? alias : alias ? [alias] : [];
     const candidates = [
@@ -1938,9 +2068,150 @@ export class TestService {
     return cellValue;
   }
 
+  private async prepareTourismImportMode(
+    client: PoolClient,
+    prepared: PreparedWorkbook,
+    mode: TourismExcelImportMode,
+  ): Promise<{ createdDestinations: number; updatedDestinations: number }> {
+    const destinationSheets = prepared.sheets.filter(
+      (sheet) => sheet.tableName === 'thuc_the_diem_den',
+    );
+    const destinationRows = destinationSheets.flatMap((sheet) =>
+      sheet.rows.map((row) => ({ sheet, row })),
+    );
+    if (destinationRows.length === 0) {
+      return { createdDestinations: 0, updatedDestinations: 0 };
+    }
+    const primarySheet = destinationSheets[0];
+    if (!primarySheet) {
+      return { createdDestinations: 0, updatedDestinations: 0 };
+    }
+
+    const errors: string[] = [];
+    const rowsByCode = new Map<
+      string,
+      (typeof destinationRows)[number]['row']
+    >();
+    for (const { sheet, row } of destinationRows) {
+      const code = row.values.ma_thuc_the;
+      if (typeof code !== 'string' || !code.trim()) {
+        errors.push(
+          `Bảng "${sheet.tableName}", dòng ${row.rowNumber}: cần nhập Mã thực thể dưới dạng văn bản để đối chiếu.`,
+        );
+        continue;
+      }
+      const normalizedCode = code.trim();
+      const previousRow = rowsByCode.get(normalizedCode);
+      if (previousRow) {
+        errors.push(
+          `Bảng "${sheet.tableName}", dòng ${row.rowNumber}: mã "${normalizedCode}" bị lặp trong tệp (đã có ở dòng ${previousRow.rowNumber}).`,
+        );
+        continue;
+      }
+      row.values.ma_thuc_the = normalizedCode;
+      rowsByCode.set(normalizedCode, row);
+    }
+    if (errors.length > 0) {
+      throw new BadRequestException(this.toImportError(prepared, errors));
+    }
+
+    const primaryKeyColumns = primarySheet.columns.filter(
+      (column) => column.isPrimaryKey,
+    );
+    if (primaryKeyColumns.length !== 1) {
+      throw new BadRequestException(
+        this.toImportError(prepared, [
+          'Không thể đối chiếu điểm du lịch vì bảng không có một khóa chính duy nhất.',
+        ]),
+      );
+    }
+    const primaryKey = primaryKeyColumns[0]?.columnName;
+    if (!primaryKey) {
+      throw new BadRequestException(
+        this.toImportError(prepared, [
+          'Không tìm thấy khóa chính của bảng điểm du lịch.',
+        ]),
+      );
+    }
+    const codes = [...rowsByCode.keys()];
+    const existingResult = await client.query<{
+      id: unknown;
+      ma_thuc_the: string;
+    }>(
+      `SELECT ${this.quoteIdentifier(primaryKey)} AS "id", "ma_thuc_the"
+       FROM ${this.qualifiedTable(
+         primarySheet.tableName,
+         primarySheet.schemaName,
+       )}
+       WHERE BTRIM("ma_thuc_the") = ANY($1::text[])
+       FOR UPDATE`,
+      [codes],
+    );
+    const existingByCode = new Map<
+      string,
+      Array<{ id: unknown; ma_thuc_the: string }>
+    >();
+    for (const existing of existingResult.rows) {
+      const code = existing.ma_thuc_the.trim();
+      const matches = existingByCode.get(code) ?? [];
+      matches.push(existing);
+      existingByCode.set(code, matches);
+    }
+
+    let updatedDestinations = 0;
+    for (const { sheet, row } of destinationRows) {
+      const code = String(row.values.ma_thuc_the);
+      const matches = existingByCode.get(code) ?? [];
+      if (matches.length > 1) {
+        errors.push(
+          `Bảng "${sheet.tableName}", dòng ${row.rowNumber}: mã "${code}" khớp nhiều bản ghi trong cơ sở dữ liệu; cần xử lý trùng mã trước khi nhập.`,
+        );
+        continue;
+      }
+      const existing = matches[0];
+      if (mode === 'add' && existing) {
+        errors.push(
+          `Bảng "${sheet.tableName}", dòng ${row.rowNumber}: điểm du lịch có mã "${code}" đã tồn tại. Hãy dùng nút Cập nhật Excel để đối chiếu.`,
+        );
+        continue;
+      }
+      if (mode !== 'update') continue;
+
+      const suppliedId = row.values[primaryKey];
+      if (!existing) {
+        if (suppliedId !== undefined) {
+          errors.push(
+            `Bảng "${sheet.tableName}", dòng ${row.rowNumber}: mã "${code}" không khớp mã điểm du lịch trong cơ sở dữ liệu.`,
+          );
+        }
+        continue;
+      }
+      if (
+        suppliedId !== undefined &&
+        String(suppliedId) !== String(existing.id)
+      ) {
+        errors.push(
+          `Bảng "${sheet.tableName}", dòng ${row.rowNumber}: Mã bản ghi không khớp với Mã thực thể "${code}".`,
+        );
+        continue;
+      }
+      row.values[primaryKey] = existing.id;
+      updatedDestinations += 1;
+    }
+
+    if (errors.length > 0) {
+      throw new BadRequestException(this.toImportError(prepared, errors));
+    }
+    return {
+      createdDestinations: destinationRows.length - updatedDestinations,
+      updatedDestinations,
+    };
+  }
+
   private async insertPreparedRows(
     client: PoolClient,
     prepared: PreparedWorkbook,
+    allowUpsert = true,
   ): Promise<void> {
     const populatedSheets = prepared.sheets.filter(
       (sheet) => sheet.rows.length > 0,
@@ -1957,21 +2228,43 @@ export class TestService {
     }
     const insertedRows = new Map<string, Map<string, JsonRecord>>();
     const insertedEntitiesByCode = new Map<string, JsonRecord>();
+    const destinationSheets = sheetsByName.get('thuc_the_diem_den') ?? [];
+    const parentCodes = [
+      ...new Set(
+        destinationSheets.flatMap((sheet) =>
+          sheet.rows.flatMap((row) => (row.parentCode ? [row.parentCode] : [])),
+        ),
+      ),
+    ];
+    const existingParentsByCode = new Map<string, unknown>();
+    if (parentCodes.length > 0) {
+      const destinationSheet = destinationSheets[0];
+      if (destinationSheet) {
+        const existingParents = await client.query<{
+          id: unknown;
+          ma_thuc_the: string;
+        }>(
+          `SELECT "id", "ma_thuc_the"
+           FROM ${this.qualifiedTable(
+             'thuc_the_diem_den',
+             destinationSheet.schemaName,
+           )}
+           WHERE "ma_thuc_the" = ANY($1::text[])`,
+          [parentCodes],
+        );
+        for (const parent of existingParents.rows) {
+          existingParentsByCode.set(parent.ma_thuc_the, parent.id);
+        }
+      }
+    }
 
     for (const tableName of order) {
       for (const sheet of sheetsByName.get(tableName) ?? []) {
         for (const row of sheet.rows) {
           if (tableName === 'thuc_the_diem_den' && row.parentCode) {
             const importedParent = insertedEntitiesByCode.get(row.parentCode);
-            let parentId = importedParent?.id;
-            if (parentId === undefined) {
-              const parentResult = await client.query<{ id: unknown }>(
-                `SELECT "id" FROM ${this.qualifiedTable(tableName)}
-                 WHERE "ma_thuc_the" = $1 LIMIT 1`,
-                [row.parentCode],
-              );
-              parentId = parentResult.rows[0]?.id;
-            }
+            const parentId =
+              importedParent?.id ?? existingParentsByCode.get(row.parentCode);
             if (parentId !== undefined) {
               row.values.ma_cha = parentId;
             } else {
@@ -2018,7 +2311,10 @@ export class TestService {
           }
 
           const entries = Object.entries(row.values);
-          const qualifiedTable = this.qualifiedTable(tableName);
+          const qualifiedTable = this.qualifiedTable(
+            tableName,
+            sheet.schemaName,
+          );
           const columnNames = entries.map(([name]) =>
             this.quoteIdentifier(name),
           );
@@ -2049,7 +2345,7 @@ export class TestService {
             entries.length === 0
               ? `INSERT INTO ${qualifiedTable} DEFAULT VALUES${returning ? ` RETURNING ${returning}` : ''}`
               : `INSERT INTO ${qualifiedTable} (${columnNames.join(', ')})${identityOverride}
-                 VALUES (${placeholders.join(', ')})${this.getImportUpsertClause(sheet.columns, row.values)}${returning ? ` RETURNING ${returning}` : ''}`;
+                 VALUES (${placeholders.join(', ')})${allowUpsert ? this.getImportUpsertClause(sheet.columns, row.values) : ''}${returning ? ` RETURNING ${returning}` : ''}`;
 
           try {
             const result = await client.query(statement, params);
@@ -2176,12 +2472,15 @@ export class TestService {
         const sequenceResult = await client.query<{
           sequenceName: string | null;
         }>('SELECT pg_get_serial_sequence($1, $2) AS "sequenceName"', [
-          `${this.schemaName}.${sheet.tableName}`,
+          `${sheet.schemaName}.${sheet.tableName}`,
           column.columnName,
         ]);
         const sequenceName = sequenceResult.rows[0]?.sequenceName;
         if (!sequenceName) continue;
-        const tableName = this.qualifiedTable(sheet.tableName);
+        const tableName = this.qualifiedTable(
+          sheet.tableName,
+          sheet.schemaName,
+        );
         const columnName = this.quoteIdentifier(column.columnName);
         await client.query(
           `SELECT setval(
@@ -2195,7 +2494,7 @@ export class TestService {
              ),
              true
            )`,
-          [sequenceName, this.schemaName, sequenceName.split('.').pop()],
+          [sequenceName, sheet.schemaName, sequenceName.split('.').pop()],
         );
       }
     }

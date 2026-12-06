@@ -92,7 +92,7 @@ header.detail-topbar .location-button {
 header.atlas-navigation .header-map:hover,
 header.detail-topbar .header-map:hover {
   border-color: var(--vietiso-orange) !important;
-  background: var(--vietiso-orange) !important;
+  filter: brightness(1.1);
 }
 
 header.atlas-navigation .header-login,
@@ -199,8 +199,7 @@ main,
 .handbook-open:hover,
 .location-button:hover,
 .admin-detail-editor-actions button:hover {
-  background: #cf6025 !important;
-  color: #fff !important;
+  filter: brightness(1.08);
   transform: translateY(-2px);
 }
 
@@ -312,11 +311,14 @@ main,
 }
 
 .detail-fact strong,
-.detail-toc a:hover,
 .detail-toc a[aria-current="true"],
 .resource-card .card-meta,
 .card-field strong {
   color: var(--vietiso-blue-2);
+}
+
+.detail-toc a:hover {
+  color: var(--vietiso-orange);
 }
 
 .admin-detail-editor,
@@ -361,8 +363,7 @@ main,
 
 .round-link:hover {
   border-color: var(--vietiso-orange);
-  background: var(--vietiso-orange) !important;
-  color: #fff;
+  filter: brightness(1.08);
   transform: rotate(3deg);
 }
 

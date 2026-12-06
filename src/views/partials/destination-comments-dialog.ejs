@@ -1,0 +1,50 @@
+<dialog
+  class="destination-comments-dialog"
+  id="journeyDestinationCommentsDialog"
+  aria-labelledby="journeyDestinationCommentsTitle"
+>
+  <div class="destination-comments-header">
+    <h2 id="journeyDestinationCommentsTitle">Bình luận</h2>
+    <form method="dialog">
+      <button type="submit" aria-label="Đóng bình luận">×</button>
+    </form>
+  </div>
+  <p
+    class="destination-comments-status"
+    id="journeyDestinationCommentsStatus"
+    role="status"
+    aria-live="polite"
+  ></p>
+  <div
+    class="destination-comments-list"
+    id="journeyDestinationCommentsList"
+  ></div>
+  <p class="destination-comments-login" id="journeyDestinationCommentsLogin" hidden>
+    <span>Đăng nhập để bình luận hoặc phản hồi.</span>
+    <a id="journeyDestinationCommentsLoginLink" href="/dang-nhap">Đăng nhập</a>
+  </p>
+  <form
+    class="destination-comment-form"
+    id="journeyDestinationCommentForm"
+  >
+    <label id="journeyDestinationCommentLabel" for="journeyDestinationCommentInput">
+      Viết bình luận
+    </label>
+    <textarea
+      id="journeyDestinationCommentInput"
+      name="content"
+      maxlength="1000"
+      required
+    ></textarea>
+    <div class="destination-comment-form-actions">
+      <button
+        id="journeyDestinationCommentCancelReply"
+        type="button"
+        hidden
+      >
+        Hủy phản hồi
+      </button>
+      <button type="submit">Gửi bình luận</button>
+    </div>
+  </form>
+</dialog>

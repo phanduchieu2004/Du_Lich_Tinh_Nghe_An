@@ -140,8 +140,6 @@ export class UserAuthController {
 
 @Controller()
 export class UserPortalController {
-  constructor(private readonly userAuthService: UserAuthService) {}
-
   @Get('dang-nhap')
   @Render('user-login')
   loginPage(@Req() request: Request): { redirectTo: string } {
@@ -155,16 +153,8 @@ export class UserPortalController {
   }
 
   @Get('tai-khoan')
-  async accountPage(
-    @Req() request: Request,
-    @Res() response: Response,
-  ): Promise<void> {
-    const user = await this.userAuthService.getUserForRequest(request);
-    if (!user) {
-      response.redirect('/dang-nhap');
-      return;
-    }
-    response.render('user-account', { user });
+  accountPage(@Res() response: Response): void {
+    response.redirect('/');
   }
 
   private safeReturnPath(value: unknown): string {
@@ -174,14 +164,14 @@ export class UserPortalController {
       !value.startsWith('/') ||
       value.startsWith('//')
     ) {
-      return '/tai-khoan';
+      return '/';
     }
     try {
       const url = new URL(value, 'http://localhost');
-      if (url.origin !== 'http://localhost') return '/tai-khoan';
+      if (url.origin !== 'http://localhost') return '/';
       return `${url.pathname}${url.search}${url.hash}`;
     } catch {
-      return '/tai-khoan';
+      return '/';
     }
   }
 }

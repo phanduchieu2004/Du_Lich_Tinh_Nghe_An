@@ -48,7 +48,79 @@ export interface AdminRegion {
   is_active: boolean;
 }
 
+export interface AdminEngagementEntity {
+  id: string;
+  name: string;
+  active: boolean;
+  imageUrl?: string | null;
+  imageDestinationId?: string | null;
+  level?: string;
+  destinationCount?: number;
+  likeCount: number;
+  ratingCount: number;
+  averageRating: number | null;
+  commentCount: number;
+  visitCount: number;
+  uniqueVisitors: number;
+  bestTime?: string | null;
+  seasonDescription?: string | null;
+  photoSpots?: string | null;
+  seasonalActivities?: string | null;
+  weatherNotes?: string | null;
+}
+
+export interface AdminAccountActivity {
+  id: string;
+  name: string;
+  active: boolean;
+  createdAt: string;
+  likeCount: number;
+  ratingCount: number;
+  commentCount: number;
+  pinCount: number;
+  visitCount: number;
+  destinationsVisited: number;
+  totalInteractions: number;
+}
+
+export type AdminStatisticsPeriod = 'day' | 'week' | 'month' | 'year';
+export type AdminStatisticsInteractionType =
+  | 'like'
+  | 'rating'
+  | 'comment'
+  | 'visit'
+  | 'uniqueVisitors';
+
+export interface AdminStatisticsInteraction {
+  id: string;
+  type: 'like' | 'rating' | 'comment' | 'visit';
+  accountId: string;
+  accountName: string | null;
+  targetName: string;
+  rating: number | null;
+  content: string | null;
+  occurredAt: string;
+}
+
+export interface AdminStatisticsInteractionsPage {
+  period: AdminStatisticsPeriod;
+  type: AdminStatisticsInteractionType;
+  page: number;
+  pageSize: number;
+  total: number;
+  rows: AdminStatisticsInteraction[];
+}
+
+export interface AdminStatisticsInteractionFilter {
+  scope?: string;
+  targetId?: string;
+  includeDescendants?: string;
+}
+
+const STATISTICS_INTERACTION_PAGE_SIZE = 50;
+
 export interface AdminStatistics {
+  period: AdminStatisticsPeriod;
   summary: {
     locations: number;
     activeLocations: number;
@@ -66,6 +138,30 @@ export interface AdminStatistics {
   locationLevels: Array<{ level: string; total: number; active: number }>;
   mediaTypes: Array<{ type: string; total: number; active: number }>;
   userRegistrations: Array<{ month: string; total: number }>;
+  engagement: {
+    totals: {
+      likeCount: number;
+      ratingCount: number;
+      averageRating: number | null;
+      commentCount: number;
+      visitCount: number;
+      uniqueVisitors: number;
+      pinCount: number;
+    };
+    timeline: Array<{
+      bucket: string;
+      likeCount: number;
+      ratingCount: number;
+      commentCount: number;
+      visitCount: number;
+    }>;
+    ratingsByScore: Array<{ rating: number; total: number }>;
+    areas: AdminEngagementEntity[];
+    destinations: AdminEngagementEntity[];
+    festivals: AdminEngagementEntity[];
+    seasons: AdminEngagementEntity[];
+    accounts: AdminAccountActivity[];
+  };
 }
 
 export interface AdminDatabaseColumn {
@@ -419,7 +515,15 @@ export class AdminAuthService implements OnModuleDestroy {
     return result.rows;
   }
 
-  async getStatistics(): Promise<AdminStatistics> {
+  async getStatistics(
+    periodInput = 'month',
+  ): Promise<AdminStatistics> {
+    const periods: AdminStatisticsPeriod[] = ['day', 'week', 'month', 'year'];
+    const period = periods.find((value) => value === periodInput);
+    if (!period) {
+      throw new BadRequestException('Kỳ thống kê không hợp lệ.');
+    }
+
     const pool = this.getPool();
     const [
       locationResult,
@@ -427,6 +531,7 @@ export class AdminAuthService implements OnModuleDestroy {
       userResult,
       festivalResult,
       registrationsResult,
+      engagementResult,
     ] = await Promise.all([
       pool.query<{ level: string; total: string; active: string }>(
         `SELECT cap_do AS level, COUNT(*)::text AS total,
@@ -461,6 +566,426 @@ export class AdminAuthService implements OnModuleDestroy {
          GROUP BY 1
          ORDER BY 1`,
       ),
+      pool.query<{ engagement: AdminStatistics['engagement'] }>(
+        `WITH RECURSIVE
+         period_window AS (
+           SELECT
+             $1::text AS period,
+             CASE $1
+               WHEN 'day' THEN DATE_TRUNC('day', CURRENT_TIMESTAMP) - INTERVAL '29 days'
+               WHEN 'week' THEN DATE_TRUNC('week', CURRENT_TIMESTAMP) - INTERVAL '11 weeks'
+               WHEN 'month' THEN DATE_TRUNC('month', CURRENT_TIMESTAMP) - INTERVAL '11 months'
+               ELSE DATE_TRUNC('year', CURRENT_TIMESTAMP) - INTERVAL '4 years'
+             END AS start_at,
+             CURRENT_TIMESTAMP AS end_at,
+             CASE $1
+               WHEN 'day' THEN INTERVAL '1 day'
+               WHEN 'week' THEN INTERVAL '1 week'
+               WHEN 'month' THEN INTERVAL '1 month'
+               ELSE INTERVAL '1 year'
+             END AS bucket_step
+         ),
+         period_actions AS (
+           SELECT action.*, action_time.occurred_at AS statistics_occurred_at
+           FROM public.tuong_tac_diem_den AS action
+           CROSS JOIN period_window AS period
+           CROSS JOIN LATERAL (
+             SELECT COALESCE(
+               NULLIF(to_jsonb(action)->>'updated_at', '')::timestamptz,
+               NULLIF(to_jsonb(action)->>'thoi_gian_cap_nhat', '')::timestamptz,
+               NULLIF(to_jsonb(action)->>'created_at', '')::timestamptz,
+               NULLIF(to_jsonb(action)->>'thoi_gian_tao', '')::timestamptz,
+               NULLIF(to_jsonb(action)->>'ngay_tao', '')::timestamptz
+             ) AS occurred_at
+           ) AS action_time
+           WHERE action_time.occurred_at >= period.start_at
+             AND action_time.occurred_at < period.end_at
+         ),
+         period_comments AS (
+           SELECT comment.*
+           FROM public.binh_luan_diem_den AS comment
+           CROSS JOIN period_window AS period
+           WHERE comment.thoi_gian_tao >= period.start_at
+             AND comment.thoi_gian_tao < period.end_at
+         ),
+         period_visits AS (
+           SELECT visit.*
+           FROM public.luot_tham_quan AS visit
+           CROSS JOIN period_window AS period
+           WHERE visit.thoi_gian_tham_quan >= period.start_at
+             AND visit.thoi_gian_tham_quan < period.end_at
+         ),
+         period_buckets AS (
+           SELECT generate_series(
+             DATE_TRUNC(period.period, period.start_at),
+             DATE_TRUNC(period.period, period.end_at),
+             period.bucket_step
+           ) AS bucket
+           FROM period_window AS period
+         ),
+         timeline_events AS (
+           SELECT
+             action.statistics_occurred_at AS occurred_at,
+             action.loai_tuong_tac AS event_type
+           FROM period_actions AS action
+           WHERE action.loai_tuong_tac IN ('like', 'rating')
+           UNION ALL
+           SELECT comment.thoi_gian_tao, 'comment'
+           FROM period_comments AS comment
+           UNION ALL
+           SELECT visit.thoi_gian_tham_quan, 'visit'
+           FROM period_visits AS visit
+         ),
+         timeline AS (
+           SELECT
+             bucket.bucket,
+             COUNT(*) FILTER (WHERE event.event_type = 'like')::integer AS like_count,
+             COUNT(*) FILTER (WHERE event.event_type = 'rating')::integer AS rating_count,
+             COUNT(*) FILTER (WHERE event.event_type = 'comment')::integer AS comment_count,
+             COUNT(*) FILTER (WHERE event.event_type = 'visit')::integer AS visit_count
+           FROM period_buckets AS bucket
+           CROSS JOIN period_window AS period
+           LEFT JOIN timeline_events AS event
+             ON event.occurred_at >= bucket.bucket
+            AND event.occurred_at < bucket.bucket + period.bucket_step
+           GROUP BY bucket.bucket
+         ),
+         action_stats AS (
+           SELECT
+             nguon_diem_den AS source,
+             ma_diem_den AS id,
+             COUNT(*) FILTER (WHERE loai_tuong_tac = 'like')::integer AS like_count,
+             COUNT(*) FILTER (WHERE loai_tuong_tac = 'rating')::integer AS rating_count,
+             COUNT(*) FILTER (WHERE loai_tuong_tac = 'pin')::integer AS pin_count,
+             ROUND(
+               (AVG(so_sao) FILTER (WHERE loai_tuong_tac = 'rating'))::numeric,
+               2
+             ) AS average_rating,
+             COALESCE(
+               SUM(so_sao) FILTER (WHERE loai_tuong_tac = 'rating'),
+               0
+             )::numeric AS rating_sum
+           FROM period_actions
+           GROUP BY nguon_diem_den, ma_diem_den
+         ),
+         comment_stats AS (
+           SELECT nguon_diem_den AS source, ma_diem_den AS id,
+                  COUNT(*)::integer AS comment_count
+           FROM period_comments
+           GROUP BY nguon_diem_den, ma_diem_den
+         ),
+         visit_stats AS (
+           SELECT nguon_diem_den AS source, ma_diem_den AS id,
+                  COUNT(*)::integer AS visit_count,
+                  COUNT(DISTINCT nguoi_dung_id)::integer AS unique_visitors
+           FROM period_visits
+           GROUP BY nguon_diem_den, ma_diem_den
+         ),
+         destination_images AS (
+           SELECT
+             entity.id,
+             COALESCE(
+               cover.image_url,
+               NULLIF(BTRIM(entity.logo), '')
+             ) AS image_url
+           FROM public.thuc_the_diem_den AS entity
+           LEFT JOIN LATERAL (
+             SELECT CASE WHEN media.anh_360 IS TRUE
+               THEN '/api/public/panoramas/360/' || media.id::text || '/image'
+               ELSE COALESCE(
+                 NULLIF(BTRIM(media.thumbnail), ''),
+                 NULLIF(BTRIM(media.duong_dan_file), '')
+               )
+             END AS image_url
+             FROM public.media AS media
+             WHERE media.ma_thuc_the = entity.id::text
+               AND media.doi_tuong_loai = 'thuc_the_diem_den'
+               AND media.loai_media = 'image'
+               AND COALESCE(media.trang_thai, TRUE)
+               AND COALESCE(media.tieu_de, '')
+                     !~ '^\\[detail-section:[a-z0-9_-]+\\]'
+               AND (
+                 media.anh_360 IS TRUE
+                 OR COALESCE(
+                      NULLIF(BTRIM(media.thumbnail), ''),
+                      NULLIF(BTRIM(media.duong_dan_file), '')
+                    ) IS NOT NULL
+               )
+             ORDER BY media.thu_tu_hien_thi NULLS LAST, media.id
+             LIMIT 1
+           ) AS cover ON TRUE
+         ),
+         destination_rows AS (
+           SELECT
+             e.id::text AS id,
+             e.ten_tieng_viet AS name,
+             e.cap_do AS level,
+             COALESCE(e.trang_thai, TRUE) AS active,
+             image.image_url AS "imageUrl",
+             e.id::text AS "imageDestinationId",
+             NULLIF(BTRIM(e.thoi_diem_tham_quan_dep_nhat), '') AS "bestTime",
+             NULLIF(BTRIM(e.mo_ta_thoi_diem_tham_quan), '') AS "seasonDescription",
+             NULLIF(BTRIM(e.diem_chup_anh_dep), '') AS "photoSpots",
+             NULLIF(BTRIM(e.hoat_dong_theo_mua), '') AS "seasonalActivities",
+             NULLIF(BTRIM(e.luu_y_thoi_tiet), '') AS "weatherNotes",
+             COALESCE(action.like_count, 0) AS "likeCount",
+             COALESCE(action.rating_count, 0) AS "ratingCount",
+             action.average_rating AS "averageRating",
+             COALESCE(comment.comment_count, 0) AS "commentCount",
+             COALESCE(visit.visit_count, 0) AS "visitCount",
+             COALESCE(visit.unique_visitors, 0) AS "uniqueVisitors",
+             COALESCE(action.rating_sum, 0)::numeric AS rating_sum
+           FROM public.thuc_the_diem_den AS e
+           LEFT JOIN destination_images AS image ON image.id = e.id
+           LEFT JOIN action_stats AS action
+             ON action.source = 'database' AND action.id = e.id::text
+           LEFT JOIN comment_stats AS comment
+             ON comment.source = 'database' AND comment.id = e.id::text
+           LEFT JOIN visit_stats AS visit
+             ON visit.source = 'database' AND visit.id = e.id::text
+           WHERE e.cap_do = 'point'
+         ),
+         festival_rows AS (
+           SELECT
+             concat('festival:', h.nguon_api, ':', h.id)::text AS id,
+             h.ten_le_hoi::text AS name,
+             concat(
+               '/api/public/events/image?source=festivals&id=',
+               h.id::text
+             ) AS "imageUrl",
+             COALESCE(h.trang_thai, TRUE) AS active,
+             COALESCE(action.like_count, 0) AS "likeCount",
+             COALESCE(action.rating_count, 0) AS "ratingCount",
+             action.average_rating AS "averageRating",
+             COALESCE(comment.comment_count, 0) AS "commentCount",
+             COALESCE(visit.visit_count, 0) AS "visitCount",
+             COALESCE(visit.unique_visitors, 0) AS "uniqueVisitors"
+           FROM public.vhttdl_le_hoi AS h
+           LEFT JOIN action_stats AS action
+             ON action.source = 'festivals'
+            AND action.id = concat('festival:', h.nguon_api, ':', h.id)
+           LEFT JOIN comment_stats AS comment
+             ON comment.source = 'festivals'
+            AND comment.id = concat('festival:', h.nguon_api, ':', h.id)
+           LEFT JOIN visit_stats AS visit
+             ON visit.source = 'festivals'
+            AND visit.id = concat('festival:', h.nguon_api, ':', h.id)
+         ),
+         area_tree(area_id, descendant_id, descendant_code, descendant_level, depth) AS (
+           SELECT area.id, child.id, child.ma_thuc_the, child.cap_do, 1
+           FROM public.thuc_the_diem_den AS area
+           JOIN public.thuc_the_diem_den AS child
+             ON child.ma_cha = area.ma_thuc_the
+           WHERE area.cap_do IN ('zone', 'sub-zone')
+             AND child.cap_do IN ('sub-zone', 'point')
+           UNION ALL
+           SELECT tree.area_id, child.id, child.ma_thuc_the, child.cap_do,
+                  tree.depth + 1
+           FROM area_tree AS tree
+           JOIN public.thuc_the_diem_den AS child
+             ON child.ma_cha = tree.descendant_code
+           WHERE tree.depth < 3
+             AND tree.descendant_level = 'sub-zone'
+             AND child.cap_do = 'point'
+         ),
+         areas AS (
+           SELECT
+             entity.id,
+             entity.ma_thuc_the AS code,
+             entity.ten_tieng_viet AS name,
+             entity.cap_do AS level,
+             COALESCE(entity.trang_thai, TRUE) AS active,
+             COALESCE(image.image_url, child_cover.image_url) AS image_url,
+             CASE
+               WHEN image.image_url IS NOT NULL THEN entity.id::text
+               ELSE child_cover.destination_id::text
+             END AS image_destination_id
+           FROM public.thuc_the_diem_den AS entity
+           LEFT JOIN destination_images AS image ON image.id = entity.id
+           LEFT JOIN LATERAL (
+             SELECT
+               destination_image.image_url,
+               tree.descendant_id AS destination_id
+             FROM area_tree AS tree
+             JOIN destination_images AS destination_image
+               ON destination_image.id = tree.descendant_id
+             WHERE tree.area_id = entity.id
+               AND tree.descendant_level = 'point'
+               AND destination_image.image_url IS NOT NULL
+             ORDER BY tree.depth, tree.descendant_id
+             LIMIT 1
+           ) AS child_cover ON TRUE
+           WHERE entity.cap_do IN ('zone', 'sub-zone')
+         ),
+         area_totals AS (
+           SELECT
+             tree.area_id,
+             (COUNT(DISTINCT tree.descendant_id)
+               FILTER (WHERE tree.descendant_level = 'point'))::integer
+               AS destination_count,
+             COALESCE(SUM(destination."likeCount"), 0)::integer AS like_count,
+             COALESCE(SUM(destination."ratingCount"), 0)::integer AS rating_count,
+             COALESCE(SUM(destination.rating_sum), 0)::numeric AS rating_sum,
+             COALESCE(SUM(destination."commentCount"), 0)::integer AS comment_count,
+             COALESCE(SUM(destination."visitCount"), 0)::integer AS visit_count
+           FROM area_tree AS tree
+           LEFT JOIN destination_rows AS destination
+             ON destination.id = tree.descendant_id::text
+           GROUP BY tree.area_id
+         ),
+         area_visitors AS (
+           SELECT
+             tree.area_id,
+             COUNT(DISTINCT visit.nguoi_dung_id)::integer AS unique_visitors
+           FROM area_tree AS tree
+           JOIN period_visits AS visit
+             ON visit.nguon_diem_den = 'database'
+            AND visit.ma_diem_den = tree.descendant_id::text
+           WHERE tree.descendant_level = 'point'
+           GROUP BY tree.area_id
+         ),
+         account_actions AS (
+           SELECT
+             nguoi_dung_id AS user_id,
+             COUNT(*) FILTER (WHERE loai_tuong_tac = 'like')::integer AS like_count,
+             COUNT(*) FILTER (WHERE loai_tuong_tac = 'rating')::integer AS rating_count,
+             COUNT(*) FILTER (WHERE loai_tuong_tac = 'pin')::integer AS pin_count
+           FROM period_actions
+           GROUP BY nguoi_dung_id
+         ),
+         account_comments AS (
+           SELECT nguoi_dung_id AS user_id, COUNT(*)::integer AS comment_count
+           FROM period_comments
+           GROUP BY nguoi_dung_id
+         ),
+         account_visits AS (
+           SELECT
+             nguoi_dung_id AS user_id,
+             COUNT(*)::integer AS visit_count,
+             COUNT(DISTINCT (nguon_diem_den, ma_diem_den))::integer
+               AS destinations_visited
+           FROM period_visits
+           GROUP BY nguoi_dung_id
+         ),
+         account_rows AS (
+           SELECT
+             account.id::text AS id,
+             account.full_name AS name,
+             account.is_active AS active,
+             account.created_at AS "createdAt",
+             COALESCE(action.like_count, 0) AS "likeCount",
+             COALESCE(action.rating_count, 0) AS "ratingCount",
+             COALESCE(comment.comment_count, 0) AS "commentCount",
+             COALESCE(action.pin_count, 0) AS "pinCount",
+             COALESCE(visit.visit_count, 0) AS "visitCount",
+             COALESCE(visit.destinations_visited, 0) AS "destinationsVisited",
+             COALESCE(action.like_count, 0) + COALESCE(action.rating_count, 0)
+               + COALESCE(action.pin_count, 0) + COALESCE(comment.comment_count, 0)
+               + COALESCE(visit.visit_count, 0) AS "totalInteractions"
+           FROM public.users AS account
+           LEFT JOIN account_actions AS action ON action.user_id = account.id
+           LEFT JOIN account_comments AS comment ON comment.user_id = account.id
+           LEFT JOIN account_visits AS visit ON visit.user_id = account.id
+         )
+         SELECT jsonb_build_object(
+           'timeline', COALESCE((
+             SELECT jsonb_agg(jsonb_build_object(
+               'bucket', CASE period.period
+                 WHEN 'day' THEN TO_CHAR(timeline.bucket, 'YYYY-MM-DD')
+                 WHEN 'week' THEN TO_CHAR(timeline.bucket, 'YYYY-MM-DD')
+                 WHEN 'month' THEN TO_CHAR(timeline.bucket, 'YYYY-MM')
+                 ELSE TO_CHAR(timeline.bucket, 'YYYY')
+               END,
+               'likeCount', timeline.like_count,
+               'ratingCount', timeline.rating_count,
+               'commentCount', timeline.comment_count,
+               'visitCount', timeline.visit_count
+             ) ORDER BY timeline.bucket)
+             FROM timeline
+             CROSS JOIN period_window AS period
+           ), '[]'::jsonb),
+           'totals', jsonb_build_object(
+             'likeCount', (SELECT COUNT(*) FROM period_actions
+                           WHERE loai_tuong_tac = 'like'),
+             'ratingCount', (SELECT COUNT(*) FROM period_actions
+                             WHERE loai_tuong_tac = 'rating'),
+             'averageRating', (
+               SELECT ROUND(AVG(so_sao)::numeric, 2)
+               FROM period_actions
+               WHERE loai_tuong_tac = 'rating'
+             ),
+             'commentCount', (SELECT COUNT(*) FROM period_comments),
+             'visitCount', (SELECT COUNT(*) FROM period_visits),
+             'uniqueVisitors', (
+               SELECT COUNT(DISTINCT nguoi_dung_id) FROM period_visits
+             ),
+             'pinCount', (SELECT COUNT(*) FROM period_actions
+                          WHERE loai_tuong_tac = 'pin')
+           ),
+           'ratingsByScore', COALESCE((
+             SELECT jsonb_agg(jsonb_build_object('rating', rating, 'total', total)
+                              ORDER BY rating)
+             FROM (
+               SELECT so_sao AS rating, COUNT(*)::integer AS total
+               FROM period_actions
+               WHERE loai_tuong_tac = 'rating'
+               GROUP BY so_sao
+             ) AS ratings
+           ), '[]'::jsonb),
+           'areas', COALESCE((
+             SELECT jsonb_agg(jsonb_build_object(
+               'id', area.id::text,
+               'name', area.name,
+               'active', area.active,
+               'level', area.level,
+               'imageUrl', area.image_url,
+               'imageDestinationId', area.image_destination_id,
+               'destinationCount', COALESCE(total.destination_count, 0),
+               'likeCount', COALESCE(total.like_count, 0),
+               'ratingCount', COALESCE(total.rating_count, 0),
+               'averageRating', CASE WHEN COALESCE(total.rating_count, 0) = 0
+                 THEN NULL ELSE ROUND(total.rating_sum / total.rating_count, 2) END,
+               'commentCount', COALESCE(total.comment_count, 0),
+               'visitCount', COALESCE(total.visit_count, 0),
+               'uniqueVisitors', COALESCE(visitors.unique_visitors, 0)
+             ) ORDER BY area.level, area.name)
+             FROM areas AS area
+             LEFT JOIN area_totals AS total ON total.area_id = area.id
+             LEFT JOIN area_visitors AS visitors ON visitors.area_id = area.id
+           ), '[]'::jsonb),
+           'destinations', COALESCE((
+             SELECT jsonb_agg(
+               to_jsonb(destination) - 'rating_sum'
+               ORDER BY destination."likeCount" DESC, destination.name
+             )
+             FROM destination_rows AS destination
+           ), '[]'::jsonb),
+           'festivals', COALESCE((
+             SELECT jsonb_agg(to_jsonb(festival)
+                             ORDER BY festival."likeCount" DESC, festival.name)
+             FROM festival_rows AS festival
+           ), '[]'::jsonb),
+           'seasons', COALESCE((
+             SELECT jsonb_agg(
+               to_jsonb(destination) - 'rating_sum'
+               ORDER BY destination."visitCount" DESC, destination.name
+             )
+             FROM destination_rows AS destination
+             WHERE destination."bestTime" IS NOT NULL
+                OR destination."seasonDescription" IS NOT NULL
+                OR destination."photoSpots" IS NOT NULL
+                OR destination."seasonalActivities" IS NOT NULL
+                OR destination."weatherNotes" IS NOT NULL
+           ), '[]'::jsonb),
+           'accounts', COALESCE((
+             SELECT jsonb_agg(to_jsonb(account)
+                              ORDER BY account."totalInteractions" DESC,
+                                       account."createdAt" DESC)
+             FROM account_rows AS account
+           ), '[]'::jsonb)
+         ) AS engagement`,
+        [period],
+      ),
     ]);
     const locations = locationResult.rows.map((row) => ({
       level: row.level,
@@ -474,6 +999,12 @@ export class AdminAuthService implements OnModuleDestroy {
     }));
     const users = userResult.rows[0] ?? { total: '0', active: '0' };
     const festivals = festivalResult.rows[0] ?? { total: '0', active: '0' };
+    const engagement = engagementResult.rows[0]?.engagement;
+    if (!engagement) {
+      throw new ServiceUnavailableException(
+        'Không thể tổng hợp dữ liệu tương tác cho trang thống kê.',
+      );
+    }
     const summarizeLevels = (levels: string[]) => {
       const matchingLevels = locations.filter((row) => levels.includes(row.level));
       return {
@@ -483,6 +1014,7 @@ export class AdminAuthService implements OnModuleDestroy {
     };
 
     return {
+      period,
       summary: {
         locations: locations.reduce((total, row) => total + row.total, 0),
         activeLocations: locations.reduce((total, row) => total + row.active, 0),
@@ -508,6 +1040,285 @@ export class AdminAuthService implements OnModuleDestroy {
       userRegistrations: registrationsResult.rows.map((row) => ({
         month: row.month,
         total: Number(row.total),
+      })),
+      engagement,
+    };
+  }
+
+  async getStatisticsInteractions(
+    periodInput: string,
+    typeInput: string,
+    page: number,
+    filter: AdminStatisticsInteractionFilter = {},
+  ): Promise<AdminStatisticsInteractionsPage> {
+    const periods: AdminStatisticsPeriod[] = ['day', 'week', 'month', 'year'];
+    const period = periods.find((value) => value === periodInput);
+    if (!period) {
+      throw new BadRequestException('Kỳ thống kê không hợp lệ.');
+    }
+
+    const types: AdminStatisticsInteractionType[] = [
+      'like',
+      'rating',
+      'comment',
+      'visit',
+      'uniqueVisitors',
+    ];
+    const type = types.find((value) => value === typeInput);
+    if (!type) {
+      throw new BadRequestException('Loại tương tác thống kê không hợp lệ.');
+    }
+    if (
+      !Number.isSafeInteger(page) ||
+      page < 1 ||
+      page > Math.floor(Number.MAX_SAFE_INTEGER / STATISTICS_INTERACTION_PAGE_SIZE)
+    ) {
+      throw new BadRequestException('Trang thống kê không hợp lệ.');
+    }
+
+    let scope: 'database' | 'festivals' | 'account' | null = null;
+    let targetId: string | null = null;
+    let includeDescendants = false;
+    if (filter.scope !== undefined) {
+      if (
+        filter.scope !== 'database' &&
+        filter.scope !== 'festivals' &&
+        filter.scope !== 'account'
+      ) {
+        throw new BadRequestException('Phạm vi tương tác không hợp lệ.');
+      }
+      scope = filter.scope;
+      targetId = filter.targetId?.trim() || null;
+      if (!targetId || targetId.length > 255) {
+        throw new BadRequestException('Đối tượng tương tác không hợp lệ.');
+      }
+      if (
+        filter.includeDescendants !== undefined &&
+        filter.includeDescendants !== 'true' &&
+        filter.includeDescendants !== 'false'
+      ) {
+        throw new BadRequestException('Phạm vi khu vực không hợp lệ.');
+      }
+      includeDescendants = filter.includeDescendants === 'true';
+      if (
+        (scope === 'database' &&
+          (!/^\d+$/u.test(targetId) ||
+            !Number.isSafeInteger(Number(targetId)) ||
+            Number(targetId) < 1)) ||
+        (scope === 'festivals' && !targetId.startsWith('festival:')) ||
+        (scope !== 'database' && includeDescendants)
+      ) {
+        throw new BadRequestException('Đối tượng tương tác không hợp lệ.');
+      }
+    } else if (filter.targetId !== undefined || filter.includeDescendants !== undefined) {
+      throw new BadRequestException('Thiếu phạm vi tương tác.');
+    }
+
+    const eventCtes = `WITH RECURSIVE
+      period_window AS (
+        SELECT
+          $1::text AS period,
+          CASE $1
+            WHEN 'day' THEN DATE_TRUNC('day', CURRENT_TIMESTAMP) - INTERVAL '29 days'
+            WHEN 'week' THEN DATE_TRUNC('week', CURRENT_TIMESTAMP) - INTERVAL '11 weeks'
+            WHEN 'month' THEN DATE_TRUNC('month', CURRENT_TIMESTAMP) - INTERVAL '11 months'
+            ELSE DATE_TRUNC('year', CURRENT_TIMESTAMP) - INTERVAL '4 years'
+          END AS start_at,
+          CURRENT_TIMESTAMP AS end_at
+      ),
+      interaction_events AS (
+        SELECT
+          COALESCE(
+            to_jsonb(action)->>'id',
+            CONCAT_WS(
+              ':',
+              action.nguoi_dung_id::text,
+              action.nguon_diem_den,
+              action.ma_diem_den,
+              action.loai_tuong_tac,
+              action_time.occurred_at::text
+            )
+          ) AS event_id,
+          action.loai_tuong_tac AS event_type,
+          action.nguoi_dung_id::text AS user_id,
+          action.nguon_diem_den AS destination_source,
+          action.ma_diem_den AS destination_id,
+          action.so_sao::integer AS rating,
+          NULL::text AS content,
+          action_time.occurred_at
+        FROM public.tuong_tac_diem_den AS action
+        CROSS JOIN period_window AS period
+        CROSS JOIN LATERAL (
+          SELECT COALESCE(
+            NULLIF(to_jsonb(action)->>'updated_at', '')::timestamptz,
+            NULLIF(to_jsonb(action)->>'thoi_gian_cap_nhat', '')::timestamptz,
+            NULLIF(to_jsonb(action)->>'created_at', '')::timestamptz,
+            NULLIF(to_jsonb(action)->>'thoi_gian_tao', '')::timestamptz,
+            NULLIF(to_jsonb(action)->>'ngay_tao', '')::timestamptz
+          ) AS occurred_at
+        ) AS action_time
+        WHERE action.loai_tuong_tac = $2
+          AND action_time.occurred_at >= period.start_at
+          AND action_time.occurred_at < period.end_at
+        UNION ALL
+        SELECT
+          comment.ma_binh_luan::text,
+          'comment',
+          comment.nguoi_dung_id::text,
+          comment.nguon_diem_den,
+          comment.ma_diem_den,
+          NULL::integer,
+          comment.noi_dung,
+          comment.thoi_gian_tao
+        FROM public.binh_luan_diem_den AS comment
+        CROSS JOIN period_window AS period
+        WHERE $2 = 'comment'
+          AND comment.thoi_gian_tao >= period.start_at
+          AND comment.thoi_gian_tao < period.end_at
+        UNION ALL
+        SELECT
+          CONCAT_WS(
+            ':',
+            visit.nguoi_dung_id::text,
+            visit.nguon_diem_den,
+            visit.ma_diem_den,
+            visit.thoi_gian_tham_quan::text
+          ),
+          'visit',
+          visit.nguoi_dung_id::text,
+          visit.nguon_diem_den,
+          visit.ma_diem_den,
+          NULL::integer,
+          NULL::text,
+          visit.thoi_gian_tham_quan
+        FROM public.luot_tham_quan AS visit
+        CROSS JOIN period_window AS period
+        WHERE $2 IN ('visit', 'uniqueVisitors')
+          AND visit.thoi_gian_tham_quan >= period.start_at
+          AND visit.thoi_gian_tham_quan < period.end_at
+          AND ($2 <> 'uniqueVisitors' OR visit.nguoi_dung_id IS NOT NULL)
+      ),
+      location_scope(location_id, code, level) AS (
+        SELECT entity.id::text, entity.ma_thuc_the, entity.cap_do
+        FROM public.thuc_the_diem_den AS entity
+        WHERE $3::text = 'database'
+          AND entity.id::text = $4::text
+        UNION ALL
+        SELECT child.id::text, child.ma_thuc_the, child.cap_do
+        FROM public.thuc_the_diem_den AS child
+        JOIN location_scope AS parent ON child.ma_cha = parent.code
+        WHERE $5::boolean
+          AND parent.level IN ('zone', 'sub-zone')
+          AND child.cap_do IN ('sub-zone', 'point')
+      ),
+      scoped_events AS (
+        SELECT event.*
+        FROM interaction_events AS event
+        WHERE $3::text IS NULL
+          OR (
+            $3::text = 'database'
+            AND event.destination_source = 'database'
+            AND event.destination_id IN (
+              SELECT location_id FROM location_scope
+            )
+          )
+          OR (
+            $3::text = 'festivals'
+            AND event.destination_source = 'festivals'
+            AND event.destination_id = $4::text
+          )
+          OR ($3::text = 'account' AND event.user_id = $4::text)
+      ),
+      filtered_events AS (
+        SELECT *
+        FROM (
+          SELECT DISTINCT ON (event.user_id) event.*
+          FROM scoped_events AS event
+          WHERE $2 = 'uniqueVisitors'
+          ORDER BY event.user_id, event.occurred_at DESC, event.event_id DESC
+        ) AS unique_visitors
+        UNION ALL
+        SELECT event.*
+        FROM scoped_events AS event
+        WHERE $2 <> 'uniqueVisitors'
+      )`;
+    const offset = (page - 1) * STATISTICS_INTERACTION_PAGE_SIZE;
+    const result = await this.getPool().query<{
+      id: string;
+      type: 'like' | 'rating' | 'comment' | 'visit';
+      accountId: string;
+      accountName: string | null;
+      targetName: string;
+      rating: number | null;
+      content: string | null;
+      occurredAt: Date | string;
+      total: string;
+    }>(
+      `${eventCtes}
+       SELECT
+         event.event_id AS id,
+         event.event_type AS type,
+         event.user_id AS "accountId",
+         account.full_name AS "accountName",
+         COALESCE(
+           NULLIF(BTRIM(destination.ten_tieng_viet), ''),
+           NULLIF(BTRIM(festival.ten_le_hoi::text), ''),
+           event.destination_id,
+           'Không rõ điểm đến'
+         ) AS "targetName",
+         event.rating,
+         event.content,
+         event.occurred_at AS "occurredAt",
+         COUNT(*) OVER()::text AS total
+       FROM filtered_events AS event
+       LEFT JOIN public.users AS account
+         ON account.id::text = event.user_id
+       LEFT JOIN public.thuc_the_diem_den AS destination
+         ON event.destination_source = 'database'
+        AND destination.id::text = event.destination_id
+       LEFT JOIN public.vhttdl_le_hoi AS festival
+         ON event.destination_source = 'festivals'
+        AND CONCAT('festival:', festival.nguon_api, ':', festival.id) =
+            event.destination_id
+       ORDER BY event.occurred_at DESC, event.event_id DESC
+       LIMIT $6 OFFSET $7`,
+      [
+        period,
+        type,
+        scope,
+        targetId,
+        includeDescendants,
+        STATISTICS_INTERACTION_PAGE_SIZE,
+        offset,
+      ],
+    );
+    let total = Number(result.rows[0]?.total ?? 0);
+    if (result.rows.length === 0 && page > 1) {
+      const countResult = await this.getPool().query<{ total: string }>(
+        `${eventCtes} SELECT COUNT(*)::text AS total FROM filtered_events`,
+        [period, type, scope, targetId, includeDescendants],
+      );
+      total = Number(countResult.rows[0]?.total ?? 0);
+    }
+
+    return {
+      period,
+      type,
+      page,
+      pageSize: STATISTICS_INTERACTION_PAGE_SIZE,
+      total,
+      rows: result.rows.map((row) => ({
+        id: row.id,
+        type: row.type,
+        accountId: row.accountId,
+        accountName: row.accountName,
+        targetName: row.targetName,
+        rating: row.rating === null ? null : Number(row.rating),
+        content: row.content,
+        occurredAt:
+          row.occurredAt instanceof Date
+            ? row.occurredAt.toISOString()
+            : String(row.occurredAt),
       })),
     };
   }

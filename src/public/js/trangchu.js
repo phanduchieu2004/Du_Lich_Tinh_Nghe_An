@@ -1,11 +1,6 @@
-import { Viewer } from '@photo-sphere-viewer/core';
-import { AutorotatePlugin } from '@photo-sphere-viewer/autorotate-plugin';
-
 const featuredGrid = document.getElementById('featuredDestinations');
 const eventsGrid = document.getElementById('homeEvents');
 const mediaGrid = document.getElementById('homeMedia');
-const heroSlidesContainer = document.getElementById('heroSlides');
-const heroControlsContainer = document.querySelector('.hero-controls');
 const heroPanoramaBackground = document.getElementById(
   'heroPanoramaBackground',
 );
@@ -14,73 +9,55 @@ if (typeof AOS !== 'undefined') {
   AOS.init({ duration: 800, once: true, easing: 'ease-out', offset: 50 });
 }
 
-if (typeof lucide !== 'undefined') {
-  lucide.createIcons();
+function renderIcons() {
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
 }
+
+renderIcons();
+window.addEventListener('load', renderIcons, { once: true });
 
 const preloader = document.getElementById('preloader');
 const hidePreloader = () => preloader?.classList.add('hidden');
 window.addEventListener('load', hidePreloader, { once: true });
 window.setTimeout(hidePreloader, 2500);
 
-const scrollTopButton = document.getElementById('scroll-top');
 const navbar = document.getElementById('navbar');
 const updateNavbarState = () =>
   navbar?.classList.toggle('scrolled', window.scrollY > 40);
 window.addEventListener('scroll', updateNavbarState, { passive: true });
 updateNavbarState();
 
-window.addEventListener(
-  'scroll',
-  () => scrollTopButton?.classList.toggle('visible', window.scrollY > 400),
-  { passive: true },
-);
-scrollTopButton?.addEventListener('click', () =>
-  window.scrollTo({ top: 0, behavior: 'smooth' }),
-);
-
-let slides = [...document.querySelectorAll('.hero-slide')];
-let slideButtons = [...document.querySelectorAll('[data-slide]')];
-const heroLocationMeta = document.getElementById('heroLocationMeta');
-const heroLocationName = document.getElementById('heroLocationName');
-let slideDetails = [
-  { meta: '18°58′N · 104°48′E', name: 'Pù Mát' },
-  { meta: '18°40′N · 105°34′E', name: 'Làng Sen' },
-  { meta: '18°49′N · 105°46′E', name: 'Cửa Lò' },
-];
-let activeSlide = 0;
-
-function showHeroSlide(index) {
-  if (!slides.length) return;
-  activeSlide = (index + slides.length) % slides.length;
-  slides.forEach((slide, slideIndex) => {
-    slide.classList.toggle('active', slideIndex === activeSlide);
-  });
-  slideButtons.forEach((button, buttonIndex) => {
-    button.classList.toggle('active', buttonIndex === activeSlide);
-  });
-  if (heroLocationMeta && heroLocationName && slideDetails[activeSlide]) {
-    heroLocationMeta.textContent = slideDetails[activeSlide].meta;
-    heroLocationName.textContent = slideDetails[activeSlide].name;
+const tripSearchInput = document.getElementById('tripSearch');
+const tripSearchSection = document.getElementById('tripSearchSection');
+const tripSearchChips = document.querySelectorAll('[data-trip-search]');
+if (
+  !(tripSearchInput instanceof HTMLInputElement) ||
+  !(tripSearchSection instanceof HTMLInputElement)
+) {
+  if (tripSearchChips.length) {
+    console.error('Không thể khởi tạo gợi ý tìm kiếm: thiếu trường tìm kiếm.');
   }
-}
+} else {
+  tripSearchChips.forEach((chip) => {
+    const query = chip.dataset.query;
+    const section = chip.dataset.section;
+    if (!query || !section) {
+      console.error('Gợi ý tìm kiếm thiếu từ khóa hoặc danh mục.');
+      return;
+    }
 
-function bindHeroSlideControls() {
-  slides = [...document.querySelectorAll('.hero-slide')];
-  slideButtons = [...document.querySelectorAll('.hero-controls [data-slide]')];
-  slideButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const index = Number(button.dataset.slide);
-      if (Number.isInteger(index)) {
-        showHeroSlide(index);
-      }
+    chip.addEventListener('click', () => {
+      tripSearchInput.value = query;
+      tripSearchSection.value = section;
+      document.querySelectorAll('.trip-search-chip').forEach((topic) => {
+        topic.setAttribute('aria-pressed', String(topic === chip));
+      });
+      tripSearchInput.focus();
     });
   });
-  activeSlide = Math.min(activeSlide, Math.max(slides.length - 1, 0));
-  showHeroSlide(activeSlide);
 }
-
-bindHeroSlideControls();
 
 function safeText(value, fallback = '') {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
@@ -180,43 +157,56 @@ function canDecodePanorama(url) {
   });
 }
 
-function getPublicDestinationImageUrl(panorama) {
-  if (panorama.target_type !== 'destination') return null;
-  const destinationId = Number(panorama.target_id);
-  return Number.isSafeInteger(destinationId) && destinationId > 0
-    ? `/api/public/destinations/${destinationId}/image`
-    : null;
-}
-
-function initializeHeroPanoramaViewer(scene) {
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)',
-  ).matches;
-  return new Viewer({
-    container: heroPanoramaBackground,
-    panorama: scene.imageUrl,
-    caption: scene.title,
-    defaultYaw: 0,
-    defaultPitch: 0,
-    defaultZoomLvl: 50,
-    navbar: false,
-    mousewheelCtrlKey: false,
-    plugins: [
-      [
-        AutorotatePlugin,
-        {
-          autostartDelay: prefersReducedMotion ? null : 0,
-          autorotateSpeed: '1.2rpm',
-        },
-      ],
-    ],
+function loadHeroPanoramaStylesheet() {
+  return new Promise((resolve, reject) => {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href =
+      'https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.min.css';
+    stylesheet.onload = resolve;
+    stylesheet.onerror = () =>
+      reject(new Error('Không tải được stylesheet ảnh nền 360°.'));
+    document.head.append(stylesheet);
   });
 }
 
+async function initializeHeroPanoramaViewer(scene) {
+  const [viewerModule, autorotateModule] = await Promise.all([
+    import('@photo-sphere-viewer/core'),
+    import('@photo-sphere-viewer/autorotate-plugin'),
+    loadHeroPanoramaStylesheet(),
+  ]);
+  const { Viewer } = viewerModule;
+  const { AutorotatePlugin } = autorotateModule;
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  return {
+    viewer: new Viewer({
+      container: heroPanoramaBackground,
+      panorama: scene.imageUrl,
+      caption: scene.title,
+      defaultYaw: 0,
+      defaultPitch: 0,
+      defaultZoomLvl: 50,
+      navbar: false,
+      mousewheelCtrlKey: false,
+      plugins: [
+        [
+          AutorotatePlugin,
+          {
+            autostartDelay: prefersReducedMotion ? null : 0,
+            autorotateSpeed: '1.2rpm',
+          },
+        ],
+      ],
+    }),
+    AutorotatePlugin,
+  };
+}
+
 async function loadHeroPanoramas() {
-  if (!heroSlidesContainer || !heroControlsContainer || !heroPanoramaBackground) {
-    return;
-  }
+  if (!heroPanoramaBackground) return;
   const [response, featuredResponse] = await Promise.all([
     fetch('/api/public/panoramas/360'),
     fetch('/api/public/panoramas/360/featured').catch((error) => {
@@ -299,19 +289,27 @@ async function loadHeroPanoramas() {
         `linear-gradient(90deg, #0f172a99, #0f172a73 52%, #0f172a99), url(${JSON.stringify(activeImageUrl)})`;
     } else {
       let viewer;
+      let autorotatePlugin;
       try {
-        viewer = initializeHeroPanoramaViewer({
+        const initializedViewer = await initializeHeroPanoramaViewer({
           imageUrl: activeImageUrl,
           title: backgroundScenes[startSceneIndex].title,
         });
+        viewer = initializedViewer.viewer;
+        autorotatePlugin = initializedViewer.AutorotatePlugin;
       } catch (error) {
         console.error('Không thể khởi tạo ảnh nền 360° trang chủ.', error);
         heroPanoramaBackground.style.backgroundImage =
           `linear-gradient(90deg, #0f172a99, #0f172a73 52%, #0f172a99), url(${JSON.stringify(activeImageUrl)})`;
       }
 
-      if (viewer && !prefersReducedMotion && backgroundScenes.length > 1) {
-        const autorotate = viewer.getPlugin(AutorotatePlugin);
+      if (
+        viewer &&
+        autorotatePlugin &&
+        !prefersReducedMotion &&
+        backgroundScenes.length > 1
+      ) {
+        const autorotate = viewer.getPlugin(autorotatePlugin);
         let currentSceneIndex = startSceneIndex;
         let previousYaw = null;
         let rotatedRadians = 0;
@@ -393,60 +391,11 @@ async function loadHeroPanoramas() {
     }
   }
 
-  const photoScenes = catalog
-    .filter(
-      (panorama) =>
-        panorama?.target_type === 'destination' &&
-        panorama.has_regular_image === true,
-    )
-    .map((panorama) => ({
-      imageUrl: getPublicDestinationImageUrl(panorama),
-      title: safeText(
-        panorama.object_title,
-        safeText(panorama.tieu_de, 'Điểm đến Nghệ An'),
-      ),
-    }))
-    .filter((scene) => scene.imageUrl)
-    .slice(0, 5);
-  if (!photoScenes.length) return;
-
-  heroSlidesContainer.querySelectorAll('.hero-slide').forEach((slide) => {
-    slide.remove();
-  });
-  const shade = heroSlidesContainer.querySelector('.hero-photo-shade');
-  const imageSlides = photoScenes.map((scene, index) => {
-    const slide = document.createElement('article');
-    slide.className = `hero-slide${index === 0 ? ' active' : ''}`;
-    const image = document.createElement('img');
-    image.alt = `Ảnh điểm đến: ${scene.title}`;
-    installImageFallback(image);
-    image.src = scene.imageUrl;
-    slide.append(image);
-    heroSlidesContainer.insertBefore(slide, shade);
-    return slide;
-  });
-  heroControlsContainer.replaceChildren(
-    ...photoScenes.map((scene, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.slide = String(index);
-      button.setAttribute('aria-label', `Xem ảnh: ${scene.title}`);
-      button.textContent = String(index + 1).padStart(2, '0');
-      return button;
-    }),
-  );
-  slideDetails = photoScenes.map((scene) => ({
-    meta: 'ẢNH ĐIỂM ĐẾN',
-    name: scene.title,
-  }));
-  slides = imageSlides;
-  activeSlide = 0;
-  bindHeroSlideControls();
 }
 
 document
   .querySelectorAll(
-    '.hero-slide img, .about-photo-frame img, .destination-card > img, .event-card > img, .story-feature > img, .video-feature > img',
+    '.about-photo-frame img, .destination-card > img, .event-card > img, .story-feature > img, .video-feature > img',
   )
   .forEach(installImageFallback);
 
@@ -514,10 +463,12 @@ function renderDestinations(places) {
   if (!destinations.length) return;
 
   const cards = destinations.map((place) => {
-    const card = document.createElement('a');
-    card.className = 'destination-card';
-    card.href = detailUrl(place);
-    card.append(makeImage(safeImage(place.imageUrl), safeText(place.name)));
+    const card = document.createElement('article');
+    const link = document.createElement('a');
+    card.className = 'destination-card home-destination-card';
+    link.className = 'home-destination-main-link';
+    link.href = detailUrl(place);
+    link.append(makeImage(safeImage(place.imageUrl), safeText(place.name)));
 
     const copy = document.createElement('span');
     const type = document.createElement('small');
@@ -527,7 +478,14 @@ function renderDestinations(places) {
     const linkText = document.createElement('em');
     linkText.textContent = 'Xem thông tin →';
     copy.append(type, title, linkText);
-    card.append(copy);
+    link.append(copy);
+    card.append(
+      link,
+      window.DestinationInteractionWidgets.mount(
+        { source: place.source || 'database', id: String(place.id) },
+        safeText(place.name, 'điểm đến'),
+      ),
+    );
     return card;
   });
   featuredGrid.replaceChildren(...cards);
@@ -677,7 +635,10 @@ async function loadHomepageData() {
   }
 }
 
-void loadHomepageData();
-void loadHeroPanoramas().catch((error) => {
-  console.error('Không thể tải ảnh 360° cho trang chủ.', error);
+void loadHomepageData().finally(() => {
+  window.setTimeout(() => {
+    void loadHeroPanoramas().catch((error) => {
+      console.error('Không thể tải ảnh 360° cho trang chủ.', error);
+    });
+  }, 1000);
 });

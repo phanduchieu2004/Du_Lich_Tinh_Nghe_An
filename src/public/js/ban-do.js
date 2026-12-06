@@ -1337,6 +1337,9 @@ async function initializeMap() {
     style: { color: '#dc2626', weight: 3, opacity: 1, fill: false },
     interactive: false,
   }).addTo(map);
+  const provinceBounds = provinceBoundary.getBounds();
+  map.options.maxBoundsViscosity = 1;
+  map.setMaxBounds(provinceBounds);
   const boundaryToggle = document.getElementById('boundaryLayerToggle');
   boundaryToggle.addEventListener('click', () => {
     const visible = boundaryToggle.getAttribute('aria-pressed') !== 'true';
@@ -1350,11 +1353,12 @@ async function initializeMap() {
     padding: mobileMapPadding ? [18, 18] : [22, 22],
     maxZoom: 9,
   };
-  map.fitBounds(provinceBoundary.getBounds(), mapPadding);
+  map.fitBounds(provinceBounds, mapPadding);
+  map.setMinZoom(map.getZoom());
   document
     .getElementById('provinceViewButton')
     .addEventListener('click', () => {
-      map.flyToBounds(provinceBoundary.getBounds(), {
+      map.flyToBounds(provinceBounds, {
         ...mapPadding,
         duration: 1.2,
       });

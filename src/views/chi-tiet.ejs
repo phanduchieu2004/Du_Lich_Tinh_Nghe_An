@@ -26,12 +26,7 @@
 
     <main class="detail-template-main">
       <div class="back-row">
-        <button id="backButton" class="detail-back-button" type="button">
-          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
-          <span data-site-i18n="detail.back">Quay lại</span>
-        </button>
         <div class="back-row-actions">
-          <span class="detail-source-label"><i data-lucide="database" class="w-4 h-4" aria-hidden="true"></i><span id="sourceLabel">CSDL du lịch</span></span>
           <button id="adminEditButton" class="admin-detail-edit-button" type="button" hidden>Chỉnh sửa</button>
         </div>
       </div>
@@ -39,6 +34,9 @@
       <article class="detail-article">
         <header class="detail-hero">
           <div class="detail-cover">
+            <button id="backButton" class="page-back-arrow detail-back-button" type="button" aria-label="Quay lại" title="Quay lại">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+            </button>
             <img id="detailImage" alt="" />
             <div id="detailImageFallback" class="detail-image-fallback">Chưa có dữ liệu ảnh</div>
             <div id="detailImageControls" class="detail-image-controls" role="group" aria-label="Ảnh địa điểm" hidden>
@@ -139,9 +137,18 @@
 
           <div class="detail-main">
             <section class="detail-summary-card">
-              <p id="detailType" class="detail-type-badge">Đang tải dữ liệu</p>
-              <h1 id="detailTitle">Đang tải thông tin...</h1>
-              <p id="detailAddress" class="detail-address">Đang tải địa điểm...</p>
+              <div class="detail-summary-copy">
+                <p id="detailType" class="detail-type-badge">Đang tải dữ liệu</p>
+                <h1 id="detailTitle">Đang tải thông tin...</h1>
+                <p id="detailAddress" class="detail-address">Đang tải địa điểm...</p>
+              </div>
+              <div class="detail-summary-actions">
+                <button id="detailAddJourneyButton" class="detail-add-journey-button" type="button" disabled hidden>
+                  <i data-lucide="bookmark-plus" class="w-4 h-4" aria-hidden="true"></i>
+                  <span id="detailAddJourneyLabel">Thêm vào hành trình</span>
+                </button>
+                <p id="detailJourneyStatus" class="detail-journey-status" role="status" aria-live="polite" hidden></p>
+              </div>
             </section>
 
             <section id="detailBestTimeSection" class="detail-section detail-best-time-section" hidden>
@@ -159,12 +166,7 @@
             <section class="detail-section">
               <div class="detail-section-heading">
                 <p class="section-label"><i data-lucide="landmark" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.history">LỊCH SỬ & GIÁ TRỊ</span></p>
-                <button id="detailAddJourneyButton" class="detail-add-journey-button" type="button" disabled hidden>
-                  <i data-lucide="map-pin-plus" class="w-4 h-4" aria-hidden="true"></i>
-                  <span id="detailAddJourneyLabel">Thêm vào hành trình</span>
-                </button>
               </div>
-              <p id="detailJourneyStatus" class="detail-journey-status" role="status" aria-live="polite" hidden></p>
               <div id="detailRichText" class="detail-rich-text">
                 Chưa có dữ liệu để hiển thị
               </div>
@@ -192,7 +194,6 @@
       <span id="floatingAudioIcon">▶</span>
       <small id="floatingAudioLabel">Nghe thuyết minh</small>
     </button>
-
     <audio id="detailAudio" preload="none"></audio>
     <%- include('./partials/tourism-assistant') %>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>

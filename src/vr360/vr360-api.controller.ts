@@ -32,6 +32,7 @@ type Vr360Api = {
   resolveTourByIdentifier(root: string, identifier: string, type?: string): Promise<Record<string, any> | null>;
   formatPublicTourSummary(baseUrl: string, tour: Record<string, any>, lang?: string): Record<string, any>;
   formatPublicTourDetail(baseUrl: string, data: Record<string, any>, info: Record<string, any> | null, lang?: string, overrideDefaultScene?: string | null): Record<string, any>;
+  filterPublicTourDetailForTarget(data: Record<string, any>, targetType: string, targetId: string, targetTitle?: string): Record<string, any>;
   buildPlaceVr360Package(root: string, baseUrl: string, uid: string, query: Record<string, string | null>): Promise<Record<string, unknown> | null>;
   exportCustomExtensionsBundle(root: string, baseUrl: string): Record<string, unknown>;
   importCustomExtensionsBundle(root: string, bundle: unknown): Promise<Record<string, unknown>>;
@@ -246,13 +247,32 @@ export class Vr360ApiController {
   async tourDetail(
     @Param('idOrKey') idOrKey = '',
     @Query('targetType') targetType = '',
+    @Query('targetId') targetId = '',
+    @Query('targetTitle') targetTitle = '',
     @Query('lang') lang = 'vi',
   ) {
     try {
       const resolved = await vr360.resolveTourByIdentifier(dataRoot, idOrKey, targetType);
       if (!resolved) throw new BadRequestException('Không tìm thấy tour VR360.');
       const data = await vr360.getTourPayload(dataRoot, resolved.tourKey);
-      return { ok: true, data: vr360.formatPublicTourDetail('', data, resolved.tourInfo, lang, resolved.matchedLink?.defaultScene || null) };
+      const formatted = vr360.formatPublicTourDetail(
+        '',
+        data,
+        resolved.tourInfo,
+        lang,
+        resolved.matchedLink?.defaultScene || null,
+      );
+      return {
+        ok: true,
+        data: targetId || targetTitle
+          ? vr360.filterPublicTourDetailForTarget(
+              formatted,
+              targetType,
+              targetId,
+              targetTitle,
+            )
+          : formatted,
+      };
     } catch (error) {
       if (error instanceof BadRequestException) throw error;
       throw new BadRequestException(this.errorMessage(error));

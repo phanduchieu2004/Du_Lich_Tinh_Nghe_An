@@ -6,6 +6,7 @@
   const nav = header.querySelector('#mainNav');
   const headerActions = header.querySelector('.header-actions');
   const exploreMenu = header.querySelector('.admin-explore-menu');
+  const exploreToggle = exploreMenu?.querySelector('summary');
   const desktopBreakpoint = header.classList.contains('template-navigation')
     ? 1240
     : 980;
@@ -42,6 +43,10 @@
   function closeExploreMenu() {
     if (exploreMenu) exploreMenu.open = false;
   }
+
+  exploreMenu?.addEventListener('toggle', () => {
+    exploreToggle?.setAttribute('aria-expanded', String(exploreMenu.open));
+  });
 
   function closeMenu() {
     closeExploreMenu();

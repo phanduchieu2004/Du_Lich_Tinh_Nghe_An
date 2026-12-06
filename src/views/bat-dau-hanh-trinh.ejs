@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="/css/atlas-typography.css" />
     <link rel="stylesheet" href="/css/vietiso-inspired.css" />
     <link rel="stylesheet" href="/css/bat-dau-hanh-trinh.css" />
+    <link rel="stylesheet" href="/css/destination-interactions-widget.css" />
+    <link rel="stylesheet" href="/css/user-travel-history.css" />
   </head>
   <body class="journey-body">
     <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: '/bat-dau-hanh-trinh', templateNavigation: true, templateNavigationHome: false }) %>
@@ -79,10 +81,25 @@
               <button type="button" data-group="services" aria-pressed="false">Tour &amp; dịch vụ <small>—</small></button>
               <button type="button" data-group="culture" aria-pressed="false">Văn hóa <small>—</small></button>
               <button type="button" data-group="pinned" aria-pressed="false">Đã ghim <small>—</small></button>
+              <button type="button" data-group="later" aria-pressed="false">Hành trình <small>0</small></button>
+              <button type="button" data-group="visited" aria-pressed="false">Đã đi <small>0</small></button>
               <button type="button" data-group="all" aria-pressed="false">Tất cả <small>—</small></button>
             </div>
 
             <p class="journey-status journey-pin-status" id="journeyPinStatus" role="status" aria-live="polite" hidden></p>
+            <section class="journey-history-panel" id="journeyHistoryPanel" aria-label="Lịch sử tham quan" hidden>
+              <p class="travel-history-status" id="travelHistoryStatus" role="status" aria-live="polite">Mở tab để tải lịch sử tham quan.</p>
+              <p class="travel-history-login" id="travelHistoryLogin" hidden>
+                Hãy <a href="/dang-nhap?returnTo=%2Fbat-dau-hanh-trinh%3Ftab%3Dhistory">đăng nhập</a> để xem và lưu lịch sử tham quan.
+              </p>
+              <ol class="travel-history-list journey-history-list" id="travelHistoryList" aria-live="polite"></ol>
+              <dialog class="travel-visit-dialog" id="travelVisitDialog" aria-labelledby="travelVisitDialogTitle">
+                <form method="dialog" class="travel-visit-dialog-dismiss">
+                  <button type="submit" aria-label="Đóng lịch sử ảnh kỷ niệm">×</button>
+                </form>
+                <div id="travelVisitDialogContent"></div>
+              </dialog>
+            </section>
             <div class="journey-place-grid" id="journeyPlaces" aria-live="polite"></div>
             <button class="journey-load-more" id="journeyLoadMore" type="button" hidden>Xem thêm điểm đến</button>
           </section>
@@ -109,12 +126,36 @@
               Tiếp tục trên bản đồ <span aria-hidden="true">→</span>
             </button>
             <p class="journey-status" id="journeyStatus" role="status" aria-live="polite"></p>
-            <p class="journey-private-note">Lịch trình được lưu trên thiết bị này. Bạn có thể chỉnh sửa lại bất cứ lúc nào.</p>
+            <p class="journey-private-note">
+              Lịch trình được lưu trên thiết bị này. Sau khi ghé điểm, hãy đánh dấu để lưu thứ tự và thời gian tham quan.
+            </p>
           </aside>
         </div>
       </section>
     </main>
+    <dialog
+      class="travel-visit-dialog journey-area-survey-dialog"
+      id="journeyAreaSurveyDialog"
+      aria-labelledby="journeyAreaSurveyTitle"
+    >
+      <form method="dialog" class="travel-visit-dialog-dismiss">
+        <button type="submit" aria-label="Đóng khảo sát khu vực">×</button>
+      </form>
+      <header class="journey-area-survey-header">
+        <p>Khảo sát điểm tham quan</p>
+        <h2 id="journeyAreaSurveyTitle"></h2>
+      </header>
+      <p class="journey-area-survey-question" id="journeyAreaSurveyQuestion"></p>
+      <p class="journey-area-survey-progress" id="journeyAreaSurveyProgress"></p>
+      <ul class="journey-area-survey-places" id="journeyAreaSurveyPlaces"></ul>
+      <form method="dialog" class="journey-area-survey-footer">
+        <button type="submit">Hoàn tất</button>
+      </form>
+    </dialog>
+    <%- include('./partials/destination-comments-dialog') %>
     <%- include('./partials/tourism-assistant') %>
+    <script src="/js/destination-interactions-widget.js"></script>
+    <script src="/js/user-travel-history.js"></script>
     <script src="/js/bat-dau-hanh-trinh.js"></script>
   </body>
 </html>

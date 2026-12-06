@@ -1,3 +1,5 @@
+import { sortByDestinationPopularity } from './destination-ranking.js';
+
 const API_ROOT = '/api/tai-nguyen';
 const FEEDS_BY_SECTION = {
   destinations: ['catalog'],
@@ -57,6 +59,36 @@ function text(value) {
 
 function localizedText(vietnamese, english) {
   return IS_ENGLISH ? english : vietnamese;
+}
+
+function setPinnedDestinationsExpanded(expanded) {
+  const toggle = document.getElementById('destinationPinnedToggle');
+  const grid = document.getElementById('destinationPinnedGrid');
+  const label = toggle?.querySelector('[data-pinned-toggle-label]');
+  if (!(toggle instanceof HTMLButtonElement) || !grid || !label) {
+    console.error('Không thể cập nhật danh sách điểm đến đã ghim.');
+    return;
+  }
+  grid.hidden = !expanded;
+  toggle.setAttribute('aria-expanded', String(expanded));
+  label.textContent = localizedText(
+    expanded ? 'Ẩn danh sách' : 'Hiện danh sách',
+    expanded ? 'Hide list' : 'Show list',
+  );
+}
+
+function bindPinnedDestinationsToggle() {
+  const toggle = document.getElementById('destinationPinnedToggle');
+  if (!(toggle instanceof HTMLButtonElement)) {
+    console.error('Không tìm thấy nút đóng mở danh sách đã ghim.');
+    return;
+  }
+  toggle.addEventListener('click', () => {
+    setPinnedDestinationsExpanded(
+      toggle.getAttribute('aria-expanded') !== 'true',
+    );
+  });
+  setPinnedDestinationsExpanded(false);
 }
 
 function plainText(value) {
@@ -378,6 +410,8 @@ function createDestinationCard(item, compact = false, pinned = false) {
       text(item.interactionLabel) ||
       localizedText('điểm đến', 'destination');
   } else {
+    card.dataset.destinationSource = identity.source;
+    card.dataset.destinationId = identity.id;
     card.href = detailHref;
   }
 
@@ -683,6 +717,7 @@ function renderDatabaseDestinations(data) {
   const feed = document.querySelector('[data-feed="destinations"]');
   document.getElementById('destinationPinnedGrid').replaceChildren();
   document.getElementById('destinationPinnedSection').hidden = true;
+  setPinnedDestinationsExpanded(false);
   destinationCarouselIntervals.forEach((interval) =>
     window.clearInterval(interval),
   );
@@ -720,6 +755,33 @@ function renderDatabaseDestinations(data) {
       );
     },
   );
+}
+
+function sortDestinationLists() {
+  const getStats = (item) => {
+    const identity =
+      item instanceof HTMLElement
+        ? {
+            source: item.dataset.destinationSource,
+            id: item.dataset.destinationId,
+          }
+        : destinationIdentity(item);
+    return destinationInteractionStates.get(
+      destinationIdentityKey(identity),
+    );
+  };
+  destinationItems = sortByDestinationPopularity(destinationItems, getStats);
+
+  document.querySelectorAll('.destination-category').forEach((category) => {
+    category
+      .querySelectorAll('.destination-mini-track, .destination-category-grid')
+      .forEach((list) => {
+        list.replaceChildren(
+          ...sortByDestinationPopularity([...list.children], getStats),
+        );
+      });
+    refreshDestinationCategory(category);
+  });
 }
 
 function emptyDestinationInteractionState(identity) {
@@ -779,6 +841,7 @@ async function loadDestinationInteractions(destinations) {
       }
     });
   }
+  sortDestinationLists();
   updateDestinationInteractionCards();
   renderPinnedDestinations();
   applySearch();
@@ -862,6 +925,7 @@ function renderPinnedDestinations() {
     ...pinnedItems.map((item) => createDestinationCard(item, false, true)),
   );
   section.hidden = pinnedItems.length === 0;
+  if (!pinnedItems.length) setPinnedDestinationsExpanded(false);
   updateDestinationInteractionCards();
 }
 
@@ -1788,6 +1852,7 @@ handbookViewerDialog.addEventListener('close', () => {
   handbookViewerTitle.textContent = '';
 });
 
+bindPinnedDestinationsToggle();
 showSection(activeSection);
 
 function updateNavbarState() {

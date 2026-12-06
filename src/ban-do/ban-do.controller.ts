@@ -43,6 +43,11 @@ export class BanDoController {
     return this.mapCatalogService.getCatalog(parseSiteLanguage(lang));
   }
 
+  @Get('destination-images')
+  getDestinationImages() {
+    return this.mapCatalogService.getDestinationImages();
+  }
+
   @Get('geocode')
   @UseGuards(UserOrAdminSessionGuard)
   locatePlace(@Query('id') id: string | undefined) {

@@ -3,12 +3,24 @@ const userForm = document.querySelector('#user-form');
 let regions = [];
 let users = [];
 
+function currentLanguageUrl(path) {
+  const url = new URL(path, window.location.origin);
+  url.searchParams.set('lang', window.siteLanguage || 'vi');
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+function localizedText(vietnamese, english, lao) {
+  if (window.siteLanguage === 'en') return english;
+  if (window.siteLanguage === 'lo') return lao;
+  return vietnamese;
+}
+
 async function api(path, options = {}) {
   const headers = { 'X-Admin-Request': '1', ...options.headers };
   if (options.body) headers['Content-Type'] = 'application/json';
   const response = await fetch(`/api/admin${path}`, { ...options, headers });
   if (response.status === 401) {
-    location.href = '/admin/login';
+    location.href = currentLanguageUrl('/admin/login');
     throw new Error('Phiên đăng nhập đã hết hạn.');
   }
   if (!response.ok) {
@@ -148,7 +160,7 @@ document.querySelectorAll('.tab').forEach((button) => {
         resizeFrame();
       }, { once: true });
       managerFrame.dataset.loaded = 'true';
-      managerFrame.src = managerFrame.dataset.managerSrc;
+      managerFrame.src = currentLanguageUrl(managerFrame.dataset.managerSrc);
     }
   });
 });
@@ -182,7 +194,9 @@ window.addEventListener('message', (event) => {
       mediaDialogFrame.title =
         event.data.dialog === 'batch' ? 'Nhập media tự động' : 'Thêm media';
       mediaDialogFrame.style.visibility = 'hidden';
-      mediaDialogFrame.src = `/media?embed=1&dialog=${event.data.dialog}`;
+      mediaDialogFrame.src = currentLanguageUrl(
+        `/media?embed=1&dialog=${event.data.dialog}`,
+      );
       document.body.append(mediaDialogFrame);
     }
     return;
@@ -231,7 +245,16 @@ document.querySelector('#users-rows').addEventListener('click', async (event) =>
     document.querySelector('[data-tab="users"]').click();
     return;
   }
-  if (remove && confirm('Xóa tài khoản người dùng này?')) {
+  if (
+    remove &&
+    confirm(
+      localizedText(
+        'Xóa tài khoản người dùng này?',
+        'Delete this user account?',
+        'ລຶບບັນຊີຜູ້ໃຊ້ນີ້ບໍ?',
+      ),
+    )
+  ) {
     try {
       await api(`/users/${remove.dataset.deleteUser}`, { method: 'DELETE' });
       await refresh();

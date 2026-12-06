@@ -29,6 +29,10 @@
   color: #b91c1c;
 }
 
+.best-time-breadcrumb a.page-back-arrow {
+  color: #dc2626;
+}
+
 .best-time-intro {
   padding: clamp(24px, 5vw, 48px);
   border: 1px solid #e3ebe6;
@@ -265,7 +269,7 @@
 }
 
 .best-time-detail-link:hover {
-  background: #991b1b;
+  filter: brightness(1.08);
 }
 
 .best-time-pagination {
@@ -500,7 +504,7 @@
 
 .best-time-admin-edit:hover,
 .best-time-admin-edit:focus-visible {
-  border-color: #14836e;
+  border-color: #dc2626;
 }
 
 .best-time-detail-sections {

@@ -19,7 +19,10 @@ const databaseState = {
   page: null,
   pageNumber: 1,
   search: '',
-  language: 'vi',
+  language:
+    window.siteLanguage === 'en' || window.siteLanguage === 'lo'
+      ? window.siteLanguage
+      : 'vi',
   editingRow: null,
   saving: false,
 };

@@ -179,8 +179,8 @@ body.admin-login-page > .admin-login-layout {
 }
 
 .admin-password-toggle:hover {
-  background: #eaf4ef;
-  color: #14765f;
+  background: #fff1f2;
+  color: #b91c1c;
 }
 
 .admin-password-toggle:focus-visible {
@@ -207,7 +207,7 @@ body.admin-login-page > .admin-login-layout {
 }
 
 .admin-login-card input:hover {
-  border-color: #91c3ad;
+  border-color: #fca5a5;
 }
 
 .admin-login-card input:focus {
@@ -239,7 +239,7 @@ body.admin-login-page > .admin-login-layout {
 }
 
 .admin-login-card form > button:hover:not(:disabled) {
-  background: linear-gradient(100deg, #105f4e, #13745f);
+  filter: brightness(1.08);
   box-shadow: 0 14px 27px rgba(20, 118, 95, 0.25);
   transform: translateY(-1px);
 }
@@ -259,7 +259,15 @@ body.admin-login-page > .admin-login-layout {
 
 .admin-login-card .portal-link a:hover,
 .admin-login-card .portal-links a:hover {
-  color: #0c5d4c;
+  color: #b91c1c;
+}
+
+.admin-login-card .portal-links a.page-back-arrow {
+  color: #dc2626;
+}
+
+.admin-login-card .portal-links a.page-back-arrow:hover {
+  color: #b91c1c;
 }
 
 .admin-login-card .portal-links {
