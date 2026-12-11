@@ -112,6 +112,14 @@ describe('AdminAuthController role switching', () => {
       columns: [{ columnName: 'ma_thuc_the' }],
       rows: [],
     }),
+    getAdminTourismRows: vi.fn().mockResolvedValue({
+      category: 'destinations',
+      rows: [],
+      parent: null,
+      total: 0,
+      page: 1,
+      pageSize: 50,
+    }),
     importExcel: vi.fn().mockResolvedValue({
       totalRows: 2,
       tables: [{ tableName: 'thuc_the_diem_den', rowCount: 2 }],
@@ -133,6 +141,14 @@ describe('AdminAuthController role switching', () => {
     databaseEditorService.getAdminExcelTable.mockResolvedValue({
       columns: [{ columnName: 'ma_thuc_the' }],
       rows: [],
+    });
+    databaseEditorService.getAdminTourismRows.mockResolvedValue({
+      category: 'destinations',
+      rows: [],
+      parent: null,
+      total: 0,
+      page: 1,
+      pageSize: 50,
     });
     databaseEditorService.importExcel.mockResolvedValue({
       totalRows: 2,
@@ -221,6 +237,9 @@ describe('AdminAuthController role switching', () => {
       .expect(/class="admin-explore-menu"/)
       .expect(/Khám phá/)
       .expect(/class="dashboard-statistics-link" href="\/admin\/statistics"/)
+      .expect(/data-site-i18n="admin.dashboard.description"/)
+      .expect(/data-site-i18n="admin.notifications.heading"/)
+      .expect(/href="\/admin\/languages"[^>]*>Quản lý ngôn ngữ/)
       .expect(/data-tab="database"/)
       .expect(/data-tab="tourism"/)
       .expect(/Dữ liệu du lịch/)
@@ -233,6 +252,10 @@ describe('AdminAuthController role switching', () => {
       .expect(/id="review-requests"/)
       .expect(/Thay đổi chỉ được ghi vào CSDL sau khi duyệt/)
       .expect(/id="tourism-rows"/)
+      .expect(/data-admin-notifications/)
+      .expect(/data-admin-notifications-badge/)
+      .expect(/data-admin-notifications-list/)
+      .expect(/href="\/admin#area-manager-review"/)
       .expect(/id="tourism-add-destination"/)
       .expect(/id="tourism-add-festival"/)
       .expect(/id="destination-survey-form"/)
@@ -256,7 +279,15 @@ describe('AdminAuthController role switching', () => {
       .expect(/data-database-locale="lo"/)
       .expect(/id="database-table-list"/)
       .expect(/id="database-record-dialog"/)
+      .expect(/id="database-record-fields"/)
+      .expect((response) => {
+        expect(response.text).not.toContain('data-database-record-locale');
+      })
       .expect(/src="\/js\/admin-database.js"/)
+      .expect((response) => {
+        expect(response.text).not.toContain('databaseUpdateButton');
+        expect(response.text).not.toContain('database-record-picker');
+      })
       .expect(/data-dashboard-stat="areasTotal"/)
       .expect(/data-dashboard-stat="destinationsTotal"/)
       .expect(/data-dashboard-stat="festivalsTotal"/)
@@ -321,6 +352,16 @@ describe('AdminAuthController role switching', () => {
       .expect(/id="adminLogoutButton"/);
   });
 
+  it('renders the language management page for administrators', async () => {
+    await request(app.getHttpServer())
+      .get('/admin/languages')
+      .expect(200)
+      .expect(/Quản lý ngôn ngữ/)
+      .expect(/id="translationRows"/)
+      .expect(/Nút bấm/)
+      .expect(/Tiếng Lào/);
+  });
+
   it('renders the administrator profile editor', async () => {
     await request(app.getHttpServer())
       .get('/admin/account')
@@ -336,6 +377,20 @@ describe('AdminAuthController role switching', () => {
       displayName: 'Administrator',
       avatarUrl: null,
     });
+  });
+
+  it('passes a destination folder parent to the tourism rows service', async () => {
+    await request(app.getHttpServer())
+      .get('/api/admin/tourism/destinations?parentId=42&page=2&q=Kim')
+      .set('X-Admin-Request', '1')
+      .expect(200);
+
+    expect(databaseEditorService.getAdminTourismRows).toHaveBeenCalledWith(
+      'destinations',
+      'Kim',
+      2,
+      42,
+    );
   });
 
   it('requires an administrator request header before updating a profile', async () => {

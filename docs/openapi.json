@@ -253,7 +253,7 @@
     "/api/map/route": {
       "post": {
         "tags": ["Map"],
-        "summary": "Tính tuyến đường",
+        "summary": "Tính tuyến đường hoặc tối ưu thứ tự điểm dừng",
         "security": [{ "adminSession": [] }, { "userSession": [] }],
         "requestBody": {
           "required": true,
@@ -1610,14 +1610,16 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": ["source", "id", "likeCount", "commentCount", "ratingCount", "averageRating", "userRating", "liked", "pinned"],
+                        "required": ["source", "id", "likeCount", "commentCount", "visitCount", "ratingCount", "averageRating", "visited", "userRating", "liked", "pinned"],
                         "properties": {
                           "source": { "type": "string" },
                           "id": { "type": "string" },
                           "likeCount": { "type": "integer" },
                           "commentCount": { "type": "integer" },
+                          "visitCount": { "type": "integer" },
                           "ratingCount": { "type": "integer" },
                           "averageRating": { "type": ["number", "null"] },
+                          "visited": { "type": "boolean" },
                           "userRating": { "type": ["integer", "null"] },
                           "liked": { "type": "boolean" },
                           "pinned": { "type": "boolean" }

@@ -229,7 +229,7 @@ describe('AreaManagerContentProposalService', () => {
   it('lists proposals safely when the restore column is absent', async () => {
     const { service, pool } = createService();
 
-    await expect(service.listForAdmin('pending')).resolves.toEqual([]);
+    await expect(service.listForAdmin('pending', '12')).resolves.toEqual([]);
 
     const [query] = pool.query.mock.calls[0] || [];
     expect(query).toContain("proposal.payload ? 'restoreItems'");
@@ -237,6 +237,8 @@ describe('AreaManagerContentProposalService', () => {
     expect(query).toContain('manager.display_name');
     expect(query).toContain('reviewer.display_name');
     expect(query).toContain('LEFT JOIN public.admin_accounts reviewer');
+    expect(query).toContain('proposal.manager_id = $2');
+    expect(query).toContain('ORDER BY proposal.submitted_at DESC');
     expect(query).not.toContain('proposal.restore_items');
   });
 

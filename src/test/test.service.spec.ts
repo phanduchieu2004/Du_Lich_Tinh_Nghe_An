@@ -221,6 +221,75 @@ describe('TestService Excel import', () => {
     expect(pool.query.mock.calls[2]?.[0]).toContain('COUNT(*)::text AS count');
   });
 
+  it('loads one complete row with language-specific column groups for editing', async () => {
+    vi.stubEnv('DB_PASSWORD', 'test-password');
+    const columns = [
+      {
+        tableName: 'danh_nhan',
+        columnName: 'id',
+        dataType: 'integer',
+        isNullable: 'NO',
+        columnDefault: null,
+        isIdentity: 'NO',
+        isGenerated: 'NEVER',
+        isPrimaryKey: true,
+      },
+      ...(['vi', 'en', 'lo'] as const).map((language) => ({
+        tableName: 'danh_nhan',
+        columnName: `ten_tieng_${language === 'vi' ? 'viet' : language === 'en' ? 'anh' : 'lao'}`,
+        dataType: 'text',
+        isNullable: 'YES' as const,
+        columnDefault: null,
+        isIdentity: 'NO' as const,
+        isGenerated: 'NEVER',
+        isPrimaryKey: false,
+      })),
+    ];
+    const pool = {
+      query: vi
+        .fn()
+        .mockResolvedValueOnce({ rows: columns })
+        .mockResolvedValueOnce({
+          rows: [{
+            id: 3,
+            ten_tieng_viet: 'Tên Việt',
+            ten_tieng_anh: 'English name',
+            ten_tieng_lao: 'ຊື່ພາສາລາວ',
+          }],
+        }),
+    };
+    const service = new TestService();
+    Reflect.set(service, 'pool', pool);
+
+    await expect(
+      service.getRow('danh_nhan', { key: { id: 3 } }, true, true),
+    ).resolves.toMatchObject({
+      row: {
+        id: 3,
+        ten_tieng_viet: 'Tên Việt',
+        ten_tieng_anh: 'English name',
+        ten_tieng_lao: 'ຊື່ພາສາລາວ',
+      },
+      columnsByLanguage: {
+        vi: expect.arrayContaining([
+          expect.objectContaining({ columnName: 'ten_tieng_viet' }),
+        ]),
+        en: expect.arrayContaining([
+          expect.objectContaining({ columnName: 'ten_tieng_anh' }),
+        ]),
+        lo: expect.arrayContaining([
+          expect.objectContaining({ columnName: 'ten_tieng_lao' }),
+        ]),
+      },
+      primaryKey: ['id'],
+    });
+
+    expect(pool.query.mock.calls[1]?.[0]).toContain(
+      'SELECT "id", "ten_tieng_viet", "ten_tieng_anh", "ten_tieng_lao"',
+    );
+    expect(pool.query.mock.calls[1]?.[1]).toEqual([3]);
+  });
+
   it('returns localized columns and searches only the selected language', async () => {
     vi.stubEnv('DB_PASSWORD', 'test-password');
     const columns = [
@@ -389,9 +458,18 @@ describe('TestService Excel import', () => {
     expect(pool.query.mock.calls[0]?.[0]).toContain(
       'FROM "public"."thuc_the_diem_den"',
     );
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
+      'WHERE (destination."ma_cha" IS NULL OR destination."ma_cha" = destination."ma_thuc_the") AND',
+    );
     expect(pool.query.mock.calls[0]?.[0]).toContain('COUNT(*) OVER()');
     expect(pool.query.mock.calls[0]?.[0]).toContain(
-      'SELECT "id", "ten_tieng_viet", "loai_thuc_the", "cap_xep_hang", "dia_chi_hien_hanh", "trang_thai"',
+      'SELECT "id", "ten_tieng_viet", "loai_thuc_the", "cap_xep_hang", "dia_chi_hien_hanh", "trang_thai", "ma_thuc_the", "ma_cha"',
+    );
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
+      'AS "childCount"',
+    );
+    expect(pool.query.mock.calls[0]?.[0]).toContain(
+      'AS "parentId"',
     );
     expect(pool.query.mock.calls[0]?.[0]).not.toContain('raw_data');
     expect(pool.query.mock.calls[1]?.[0]).toContain(
@@ -451,6 +529,7 @@ describe('TestService Excel import', () => {
       hoat_dong_theo_mua: null,
       luu_y_thoi_tiet: 'Chuẩn bị áo mưa.',
     });
+
     await expect(service.deleteAdminDestinationBestTime(3)).resolves.toEqual({
       deleted: true,
     });
@@ -479,6 +558,62 @@ describe('TestService Excel import', () => {
       'SET "thoi_diem_tham_quan_dep_nhat" = NULL',
     );
     expect(pool.query.mock.calls[1]?.[0]).not.toContain('DELETE FROM');
+  });
+
+  it('returns a destination and every descendant for a folder view', async () => {
+    vi.stubEnv('DB_PASSWORD', 'test-password');
+    const parent = {
+      id: 42,
+      ten_tieng_viet: 'Khu di tích Kim Liên',
+      ma_thuc_the: 'NA-DD-01-Z01',
+      ma_cha: null,
+    };
+    const pool = {
+      query: vi
+        .fn()
+        .mockResolvedValueOnce({ rows: [parent] })
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              ...parent,
+              childCount: 2,
+              parentId: null,
+              __admin_total: '3',
+            },
+            {
+              id: 43,
+              ten_tieng_viet: 'Nhà lưu niệm',
+              ma_thuc_the: 'NA-DD-01-Z01-S01',
+              ma_cha: 'NA-DD-01-Z01',
+              childCount: 0,
+              parentId: 42,
+            },
+          ],
+        }),
+    };
+    const service = new TestService();
+    Reflect.set(service, 'pool', pool);
+
+    await expect(
+      service.getAdminTourismRows('destinations', '', 1, 42),
+    ).resolves.toMatchObject({
+      category: 'destinations',
+      parent,
+      rows: [
+        expect.objectContaining({ id: 42, childCount: 2 }),
+        expect.objectContaining({ id: 43, childCount: 0 }),
+      ],
+      total: 3,
+      page: 1,
+      pageSize: 50,
+    });
+
+    const calls = pool.query.mock.calls as unknown as Array<
+      [string, unknown[]]
+    >;
+    expect(calls[1]?.[0]).toContain('WITH RECURSIVE destination_tree');
+    expect(calls[1]?.[0]).toContain('child."ma_cha" = parent.code');
+    expect(calls[1]?.[1]).toEqual([42, 50, 0]);
   });
 
   it('never exposes authentication tables through the admin database editor', async () => {

@@ -1,3 +1,5 @@
+import { sortByDestinationPopularity } from './destination-ranking.js';
+
 (() => {
   const MAX_STOPS = 10;
   const PAGE_SIZE = 12;
@@ -12,6 +14,7 @@
 
   const placesContainer = document.getElementById('journeyPlaces');
   const groupFilters = document.getElementById('journeyGroupFilters');
+  const journeyViewTabs = document.querySelector('.journey-view-tabs');
   const searchInput = document.getElementById('journeySearch');
   const resultCount = document.getElementById('journeyResultCount');
   const loadMoreButton = document.getElementById('journeyLoadMore');
@@ -33,6 +36,7 @@
   );
   const areaSurveyPlaces = document.getElementById('journeyAreaSurveyPlaces');
   const placesById = new Map();
+  const interactionStates = new Map();
   const pinnedPlaceKeys = new Set();
   const visitedPlaceKeys = new Set();
   const savedForLaterPlaceKeys = new Set();
@@ -41,7 +45,8 @@
   const requestedGroup = new URLSearchParams(window.location.search).get('group');
   let activeGroup = GROUPS.some(({ key }) => key === requestedGroup)
     ? requestedGroup
-    : 'destinations';
+    : 'unvisited';
+  let activeJourneyView = 'unvisited';
   let visibleLimit = PAGE_SIZE;
   let pinnedSessionAuthenticated = null;
   let pinnedPlacesLoaded = false;
@@ -308,6 +313,12 @@
         .length,
     );
     counts.set(
+      'unvisited',
+      places.filter(
+        (place) => !visitedPlaceKeys.has(destinationIdentityKey(place)),
+      ).length,
+    );
+    counts.set(
       'later',
       places.filter((place) =>
         savedForLaterPlaceKeys.has(destinationIdentityKey(place)),
@@ -326,13 +337,29 @@
         key !== 'pinned' &&
         key !== 'visited' &&
         key !== 'later' &&
+        key !== 'unvisited' &&
         count === 0;
     });
+    journeyViewTabs
+      .querySelectorAll('button[data-journey-view-tab]')
+      .forEach((button) => {
+        const key = button.dataset.journeyViewTab;
+        const count =
+          key === 'all'
+            ? places.length
+            : key === 'visited'
+              ? counts.get('visited') || 0
+              : counts.get('unvisited') || 0;
+        button.querySelector('small').textContent = String(count);
+      });
   }
 
   function getFilteredPlaces() {
     const query = searchInput.value.trim().toLocaleLowerCase('vi');
     return places.filter((place) => {
+      const visited = visitedPlaceKeys.has(destinationIdentityKey(place));
+      if (activeJourneyView === 'visited' && !visited) return false;
+      if (activeJourneyView === 'unvisited' && visited) return false;
       if (
         activeGroup === 'pinned' &&
         !pinnedPlaceKeys.has(destinationIdentityKey(place))
@@ -347,6 +374,7 @@
       }
       if (
         activeGroup !== 'all' &&
+        activeGroup !== 'unvisited' &&
         activeGroup !== 'pinned' &&
         activeGroup !== 'later' &&
         place.group !== activeGroup
@@ -550,15 +578,13 @@
   });
 
   function renderPlaces() {
-    if (activeGroup === 'visited') {
-      placesContainer.hidden = true;
-      loadMoreButton.hidden = true;
-      return;
-    }
-
     placesContainer.hidden = false;
     historyPanel.hidden = true;
-    const filteredPlaces = getFilteredPlaces();
+    const filteredPlaces = sortByDestinationPopularity(
+      getFilteredPlaces(),
+      (place) =>
+        interactionStates.get(destinationIdentityKey(place)),
+    );
     const visiblePlaces = filteredPlaces.slice(0, visibleLimit);
     placesContainer.replaceChildren();
     resultCount.textContent = `${filteredPlaces.length} địa điểm`;
@@ -805,6 +831,7 @@
           true,
         );
       }
+
     } catch (error) {
       console.error('Không thể tải trạng thái điểm tham quan:', error);
       showStatus(
@@ -812,6 +839,40 @@
         true,
       );
     }
+  }
+
+  async function loadJourneyInteractions() {
+    const identities = places.map(destinationIdentity);
+    const batches = [];
+    for (let offset = 0; offset < identities.length; offset += 100) {
+      batches.push(identities.slice(offset, offset + 100));
+    }
+    for (const batch of batches) {
+      const response = await fetch(
+        window.siteApiUrl(
+          `/api/destination-interactions?${new URLSearchParams({
+            destinations: JSON.stringify(batch),
+          })}`,
+        ),
+        { cache: 'no-store', credentials: 'same-origin' },
+      );
+      if (!response.ok) {
+        throw new Error(
+          `Không tải được mức tương tác (HTTP ${response.status}).`,
+        );
+      }
+      const result = await response.json();
+      if (!Array.isArray(result?.interactions)) {
+        throw new Error('Dữ liệu tương tác không hợp lệ.');
+      }
+      result.interactions.forEach((state) =>
+        interactionStates.set(
+          destinationIdentityKeyFrom(state.source, state.id),
+          state,
+        ),
+      );
+    }
+    renderPlaces();
   }
 
   function moveStop(index, offset) {
@@ -889,6 +950,9 @@
       renderPlaces();
       void loadPinnedPlaces();
       void loadVisitedPlaces();
+      void loadJourneyInteractions().catch((error) => {
+        console.error('Không thể tải mức tương tác hành trình.', error);
+      });
     } catch (error) {
       console.error('Không thể tải dữ liệu hành trình:', error);
       resultCount.textContent = 'Dữ liệu chưa tải được';
@@ -962,6 +1026,22 @@
     renderPlaces();
   }
 
+  journeyViewTabs.addEventListener('click', (event) => {
+    const viewButton = event.target.closest('button[data-journey-view-tab]');
+    if (!viewButton) return;
+    activeJourneyView = viewButton.dataset.journeyViewTab;
+    journeyViewTabs
+      .querySelectorAll('button[data-journey-view-tab]')
+      .forEach((button) => {
+        const active = button === viewButton;
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('active', active);
+      });
+    visibleLimit = PAGE_SIZE;
+    historyPanel.hidden = true;
+    renderPlaces();
+  });
+
   groupFilters.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-group]');
     if (!button) return;
@@ -971,9 +1051,7 @@
       item.setAttribute('aria-pressed', String(item === button));
     });
     const url = new URL(window.location.href);
-    if (activeGroup === 'visited') {
-      url.searchParams.set('tab', 'history');
-    } else if (activeGroup === 'later') {
+    if (activeGroup === 'later') {
       url.searchParams.set('tab', 'later');
     } else {
       url.searchParams.delete('tab');
@@ -988,13 +1066,6 @@
       '',
       `${url.pathname}${url.search}${url.hash}`,
     );
-    if (activeGroup === 'visited') {
-      placesContainer.hidden = true;
-      loadMoreButton.hidden = true;
-      historyPanel.hidden = false;
-      document.dispatchEvent(new Event('journey-history-tab-open'));
-      return;
-    }
     historyPanel.hidden = true;
     renderPlaces();
   });
@@ -1032,9 +1103,13 @@
 
   renderStops();
   const initialTab = new URLSearchParams(window.location.search).get('tab');
-  if (initialTab === 'history' || initialTab === 'later') {
+  if (initialTab === 'history') {
+    groupFilters
+      .querySelector('button[data-journey-view-tab="visited"]')
+      .click();
+  } else if (initialTab === 'later') {
     const initialTabButton = groupFilters.querySelector(
-      `button[data-group="${initialTab === 'history' ? 'visited' : 'later'}"]`,
+      'button[data-group="later"]',
     );
     initialTabButton.click();
   }

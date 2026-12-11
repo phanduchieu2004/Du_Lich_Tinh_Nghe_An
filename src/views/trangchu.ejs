@@ -115,42 +115,42 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-10" data-aos="fade-up">
             <span class="section-tag mb-4"><i data-lucide="route" class="w-3.5 h-3.5"></i> Lên đường thôi</span>
-            <h2 class="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3">Bạn muốn khám phá điều gì?</h2>
-            <p class="text-slate-500 dark:text-slate-400 mt-3 max-w-xl mx-auto">Tìm kiếm trong kho dữ liệu du lịch Nghệ An và chọn hành trình phù hợp.</p>
+            <h2 class="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3" data-site-i18n="home.search.title">Bạn muốn khám phá điều gì?</h2>
+            <p class="text-slate-500 dark:text-slate-400 mt-3 max-w-xl mx-auto" data-site-i18n="home.search.description">Tìm kiếm trong kho dữ liệu du lịch Nghệ An và chọn hành trình phù hợp.</p>
           </div>
           <form id="tripSearchForm" class="trip-search max-w-5xl mx-auto" action="/kham-pha" method="get" data-aos="fade-up" data-aos-delay="100">
             <input id="tripSearchSection" type="hidden" name="section" value="destinations" />
-            <label class="sr-only" for="tripSearch">Từ khóa tìm kiếm</label>
+            <label class="sr-only" for="tripSearch" data-site-i18n="home.search.keyword-label">Từ khóa tìm kiếm</label>
             <div class="trip-search-field">
               <svg class="trip-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <circle cx="10.8" cy="10.8" r="6.8"></circle>
                 <path d="m16 16 4 4"></path>
               </svg>
-              <input id="tripSearch" name="q" type="search" placeholder="Khám phá xứ Nghệ: Quê Bác, Cửa Lò, Đảo Chè, Pù Mát, súp lươn..." autocomplete="off" />
+              <input id="tripSearch" name="q" type="search" placeholder="Khám phá xứ Nghệ: Quê Bác, Cửa Lò, Đảo Chè, Pù Mát, súp lươn..." data-site-i18n-placeholder="home.search.placeholder" autocomplete="off" />
               <button type="submit" class="trip-search-submit">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9"></circle>
                   <path d="m10 8 6 4-6 4z"></path>
                 </svg>
-                Khám Phá
+                <span data-site-i18n="home.search.submit">Khám Phá</span>
               </button>
             </div>
             <div class="trip-search-topics">
-              <div class="trip-search-chip-row" role="group" aria-label="Chủ đề khám phá">
-                <span class="trip-search-row-label"><span aria-hidden="true">▦</span> Chủ đề:</span>
-                <button class="trip-search-chip" type="button" data-trip-search data-query="di tích" data-section="destinations" aria-pressed="false">🏛 Cội Nguồn &amp; Di Tích</button>
-                <button class="trip-search-chip" type="button" data-trip-search data-query="Cửa Lò" data-section="destinations" aria-pressed="false">🌊 Biển Đảo Cửa Lò</button>
-                <button class="trip-search-chip" type="button" data-trip-search data-query="Pù Mát" data-section="destinations" aria-pressed="false">🌿 Non Xanh &amp; Đại Ngàn</button>
-                <button class="trip-search-chip" type="button" data-trip-search data-query="ẩm thực" data-section="media" aria-pressed="false">🍜 Mỹ Vị &amp; Làng Nghề</button>
+              <div class="trip-search-chip-row" role="group" aria-label="Chủ đề khám phá" data-site-i18n-aria-label="home.search.topic-group">
+                <span class="trip-search-row-label"><span aria-hidden="true">▦</span> <span data-site-i18n="home.search.topics">Chủ đề:</span></span>
+                <button class="trip-search-chip" type="button" data-trip-search data-query="di tích" data-section="destinations" aria-pressed="false"><span aria-hidden="true">🏛 </span><span data-site-i18n="home.search.theme.heritage">Cội Nguồn &amp; Di Tích</span></button>
+                <button class="trip-search-chip" type="button" data-trip-search data-query="Cửa Lò" data-section="destinations" aria-pressed="false"><span aria-hidden="true">🌊 </span><span data-site-i18n="home.search.theme.coast">Biển Đảo Cửa Lò</span></button>
+                <button class="trip-search-chip" type="button" data-trip-search data-query="Pù Mát" data-section="destinations" aria-pressed="false"><span aria-hidden="true">🌿 </span><span data-site-i18n="home.search.theme.nature">Non Xanh &amp; Đại Ngàn</span></button>
+                <button class="trip-search-chip" type="button" data-trip-search data-query="ẩm thực" data-section="media" aria-pressed="false"><span aria-hidden="true">🍜 </span><span data-site-i18n="home.search.theme.food">Mỹ Vị &amp; Làng Nghề</span></button>
               </div>
-              <div class="trip-search-chip-row" role="group" aria-label="Gợi ý tìm kiếm">
-                <span class="trip-search-row-label"><span aria-hidden="true">✦</span> Gợi ý:</span>
-                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Quê Bác" data-section="destinations">Quê Bác</button>
-                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Cửa Lò" data-section="destinations">Biển Cửa Lò</button>
-                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Đảo Chè" data-section="destinations">Đảo Chè</button>
-                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Pù Mát" data-section="destinations">Pù Mát</button>
-                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Súp Lươn" data-section="media">Súp Lươn</button>
-                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Làng Sen" data-section="events">Lễ Hội Làng Sen</button>
+              <div class="trip-search-chip-row" role="group" aria-label="Gợi ý tìm kiếm" data-site-i18n-aria-label="home.search.suggestions-group">
+                <span class="trip-search-row-label"><span aria-hidden="true">✦</span> <span data-site-i18n="home.search.suggestions">Gợi ý:</span></span>
+                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Quê Bác" data-section="destinations" data-site-i18n="home.search.suggestion.que-bac">Quê Bác</button>
+                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Cửa Lò" data-section="destinations" data-site-i18n="home.search.suggestion.cua-lo">Biển Cửa Lò</button>
+                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Đảo Chè" data-section="destinations" data-site-i18n="home.search.suggestion.tea-island">Đảo Chè</button>
+                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Pù Mát" data-section="destinations" data-site-i18n="home.search.suggestion.pu-mat">Pù Mát</button>
+                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Súp Lươn" data-section="media" data-site-i18n="home.search.suggestion.eel-soup">Súp Lươn</button>
+                <button class="trip-search-suggestion" type="button" data-trip-search data-query="Làng Sen" data-section="events" data-site-i18n="home.search.suggestion.sen-village">Lễ Hội Làng Sen</button>
               </div>
             </div>
           </form>
@@ -163,7 +163,7 @@
             <div class="about-photo-frame">
               <img src="/api/public/destinations/4316/image" alt="Ảnh khu di tích Kim Liên, Nghệ An" loading="lazy" />
             </div>
-            <div class="about-float-card"><i data-lucide="map-pin" class="w-5 h-5"></i><span><strong>Nghệ An</strong><small>Miền di sản và trải nghiệm</small></span></div>
+            <div class="about-float-card"><i data-lucide="map-pin" class="w-5 h-5"></i><span><strong data-site-i18n="home.about.province">Nghệ An</strong><small data-site-i18n="home.about.tagline">Miền di sản và trải nghiệm</small></span></div>
           </div>
           <div data-aos="fade-left" data-aos-delay="100">
             <span class="section-tag mb-4"><i data-lucide="compass" class="w-3.5 h-3.5"></i> Về miền xứ Nghệ</span>
@@ -267,12 +267,12 @@
 
       <section id="contact" class="section-padding bg-white dark:bg-slate-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-12" data-aos="fade-up"><span class="section-tag mb-4"><i data-lucide="compass" class="w-3.5 h-3.5"></i> Khám phá nền tảng</span><h2 class="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3">Tìm đúng công cụ cho chuyến đi</h2><p class="text-slate-500 dark:text-slate-400 mt-3">Mở nhanh các khu vực chính của cổng du lịch Nghệ An.</p></div>
+          <div class="text-center mb-12" data-aos="fade-up"><span class="section-tag mb-4"><i data-lucide="compass" class="w-3.5 h-3.5"></i> <span data-site-i18n="home.tools.eyebrow">Khám phá nền tảng</span></span><h2 class="font-heading font-bold text-3xl lg:text-4xl text-slate-900 dark:text-white mt-3" data-site-i18n="home.tools.title">Tìm đúng công cụ cho chuyến đi</h2><p class="text-slate-500 dark:text-slate-400 mt-3" data-site-i18n="home.tools.description">Mở nhanh các khu vực chính của cổng du lịch Nghệ An.</p></div>
           <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-            <a class="portal-card" href="/ban-do"><i data-lucide="map" class="w-7 h-7"></i><strong>Bản đồ du lịch</strong><span>Tìm địa điểm và xây dựng lộ trình.</span><b>→</b></a>
-            <a class="portal-card" href="/bat-dau-hanh-trinh?group=services#journeyBuilder"><i data-lucide="ticket" class="w-7 h-7"></i><strong>Tour & dịch vụ</strong><span>Tra cứu dịch vụ, lưu trú và trải nghiệm.</span><b>→</b></a>
-            <a class="portal-card" href="/vr360"><i data-lucide="view" class="w-7 h-7"></i><strong>Tour ảo 360°</strong><span>Ngắm nhìn các điểm đến từ xa.</span><b>→</b></a>
-            <a class="portal-card" href="/chuc-nang"><i data-lucide="settings-2" class="w-7 h-7"></i><strong>Chức năng hệ thống</strong><span>Mở các công cụ theo quyền tài khoản.</span><b>→</b></a>
+            <a class="portal-card" href="/ban-do"><i data-lucide="map" class="w-7 h-7"></i><strong data-site-i18n="home.tools.map.title">Bản đồ du lịch</strong><span data-site-i18n="home.tools.map.description">Tìm địa điểm và xây dựng lộ trình.</span><b>→</b></a>
+            <a class="portal-card" href="/bat-dau-hanh-trinh?group=services#journeyBuilder"><i data-lucide="ticket" class="w-7 h-7"></i><strong data-site-i18n="home.tools.services.title">Tour &amp; dịch vụ</strong><span data-site-i18n="home.tools.services.description">Tra cứu dịch vụ, lưu trú và trải nghiệm.</span><b>→</b></a>
+            <a class="portal-card" href="/vr360"><i data-lucide="view" class="w-7 h-7"></i><strong data-site-i18n="home.tools.vr.title">Tour ảo 360°</strong><span data-site-i18n="home.tools.vr.description">Ngắm nhìn các điểm đến từ xa.</span><b>→</b></a>
+            <a class="portal-card" href="/chuc-nang"><i data-lucide="settings-2" class="w-7 h-7"></i><strong data-site-i18n="home.tools.functions.title">Chức năng hệ thống</strong><span data-site-i18n="home.tools.functions.description">Mở các công cụ theo quyền tài khoản.</span><b>→</b></a>
           </div>
         </div>
       </section>

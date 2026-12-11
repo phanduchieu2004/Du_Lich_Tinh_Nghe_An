@@ -37,6 +37,13 @@ interface OsrmRouteResponse {
   }[];
 }
 
+interface OsrmTableResponse {
+  code?: string;
+  message?: string;
+  distances?: number[][];
+  durations?: number[][];
+}
+
 export interface MapRouteStep {
   instruction: string;
   roadName: string;
@@ -51,7 +58,14 @@ export interface MapRoute {
   steps: MapRouteStep[];
 }
 
+export interface OptimizedRoute {
+  stopIndexes: number[];
+  distanceMeters: number;
+  durationSeconds: number;
+}
+
 const MAX_ROUTE_POINTS = 26;
+const MAX_OPTIMIZED_ROUTE_POINTS = 11;
 const ROUTE_TIMEOUT_MS = 15_000;
 const ROUTING_ENDPOINTS = {
   driving: {
@@ -170,6 +184,160 @@ export class MapRoutingService {
     };
   }
 
+  async optimizeRoute(
+    points: unknown,
+    profile: unknown = 'driving',
+  ): Promise<OptimizedRoute> {
+    const routePoints = this.validatePoints(points);
+    if (profile !== 'driving' && profile !== 'walking') {
+      throw new BadRequestException(
+        'Phương tiện phải là ô tô/xe máy hoặc đi bộ.',
+      );
+    }
+    if (routePoints.length < 2) {
+      throw new BadRequestException(
+        'Cần vị trí xuất phát và ít nhất 1 điểm dừng để tối ưu lộ trình.',
+      );
+    }
+    if (routePoints.length > MAX_OPTIMIZED_ROUTE_POINTS) {
+      throw new BadRequestException(
+        'Tối đa 10 điểm dừng để tối ưu lộ trình.',
+      );
+    }
+
+    const endpoint = ROUTING_ENDPOINTS[profile];
+    const url = new URL(
+      `${endpoint.baseUrl}/table/v1/${endpoint.profile}/${routePoints.map(({ lat, lng }) => `${lng},${lat}`).join(';')}`,
+    );
+    url.searchParams.set('annotations', 'distance,duration');
+    const matrix = await this.fetchMatrix(url);
+    const stopCount = routePoints.length - 1;
+    const stateCount = 1 << stopCount;
+    const maxDistance = Math.max(...matrix.distances.flatMap((row) => row));
+    const edgeCost = (from: number, to: number): number => {
+      const distance = matrix.distances[from]![to]!;
+      return maxDistance > 0 ? distance / maxDistance : 0;
+    };
+    const costs = Array.from({ length: stateCount }, () =>
+      Array<number>(stopCount).fill(Number.POSITIVE_INFINITY),
+    );
+    const durations = Array.from({ length: stateCount }, () =>
+      Array<number>(stopCount).fill(Number.POSITIVE_INFINITY),
+    );
+    const distances = Array.from({ length: stateCount }, () =>
+      Array<number>(stopCount).fill(Number.POSITIVE_INFINITY),
+    );
+    const previous = Array.from({ length: stateCount }, () =>
+      Array<number>(stopCount).fill(-1),
+    );
+
+    for (let stop = 0; stop < stopCount; stop += 1) {
+      const mask = 1 << stop;
+      costs[mask][stop] = edgeCost(0, stop + 1);
+      durations[mask][stop] = matrix.durations[0]![stop + 1]!;
+      distances[mask][stop] = matrix.distances[0]![stop + 1]!;
+    }
+
+    for (let mask = 1; mask < stateCount; mask += 1) {
+      for (let last = 0; last < stopCount; last += 1) {
+        if (
+          !(mask & (1 << last)) ||
+          costs[mask][last] === Number.POSITIVE_INFINITY
+        ) {
+          continue;
+        }
+        for (let next = 0; next < stopCount; next += 1) {
+          if (mask & (1 << next)) continue;
+          const nextMask = mask | (1 << next);
+          const nextCost =
+            costs[mask][last]! + edgeCost(last + 1, next + 1);
+          const nextDuration =
+            durations[mask][last]! +
+            matrix.durations[last + 1]![next + 1]!;
+          const nextDistance =
+            distances[mask][last]! +
+            matrix.distances[last + 1]![next + 1]!;
+          if (
+            nextCost < costs[nextMask][next]! ||
+            (nextCost === costs[nextMask][next]! &&
+              (nextDuration < durations[nextMask][next]! ||
+                (nextDuration === durations[nextMask][next]! &&
+                  nextDistance < distances[nextMask][next]!)))
+          ) {
+            costs[nextMask][next] = nextCost;
+            durations[nextMask][next] = nextDuration;
+            distances[nextMask][next] = nextDistance;
+            previous[nextMask][next] = last;
+          }
+        }
+      }
+    }
+
+    const fullMask = stateCount - 1;
+    let last = 0;
+    for (let candidate = 1; candidate < stopCount; candidate += 1) {
+      const candidateCost =
+        costs[fullMask][candidate]! + edgeCost(candidate + 1, 0);
+      const candidateDuration =
+        durations[fullMask][candidate]! +
+        matrix.durations[candidate + 1]![0]!;
+      const candidateDistance =
+        distances[fullMask][candidate]! +
+        matrix.distances[candidate + 1]![0]!;
+      const currentDuration =
+        durations[fullMask][last]! + matrix.durations[last + 1]![0]!;
+      const currentDistance =
+        distances[fullMask][last]! + matrix.distances[last + 1]![0]!;
+      const currentCost =
+        costs[fullMask][last]! + edgeCost(last + 1, 0);
+      if (
+        candidateCost < currentCost ||
+        (candidateCost === currentCost &&
+          (candidateDuration < currentDuration ||
+            (candidateDuration === currentDuration &&
+              candidateDistance < currentDistance)))
+      ) {
+        last = candidate;
+      }
+    }
+
+    const finalLast = last;
+    const stopIndexes: number[] = [];
+    let mask = fullMask;
+    while (last >= 0) {
+      stopIndexes.push(last + 1);
+      const previousStop = previous[mask][last]!;
+      mask ^= 1 << last;
+      last = previousStop;
+    }
+    stopIndexes.reverse();
+
+    if (stopIndexes.length !== stopCount) {
+      return {
+        stopIndexes: Array.from(
+          { length: stopCount },
+          (_, index) => index + 1,
+        ),
+        distanceMeters: matrix.distances
+          .slice(1)
+          .reduce((total, row) => total + row[0]!, 0),
+        durationSeconds: matrix.durations
+          .slice(1)
+          .reduce((total, row) => total + row[0]!, 0),
+      };
+    }
+
+    return {
+      stopIndexes,
+      distanceMeters:
+        distances[fullMask][finalLast]! +
+        matrix.distances[finalLast + 1]![0]!,
+      durationSeconds:
+        durations[fullMask][finalLast]! +
+        matrix.durations[finalLast + 1]![0]!,
+    };
+  }
+
   private mapStep(step: OsrmRouteStep): MapRouteStep | null {
     if (
       typeof step.distance !== 'number' ||
@@ -232,6 +400,71 @@ export class MapRoutingService {
       roadName,
       distanceMeters: step.distance,
       durationSeconds: step.duration,
+    };
+  }
+
+  private async fetchMatrix(url: URL): Promise<{
+    distances: number[][];
+    durations: number[][];
+  }> {
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      ROUTE_TIMEOUT_MS,
+    );
+    let response: Response;
+    try {
+      response = await fetch(url.toString(), { signal: controller.signal });
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new ServiceUnavailableException(
+          'Dịch vụ tối ưu lộ trình không phản hồi kịp thời.',
+        );
+      }
+      throw new ServiceUnavailableException(
+        'Không kết nối được với dịch vụ tối ưu lộ trình.',
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (!response.ok) {
+      throw new BadGatewayException(
+        `Dịch vụ tối ưu lộ trình trả về lỗi HTTP ${response.status}.`,
+      );
+    }
+
+    let result: OsrmTableResponse;
+    try {
+      result = (await response.json()) as OsrmTableResponse;
+    } catch {
+      throw new BadGatewayException(
+        'Dịch vụ tối ưu lộ trình không trả về dữ liệu hợp lệ.',
+      );
+    }
+    if (
+      result.code !== 'Ok' ||
+      !Array.isArray(result.distances) ||
+      !Array.isArray(result.durations) ||
+      result.distances.length !== result.durations.length ||
+      result.distances.some(
+        (row, index) =>
+          !Array.isArray(row) ||
+          !Array.isArray(result.durations?.[index]) ||
+          row.length !== result.distances?.length ||
+          row.some((value) => !Number.isFinite(value) || value < 0) ||
+          result.durations?.[index]?.some(
+            (value) => !Number.isFinite(value) || value < 0,
+          ),
+      )
+    ) {
+      throw new BadGatewayException(
+        result.message || 'Dịch vụ tối ưu lộ trình không trả về ma trận hợp lệ.',
+      );
+    }
+    return {
+      distances: result.distances,
+      durations: result.durations,
     };
   }
 

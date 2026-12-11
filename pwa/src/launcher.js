@@ -1,5 +1,7 @@
 import './styles.css';
 
+import '../../src/public/js/site-language.js';
+
 const frame = document.querySelector('#main-site');
 const offlinePanel = document.querySelector('#offline-panel');
 const siteUrl = new URL(
@@ -23,6 +25,10 @@ const siteRoutes = {
 
 const sitePath = siteRoutes[window.location.hash] || '/';
 const destination = new URL(sitePath, siteUrl);
+const language = new URLSearchParams(window.location.search).get('lang');
+if (language === 'vi' || language === 'en' || language === 'lo') {
+  destination.searchParams.set('lang', language);
+}
 frame.allow = `geolocation ${siteUrl.origin}; fullscreen ${siteUrl.origin}`;
 let hasLoadedSite = false;
 

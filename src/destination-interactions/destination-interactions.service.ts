@@ -18,6 +18,7 @@ export interface DestinationInteractionStats extends DestinationIdentity {
   visitCount: number;
   ratingCount: number;
   averageRating: number | null;
+  visited: boolean;
   userRating: number | null;
   liked: boolean;
   pinned: boolean;
@@ -39,6 +40,7 @@ interface DestinationStatsRow {
   visitCount: number | string;
   ratingCount: number | string;
   averageRating: number | string | null;
+  visited: boolean | null;
   userRating: number | null;
   liked: boolean | null;
   pinned: boolean | null;
@@ -108,7 +110,8 @@ export class DestinationInteractionsService implements OnModuleDestroy {
          SELECT
            visit.nguon_diem_den AS destination_source,
            visit.ma_diem_den AS destination_id,
-           COUNT(*) AS visit_count
+             COUNT(*) AS visit_count,
+             BOOL_OR(visit.nguoi_dung_id::text = $3) AS visited
          FROM public.luot_tham_quan AS visit
          JOIN requested
            ON requested.destination_source = visit.nguon_diem_den
@@ -121,6 +124,7 @@ export class DestinationInteractionsService implements OnModuleDestroy {
          COALESCE(action_stats.like_count, 0)::integer AS "likeCount",
          COALESCE(comment_stats.comment_count, 0)::integer AS "commentCount",
          COALESCE(visit_stats.visit_count, 0)::integer AS "visitCount",
+         COALESCE(visit_stats.visited, FALSE) AS visited,
          COALESCE(action_stats.rating_count, 0)::integer AS "ratingCount",
          action_stats.average_rating AS "averageRating",
          action_stats.user_rating AS "userRating",
@@ -147,6 +151,7 @@ export class DestinationInteractionsService implements OnModuleDestroy {
       ratingCount: Number(row.ratingCount),
       averageRating:
         row.averageRating === null ? null : Number(row.averageRating),
+      visited: row.visited ?? false,
       userRating: row.userRating === null ? null : Number(row.userRating),
       liked: row.liked ?? false,
       pinned: row.pinned ?? false,

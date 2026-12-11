@@ -1,9 +1,13 @@
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveRuntimeAssetDirectory } from './runtime-assets.js';
 
 export function configureViews(app: NestExpressApplication): void {
-  const viewsDirectory = join(dirname(fileURLToPath(import.meta.url)), 'views');
+  const viewsDirectory = resolveRuntimeAssetDirectory(
+    join(dirname(fileURLToPath(import.meta.url)), 'views'),
+    join(process.cwd(), 'src', 'views'),
+  );
   app.setBaseViewsDir(viewsDirectory);
   app.setViewEngine('ejs');
   app.getHttpAdapter().getInstance().locals.webAppUrl =

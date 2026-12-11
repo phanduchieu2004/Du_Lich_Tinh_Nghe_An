@@ -50,19 +50,11 @@ import {
 
 const DATABASE_EDITOR_PAGE_SIZE = 50;
 type StatisticsRecordType =
-  | 'areas'
-  | 'destinations'
-  | 'festivals'
-  | 'seasons'
-  | 'accounts';
+  'areas' | 'destinations' | 'festivals' | 'seasons' | 'accounts';
 function isStatisticsRecordType(value: string): value is StatisticsRecordType {
-  return [
-    'areas',
-    'destinations',
-    'festivals',
-    'seasons',
-    'accounts',
-  ].includes(value);
+  return ['areas', 'destinations', 'festivals', 'seasons', 'accounts'].includes(
+    value,
+  );
 }
 const TOURISM_EXCEL_TABLES = [
   'thuc_the_diem_den',
@@ -240,10 +232,7 @@ function setTourismExcelHeaders(
     return {
       header: getTourismExcelColumnLabel(column.columnName),
       key: column.columnName,
-      width: Math.min(
-        44,
-        Math.max(14, label.length + 3),
-      ),
+      width: Math.min(44, Math.max(14, label.length + 3)),
       style: {
         font: { color: { argb: 'FF000000' } },
         fill: {
@@ -296,11 +285,7 @@ function addTourismExcelColumnMapping(
     mappingWorksheet.addRow(['worksheet_name', 'column_number', 'column_name']);
   }
   columns.forEach((column, index) => {
-    mappingWorksheet.addRow([
-      worksheet.name,
-      index + 1,
-      column.columnName,
-    ]);
+    mappingWorksheet.addRow([worksheet.name, index + 1, column.columnName]);
   });
 }
 
@@ -384,6 +369,21 @@ export class AdminPageController {
       return;
     }
     response.render('admin-statistics', { adminEmail: admin.email });
+  }
+
+  @Get('languages')
+  async languagesPage(
+    @Res() response: Response,
+    @Req() request: Request,
+  ): Promise<void> {
+    const admin = await this.authService.getAdminForRequest(request);
+    if (!admin) {
+      response.redirect('/admin/login');
+      return;
+    }
+    response.render('admin-language-management', {
+      adminEmail: admin.email,
+    });
   }
 
   @Get('database')
@@ -595,6 +595,23 @@ export class AdminManagementController {
       true,
       language,
     );
+  }
+
+  @Get('database-editor/tables/:table/record')
+  getDatabaseEditorRecord(
+    @Param('table') table: string,
+    @Query('key') rawKey?: string,
+  ) {
+    if (!rawKey || rawKey.length > 2000) {
+      throw new BadRequestException('Khóa bản ghi không hợp lệ.');
+    }
+    let key: unknown;
+    try {
+      key = JSON.parse(rawKey);
+    } catch {
+      throw new BadRequestException('Khóa bản ghi không hợp lệ.');
+    }
+    return this.databaseEditor.getRow(table, { key }, true, true);
   }
 
   @Get('tourism/excel/template')
@@ -1155,14 +1172,18 @@ export class AdminManagementController {
     @Param('category') category: string,
     @Query('q') search = '',
     @Query('page') page = '1',
+    @Query('parentId') parentIdValue?: string,
   ) {
     const pageNumber = Number(page);
+    const parentId =
+      parentIdValue === undefined ? undefined : this.parseId(parentIdValue);
     if (
       (category !== 'destinations' &&
         category !== 'festivals' &&
         category !== 'best-times') ||
       typeof search !== 'string' ||
       search.length > 200 ||
+      (parentId !== undefined && category !== 'destinations') ||
       !Number.isSafeInteger(pageNumber) ||
       pageNumber < 1 ||
       pageNumber >
@@ -1176,6 +1197,7 @@ export class AdminManagementController {
       category,
       search,
       pageNumber,
+      parentId,
     );
   }
 

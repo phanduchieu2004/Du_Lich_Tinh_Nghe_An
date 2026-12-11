@@ -330,6 +330,40 @@
   margin: 18px 0 17px;
 }
 
+.journey-view-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 16px;
+  padding: 5px;
+  border: 1px solid #dce5e8;
+  border-radius: 12px;
+  background: #f8fafb;
+  width: fit-content;
+}
+
+.journey-view-tabs button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #526678;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.journey-view-tabs button.active {
+  background: #dc2626;
+  color: #fff;
+}
+
+.journey-view-tabs small {
+  margin-left: 4px;
+  font-size: 9px;
+}
+
 .journey-group-filters button {
   display: inline-flex;
   min-height: 37px;

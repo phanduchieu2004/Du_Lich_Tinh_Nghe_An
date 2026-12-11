@@ -867,6 +867,154 @@ header.atlas-navigation .account-menu {
   color: #172b35;
 }
 
+header.atlas-navigation .admin-notifications {
+  position: relative;
+  z-index: 21;
+  color: #172b35;
+}
+
+header.atlas-navigation .admin-notifications-trigger {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid #ef4444;
+  border-radius: 50%;
+  background: #fff;
+  color: #b91c1c;
+  cursor: pointer;
+  list-style: none;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.82),
+    0 4px 14px rgba(15, 23, 42, 0.24);
+}
+
+header.atlas-navigation .admin-notifications-trigger::-webkit-details-marker {
+  display: none;
+}
+
+header.atlas-navigation .admin-notifications-trigger:hover,
+header.atlas-navigation .admin-notifications[open] .admin-notifications-trigger {
+  border-color: #b91c1c;
+  background: #fff1f2;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.92),
+    0 6px 18px rgba(15, 23, 42, 0.3);
+}
+
+header.atlas-navigation .admin-notifications-trigger svg {
+  width: 20px;
+  height: 20px;
+}
+
+header.atlas-navigation .admin-notifications-badge {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid #0b3135;
+  border-radius: 999px;
+  background: #d83a43;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+header.atlas-navigation .admin-notifications-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(370px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid #dce5e8;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(10, 31, 36, 0.28);
+}
+
+header.atlas-navigation .admin-notifications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid #edf1f2;
+}
+
+header.atlas-navigation .admin-notifications-heading strong {
+  color: #172b35;
+  font-size: 14px;
+}
+
+header.atlas-navigation .admin-notifications-heading span,
+header.atlas-navigation .admin-notifications-status {
+  color: #647780;
+  font-size: 11px;
+}
+
+header.atlas-navigation .admin-notifications-status {
+  margin: 0;
+  padding: 18px 16px;
+  text-align: center;
+}
+
+header.atlas-navigation .admin-notifications-list {
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+header.atlas-navigation .admin-notification-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #edf1f2;
+  color: #172b35;
+  text-decoration: none;
+}
+
+header.atlas-navigation .admin-notification-item:hover,
+header.atlas-navigation .admin-notification-item:focus-visible {
+  background: #fff1f2;
+  color: #a52c34;
+  outline: none;
+}
+
+header.atlas-navigation .admin-notification-item strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+header.atlas-navigation .admin-notification-item span,
+header.atlas-navigation .admin-notification-item time {
+  overflow: hidden;
+  color: #647780;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+header.atlas-navigation .admin-notifications-all {
+  display: block;
+  padding: 12px 16px;
+  background: #f8fafb;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
+
+header.atlas-navigation .admin-notifications-all:hover {
+  background: #fff1f2;
+}
+
 header.atlas-navigation .account-menu-trigger {
   display: flex;
   min-height: 50px;

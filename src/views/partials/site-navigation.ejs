@@ -79,6 +79,7 @@
     <% if (isAdminNavigation) { %>
       <a class="nav-link" href="/admin"<% if (activeNavigation === '/admin') { %> aria-current="page"<% } %>>Quản trị hệ thống</a>
       <a class="nav-link" href="/admin/statistics"<% if (activeNavigation === '/admin/statistics') { %> aria-current="page"<% } %>>Thống kê</a>
+      <a class="nav-link" href="/admin/languages"<% if (activeNavigation === '/admin/languages') { %> aria-current="page"<% } %> data-site-i18n="admin.language-management">Quản lý ngôn ngữ</a>
       <a class="nav-link" href="/admin/database"<% if (activeNavigation === '/admin/database') { %> aria-current="page"<% } %>>Bảng CSDL</a>
     <% } else if (isAreaManagerNavigation) { %>
       <% if (typeof managerCanManageAreas !== 'undefined' && managerCanManageAreas) { %>
@@ -105,6 +106,26 @@
       <a class="vr-mobile-back page-back-arrow" href="/" aria-label="Quay lại trang chủ" title="Quay lại trang chủ">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12" /></svg>
       </a>
+    <% } %>
+    <% if (isAdminNavigation) { %>
+      <details class="admin-notifications" data-admin-notifications>
+        <summary class="admin-notifications-trigger" aria-label="Thông báo yêu cầu duyệt" data-site-i18n-aria-label="admin.notifications.trigger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" />
+            <path d="M10 21h4" />
+          </svg>
+          <span class="admin-notifications-badge" data-admin-notifications-badge hidden>0</span>
+        </summary>
+        <div class="admin-notifications-panel">
+          <div class="admin-notifications-heading">
+            <strong data-site-i18n="admin.notifications.heading">Yêu cầu chờ duyệt</strong>
+            <span data-admin-notifications-count>0 yêu cầu</span>
+          </div>
+          <p class="admin-notifications-status" data-admin-notifications-status role="status" aria-live="polite">Đang tải thông báo...</p>
+          <div class="admin-notifications-list" data-admin-notifications-list></div>
+          <a class="admin-notifications-all" href="/admin#area-manager-review" data-site-i18n="admin.notifications.all">Xem tất cả yêu cầu</a>
+        </div>
+      </details>
     <% } %>
     <% if (isAreaManagerNavigation) { %>
       <div class="guest-account-actions" data-area-manager-guest-actions>

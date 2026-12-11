@@ -1092,6 +1092,36 @@ body.destination-view .destination-category-list {
   gap: 38px;
 }
 
+body.destination-view .destination-view-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 5px;
+  border: 1px solid #dce5e8;
+  border-radius: 12px;
+  background: #f8fafb;
+  width: fit-content;
+}
+
+body.destination-view .destination-view-tabs button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #526678;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body.destination-view .destination-view-tabs button.active {
+  background: #b91c1c;
+  color: #fff;
+  box-shadow: 0 4px 12px #b91c1c38;
+}
+
 body.destination-view .destination-category {
   min-width: 0;
 }
@@ -1491,7 +1521,7 @@ body.destination-view .destination-card-actions > button:hover {
 body.destination-view .destination-like-button[aria-pressed="true"] {
   border-color: #fecaca;
   background: #fff1f2;
-  color: #b91c1c;
+  color: #0a66a3;
 }
 
 body.destination-view .destination-pin-button.is-pinned {
@@ -1673,7 +1703,7 @@ body.destination-view .destination-card:focus-visible em {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #0a66a3;
+  color: #b91c1c;
   font: 700 11px/1.4 Inter, sans-serif;
   cursor: pointer;
 }

@@ -14,6 +14,7 @@ import { UserTravelHistoryModule } from './user-travel-history/user-travel-histo
 import { TourismAssistantModule } from './tro-ly/tro-ly.module.js';
 import { DestinationInteractionsModule } from './destination-interactions/destination-interactions.module.js';
 import { Vr360Module } from './vr360/vr360.module.js';
+import { NgonNguModule } from './ngon-ngu/ngon-ngu.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -40,6 +41,7 @@ const envFilePath = join(dirname(fileURLToPath(import.meta.url)), '..', '.env');
     DestinationInteractionsModule,
     TourismAssistantModule,
     Vr360Module,
+    NgonNguModule,
   ],
   controllers: [AppController],
 })

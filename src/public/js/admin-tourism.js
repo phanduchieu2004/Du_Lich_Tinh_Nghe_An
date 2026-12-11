@@ -3,6 +3,8 @@ const tourismState = {
   page: null,
   pageNumber: 1,
   search: '',
+  parentId: null,
+  parent: null,
   loading: false,
   requestId: 0,
   selectedIds: new Set(),
@@ -102,6 +104,9 @@ const reviewNotice = document.querySelector('#review-notice');
 const reviewRequests = document.querySelector('#review-requests');
 const reviewPendingBadge = document.querySelector('#admin-area-review-count');
 let isRefreshingReviewBadge = false;
+const reviewManagerId = new URL(window.location.href).searchParams.get(
+  'managerId',
+);
 
 function renderAreaManagerProposals(proposals) {
   reviewRequests.replaceChildren();
@@ -304,8 +309,12 @@ async function loadAreaManagerProposals() {
   reviewNotice.classList.remove('error');
   reviewNotice.textContent = 'Đang tải đề xuất...';
   try {
+    const query = new URLSearchParams({
+      status: reviewStatus.value,
+    });
+    if (reviewManagerId) query.set('managerId', reviewManagerId);
     const response = await fetch(
-      `/api/admin/area-manager-content-proposals?status=${encodeURIComponent(reviewStatus.value)}`,
+      `/api/admin/area-manager-content-proposals?${query}`,
       { headers: { 'X-Admin-Request': '1' } },
     );
     if (!response.ok) {
@@ -324,7 +333,11 @@ async function loadAreaManagerProposals() {
       setReviewPendingBadge(proposals.length);
     }
     renderAreaManagerProposals(proposals);
-    reviewNotice.textContent = '';
+    reviewNotice.textContent = reviewManagerId
+      ? proposals.length
+        ? `Đang hiển thị yêu cầu của ${proposals[0]?.managerName || proposals[0]?.managerEmail || 'tài khoản đã chọn'}.`
+        : 'Tài khoản đã chọn không có yêu cầu ở trạng thái này.'
+      : '';
   } catch (error) {
     reviewNotice.classList.add('error');
     reviewNotice.textContent = error.message || 'Không thể tải đề xuất cán bộ.';
@@ -1875,8 +1888,27 @@ function renderTourismRows() {
       }
     } else {
       const action = document.createElement('span');
-      action.textContent = 'Xem chi tiết →';
+      const isFolder =
+        tourismState.category === 'destinations' &&
+        tourismState.parentId === null &&
+        ((item.parentId !== null && item.parentId !== undefined) ||
+          Number(item.childCount) > 0);
+      action.textContent = isFolder ? 'Mở thư mục →' : 'Xem chi tiết →';
       actionCell.append(action);
+    }
+    const isFolder =
+      tourismState.category === 'destinations' &&
+      tourismState.parentId === null &&
+      ((item.parentId !== null && item.parentId !== undefined) ||
+        Number(item.childCount) > 0);
+    if (isFolder) {
+      row.classList.add('tourism-folder-row');
+      row.dataset.folderId = String(item.parentId ?? item.id);
+      const nameCell = row.children[2];
+      const folderIcon = document.createElement('span');
+      folderIcon.className = 'tourism-folder-icon';
+      folderIcon.setAttribute('aria-hidden', 'true');
+      nameCell.prepend(folderIcon);
     }
     row.append(actionCell);
     tourismRows.append(row);
@@ -1887,9 +1919,14 @@ function updateTourismControls() {
   const page = tourismState.page;
   addDestinationButton.hidden = tourismState.category !== 'destinations';
   addFestivalButton.hidden = tourismState.category !== 'festivals';
+  const folderBack = document.querySelector('#tourism-folder-back');
+  folderBack.hidden =
+    tourismState.category !== 'destinations' || tourismState.parentId === null;
   document.querySelector('#tourism-list-title').textContent =
-    tourismState.category === 'destinations'
-      ? 'Danh sách điểm đến'
+    tourismState.category === 'destinations' && tourismState.parent
+      ? `Thư mục: ${tourismText(tourismState.parent.ten_tieng_viet)}`
+      : tourismState.category === 'destinations'
+        ? 'Danh sách điểm đến'
       : tourismState.category === 'best-times'
         ? 'Mùa tham quan theo địa điểm'
         : 'Danh sách lễ hội';
@@ -1935,6 +1972,9 @@ async function loadTourismRows(pageNumber = 1, search = tourismState.search) {
 
   try {
     const query = new URLSearchParams({ page: String(pageNumber), q: search });
+    if (tourismState.parentId !== null) {
+      query.set('parentId', String(tourismState.parentId));
+    }
     const response = await fetch(
       `/api/admin/tourism/${encodeURIComponent(tourismState.category)}?${query}`,
       { headers: { 'X-Admin-Request': '1' } },
@@ -1950,6 +1990,7 @@ async function loadTourismRows(pageNumber = 1, search = tourismState.search) {
     const result = await response.json();
     if (requestId === tourismState.requestId) {
       tourismState.page = result;
+      tourismState.parent = result.parent;
       setTourismNotice('');
     }
   } catch (error) {
@@ -2198,6 +2239,8 @@ document.querySelectorAll('[data-tourism-category]').forEach((button) => {
     tourismPanel.classList.remove('show-area-manager-review');
     reviewPanel.hidden = true;
     tourismState.category = button.dataset.tourismCategory;
+    tourismState.parentId = null;
+    tourismState.parent = null;
     void loadTourismRows(1, '');
   });
 });
@@ -2376,6 +2419,20 @@ document
 
 function openTourismRow(row) {
   if (tourismState.category === 'destinations') {
+    const item = tourismState.page?.rows.find(
+      (record) => String(record.id) === row.dataset.recordId,
+    );
+    if (
+      tourismState.parentId === null &&
+      item &&
+      ((item.parentId !== null && item.parentId !== undefined) ||
+        Number(item.childCount) > 0)
+    ) {
+      tourismState.parentId = Number(item.parentId ?? item.id);
+      tourismState.parent = null;
+      void loadTourismRows(1, '');
+      return;
+    }
     const url = new URL(
       `/chi-tiet/${encodeURIComponent(row.dataset.recordId)}?portal=admin`,
       window.location.origin,
@@ -2411,6 +2468,12 @@ tourismRows.addEventListener('click', (event) => {
   }
   const row = event.target.closest('[data-record-id]');
   if (row) openTourismRow(row);
+});
+
+document.querySelector('#tourism-folder-back').addEventListener('click', () => {
+  tourismState.parentId = null;
+  tourismState.parent = null;
+  void loadTourismRows(1, '');
 });
 
 tourismRows.addEventListener('change', (event) => {
@@ -2508,3 +2571,18 @@ document.querySelector('[data-tab="tourism"]').addEventListener('click', () => {
     void loadTourismRows();
   }
 });
+
+function openAreaManagerReviewFromHash() {
+  if (window.location.hash !== '#area-manager-review') return;
+  document.querySelector('[data-tab="tourism"]')?.click();
+  document
+    .querySelector('[data-tourism-category="area-manager-review"]')
+    ?.click();
+  document.querySelector('#tourism')?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start',
+  });
+}
+
+openAreaManagerReviewFromHash();
+window.addEventListener('hashchange', openAreaManagerReviewFromHash);

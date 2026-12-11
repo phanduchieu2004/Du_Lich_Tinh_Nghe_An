@@ -25,24 +25,24 @@
       <div class="admin-hero-content">
         <span class="admin-hero-tag">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h4l2.2-6 4.1 12 2.2-6H21" /></svg>
-          TRUNG TÂM QUẢN TRỊ
+          <span data-site-i18n="admin.dashboard.eyebrow">TRUNG TÂM QUẢN TRỊ</span>
         </span>
         <h1 id="adminDashboardTitle"><span class="admin-hero-title-prefix" data-site-i18n="admin.title-prefix">Quản trị</span> <span data-site-i18n="admin.title-accent">hệ thống</span></h1>
-        <p>Quản lý dữ liệu du lịch và tài khoản người dùng trên nền tảng Du lịch Nghệ An.</p>
+        <p data-site-i18n="admin.dashboard.description">Quản lý dữ liệu du lịch và tài khoản người dùng trên nền tảng Du lịch Nghệ An.</p>
         <div class="admin-hero-actions">
           <button type="button" class="admin-hero-primary" data-dashboard-tab="database">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /></svg>
-            Dữ liệu du lịch
+            <span data-site-i18n="admin.dashboard.tourism-data">Dữ liệu du lịch</span>
           </button>
           <button type="button" class="admin-hero-secondary" data-dashboard-tab="users">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.2a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 3 4.5V20" /></svg>
-            Quản lý người dùng
+            <span data-site-i18n="admin.dashboard.users">Quản lý người dùng</span>
           </button>
           <button type="button" class="admin-hero-secondary" data-dashboard-tab="area-managers">
-            Quản lý khu vực
+            <span data-site-i18n="admin.dashboard.area-management">Quản lý khu vực</span>
           </button>
           <a class="admin-hero-statistics" href="/admin/statistics">
-            Xem thống kê
+            <span data-site-i18n="admin.dashboard.statistics">Xem thống kê</span>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
         </div>
@@ -65,14 +65,14 @@
             <span class="admin-hero-visual-icon">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg>
             </span>
-            <div><strong>Quản trị tập trung</strong><small>Dữ liệu du lịch · Người dùng</small></div>
+            <div><strong data-site-i18n="admin.dashboard.centralized">Quản trị tập trung</strong><small data-site-i18n="admin.dashboard.centralized-description">Dữ liệu du lịch · Người dùng</small></div>
           </div>
         </div>
         <div class="admin-hero-float-card">
           <span class="admin-hero-float-icon">
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.9 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg>
           </span>
-          <div><strong>Nội dung có kiểm soát</strong><small>Cập nhật theo phân cấp rõ ràng</small></div>
+          <div><strong data-site-i18n="admin.dashboard.controlled-content">Nội dung có kiểm soát</strong><small data-site-i18n="admin.dashboard.access-levels">Cập nhật theo phân cấp rõ ràng</small></div>
         </div>
       </div>
     </section>
@@ -195,7 +195,7 @@
 
       <section id="database" class="panel active database-panel" aria-labelledby="databaseTitle">
         <div class="section-heading">
-          <div><span class="admin-section-kicker">DỮ LIỆU DU LỊCH</span><h2 id="databaseTitle">Dữ liệu du lịch</h2><p>Quản lý điểm đến và các bảng nội dung du lịch; tìm kiếm, thêm, sửa hoặc xóa từng bản ghi.</p></div>
+          <div><span class="admin-section-kicker">DỮ LIỆU DU LỊCH</span><h2 id="databaseTitle">Dữ liệu du lịch</h2><p>Quản lý điểm đến và các bảng nội dung du lịch; tìm kiếm, thêm, cập nhật hoặc xóa từng bản ghi.</p></div>
           <button type="button" class="database-primary-button" id="databaseAddButton" disabled>Thêm bản ghi</button>
         </div>
         <nav class="database-locale-tabs" role="tablist" aria-label="Ngôn ngữ dữ liệu bảng">
@@ -241,13 +241,13 @@
         <dialog id="database-record-dialog" class="database-record-dialog" aria-labelledby="database-record-title">
           <form id="database-record-form">
             <div class="database-dialog-heading">
-              <div><span class="admin-section-kicker">BẢN GHI</span><h3 id="database-record-title">Thêm bản ghi</h3></div>
-              <button type="button" class="database-dialog-close" data-database-dialog-close aria-label="Đóng">×</button>
+              <div><span class="admin-section-kicker" data-site-i18n="admin.database.record-kicker">BẢN GHI</span><h3 id="database-record-title">Thêm bản ghi</h3></div>
+              <button type="button" class="database-dialog-close" data-database-dialog-close aria-label="Đóng" data-site-i18n-aria-label="admin.database.picker-close">×</button>
             </div>
             <div id="database-record-fields" class="database-record-fields"></div>
             <p id="database-form-error" class="database-form-error" role="alert"></p>
             <div class="database-dialog-actions">
-              <button type="button" class="button-secondary" data-database-dialog-close>Hủy</button>
+              <button type="button" class="button-secondary" data-database-dialog-close data-site-i18n="admin.database.cancel">Hủy</button>
               <button type="submit" class="database-primary-button" id="database-save-button">Lưu bản ghi</button>
             </div>
           </form>
@@ -294,6 +294,7 @@
         </section>
         <div class="tourism-list-toolbar">
           <div>
+            <button type="button" class="tourism-folder-back" id="tourism-folder-back" hidden>← Danh sách điểm đến</button>
             <strong id="tourism-list-title">Điểm đến</strong>
             <span id="tourism-list-count" aria-live="polite"></span>
             <span id="tourism-selected-count" class="tourism-selected-count" aria-live="polite"></span>

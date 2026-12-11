@@ -76,14 +76,17 @@
             </div>
 
             <div class="journey-group-filters" id="journeyGroupFilters" role="group" aria-label="Lọc theo loại">
-              <button type="button" data-group="destinations" aria-pressed="true">Điểm đến <small>—</small></button>
+              <button type="button" data-group="destinations" aria-pressed="false">Điểm đến <small>—</small></button>
               <button type="button" data-group="events" aria-pressed="false">Lễ hội &amp; sự kiện <small>—</small></button>
               <button type="button" data-group="services" aria-pressed="false">Tour &amp; dịch vụ <small>—</small></button>
               <button type="button" data-group="culture" aria-pressed="false">Văn hóa <small>—</small></button>
               <button type="button" data-group="pinned" aria-pressed="false">Đã ghim <small>—</small></button>
               <button type="button" data-group="later" aria-pressed="false">Hành trình <small>0</small></button>
-              <button type="button" data-group="visited" aria-pressed="false">Đã đi <small>0</small></button>
-              <button type="button" data-group="all" aria-pressed="false">Tất cả <small>—</small></button>
+            </div>
+            <div class="journey-view-tabs" role="group" aria-label="Lọc theo lịch sử tham quan">
+              <button type="button" class="active" data-journey-view-tab="unvisited" aria-pressed="true">Chưa tham quan <small>—</small></button>
+              <button type="button" data-journey-view-tab="visited" aria-pressed="false">Đã tham quan <small>0</small></button>
+              <button type="button" data-journey-view-tab="all" aria-pressed="false">Tất cả <small>—</small></button>
             </div>
 
             <p class="journey-status journey-pin-status" id="journeyPinStatus" role="status" aria-live="polite" hidden></p>
@@ -156,6 +159,6 @@
     <%- include('./partials/tourism-assistant') %>
     <script src="/js/destination-interactions-widget.js"></script>
     <script src="/js/user-travel-history.js"></script>
-    <script src="/js/bat-dau-hanh-trinh.js"></script>
+    <script type="module" src="/js/bat-dau-hanh-trinh.js"></script>
   </body>
 </html>

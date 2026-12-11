@@ -331,6 +331,7 @@ async function initializeMap() {
   let toastTimer;
   let directionsRequestId = 0;
   let routeRequestController;
+  let itineraryMarkerMode = false;
 
   if (catalog.failures.length > 0) {
     catalogErrors.hidden = false;
@@ -353,6 +354,21 @@ async function initializeMap() {
     routeSteps.replaceChildren();
     routeSteps.hidden = true;
     clearRouteButton.disabled = true;
+  }
+
+  function applyItineraryMarkerVisibility() {
+    const selectedIds = new Set(itineraryPlaceIds);
+    markerClusters.clearLayers();
+    markersById.forEach((marker, id) => {
+      const place = placesById.get(id);
+      if (
+        place &&
+        sourceVisibility.get(place.source) &&
+        (!itineraryMarkerMode || selectedIds.has(id))
+      ) {
+        markerClusters.addLayer(marker);
+      }
+    });
   }
 
   function startDirections(stops) {
@@ -411,6 +427,7 @@ async function initializeMap() {
         lat: coordinates.lat,
         lng: coordinates.lng,
       })),
+      { lat: origin.lat, lng: origin.lng },
     ];
     directionsLayer.clearLayers();
     addRouteOriginMarker(origin);
@@ -427,6 +444,8 @@ async function initializeMap() {
       const response = await fetch(window.siteApiUrl('/api/map/route'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        credentials: 'same-origin',
         body: JSON.stringify({ points, profile: selectedProfile }),
         signal: controller.signal,
       });
@@ -474,6 +493,27 @@ async function initializeMap() {
         lineJoin: 'round',
       }).addTo(directionsLayer);
       addRouteOriginMarker(origin);
+      const lastStop = stops.at(-1)?.coordinates;
+      if (lastStop) {
+        let returnStartIndex = 0;
+        let shortestDistance = Number.POSITIVE_INFINITY;
+        routeCoordinates.forEach(([latitude, longitude], index) => {
+          const distance =
+            (latitude - lastStop.lat) ** 2 +
+            (longitude - lastStop.lng) ** 2;
+          if (distance < shortestDistance) {
+            shortestDistance = distance;
+            returnStartIndex = index;
+          }
+        });
+        L.polyline(routeCoordinates.slice(returnStartIndex), {
+          color: '#f59e0b',
+          weight: 8,
+          opacity: 0.95,
+          lineJoin: 'round',
+          dashArray: '12 8',
+        }).addTo(directionsLayer);
+      }
       stops.forEach(({ place, coordinates }, index) => {
         L.circleMarker([coordinates.lat, coordinates.lng], {
           radius: 8,
@@ -507,6 +547,7 @@ async function initializeMap() {
       renderRouteSteps(result.steps);
       clearRouteButton.disabled = false;
       showToast('Đã vẽ tuyến đường trên bản đồ.');
+      return true;
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
       if (requestId !== directionsRequestId) return;
@@ -516,6 +557,7 @@ async function initializeMap() {
           ? error.message
           : 'Không thể tính tuyến đường trên bản đồ.',
       );
+      return false;
     } finally {
       if (routeRequestController === controller) {
         routeRequestController = undefined;
@@ -616,8 +658,9 @@ async function initializeMap() {
     itineraryEmpty.hidden = itineraryPlaceIds.length > 0;
     clearItineraryButton.disabled = itineraryPlaceIds.length === 0;
     openItineraryButton.disabled = itineraryPlaceIds.length === 0;
-    optimizeItineraryButton.disabled = itineraryPlaceIds.length < 3;
+    optimizeItineraryButton.disabled = itineraryPlaceIds.length === 0;
     itineraryList.replaceChildren();
+    applyItineraryMarkerVisibility();
 
     itineraryPlaceIds.forEach((placeId, index) => {
       const place = placesById.get(placeId);
@@ -808,48 +851,83 @@ async function initializeMap() {
     }
   }
 
-  function distanceBetween(first, second) {
-    const radians = (degrees) => (degrees * Math.PI) / 180;
-    const latitudeDelta = radians(second.lat - first.lat);
-    const longitudeDelta = radians(second.lng - first.lng);
-    const latitude1 = radians(first.lat);
-    const latitude2 = radians(second.lat);
-    const haversine =
-      Math.sin(latitudeDelta / 2) ** 2 +
-      Math.cos(latitude1) *
-        Math.cos(latitude2) *
-        Math.sin(longitudeDelta / 2) ** 2;
-    return 6371 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
-  }
-
-  function optimizeItinerary() {
-    if (itineraryPlaceIds.length < 3) return;
-    const remaining = itineraryPlaceIds
-      .map((id) => placesById.get(id))
-      .filter((place) => place && coordinatesById.has(place.id));
-    const ordered = [remaining.shift()];
-    while (remaining.length > 0) {
-      const previous = coordinatesById.get(ordered[ordered.length - 1].id);
-      let nearestIndex = 0;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-      remaining.forEach((place, index) => {
-        const candidate = coordinatesById.get(place.id);
-        const distance = distanceBetween(previous, candidate);
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          nearestIndex = index;
-        }
-      });
-      ordered.push(remaining.splice(nearestIndex, 1)[0]);
+  async function optimizeItinerary() {
+    if (itineraryPlaceIds.length === 0) return;
+    if (!navigator.geolocation) {
+      showToast('Trình duyệt này không hỗ trợ xác định điểm xuất phát.');
+      return;
     }
-    clearDirections();
-    itineraryPlaceIds.splice(
-      0,
-      itineraryPlaceIds.length,
-      ...ordered.map(({ id }) => id),
-    );
-    renderItinerary();
-    showToast('Đã sắp xếp điểm dừng gần nhau; tuyến đường thực tế sẽ được tính khi vẽ.');
+    optimizeItineraryButton.disabled = true;
+    showToast('Đang xác định vị trí thiết bị để tối ưu lộ trình...');
+    try {
+      const coords = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          ({ coords: currentCoords }) => resolve(currentCoords),
+          reject,
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 },
+        );
+      });
+      showToast('Đã xác định vị trí. Đang tính tuyến ngắn nhất...');
+      const points = [
+        { lat: coords.latitude, lng: coords.longitude },
+        ...itineraryPlaceIds.map((id) => {
+          const coordinate = coordinatesById.get(id);
+          return { lat: coordinate.lat, lng: coordinate.lng };
+        }),
+      ];
+      const response = await fetch(window.siteApiUrl('/api/map/route'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          points,
+          profile: routeProfile.value,
+          optimize: true,
+        }),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.message || 'Không thể tối ưu lộ trình.');
+      }
+      const result = await response.json();
+      const optimizedIds = Array.isArray(result.stopIndexes)
+        ? result.stopIndexes
+            .map((index) => itineraryPlaceIds[index - 1])
+            .filter(Boolean)
+        : [];
+      if (optimizedIds.length !== itineraryPlaceIds.length) {
+        optimizedIds.splice(
+          0,
+          optimizedIds.length,
+          ...itineraryPlaceIds,
+        );
+      }
+      clearDirections();
+      itineraryPlaceIds.splice(
+        0,
+        itineraryPlaceIds.length,
+        ...optimizedIds,
+      );
+      renderItinerary();
+      clearDirections();
+      showToast(
+        `Đã tối ưu thứ tự theo quãng đường ngắn nhất. Bấm "Vẽ tuyến trên bản đồ" để hiển thị tuyến.`,
+      );
+    } catch (error) {
+      console.error('Không thể tối ưu lộ trình:', error);
+      showToast(
+        error instanceof GeolocationPositionError
+          ? error.code === 1
+            ? 'Cần cấp quyền vị trí để tối ưu lộ trình.'
+            : 'Không lấy được vị trí hiện tại để tối ưu lộ trình.'
+          : error instanceof Error
+            ? error.message
+            : 'Không thể tối ưu lộ trình.',
+      );
+    } finally {
+      optimizeItineraryButton.disabled = itineraryPlaceIds.length === 0;
+    }
   }
 
   function saveItinerary() {
@@ -915,12 +993,18 @@ async function initializeMap() {
   clearItineraryButton.addEventListener('click', () => {
     clearDirections();
     itineraryPlaceIds.length = 0;
+    itineraryMarkerMode = false;
     renderItinerary();
   });
   openItineraryButton.addEventListener('click', () =>
     openDirections(itineraryPlaceIds),
   );
   clearRouteButton.addEventListener('click', clearDirections);
+  itineraryPlanner.addEventListener('toggle', () => {
+    itineraryMarkerMode =
+      itineraryPlanner.open && itineraryPlaceIds.length > 0;
+    applyItineraryMarkerVisibility();
+  });
   restoreItinerary();
   renderItinerary();
   if (new URLSearchParams(window.location.search).get('itinerary') === '1') {
@@ -1205,8 +1289,21 @@ async function initializeMap() {
   function setSourceVisibility(source, visible) {
     sourceVisibility.set(source, visible);
     const markers = [...(markersBySource.get(source) || [])];
-    if (visible) markerClusters.addLayers(markers);
-    else markerClusters.removeLayers(markers);
+    if (visible) {
+      markerClusters.addLayers(
+        itineraryMarkerMode
+          ? markers.filter((marker) =>
+              itineraryPlaceIds.includes(
+                [...markersById.entries()].find(
+                  ([, candidate]) => candidate === marker,
+                )?.[0],
+              ),
+            )
+          : markers,
+      );
+    } else {
+      markerClusters.removeLayers(markers);
+    }
     mapLayerToggles
       .querySelector(`[data-layer-source="${source}"]`)
       .setAttribute('aria-pressed', String(visible));
@@ -1218,7 +1315,12 @@ async function initializeMap() {
       icon: pinIcon(place),
     }).bindPopup(popupContent(place));
     markersBySource.get(place.source)?.add(marker);
-    if (sourceVisibility.get(place.source)) markerClusters.addLayer(marker);
+    if (
+      sourceVisibility.get(place.source) &&
+      (!itineraryMarkerMode || itineraryPlaceIds.includes(place.id))
+    ) {
+      markerClusters.addLayer(marker);
+    }
     markersById.set(place.id, marker);
     coordinatesById.set(place.id, {
       lat: coordinates.lat,

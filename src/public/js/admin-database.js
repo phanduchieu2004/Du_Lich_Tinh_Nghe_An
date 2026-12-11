@@ -24,10 +24,85 @@ const databaseState = {
       ? window.siteLanguage
       : 'vi',
   editingRow: null,
+  editingColumns: [],
+  editingColumnsByLanguage: null,
+  editingLanguage: 'en',
+  columnLabelCatalogs: { vi: null, en: null, lo: null },
+  uiTranslationCatalogs: { vi: null, en: null, lo: null },
   saving: false,
 };
 
 const databasePageSize = 50;
+const databaseRecordLanguages = ['vi', 'en', 'lo'];
+const databaseColumnLabelRequests = new Map();
+const databaseUiTranslationRequests = new Map();
+const databaseUiTextFallbacks = {
+  'admin.database.array-placeholder': {
+    vi: 'Ví dụ: ["giá trị"]',
+    en: 'Example: ["value"]',
+    lo: 'ຕົວຢ່າງ: ["ຄ່າ"]',
+  },
+  'admin.database.boolean.no': {
+    vi: 'Không',
+    en: 'No',
+    lo: 'ບໍ່',
+  },
+  'admin.database.boolean.unset': {
+    vi: 'Chưa thiết lập',
+    en: 'Not set',
+    lo: 'ບໍ່ໄດ້ກຳນົດ',
+  },
+  'admin.database.boolean.yes': {
+    vi: 'Có',
+    en: 'Yes',
+    lo: 'ແມ່ນ',
+  },
+  'admin.database.column-labels-load-error': {
+    vi: 'Không thể tải bản dịch nhãn cột:',
+    en: 'Could not load translated column labels:',
+    lo: 'ບໍ່ສາມາດໂຫຼດຄຳແປຊື່ຖັນໄດ້:',
+  },
+  'admin.database.default-value-hint': {
+    vi: 'Để trống để dùng giá trị mặc định của cơ sở dữ liệu.',
+    en: 'Leave blank to use the database default.',
+    lo: 'ປ່ອຍຫວ່າງໄວ້ເພື່ອໃຊ້ຄ່າເລີ່ມຕົ້ນຂອງຖານຂໍ້ມູນ.',
+  },
+  'admin.database.json-placeholder': {
+    vi: '{ "key": "value" }',
+    en: '{ "key": "value" }',
+    lo: '{ "key": "value" }',
+  },
+  'admin.database.language.en': {
+    vi: 'English',
+    en: 'English',
+    lo: 'ພາສາອັງກິດ',
+  },
+  'admin.database.language.lo': {
+    vi: 'Tiếng Lào',
+    en: 'Lao',
+    lo: 'ພາສາລາວ',
+  },
+  'admin.database.language.vi': {
+    vi: 'Tiếng Việt',
+    en: 'Vietnamese',
+    lo: 'ພາສາຫວຽດ',
+  },
+  'admin.database.no-language-fields': {
+    vi: 'Bảng này không có trường riêng cho ngôn ngữ này.',
+    en: 'This table has no fields specific to this language.',
+    lo: 'ຕາຕະລາງນີ້ບໍ່ມີຟິວສະເພາະສຳລັບພາສານີ້.',
+  },
+  'admin.database.record-language-tabs-label': {
+    vi: 'Ngôn ngữ bản ghi',
+    en: 'Record language',
+    lo: 'ພາສາຂອງລາຍການ',
+  },
+  'admin.database.unknown-error': {
+    vi: 'Lỗi không xác định',
+    en: 'Unknown error',
+    lo: 'ຂໍ້ຜິດພາດທີ່ບໍ່ຮູ້ສາເຫດ',
+  },
+};
 const tableNames = {
   chi_tiet_cong_trinh_hien_vat: 'Chi tiết công trình hiện vật',
   danh_nhan: 'Danh nhân',
@@ -981,6 +1056,112 @@ async function databaseApi(path, options = {}) {
   return response.status === 204 ? null : response.json();
 }
 
+async function loadDatabaseColumnLabels(language) {
+  const cachedLabels = databaseState.columnLabelCatalogs[language];
+  if (cachedLabels) return cachedLabels;
+  const pendingRequest = databaseColumnLabelRequests.get(language);
+  if (pendingRequest) return pendingRequest;
+
+  const url = new URL(
+    '/api/site-ui-translations/database-columns',
+    window.location.origin,
+  );
+  url.searchParams.set('lang', language);
+  const request = fetch(url, {
+    cache: 'no-store',
+    credentials: 'same-origin',
+  }).then(async (response) => {
+    if (!response.ok) {
+      throw new Error(
+        `Could not load ${language} database column labels (HTTP ${response.status}).`,
+      );
+    }
+    const result = await response.json();
+    if (
+      result?.language !== language ||
+      typeof result.labels !== 'object' ||
+      result.labels === null ||
+      Array.isArray(result.labels)
+    ) {
+      throw new Error('Database column labels have an invalid format.');
+    }
+    const labels = Object.create(null);
+    for (const [columnName, label] of Object.entries(result.labels)) {
+      if (typeof label !== 'string' || !label.trim()) {
+        throw new Error('Database column labels have an invalid format.');
+      }
+      labels[columnName] = label;
+    }
+    if (!Object.keys(labels).length) {
+      throw new Error(`No ${language} database column labels were returned.`);
+    }
+    databaseState.columnLabelCatalogs[language] = labels;
+    return labels;
+  });
+  databaseColumnLabelRequests.set(language, request);
+  try {
+    return await request;
+  } finally {
+    databaseColumnLabelRequests.delete(language);
+  }
+}
+
+async function loadDatabaseUiTranslations(language) {
+  const cachedTranslations = databaseState.uiTranslationCatalogs[language];
+  if (cachedTranslations) return cachedTranslations;
+  const pendingRequest = databaseUiTranslationRequests.get(language);
+  if (pendingRequest) return pendingRequest;
+
+  const url = new URL('/api/site-ui-translations', window.location.origin);
+  url.searchParams.set('lang', language);
+  const request = fetch(url, {
+    cache: 'no-store',
+    credentials: 'same-origin',
+  }).then(async (response) => {
+    if (!response.ok) {
+      throw new Error(
+        `Could not load ${language} UI translations (HTTP ${response.status}).`,
+      );
+    }
+    const result = await response.json();
+    if (
+      result?.language !== language ||
+      !Array.isArray(result.translations)
+    ) {
+      throw new Error('UI translations have an invalid format.');
+    }
+    const translations = Object.create(null);
+    for (const { key, value } of result.translations) {
+      if (typeof key === 'string' && key.startsWith('key:')) {
+        if (typeof value !== 'string' || !value.trim()) {
+          throw new Error('UI translations have an invalid format.');
+        }
+        translations[key.slice(4)] = value;
+      }
+    }
+    if (!Object.keys(translations).length) {
+      throw new Error(`No ${language} UI translations were returned.`);
+    }
+    databaseState.uiTranslationCatalogs[language] = translations;
+    return translations;
+  });
+  databaseUiTranslationRequests.set(language, request);
+  try {
+    return await request;
+  } finally {
+    databaseUiTranslationRequests.delete(language);
+  }
+}
+
+function databaseUiText(key, language = currentDatabaseLocale()) {
+  return (
+    databaseState.uiTranslationCatalogs[language]?.[key] ||
+    databaseUiTextFallbacks[key]?.[language] ||
+    databaseUiTextFallbacks[key]?.vi ||
+    key
+  );
+}
+
 function renderDatabaseTables() {
   const locale = currentDatabaseLocale();
   const filter = databaseFilter.value.trim().toLocaleLowerCase(locale);
@@ -1020,6 +1201,7 @@ function renderDatabaseTables() {
     section.className = 'database-table-group';
     const heading = document.createElement('h3');
     heading.textContent = group;
+    heading.dataset.siteI18n = `admin.database.group.${group}`;
     section.append(heading);
     for (const table of tables) {
       const button = document.createElement('button');
@@ -1027,6 +1209,7 @@ function renderDatabaseTables() {
       button.className = 'database-table-button';
       button.dataset.databaseTable = table;
       button.textContent = databaseTableLabel(table);
+      button.dataset.siteI18n = `admin.database.table.${table}`;
       button.title = table;
       button.classList.toggle('active', databaseState.table === table);
       section.append(button);
@@ -1035,8 +1218,9 @@ function renderDatabaseTables() {
   }
 }
 
-function databaseColumnLabel(column) {
-  const locale = currentDatabaseLocale();
+function databaseColumnLabel(column, locale = currentDatabaseLocale()) {
+  const databaseLabel = databaseState.columnLabelCatalogs[locale]?.[column];
+  if (databaseLabel) return databaseLabel;
   const normalized = column.replace(/([a-z0-9])([A-Z])/gu, '$1_$2').toLocaleLowerCase(locale);
   const languageSuffix = /(?:_tieng_(?:anh|lao|viet)|_(?:en|english|lo|lao|vi|vn|vietnamese))$/u.exec(normalized)?.[0] || '';
   const base = languageSuffix
@@ -1112,17 +1296,20 @@ function renderDatabaseRows() {
   for (const column of page.columns) {
     const th = document.createElement('th');
     th.textContent = databaseColumnLabel(column.columnName);
+    th.dataset.siteI18n = `admin.database.column.${column.columnName}`;
     th.title = column.columnName;
     header.append(th);
   }
   if (page.primaryKey.length) {
     const actions = document.createElement('th');
+    actions.className = 'database-row-actions-header';
     actions.textContent =
       databaseState.language === 'en'
         ? 'Actions'
         : databaseState.language === 'lo'
           ? 'ການດຳເນີນການ'
           : 'Thao tác';
+    actions.dataset.siteI18n = 'admin.database.actions';
     header.append(actions);
   }
   databaseColumns.append(header);
@@ -1138,6 +1325,7 @@ function renderDatabaseRows() {
         : databaseState.language === 'lo'
           ? 'ບໍ່ມີລາຍການທີ່ກົງກັນໃນຕາຕະລາງນີ້.'
           : 'Bảng chưa có bản ghi phù hợp.';
+    cell.dataset.siteI18n = 'admin.database.empty-table';
     row.append(cell);
     databaseRows.append(row);
     return;
@@ -1149,7 +1337,9 @@ function renderDatabaseRows() {
       row.append(databaseCell(rowData[column.columnName]));
     }
     if (page.primaryKey.length) {
-      const actions = document.createElement('td');
+      const actionCell = document.createElement('td');
+      actionCell.className = 'database-row-actions-cell';
+      const actions = document.createElement('div');
       actions.className = 'database-row-actions';
       const edit = document.createElement('button');
       edit.type = 'button';
@@ -1158,10 +1348,11 @@ function renderDatabaseRows() {
       edit.dataset.rowIndex = String(rowIndex);
       edit.textContent =
         databaseState.language === 'en'
-          ? 'Edit'
+          ? 'Update'
           : databaseState.language === 'lo'
-            ? 'ແກ້ໄຂ'
-            : 'Sửa';
+            ? 'ອັບເດດ'
+            : 'Cập nhật';
+      edit.dataset.siteI18n = 'admin.database.update-row';
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'database-row-delete';
@@ -1173,8 +1364,10 @@ function renderDatabaseRows() {
           : databaseState.language === 'lo'
             ? 'ລຶບ'
             : 'Xóa';
+      remove.dataset.siteI18n = 'admin.database.delete';
       actions.append(edit, remove);
-      row.append(actions);
+      actionCell.append(actions);
+      row.append(actionCell);
     }
     databaseRows.append(row);
   });
@@ -1245,13 +1438,20 @@ function updateDatabaseControls() {
         ? `ໜ້າ ${databaseState.pageNumber} · ${page.total.toLocaleString('lo')} ລາຍການ`
         : `Trang ${databaseState.pageNumber} · ${page.total.toLocaleString('vi-VN')} bản ghi`
     : '—';
-  document.querySelector('#database-selected-title').textContent = databaseState.table
+  const selectedTitle = document.createElement('span');
+  selectedTitle.textContent = databaseState.table
     ? databaseTableLabel(databaseState.table)
     : databaseState.language === 'en'
       ? 'Select a table'
       : databaseState.language === 'lo'
         ? 'ເລືອກຕາຕະລາງ'
         : 'Chọn một bảng';
+  selectedTitle.dataset.siteI18n = databaseState.table
+    ? `admin.database.table.${databaseState.table}`
+    : 'admin.database.select-table';
+  document
+    .querySelector('#database-selected-title')
+    .replaceChildren(selectedTitle);
   document.querySelector('#database-table-count').textContent = page
     ? databaseState.language === 'en'
       ? `${page.total.toLocaleString('en')} records · ${page.columns.length} columns${page.primaryKey.length ? '' : ' · cannot edit or delete without a primary key'}`
@@ -1323,10 +1523,18 @@ function isOptionalWithDefault(column) {
     column.isGenerated !== 'NEVER';
 }
 
-function createDatabaseField(column, value, isEdit) {
+function createDatabaseField(
+  column,
+  value,
+  isEdit,
+  language = currentDatabaseLocale(),
+) {
   const wrapper = document.createElement('label');
   wrapper.className = 'database-field';
-  wrapper.textContent = databaseColumnLabel(column.columnName);
+  const label = document.createElement('span');
+  label.className = 'database-field-label';
+  label.textContent = databaseColumnLabel(column.columnName, language);
+  wrapper.append(label);
   const required = !isOptionalWithDefault(column);
   let input;
 
@@ -1335,13 +1543,19 @@ function createDatabaseField(column, value, isEdit) {
     if (column.isNullable === 'YES') {
       const emptyOption = document.createElement('option');
       emptyOption.value = '';
-      emptyOption.textContent = 'Chưa thiết lập';
+      emptyOption.textContent = databaseUiText(
+        'admin.database.boolean.unset',
+        language,
+      );
       input.append(emptyOption);
     }
-    for (const [optionValue, label] of [['true', 'Có'], ['false', 'Không']]) {
+    for (const [optionValue, translationKey] of [
+      ['true', 'admin.database.boolean.yes'],
+      ['false', 'admin.database.boolean.no'],
+    ]) {
       const option = document.createElement('option');
       option.value = optionValue;
-      option.textContent = label;
+      option.textContent = databaseUiText(translationKey, language);
       input.append(option);
     }
     input.value = value === null || value === undefined ? '' : String(value);
@@ -1350,7 +1564,12 @@ function createDatabaseField(column, value, isEdit) {
     input.value = value === null || value === undefined
       ? ''
       : JSON.stringify(value, null, 2);
-    input.placeholder = column.dataType === 'ARRAY' ? 'Ví dụ: ["giá trị"]' : '{ "key": "value" }';
+    input.placeholder = databaseUiText(
+      column.dataType === 'ARRAY'
+        ? 'admin.database.array-placeholder'
+        : 'admin.database.json-placeholder',
+      language,
+    );
   } else if (column.dataType === 'text') {
     input = document.createElement('textarea');
     input.value = value === null || value === undefined ? '' : String(value);
@@ -1366,9 +1585,23 @@ function createDatabaseField(column, value, isEdit) {
   input.name = column.columnName;
   input.disabled = isEdit && column.isPrimaryKey;
   input.required = required && !(isEdit && column.isPrimaryKey);
+  if (
+    databaseState.editingColumnsByLanguage &&
+    !column.isPrimaryKey &&
+    databaseRecordLanguages.filter((language) =>
+      databaseState.editingColumnsByLanguage[language].some(
+        (localizedColumn) => localizedColumn.columnName === column.columnName,
+      ),
+    ).length > 1
+  ) {
+    input.dataset.databaseSharedField = column.columnName;
+  }
   if (column.columnDefault && !isEdit) {
     const hint = document.createElement('small');
-    hint.textContent = `Để trống để dùng giá trị mặc định của cơ sở dữ liệu.`;
+    hint.textContent = databaseUiText(
+      'admin.database.default-value-hint',
+      language,
+    );
     wrapper.append(input, hint);
   } else {
     wrapper.append(input);
@@ -1376,30 +1609,188 @@ function createDatabaseField(column, value, isEdit) {
   return wrapper;
 }
 
-function openDatabaseRecord(rowData = null) {
+function createDatabaseLanguagePanel(language, columns, record, hidden = false) {
+  const panel = document.createElement('section');
+  panel.className = 'database-record-language-panel';
+  panel.dataset.databaseRecordLanguage = language;
+  if (language !== 'vi') {
+    panel.dataset.databaseSecondaryLanguagePanel = language;
+  }
+  panel.hidden = hidden;
+  const heading = document.createElement('h4');
+  heading.className = 'database-record-language-heading';
+  heading.textContent = databaseUiText(
+    `admin.database.language.${language}`,
+    language,
+  );
+  panel.append(heading);
+  if (!columns.length) {
+    const empty = document.createElement('p');
+    empty.className = 'database-record-empty-language';
+    empty.textContent = databaseUiText(
+      'admin.database.no-language-fields',
+      language,
+    );
+    panel.append(empty);
+  }
+  for (const column of columns) {
+    panel.append(
+      createDatabaseField(
+        column,
+        record?.[column.columnName],
+        true,
+        language,
+      ),
+    );
+  }
+  return panel;
+}
+
+function setDatabaseRecordLanguage(language) {
+  if (language !== 'en' && language !== 'lo') return;
+  databaseState.editingLanguage = language;
+  databaseFields
+    .querySelectorAll('[data-database-secondary-language-panel]')
+    .forEach((panel) => {
+      panel.hidden = panel.dataset.databaseSecondaryLanguagePanel !== language;
+    });
+  databaseFields
+    .querySelectorAll('[data-database-secondary-language]')
+    .forEach((tab) => {
+      const selected = tab.dataset.databaseSecondaryLanguage === language;
+      tab.classList.toggle('active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+    });
+}
+
+async function openDatabaseRecord(rowData = null) {
   const page = databaseState.page;
   if (!page) return;
-  databaseState.editingRow = rowData;
+
+  let record = rowData;
+  let columns = page.columns;
+  let columnsByLanguage = null;
+  let columnLabelsError = null;
+  if (rowData) {
+    try {
+      const key = databaseRowKey(rowData);
+      if (!key) throw new Error('Bản ghi này không có khóa chính.');
+      const query = new URLSearchParams({ key: JSON.stringify(key) });
+      const result = await databaseApi(
+        `/tables/${encodeURIComponent(databaseState.table)}/record?${query.toString()}`,
+      );
+      record = result.row;
+      columns = result.columns;
+      columnsByLanguage = result.columnsByLanguage;
+      try {
+        await Promise.all(
+          databaseRecordLanguages.flatMap((language) => [
+            loadDatabaseColumnLabels(language),
+            loadDatabaseUiTranslations(language),
+          ]),
+        );
+      } catch (error) {
+        columnLabelsError = error;
+      }
+    } catch (error) {
+      setDatabaseNotice(error.message, true);
+      return;
+    }
+  }
+
+  databaseState.editingRow = record;
+  databaseState.editingColumns = columns;
+  databaseState.editingColumnsByLanguage = columnsByLanguage;
+  databaseState.editingLanguage = 'en';
+  databaseDialog.classList.toggle('is-localized-edit', Boolean(rowData));
   HTMLFormElement.prototype.reset.call(databaseForm);
   databaseFields.replaceChildren();
-  databaseFormError.textContent = '';
-  document.querySelector('#database-record-title').textContent = rowData
-    ? 'Sửa bản ghi'
+  databaseFormError.textContent = columnLabelsError
+    ? `${databaseUiText('admin.database.column-labels-load-error', databaseState.language)} ${
+        columnLabelsError instanceof Error
+          ? columnLabelsError.message
+          : typeof columnLabelsError === 'string'
+            ? columnLabelsError
+            : databaseUiText('admin.database.unknown-error', databaseState.language)
+      }`
+    : '';
+  const recordTitle = document.querySelector('#database-record-title');
+  recordTitle.textContent = rowData
+    ? databaseState.language === 'en'
+      ? 'Update data'
+      : databaseState.language === 'lo'
+        ? 'ອັບເດດຂໍ້ມູນ'
+        : 'Cập nhật dữ liệu'
     : 'Thêm bản ghi';
-  databaseSaveButton.textContent = rowData ? 'Lưu thay đổi' : 'Thêm bản ghi';
-  for (const column of page.columns) {
-    databaseFields.append(
-      createDatabaseField(column, rowData?.[column.columnName], Boolean(rowData)),
+  recordTitle.dataset.siteI18n = rowData
+    ? 'admin.database.update-record-title'
+    : 'admin.database.add-record';
+  databaseSaveButton.textContent = rowData
+    ? databaseState.language === 'en'
+      ? 'Save updates'
+      : databaseState.language === 'lo'
+        ? 'ບັນທຶກການອັບເດດ'
+        : 'Lưu cập nhật'
+    : 'Thêm bản ghi';
+  databaseSaveButton.dataset.siteI18n = rowData
+    ? 'admin.database.save-updates'
+    : 'admin.database.add-record';
+
+  if (rowData && columnsByLanguage) {
+    const vietnamesePanel = createDatabaseLanguagePanel(
+      'vi',
+      columnsByLanguage.vi,
+      record,
     );
+    const secondaryColumn = document.createElement('div');
+    secondaryColumn.className = 'database-record-secondary-column';
+    const languageTabs = document.createElement('nav');
+    languageTabs.className = 'database-locale-tabs database-record-locale-tabs';
+    languageTabs.setAttribute('role', 'tablist');
+    languageTabs.setAttribute(
+      'aria-label',
+      databaseUiText(
+        'admin.database.record-language-tabs-label',
+        databaseState.language,
+      ),
+    );
+    for (const language of ['en', 'lo']) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.classList.toggle('active', language === 'en');
+      tab.dataset.databaseSecondaryLanguage = language;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(language === 'en'));
+      tab.textContent = databaseUiText(
+        `admin.database.language.${language}`,
+        language,
+      );
+      languageTabs.append(tab);
+    }
+    secondaryColumn.append(
+      languageTabs,
+      createDatabaseLanguagePanel('en', columnsByLanguage.en, record),
+      createDatabaseLanguagePanel('lo', columnsByLanguage.lo, record, true),
+    );
+    databaseFields.append(vietnamesePanel, secondaryColumn);
+    setDatabaseRecordLanguage('en');
+  } else {
+    for (const column of columns) {
+      databaseFields.append(
+        createDatabaseField(column, record?.[column.columnName], Boolean(record)),
+      );
+    }
   }
   databaseDialog.showModal();
 }
 
 function databaseFormValues() {
   const values = {};
-  for (const column of databaseState.page.columns) {
+  for (const column of databaseState.editingColumns) {
     if (databaseState.editingRow && column.isPrimaryKey) continue;
-    const field = databaseForm.elements.namedItem(column.columnName);
+    const field = Array.from(databaseForm.elements).find(
+      (element) => element.name === column.columnName,
+    );
     if (!field) continue;
     const raw = field.value;
     if (!raw && !databaseState.editingRow &&
@@ -1477,7 +1868,7 @@ async function handleDatabaseRowAction(event) {
   const row = databaseState.page.rows[Number(button.dataset.rowIndex)];
   if (!row) return;
   if (button.dataset.databaseAction === 'edit') {
-    openDatabaseRecord(row);
+    void openDatabaseRecord(row);
     return;
   }
   if (!confirm('Bạn có chắc muốn xóa bản ghi này? Thao tác này không thể hoàn tác.')) return;
@@ -1520,7 +1911,25 @@ databaseSearchForm.addEventListener('submit', (event) => {
   void loadDatabaseTable(databaseState.table, 1, databaseSearchInput.value.trim());
 });
 databaseRows.addEventListener('click', handleDatabaseRowAction);
-databaseAddButton.addEventListener('click', () => openDatabaseRecord());
+databaseAddButton.addEventListener('click', () => {
+  void openDatabaseRecord();
+});
+function syncDatabaseSharedFields(event) {
+  const source = event.target;
+  const columnName = source?.dataset?.databaseSharedField;
+  if (!columnName) return;
+  for (const field of databaseForm.elements) {
+    if (field !== source && field.name === columnName) {
+      field.value = source.value;
+    }
+  }
+}
+databaseForm.addEventListener('input', syncDatabaseSharedFields);
+databaseForm.addEventListener('change', syncDatabaseSharedFields);
+databaseFields.addEventListener('click', (event) => {
+  const tab = event.target.closest('[data-database-secondary-language]');
+  if (tab) setDatabaseRecordLanguage(tab.dataset.databaseSecondaryLanguage);
+});
 databaseForm.addEventListener('submit', saveDatabaseRecord);
 document.querySelectorAll('[data-database-dialog-close]').forEach((button) => {
   button.addEventListener('click', () => databaseDialog.close());

@@ -326,9 +326,14 @@ describe('Area manager portal', () => {
     contentProposalService.reject.mockResolvedValue({ ok: true });
 
     await request(app.getHttpServer())
-      .get('/api/admin/area-manager-content-proposals?status=pending')
+      .get(
+        '/api/admin/area-manager-content-proposals?status=pending&managerId=12',
+      )
       .expect(200, []);
-    expect(contentProposalService.listForAdmin).toHaveBeenCalledWith('pending');
+    expect(contentProposalService.listForAdmin).toHaveBeenCalledWith(
+      'pending',
+      '12',
+    );
 
     await request(app.getHttpServer())
       .get('/api/admin/area-manager-content-proposals/17')

@@ -1,0 +1,156 @@
+[
+  {
+    "page_key": "all",
+    "vi": "Tất cả các trang",
+    "en": "All pages",
+    "lo": "ທຸກໜ້າ",
+    "sort_order": 0
+  },
+  {
+    "page_key": "home",
+    "vi": "Trang chủ",
+    "en": "Home page",
+    "lo": "ໜ້າຫຼັກ",
+    "sort_order": 10
+  },
+  {
+    "page_key": "destinations",
+    "vi": "Điểm đến",
+    "en": "Destinations",
+    "lo": "ສະຖານທີ່ທ່ອງທ່ຽວ",
+    "sort_order": 20
+  },
+  {
+    "page_key": "festivals",
+    "vi": "Lễ hội",
+    "en": "Festivals",
+    "lo": "ງານບຸນ",
+    "sort_order": 30
+  },
+  {
+    "page_key": "login",
+    "vi": "Đăng nhập",
+    "en": "Sign in",
+    "lo": "ເຂົ້າລະບົບ",
+    "sort_order": 40
+  },
+  {
+    "page_key": "register",
+    "vi": "Đăng ký",
+    "en": "Register",
+    "lo": "ລົງທະບຽນ",
+    "sort_order": 50
+  },
+  {
+    "page_key": "journey",
+    "vi": "Bắt đầu hành trình",
+    "en": "Start a journey",
+    "lo": "ເລີ່ມຕົ້ນການເດີນທາງ",
+    "sort_order": 60
+  },
+  {
+    "page_key": "map",
+    "vi": "Bản đồ du lịch",
+    "en": "Tourism map",
+    "lo": "ແຜນທີ່ທ່ອງທ່ຽວ",
+    "sort_order": 70
+  },
+  {
+    "page_key": "detail",
+    "vi": "Chi tiết điểm đến",
+    "en": "Destination details",
+    "lo": "ລາຍລະອຽດສະຖານທີ່",
+    "sort_order": 80
+  },
+  {
+    "page_key": "seasons",
+    "vi": "Mùa tham quan",
+    "en": "Travel seasons",
+    "lo": "ລະດູການທ່ອງທ່ຽວ",
+    "sort_order": 90
+  },
+  {
+    "page_key": "vr360",
+    "vi": "VR 360°",
+    "en": "VR 360°",
+    "lo": "VR 360°",
+    "sort_order": 100
+  },
+  {
+    "page_key": "account",
+    "vi": "Tài khoản",
+    "en": "Account",
+    "lo": "ບັນຊີ",
+    "sort_order": 110
+  },
+  {
+    "page_key": "admin",
+    "vi": "Quản trị",
+    "en": "Administration",
+    "lo": "ການຈັດການລະບົບ",
+    "sort_order": 120
+  },
+  {
+    "page_key": "language-management",
+    "vi": "Quản lý ngôn ngữ",
+    "en": "Language management",
+    "lo": "ຈັດການພາສາ",
+    "sort_order": 130
+  },
+  {
+    "page_key": "area-manager",
+    "vi": "Quản lý khu vực",
+    "en": "Area management",
+    "lo": "ການຈັດການພື້ນທີ່",
+    "sort_order": 140
+  },
+  {
+    "page_key": "media",
+    "vi": "Thư viện",
+    "en": "Media library",
+    "lo": "ຄັງສື່",
+    "sort_order": 150
+  },
+  {
+    "page_key": "culture",
+    "vi": "Văn hóa",
+    "en": "Culture",
+    "lo": "ວັດທະນະທຳ",
+    "sort_order": 160
+  },
+  {
+    "page_key": "handbook",
+    "vi": "Cẩm nang quản lý",
+    "en": "Management handbook",
+    "lo": "ຄູ່ມືການຈັດການ",
+    "sort_order": 170
+  },
+  {
+    "page_key": "functions",
+    "vi": "Chức năng",
+    "en": "Functions",
+    "lo": "ຟັງຊັນ",
+    "sort_order": 180
+  },
+  {
+    "page_key": "docs",
+    "vi": "Tài liệu",
+    "en": "Documentation",
+    "lo": "ເອກະສານ",
+    "sort_order": 190
+  },
+  {
+    "page_key": "shared",
+    "vi": "Thành phần dùng chung",
+    "en": "Shared interface",
+    "lo": "ສ່ວນຕິດຕໍ່ທົ່ວໄປ",
+    "sort_order": 200
+  },
+  {
+    "page_key": "other",
+    "vi": "Trang khác / Nội dung động",
+    "en": "Other pages / Dynamic content",
+    "lo": "ໜ້າອື່ນ / ເນື້ອຫາເຄື່ອນໄຫວ",
+    "sort_order": 210
+  }
+]

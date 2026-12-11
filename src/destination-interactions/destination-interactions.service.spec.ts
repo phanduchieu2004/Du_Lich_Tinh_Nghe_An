@@ -13,6 +13,7 @@ describe('DestinationInteractionsService', () => {
           visitCount: '3',
           ratingCount: '1',
           averageRating: '4',
+          visited: true,
           userRating: null,
           liked: false,
           pinned: false,
@@ -27,7 +28,7 @@ describe('DestinationInteractionsService', () => {
 
     await expect(
       service.getStats([{ source: 'database', id: '4289' }], null),
-    ).resolves.toMatchObject([{ visitCount: 3 }]);
+    ).resolves.toMatchObject([{ visitCount: 3, visited: true }]);
 
     expect(query.mock.calls[0]?.[0]).toContain(
       'FROM public.luot_tham_quan AS visit',

@@ -55,12 +55,23 @@ export class BanDoController {
   }
 
   @Post('route')
-  @UseGuards(UserOrAdminSessionGuard)
   getRoute(
     @Body('points') points: unknown,
     @Body('profile') profile: unknown,
+    @Body('optimize') optimize?: unknown,
   ) {
+    if (optimize === true) {
+      return this.mapRoutingService.optimizeRoute(points, profile);
+    }
     return this.mapRoutingService.getRoute(points, profile);
+  }
+
+  @Post('route/optimize')
+  optimizeRoute(
+    @Body('points') points: unknown,
+    @Body('profile') profile: unknown,
+  ) {
+    return this.mapRoutingService.optimizeRoute(points, profile);
   }
 
   @Get('heritage')

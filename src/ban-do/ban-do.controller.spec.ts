@@ -16,6 +16,7 @@ describe('BanDoController user access', () => {
   };
   const mapRoutingService = {
     getRoute: vi.fn().mockResolvedValue({ coordinates: [] }),
+    optimizeRoute: vi.fn().mockResolvedValue({ stopIndexes: [] }),
   };
   const mapCatalogService = {
     getCatalog: vi.fn().mockResolvedValue({ places: [] }),
@@ -69,13 +70,22 @@ describe('BanDoController user access', () => {
     expect(mapCatalogService.getDestinationImages).toHaveBeenCalledOnce();
   });
 
-  it('keeps external geocoding and route calculation behind authentication', async () => {
+  it('keeps external geocoding behind authentication', async () => {
     await request(app.getHttpServer()).get('/api/map/geocode?id=1').expect(401);
+    expect(mapRoutingService.getRoute).not.toHaveBeenCalled();
+  });
+
+  it('allows anonymous visitors to calculate and optimize routes', async () => {
     await request(app.getHttpServer())
       .post('/api/map/route')
       .send({ points: [], profile: 'driving' })
-      .expect(401);
-    expect(mapRoutingService.getRoute).not.toHaveBeenCalled();
+      .expect(201);
+    expect(mapRoutingService.getRoute).toHaveBeenCalledOnce();
+    await request(app.getHttpServer())
+      .post('/api/map/route')
+      .send({ points: [], profile: 'driving', optimize: true })
+      .expect(201);
+    expect(mapRoutingService.optimizeRoute).toHaveBeenCalledOnce();
   });
 
   it('allows an admin to read catalog data for the place detail page', async () => {
@@ -103,5 +113,34 @@ describe('BanDoController user access', () => {
       .expect(201)
       .expect({ coordinates: [] });
     expect(mapRoutingService.getRoute).toHaveBeenCalledOnce();
+  });
+
+  it('uses the established route endpoint for itinerary optimization', async () => {
+    adminAuthService.getAdminForRequest.mockResolvedValue({
+      id: 'admin-1',
+      email: 'admin@example.com',
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/map/route')
+      .send({ points: [], profile: 'driving', optimize: true })
+      .expect(201)
+      .expect({ stopIndexes: [] });
+    expect(mapRoutingService.optimizeRoute).toHaveBeenCalledOnce();
+    expect(mapRoutingService.getRoute).not.toHaveBeenCalled();
+  });
+
+  it('allows an admin to optimize a map itinerary', async () => {
+    adminAuthService.getAdminForRequest.mockResolvedValue({
+      id: 'admin-1',
+      email: 'admin@example.com',
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/map/route/optimize')
+      .send({ points: [], profile: 'driving' })
+      .expect(201)
+      .expect({ stopIndexes: [] });
+    expect(mapRoutingService.optimizeRoute).toHaveBeenCalledOnce();
   });
 });

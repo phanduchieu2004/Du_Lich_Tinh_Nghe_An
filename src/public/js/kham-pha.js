@@ -21,6 +21,7 @@ const destinationCarouselIntervals = [];
 const destinationInteractionStates = new Map();
 let destinationItems = [];
 let destinationSessionCheck = null;
+let destinationViewTab = 'unvisited';
 let activeCommentDestination = null;
 let activeCommentParentId = null;
 const IS_ENGLISH = window.siteLanguage === 'en';
@@ -454,6 +455,7 @@ function createDestinationCard(item, compact = false, pinned = false) {
     ? 'destination-mini-card'
     : `destination-card resource-card destination-main-card${pinned ? ' destination-pinned-card' : ''}`;
   card.dataset.searchHidden = 'false';
+  card.dataset.viewHidden = 'false';
   if (!compact) {
     card.dataset.destinationSource = identity.source;
     card.dataset.destinationId = identity.id;
@@ -532,11 +534,15 @@ function createDestinationCard(item, compact = false, pinned = false) {
 function refreshDestinationCategory(category) {
   const mainCards = [...category.querySelectorAll('.destination-main-card')];
   const matchingCards = mainCards.filter(
-    (card) => card.dataset.searchHidden !== 'true',
+    (card) =>
+      card.dataset.searchHidden !== 'true' &&
+      card.dataset.viewHidden !== 'true',
   );
   const compactCards = category.querySelectorAll('.destination-mini-card');
   compactCards.forEach((card) => {
-    card.hidden = card.dataset.searchHidden === 'true';
+    card.hidden =
+      card.dataset.searchHidden === 'true' ||
+      card.dataset.viewHidden === 'true';
   });
   category.hidden = matchingCards.length === 0;
 
@@ -551,7 +557,9 @@ function refreshDestinationCategory(category) {
   );
   let visibleIndex = 0;
   mainCards.forEach((card) => {
-    const matches = card.dataset.searchHidden !== 'true';
+    const matches =
+      card.dataset.searchHidden !== 'true' &&
+      card.dataset.viewHidden !== 'true';
     card.hidden =
       !matches ||
       visibleIndex < visibleStart ||
@@ -925,6 +933,7 @@ function updateDestinationInteractionCards() {
       if (visitCount) {
         visitCount.textContent = String(state.visitCount);
       }
+      card.dataset.visited = String(state.visited);
 
       if (!card.classList.contains('destination-main-card')) return;
 
@@ -979,7 +988,57 @@ function updateDestinationInteractionCards() {
         state.pinned ? 'Pinned' : `Pin ${targetLabel}`,
       );
     });
+  applyDestinationViewFilter();
 }
+
+function applyDestinationViewFilter() {
+  document
+    .querySelectorAll('.destination-main-card, .destination-mini-card')
+    .forEach((card) => {
+      const isVisited = card.dataset.visited === 'true';
+      card.dataset.viewHidden = String(
+        destinationViewTab === 'visited'
+          ? !isVisited
+          : destinationViewTab === 'unvisited'
+            ? isVisited
+            : false,
+      );
+    });
+  document
+    .querySelectorAll('.destination-category')
+    .forEach(refreshDestinationCategory);
+  const pinnedSection = document.getElementById('destinationPinnedSection');
+  if (pinnedSection) {
+    pinnedSection.hidden =
+      destinationViewTab === 'visited'
+        ? !pinnedSection.querySelector(
+            '.destination-pinned-card:not([data-view-hidden="true"])',
+          )
+        : destinationViewTab === 'unvisited'
+          ? !pinnedSection.querySelector(
+              '.destination-pinned-card:not([data-view-hidden="true"])',
+            )
+          : !pinnedSection.querySelector(
+              '.destination-pinned-card:not([hidden])',
+            );
+  }
+}
+
+document
+  .querySelectorAll('[data-destination-view-tab]')
+  .forEach((button) => {
+    button.addEventListener('click', () => {
+      destinationViewTab = button.dataset.destinationViewTab;
+      document
+        .querySelectorAll('[data-destination-view-tab]')
+        .forEach((tab) => {
+          const active = tab === button;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-pressed', String(active));
+        });
+      applyDestinationViewFilter();
+    });
+  });
 
 function renderPinnedDestinations() {
   const section = document.getElementById('destinationPinnedSection');

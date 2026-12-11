@@ -384,8 +384,13 @@ export class AreaManagerContentProposalService implements OnModuleDestroy {
 
   async listForAdmin(
     statusValue = 'pending',
+    managerIdValue?: string,
   ): Promise<AreaManagerContentProposal[]> {
     const status = this.readStatus(statusValue);
+    const managerId =
+      managerIdValue === undefined ? undefined : this.readId(managerIdValue);
+    const managerFilter =
+      managerId === undefined ? '' : ' AND proposal.manager_id = $2';
     const result = await this.getPool().query<AreaManagerContentProposal>(
       `SELECT proposal.id::text AS id,
               proposal.manager_id::text AS "managerId",
@@ -416,9 +421,10 @@ export class AreaManagerContentProposalService implements OnModuleDestroy {
        JOIN public.thuc_the_diem_den region ON region.id = proposal.region_id
        JOIN public.thuc_the_diem_den place ON place.id = proposal.place_id
        WHERE proposal.status = $1
-       ORDER BY proposal.submitted_at ASC
+       ${managerFilter}
+       ORDER BY proposal.submitted_at DESC
        LIMIT 100`,
-      [status],
+      managerId === undefined ? [status] : [status, managerId],
     );
     return result.rows;
   }

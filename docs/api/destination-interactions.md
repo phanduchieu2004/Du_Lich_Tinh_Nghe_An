@@ -18,12 +18,12 @@ GET /api/destination-interactions?destinations=[{"source":"database","id":"42"}]
 
 `destinations` là mảng JSON đã URL-encode, tối đa 500 địa điểm. Có thể bỏ tham
 số để nhận danh sách rỗng. Endpoint không bắt buộc đăng nhập; nếu request có
-cookie `user_session`, các trường `liked`, `pinned` và `userRating` phản ánh
-trạng thái của tài khoản đó.
+cookie `user_session`, các trường `visited`, `liked`, `pinned` và `userRating`
+phản ánh trạng thái của tài khoản đó.
 
 Phản hồi gồm `authenticated` và `interactions[]`. Mỗi mục chứa `source`, `id`,
-`likeCount`, `commentCount`, `ratingCount`, `averageRating`, `userRating`,
-`liked` và `pinned`.
+`likeCount`, `commentCount`, `visitCount`, `ratingCount`, `averageRating`,
+`visited`, `userRating`, `liked` và `pinned`.
 
 ## Bình luận
 

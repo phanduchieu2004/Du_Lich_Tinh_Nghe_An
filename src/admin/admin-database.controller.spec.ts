@@ -44,6 +44,16 @@ describe('Admin database page', () => {
       page: 1,
       pageSize: 50,
     }),
+    getRow: vi.fn().mockResolvedValue({
+      columns: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+      columnsByLanguage: {
+        vi: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+        en: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+        lo: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+      },
+      primaryKey: ['id'],
+      row: { id: 8 },
+    }),
     getAdminTourismRows: vi.fn().mockResolvedValue({
       category: 'destinations',
       rows: [{ id: 8, ten_tieng_viet: 'Điểm đến' }],
@@ -91,6 +101,16 @@ describe('Admin database page', () => {
       total: 1,
       page: 1,
       pageSize: 50,
+    });
+    databaseEditorService.getRow.mockResolvedValue({
+      columns: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+      columnsByLanguage: {
+        vi: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+        en: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+        lo: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+      },
+      primaryKey: ['id'],
+      row: { id: 8 },
     });
     databaseEditorService.getAdminTourismRows.mockResolvedValue({
       category: 'destinations',
@@ -228,6 +248,23 @@ describe('Admin database page', () => {
       .get('/api/admin/database-editor/tables')
       .expect(200, { schema: 'public', tables: ['danh_nhan'] });
     await request(app.getHttpServer())
+      .get(
+        '/api/admin/database-editor/tables/danh_nhan/record?key=%7B%22id%22%3A8%7D',
+      )
+      .expect(200, {
+        columns: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+        columnsByLanguage: {
+          vi: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+          en: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+          lo: [{ columnName: 'id', dataType: 'integer', isNullable: 'NO' }],
+        },
+        primaryKey: ['id'],
+        row: { id: 8 },
+      });
+    await request(app.getHttpServer())
+      .get('/api/admin/database-editor/tables/danh_nhan/record?key=invalid')
+      .expect(400);
+    await request(app.getHttpServer())
       .get('/api/admin/database-editor/tables/danh_nhan?q=demo&page=1&language=vi')
       .expect(200, {
         schema: 'public',
@@ -284,6 +321,12 @@ describe('Admin database page', () => {
       .expect(200, { deleted: true });
 
     expect(databaseEditorService.getTables).toHaveBeenCalledWith(true, true);
+    expect(databaseEditorService.getRow).toHaveBeenCalledWith(
+      'danh_nhan',
+      { key: { id: 8 } },
+      true,
+      true,
+    );
     expect(databaseEditorService.getRows).toHaveBeenCalledWith(
       'danh_nhan',
       'demo',
@@ -322,6 +365,30 @@ describe('Admin database page', () => {
       true,
     );
     expect(databaseEditorService.deleteRow).toHaveBeenCalledWith(
+      'danh_nhan',
+      { key: { id: 8 } },
+      true,
+      true,
+    );
+  });
+
+  it('loads a complete localized record for the update form', async () => {
+    adminAuthService.getAdminForRequest.mockResolvedValue({
+      id: 'admin-1',
+      email: 'admin@example.com',
+    });
+
+    await request(app.getHttpServer())
+      .get(
+        '/api/admin/database-editor/tables/danh_nhan/record?key=%7B%22id%22%3A8%7D',
+      )
+      .expect(200);
+    await request(app.getHttpServer())
+      .get('/api/admin/database-editor/tables/danh_nhan/record?key=invalid')
+      .expect(400);
+
+    expect(databaseEditorService.getRow).toHaveBeenCalledTimes(1);
+    expect(databaseEditorService.getRow).toHaveBeenCalledWith(
       'danh_nhan',
       { key: { id: 8 } },
       true,

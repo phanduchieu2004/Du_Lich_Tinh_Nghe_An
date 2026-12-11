@@ -1,3 +1,5 @@
+import { sortByDestinationPopularity } from './destination-ranking.js';
+
 const featuredGrid = document.getElementById('featuredDestinations');
 const eventsGrid = document.getElementById('homeEvents');
 const mediaGrid = document.getElementById('homeMedia');
@@ -466,6 +468,8 @@ function renderDestinations(places) {
     const card = document.createElement('article');
     const link = document.createElement('a');
     card.className = 'destination-card home-destination-card';
+    card.dataset.destinationSource = place.source || 'database';
+    card.dataset.destinationId = String(place.id);
     link.className = 'home-destination-main-link';
     link.href = detailUrl(place);
     link.append(makeImage(safeImage(place.imageUrl), safeText(place.name)));
@@ -495,6 +499,47 @@ function renderDestinations(places) {
     return card;
   });
   featuredGrid.replaceChildren(...cards);
+  refreshHomeCarouselControls();
+  void personalizeFeaturedDestinations(destinations, cards).catch((error) => {
+    console.error('Không thể cá nhân hóa điểm đến nổi bật.', error);
+  });
+}
+
+async function personalizeFeaturedDestinations(destinations, cards) {
+  const identities = destinations.map((place) => ({
+    source: place.source || 'database',
+    id: String(place.id),
+  }));
+  const response = await fetch(
+    window.siteApiUrl(
+      `/api/destination-interactions?${new URLSearchParams({
+        destinations: JSON.stringify(identities),
+      })}`,
+    ),
+    { cache: 'no-store', credentials: 'same-origin' },
+  );
+  if (!response.ok) {
+    throw new Error(`Tải ưu tiên điểm đến thất bại (HTTP ${response.status}).`);
+  }
+  const result = await response.json();
+  if (!Array.isArray(result?.interactions)) {
+    throw new Error('Dữ liệu ưu tiên điểm đến không hợp lệ.');
+  }
+  const states = new Map(
+    result.interactions.map((state) => [
+      `${state.source}:${state.id}`,
+      state,
+    ]),
+  );
+  const rankedCards = sortByDestinationPopularity(cards, (card) => {
+    const identity = `${card.dataset.destinationSource}:${card.dataset.destinationId}`;
+    return states.get(identity);
+  });
+  const unvisitedCards = rankedCards.filter((card) => {
+    const identity = `${card.dataset.destinationSource}:${card.dataset.destinationId}`;
+    return states.get(identity)?.visited !== true;
+  });
+  featuredGrid.replaceChildren(...unvisitedCards);
   refreshHomeCarouselControls();
 }
 

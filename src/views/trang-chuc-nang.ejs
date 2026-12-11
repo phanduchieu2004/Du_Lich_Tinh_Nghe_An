@@ -28,6 +28,10 @@
       h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
       .description { margin: 10px 0 28px; color: var(--muted); font-size: 14px; line-height: 1.7; }
       .function-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+      .function-view-tabs { display: flex; gap: 8px; width: fit-content; margin: 0 0 18px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+      .function-view-tabs button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #526678; cursor: pointer; font-size: 12px; font-weight: 700; }
+      .function-view-tabs button.active { background: #14836e; color: #fff; }
+      .function-card[hidden] { display: none; }
       .function-card { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
       .function-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
       .location-button { display: inline-flex; width: fit-content; min-height: 40px; align-items: center; justify-content: center; justify-self: center; padding: 0 14px; border: 0; border-radius: 9px; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; }
@@ -47,36 +51,64 @@
       <p class="eyebrow" data-site-i18n="functions.eyebrow">KHO CHỨC NĂNG</p>
       <h1 data-site-i18n="functions.title">Các chức năng</h1>
       <p class="description">Khám phá các nội dung du lịch công khai hoặc chọn chức năng phù hợp với quyền tài khoản.</p>
+      <% if (navigationVariant !== 'admin') { %>
+        <nav class="function-view-tabs" role="group" aria-label="Lọc chức năng theo tài khoản">
+          <button type="button" class="active" data-function-view-tab="public" aria-pressed="true">Chưa tham quan</button>
+          <button type="button" data-function-view-tab="account" aria-pressed="false">Đã tham quan</button>
+          <button type="button" data-function-view-tab="all" aria-pressed="false">Tất cả</button>
+        </nav>
+      <% } %>
       <section class="function-list" aria-label="Danh sách chức năng">
         <% if (navigationVariant !== 'admin') { %>
-          <article class="function-card">
+          <article class="function-card" data-function-view="public">
             <p>Tra cứu điểm đến, di sản và thông tin du lịch Nghệ An.</p>
             <a class="location-button" href="/kham-pha?section=destinations">Khám phá điểm đến</a>
           </article>
-          <article class="function-card">
+          <article class="function-card" data-function-view="public">
             <p>Xem địa điểm và lên kế hoạch các điểm dừng trên bản đồ.</p>
             <a class="location-button" href="/ban-do">Mở bản đồ du lịch</a>
           </article>
-          <article class="function-card">
+          <article class="function-card" data-function-view="public">
             <p>Tra cứu lịch lễ hội, sự kiện và trải nghiệm địa phương.</p>
             <a class="location-button" href="/le-hoi">Xem sự kiện</a>
           </article>
-          <article class="function-card">
+          <article class="function-card" data-function-view="public">
             <p>Tham quan các điểm đến qua hình ảnh toàn cảnh 360°.</p>
             <a class="location-button" href="/vr360">Mở tour ảo 360°</a>
           </article>
         <% } %>
         <% if (buttonIds.length > 0) { %>
-          <article class="function-card">
+          <article class="function-card" data-function-view="account">
             <p><%= isAdmin ? 'Các chức năng quản trị hệ thống.' : 'Các chức năng dành cho tài khoản người dùng.' %></p>
             <%- include('../nut-chuc-nang/danh-sach', { buttonIds }) %>
           </article>
         <% } %>
-        <article class="function-card">
+        <article class="function-card" data-function-view="public">
           <p>Tài liệu API, mô tả endpoint và đặc tả OpenAPI dùng cho trang khác.</p>
           <a class="location-button" href="/docs">Xem tài liệu API</a>
         </article>
       </section>
     </main>
+    <script>
+      (() => {
+        const tabs = [...document.querySelectorAll('[data-function-view-tab]')];
+        const cards = [...document.querySelectorAll('[data-function-view]')];
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const selected = tab.dataset.functionViewTab;
+            tabs.forEach((item) => {
+              const active = item === tab;
+              item.classList.toggle('active', active);
+              item.setAttribute('aria-pressed', String(active));
+            });
+            cards.forEach((card) => {
+              card.hidden =
+                selected !== 'all' &&
+                card.dataset.functionView !== selected;
+            });
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

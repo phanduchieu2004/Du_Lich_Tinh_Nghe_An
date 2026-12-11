@@ -9,6 +9,7 @@ import { configureViews } from './configure-views.js';
 import {
   localMediaRootDirectory,
 } from './media/local-media-utils.js';
+import { resolveRuntimeAssetDirectory } from './runtime-assets.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -47,7 +48,11 @@ async function bootstrap() {
   const localMediaDirectory = localMediaRootDirectory(
     process.env.MEDIA_STORAGE_DIRECTORY,
   );
-  app.useStaticAssets(join(appDirectory, 'public'));
+  const publicDirectory = resolveRuntimeAssetDirectory(
+    join(appDirectory, 'public'),
+    join(process.cwd(), 'src', 'public'),
+  );
+  app.useStaticAssets(publicDirectory);
   app.useStaticAssets(vr360AssetDirectory, {
     prefix: '/vr360-assets/vr360',
   });

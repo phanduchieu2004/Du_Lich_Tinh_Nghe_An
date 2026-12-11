@@ -367,8 +367,11 @@ export class AdminAreaManagerContentProposalController {
   ) {}
 
   @Get()
-  list(@Query('status') status = 'pending') {
-    return this.contentProposalService.listForAdmin(status);
+  list(
+    @Query('status') status = 'pending',
+    @Query('managerId') managerId?: string,
+  ) {
+    return this.contentProposalService.listForAdmin(status, managerId);
   }
 
   @Get(':id')

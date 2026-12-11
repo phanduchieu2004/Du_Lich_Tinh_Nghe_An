@@ -209,6 +209,19 @@ describe('AppController access', () => {
     );
   });
 
+  it('marks untranslated homepage, map, and admin labels for database translation', async () => {
+    const homePage = await request(app.getHttpServer()).get('/').expect(200);
+    expect(homePage.text).toContain('data-site-i18n="home.search.title"');
+    expect(homePage.text).toContain('data-site-i18n="home.about.tagline"');
+    expect(homePage.text).toContain('data-site-i18n="home.tools.title"');
+
+    const mapPage = await request(app.getHttpServer())
+      .get('/ban-do')
+      .expect(200);
+    expect(mapPage.text).toContain('data-site-i18n="map.my-location"');
+
+  });
+
   it('shows panorama editing controls only to an admin on home and explore pages', async () => {
     const publicHome = await request(app.getHttpServer())
       .get('/')
@@ -266,6 +279,9 @@ describe('AppController access', () => {
     expect(response.text).toContain('href="/kham-pha?section=destinations"');
     expect(response.text).toContain('href="/ban-do"');
     expect(response.text).toContain('href="/vr360"');
+    expect(response.text).toContain('data-function-view-tab="public"');
+    expect(response.text).toContain('data-function-view-tab="account"');
+    expect(response.text).toContain('data-function-view-tab="all"');
     expect(response.text).not.toContain('Vị trí của tôi');
   });
 
@@ -345,6 +361,13 @@ describe('AppController access', () => {
     expect(response.text).toContain('id="destinationPinnedToggle"');
     expect(response.text).toContain('aria-expanded="false"');
     expect(response.text).toContain('id="destinationPinnedGrid" hidden');
+    expect(response.text).toContain(
+      'data-destination-view-tab="unvisited"',
+    );
+    expect(response.text).toContain(
+      'data-destination-view-tab="visited"',
+    );
+    expect(response.text).toContain('data-destination-view-tab="all"');
     expect(response.text).toContain('id="destinationPanoramaBackground"');
     expect(response.text).toContain(
       '<script type="module" src="/js/kham-pha-panorama.js"></script>',
@@ -360,7 +383,16 @@ describe('AppController access', () => {
     expect(response.text).toContain('id="journeyPlaces"');
     expect(response.text).toContain('id="journeyStops"');
     expect(response.text).toContain('data-group="later"');
-    expect(response.text).toContain('data-group="visited"');
+    expect(response.text).not.toContain('data-group="visited"');
+    expect(response.text).toContain('data-journey-view-tab="unvisited"');
+    expect(response.text).toContain('data-journey-view-tab="visited"');
+    expect(response.text).toContain('data-journey-view-tab="all"');
+    expect(response.text.indexOf('data-journey-view-tab="unvisited"')).toBeLessThan(
+      response.text.indexOf('data-journey-view-tab="visited"'),
+    );
+    expect(response.text.indexOf('data-journey-view-tab="visited"')).toBeLessThan(
+      response.text.indexOf('data-journey-view-tab="all"'),
+    );
     expect(response.text).toContain('id="travelHistoryList"');
     expect(response.text).toContain('id="travelVisitDialog"');
     expect(response.text).toContain('id="travelVisitDialogContent"');
@@ -370,10 +402,13 @@ describe('AppController access', () => {
       '<script src="/js/destination-interactions-widget.js"></script>',
     );
     expect(response.text).toContain(
+      '<script type="module" src="/js/bat-dau-hanh-trinh.js"></script>',
+    );
+    expect(response.text).toContain(
       '<script src="/js/user-travel-history.js"></script>',
     );
     expect(response.text).toContain('href="/bat-dau-hanh-trinh" aria-current="page"');
-    expect(response.text).toContain(
+    expect(response.text).not.toContain(
       '<script src="/js/bat-dau-hanh-trinh.js"></script>',
     );
     expect(response.text).toContain(

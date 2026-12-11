@@ -1,0 +1,5282 @@
+[
+  {
+    "translation_key": "key:admin.database.table.admin_accounts",
+    "element_type": "text",
+    "vi": "Tài khoản quản trị",
+    "en": "Administrator accounts",
+    "lo": "ບັນຊີຜູ້ດູແລ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.admin_sessions",
+    "element_type": "text",
+    "vi": "Phiên đăng nhập quản trị",
+    "en": "Administrator sessions",
+    "lo": "ເຊສຊັນຜູ້ດູແລ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.anh_luot_tham_quan",
+    "element_type": "text",
+    "vi": "Ảnh lượt tham quan",
+    "en": "Visit images",
+    "lo": "ຮູບພາບການຢ້ຽມຊົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.area_manager_accounts",
+    "element_type": "text",
+    "vi": "Tài khoản quản lý khu vực",
+    "en": "Area manager accounts",
+    "lo": "ບັນຊີຜູ້ຈັດການເຂດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.area_manager_content_proposals",
+    "element_type": "text",
+    "vi": "Đề xuất nội dung của quản lý khu vực",
+    "en": "Area manager content proposals",
+    "lo": "ຂໍ້ສະເໜີເນື້ອຫາຈາກຜູ້ຈັດການເຂດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.area_manager_content_requests",
+    "element_type": "text",
+    "vi": "Yêu cầu nội dung của quản lý khu vực",
+    "en": "Area manager content requests",
+    "lo": "ຄຳຮ້ອງຂໍເນື້ອຫາຈາກຜູ້ຈັດການເຂດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.area_manager_sessions",
+    "element_type": "text",
+    "vi": "Phiên đăng nhập quản lý khu vực",
+    "en": "Area manager sessions",
+    "lo": "ເຊສຊັນຜູ້ຈັດການເຂດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.bao_ton",
+    "element_type": "text",
+    "vi": "Bảo tồn",
+    "en": "Conservation",
+    "lo": "ການອະນຸລັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.binh_luan_diem_den",
+    "element_type": "text",
+    "vi": "Bình luận điểm đến",
+    "en": "Destination comments",
+    "lo": "ຄຳເຫັນສະຖານທີ່ທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.cam_nang_dien_tu",
+    "element_type": "text",
+    "vi": "Cẩm nang điện tử",
+    "en": "Digital handbook",
+    "lo": "ຄູ່ມືດິຈິຕອນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.chi_tiet_cong_trinh_hien_vat",
+    "element_type": "text",
+    "vi": "Chi tiết công trình hiện vật",
+    "en": "Artifact details",
+    "lo": "ລາຍລະອຽດສິ່ງປຸກສ້າງ ແລະ ວັດຖຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.chi_tiet_danh_nhan",
+    "element_type": "text",
+    "vi": "Chi tiết danh nhân",
+    "en": "Historical figure details",
+    "lo": "ລາຍລະອຽດບຸກຄົນສຳຄັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.chi_tiet_tien_ich",
+    "element_type": "text",
+    "vi": "Chi tiết tiện ích",
+    "en": "Amenity details",
+    "lo": "ລາຍລະອຽດສິ່ງອຳນວຍຄວາມສະດວກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.danh_nhan",
+    "element_type": "text",
+    "vi": "Danh nhân",
+    "en": "Historical figures",
+    "lo": "ບຸກຄົນສຳຄັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.du_lieu_han_nom",
+    "element_type": "text",
+    "vi": "Dữ liệu Hán Nôm",
+    "en": "Han Nom data",
+    "lo": "ຂໍ້ມູນຮັນນົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.hien_vat",
+    "element_type": "text",
+    "vi": "Hiện vật",
+    "en": "Artifacts",
+    "lo": "ວັດຖຸຈັດສະແດງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.kiem_tra_noi_dung_thuc_the",
+    "element_type": "text",
+    "vi": "Kiểm tra nội dung thực thể",
+    "en": "Entity content review",
+    "lo": "ກວດສອບເນື້ອໃນວັດຖຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.luot_tham_quan",
+    "element_type": "text",
+    "vi": "Lượt tham quan",
+    "en": "Visits",
+    "lo": "ຈຳນວນການຢ້ຽມຊົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.media",
+    "element_type": "text",
+    "vi": "Thư viện đa phương tiện",
+    "en": "Media library",
+    "lo": "ຄັງສື່ມັນຕິມີເດຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.media_360_hotspots",
+    "element_type": "text",
+    "vi": "Điểm tương tác media 360°",
+    "en": "360° media hotspots",
+    "lo": "ຈຸດໂຕ້ຕອບສື່ 360°",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.media_feature_items",
+    "element_type": "text",
+    "vi": "Mục thư viện nổi bật",
+    "en": "Featured media items",
+    "lo": "ລາຍການສື່ແນະນຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.media_feature_settings",
+    "element_type": "text",
+    "vi": "Cấu hình thư viện nổi bật",
+    "en": "Featured media settings",
+    "lo": "ການຕັ້ງຄ່າສື່ແນະນຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.nguon_tu_lieu",
+    "element_type": "text",
+    "vi": "Nguồn tư liệu",
+    "en": "Reference sources",
+    "lo": "ແຫຼ່ງເອກະສານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.noi_dung_chi_tiet",
+    "element_type": "text",
+    "vi": "Nội dung chi tiết",
+    "en": "Detailed content",
+    "lo": "ເນື້ອໃນລະອຽດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.noi_dung_thuc_the",
+    "element_type": "text",
+    "vi": "Nội dung thực thể",
+    "en": "Entity content",
+    "lo": "ເນື້ອຫາຂອງວັດຖຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.site_ui_pages",
+    "element_type": "text",
+    "vi": "Danh mục trang giao diện",
+    "en": "Interface page catalog",
+    "lo": "ລາຍການໜ້າຈໍຜູ້ໃຊ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.site_ui_translation_pages",
+    "element_type": "text",
+    "vi": "Liên kết bản dịch và trang",
+    "en": "Translation-to-page links",
+    "lo": "ລິ້ງຄຳແປກັບໜ້າຈໍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.site_ui_translations",
+    "element_type": "text",
+    "vi": "Bản dịch giao diện",
+    "en": "Interface translations",
+    "lo": "ຄຳແປສ່ວນຕິດຕໍ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.thong_ke_khach",
+    "element_type": "text",
+    "vi": "Thống kê khách",
+    "en": "Visitor statistics",
+    "lo": "ສະຖິຕິນັກທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.thuc_the_diem_den",
+    "element_type": "text",
+    "vi": "Điểm đến",
+    "en": "Destinations",
+    "lo": "ສະຖານທີ່ທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.thuc_the_nhan_vat",
+    "element_type": "text",
+    "vi": "Thực thể nhân vật",
+    "en": "Historical figure links",
+    "lo": "ຄວາມເຊື່ອມໂຍງບຸກຄົນສຳຄັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.thuyet_minh",
+    "element_type": "text",
+    "vi": "Thuyết minh",
+    "en": "Interpretation content",
+    "lo": "ເນື້ອໃນການບັນຍາຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.tien_ich",
+    "element_type": "text",
+    "vi": "Tiện ích",
+    "en": "Amenities",
+    "lo": "ສິ່ງອຳນວຍຄວາມສະດວກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.tuong_tac_diem_den",
+    "element_type": "text",
+    "vi": "Tương tác điểm đến",
+    "en": "Destination interactions",
+    "lo": "ການໂຕ້ຕອບກັບສະຖານທີ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.user_sessions",
+    "element_type": "text",
+    "vi": "Phiên đăng nhập người dùng",
+    "en": "User sessions",
+    "lo": "ເຊສຊັນຜູ້ໃຊ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.users",
+    "element_type": "text",
+    "vi": "Người dùng",
+    "en": "Users",
+    "lo": "ຜູ້ໃຊ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.vhttdl_le_hoi",
+    "element_type": "text",
+    "vi": "Lễ hội",
+    "en": "Festivals",
+    "lo": "ບຸນປະເພນີ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.table.vhttdl_su_kien_van_hoa",
+    "element_type": "text",
+    "vi": "Sự kiện văn hóa",
+    "en": "Cultural events",
+    "lo": "ກິດຈະກຳວັດທະນະທຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.id",
+    "element_type": "text",
+    "vi": "Mã",
+    "en": "Record ID",
+    "lo": "ລະຫັດບັນທຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.email",
+    "element_type": "text",
+    "vi": "Email",
+    "en": "Email",
+    "lo": "ຂໍ້ມູນ email",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.password_hash",
+    "element_type": "text",
+    "vi": "Password hash",
+    "en": "Password Hash",
+    "lo": "ຂໍ້ມູນ password hash",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.is_active",
+    "element_type": "text",
+    "vi": "Trạng thái hoạt động",
+    "en": "Is Active",
+    "lo": "ຂໍ້ມູນ is active",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.failed_login_attempts",
+    "element_type": "text",
+    "vi": "Failed login attempts",
+    "en": "Failed Login Attempts",
+    "lo": "ຂໍ້ມູນ failed login attempts",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.locked_until",
+    "element_type": "text",
+    "vi": "Locked until",
+    "en": "Locked Until",
+    "lo": "ຂໍ້ມູນ locked until",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.last_login_at",
+    "element_type": "text",
+    "vi": "Last login at",
+    "en": "Last Login At",
+    "lo": "ຂໍ້ມູນ last login at",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.created_at",
+    "element_type": "text",
+    "vi": "Ngày tạo",
+    "en": "Created at",
+    "lo": "ວັນທີສ້າງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.updated_at",
+    "element_type": "text",
+    "vi": "Ngày cập nhật",
+    "en": "Updated at",
+    "lo": "ວັນທີປັບປຸງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.display_name",
+    "element_type": "text",
+    "vi": "Display tên",
+    "en": "Display Name",
+    "lo": "ຂໍ້ມູນ display name",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.avatar_url",
+    "element_type": "text",
+    "vi": "Avatar url",
+    "en": "Avatar Url",
+    "lo": "ຂໍ້ມູນ avatar url",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.admin_id",
+    "element_type": "text",
+    "vi": "Admin id",
+    "en": "Admin Id",
+    "lo": "ຂໍ້ມູນ admin id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.token_hash",
+    "element_type": "text",
+    "vi": "Token hash",
+    "en": "Token Hash",
+    "lo": "ຂໍ້ມູນ token hash",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.expires_at",
+    "element_type": "text",
+    "vi": "Expires at",
+    "en": "Expires At",
+    "lo": "ຂໍ້ມູນ expires at",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_luot_tham_quan",
+    "element_type": "text",
+    "vi": "Mã luot tham quan",
+    "en": "Ma Luot Tham Quan",
+    "lo": "ຂໍ້ມູນ ma luot tham quan",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_anh",
+    "element_type": "text",
+    "vi": "Mã anh",
+    "en": "Ma Anh",
+    "lo": "ຂໍ້ມູນ ma anh",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.khoa_luu_tru",
+    "element_type": "text",
+    "vi": "Khoa luu tru",
+    "en": "Khoa Luu Tru",
+    "lo": "ຂໍ້ມູນ khoa luu tru",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_mime",
+    "element_type": "text",
+    "vi": "Loại mime",
+    "en": "Loai Mime",
+    "lo": "ຂໍ້ມູນ loai mime",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_thuoc_byte",
+    "element_type": "text",
+    "vi": "Kích thước byte",
+    "en": "Kich Thuoc Byte",
+    "lo": "ຂໍ້ມູນ kich thuoc byte",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_tai_len",
+    "element_type": "text",
+    "vi": "Thoi gian tài len",
+    "en": "Thoi Gian Tai Len",
+    "lo": "ຂໍ້ມູນ thoi gian tai len",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.region_id",
+    "element_type": "text",
+    "vi": "Mã khu vực",
+    "en": "Region Id",
+    "lo": "ຂໍ້ມູນ region id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.position",
+    "element_type": "text",
+    "vi": "Position",
+    "en": "Position",
+    "lo": "ຂໍ້ມູນ position",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.parent_manager_id",
+    "element_type": "text",
+    "vi": "Parent manager id",
+    "en": "Parent Manager Id",
+    "lo": "ຂໍ້ມູນ parent manager id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.permissions",
+    "element_type": "text",
+    "vi": "Permissions",
+    "en": "Permissions",
+    "lo": "ຂໍ້ມູນ permissions",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.manager_id",
+    "element_type": "text",
+    "vi": "Manager id",
+    "en": "Manager Id",
+    "lo": "ຂໍ້ມູນ manager id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.place_id",
+    "element_type": "text",
+    "vi": "Place id",
+    "en": "Place Id",
+    "lo": "ຂໍ້ມູນ place id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.payload",
+    "element_type": "text",
+    "vi": "Payload",
+    "en": "Payload",
+    "lo": "ຂໍ້ມູນ payload",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.status",
+    "element_type": "text",
+    "vi": "Trạng thái",
+    "en": "Status",
+    "lo": "ສະຖານະ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.submitted_at",
+    "element_type": "text",
+    "vi": "Submitted at",
+    "en": "Submitted At",
+    "lo": "ຂໍ້ມູນ submitted at",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.reviewed_at",
+    "element_type": "text",
+    "vi": "Reviewed at",
+    "en": "Reviewed At",
+    "lo": "ຂໍ້ມູນ reviewed at",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.reviewed_by",
+    "element_type": "text",
+    "vi": "Reviewed by",
+    "en": "Reviewed By",
+    "lo": "ຂໍ້ມູນ reviewed by",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.review_note",
+    "element_type": "text",
+    "vi": "Review note",
+    "en": "Review Note",
+    "lo": "ຂໍ້ມູນ review note",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.restore_items",
+    "element_type": "text",
+    "vi": "Restore items",
+    "en": "Restore Items",
+    "lo": "ຂໍ້ມູນ restore items",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.content_type",
+    "element_type": "text",
+    "vi": "Content type",
+    "en": "Content Type",
+    "lo": "ຂໍ້ມູນ content type",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.action",
+    "element_type": "text",
+    "vi": "Action",
+    "en": "Action",
+    "lo": "ຂໍ້ມູນ action",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.target_id",
+    "element_type": "text",
+    "vi": "Target id",
+    "en": "Target Id",
+    "lo": "ຂໍ້ມູນ target id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.file_name",
+    "element_type": "text",
+    "vi": "Tên tệp",
+    "en": "File Name",
+    "lo": "ຂໍ້ມູນ file name",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.file_mime_type",
+    "element_type": "text",
+    "vi": "File mime type",
+    "en": "File Mime Type",
+    "lo": "ຂໍ້ມູນ file mime type",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.file_data",
+    "element_type": "text",
+    "vi": "File dữ liệu",
+    "en": "File Data",
+    "lo": "ຂໍ້ມູນ file data",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.reviewed_by_email",
+    "element_type": "text",
+    "vi": "Reviewed by email",
+    "en": "Reviewed By Email",
+    "lo": "ຂໍ້ມູນ reviewed by email",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_thuc_the",
+    "element_type": "text",
+    "vi": "Mã thực thể",
+    "en": "Entity code",
+    "lo": "ລະຫັດວັດຖຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.trang_thai_bao_ton",
+    "element_type": "text",
+    "vi": "Trạng thái bảo ton",
+    "en": "Trang Thai Bao Ton",
+    "lo": "ຂໍ້ມູນ trang thai bao ton",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.hien_trang_bao_ton",
+    "element_type": "text",
+    "vi": "Hiện trạng bảo ton",
+    "en": "Conservation status",
+    "lo": "ສະພາບການອະນຸລັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_luong_nguyen_trang",
+    "element_type": "text",
+    "vi": "So luong nguyen trạng",
+    "en": "So Luong Nguyen Trang",
+    "lo": "ຂໍ້ມູນ so luong nguyen trang",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_luong_tu_bo",
+    "element_type": "text",
+    "vi": "So luong tư bo",
+    "en": "So Luong Tu Bo",
+    "lo": "ຂໍ້ມູນ so luong tu bo",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngay_tu_bo",
+    "element_type": "text",
+    "vi": "Ngay tư bo",
+    "en": "Ngay Tu Bo",
+    "lo": "ຂໍ້ມູນ ngay tu bo",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_tu_bo",
+    "element_type": "text",
+    "vi": "Don vị tư bo",
+    "en": "Conservation organization",
+    "lo": "ໜ່ວຍງານບູລະນະ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguoi_phu_trach_tu_bo",
+    "element_type": "text",
+    "vi": "Nguoi phu trach tư bo",
+    "en": "Nguoi Phu Trach Tu Bo",
+    "lo": "ຂໍ້ມູນ nguoi phu trach tu bo",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ghi_chu",
+    "element_type": "text",
+    "vi": "Ghi chú",
+    "en": "Notes",
+    "lo": "ໝາຍເຫດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.hien_trang_bao_ton_en",
+    "element_type": "text",
+    "vi": "Hiện trạng bảo ton",
+    "en": "Conservation status (English)",
+    "lo": "ສະພາບການອະນຸລັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_tu_bo_en",
+    "element_type": "text",
+    "vi": "Don vị tư bo",
+    "en": "Conservation organization (English)",
+    "lo": "ໜ່ວຍງານບູລະນະ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ghi_chu_en",
+    "element_type": "text",
+    "vi": "Ghi chú",
+    "en": "Notes (English)",
+    "lo": "ໝາຍເຫດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.hien_trang_bao_ton_lo",
+    "element_type": "text",
+    "vi": "Hiện trạng bảo ton",
+    "en": "Conservation status",
+    "lo": "ສະພາບການອະນຸລັກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_tu_bo_lo",
+    "element_type": "text",
+    "vi": "Don vị tư bo",
+    "en": "Conservation organization",
+    "lo": "ໜ່ວຍງານບູລະນະ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ghi_chu_lo",
+    "element_type": "text",
+    "vi": "Ghi chú",
+    "en": "Notes",
+    "lo": "ໝາຍເຫດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguoi_dung_id",
+    "element_type": "text",
+    "vi": "Nguoi dung id",
+    "en": "Nguoi Dung Id",
+    "lo": "ຂໍ້ມູນ nguoi dung id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_diem_den",
+    "element_type": "text",
+    "vi": "Nguồn điểm đến",
+    "en": "Nguon Diem Den",
+    "lo": "ຂໍ້ມູນ nguon diem den",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_diem_den",
+    "element_type": "text",
+    "vi": "Mã điểm đến",
+    "en": "Ma Diem Den",
+    "lo": "ຂໍ້ມູນ ma diem den",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung",
+    "element_type": "text",
+    "vi": "Nội dung",
+    "en": "Content",
+    "lo": "ເນື້ອໃນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_tao",
+    "element_type": "text",
+    "vi": "Thoi gian tao",
+    "en": "Thoi Gian Tao",
+    "lo": "ຂໍ້ມູນ thoi gian tao",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_binh_luan",
+    "element_type": "text",
+    "vi": "Mã binh luan",
+    "en": "Ma Binh Luan",
+    "lo": "ຂໍ້ມູນ ma binh luan",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_binh_luan_cha",
+    "element_type": "text",
+    "vi": "Mã binh luan cha",
+    "en": "Ma Binh Luan Cha",
+    "lo": "ຂໍ້ມູນ ma binh luan cha",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.title",
+    "element_type": "text",
+    "vi": "Tiêu đề",
+    "en": "Title",
+    "lo": "ຫົວຂໍ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.description",
+    "element_type": "text",
+    "vi": "Mô tả",
+    "en": "Description",
+    "lo": "ຄຳອະທິບາຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.category",
+    "element_type": "text",
+    "vi": "Danh mục",
+    "en": "Category",
+    "lo": "ໝວດໝູ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.file_size",
+    "element_type": "text",
+    "vi": "Dung lượng tệp",
+    "en": "File Size",
+    "lo": "ຂໍ້ມູນ file size",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.is_published",
+    "element_type": "text",
+    "vi": "Trạng thái xuất bản",
+    "en": "Is Published",
+    "lo": "ຂໍ້ມູນ is published",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.display_order",
+    "element_type": "text",
+    "vi": "Thứ tự hiển thị",
+    "en": "Display Order",
+    "lo": "ຂໍ້ມູນ display order",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.title_en",
+    "element_type": "text",
+    "vi": "Tiêu đề",
+    "en": "Title",
+    "lo": "ຫົວຂໍ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.description_en",
+    "element_type": "text",
+    "vi": "Mô tả",
+    "en": "Description",
+    "lo": "ຄຳອະທິບາຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.category_en",
+    "element_type": "text",
+    "vi": "Danh mục",
+    "en": "Category",
+    "lo": "ໝວດໝູ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.title_lo",
+    "element_type": "text",
+    "vi": "Tiêu đề",
+    "en": "Title",
+    "lo": "ຫົວຂໍ້ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.description_lo",
+    "element_type": "text",
+    "vi": "Mô tả",
+    "en": "Description",
+    "lo": "ຄຳອະທິບາຍ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.category_lo",
+    "element_type": "text",
+    "vi": "Danh mục",
+    "en": "Category",
+    "lo": "ໝວດໝູ່ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_loai_hang_muc",
+    "element_type": "text",
+    "vi": "Phân loại hạng mục",
+    "en": "Category",
+    "lo": "ປະເພດລາຍການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_kiem_ke",
+    "element_type": "text",
+    "vi": "Số kiểm kê",
+    "en": "Inventory number",
+    "lo": "ເລກທະບຽນສຳຫຼວດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi_tri_dat_de",
+    "element_type": "text",
+    "vi": "Vị trí đặt để",
+    "en": "Display location",
+    "lo": "ສະຖານທີ່ຈັດວາງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_qr_nfc",
+    "element_type": "text",
+    "vi": "Mã QR/NFC",
+    "en": "QR/NFC code",
+    "lo": "ລະຫັດ QR/NFC",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nien_dai",
+    "element_type": "text",
+    "vi": "Niên đại",
+    "en": "Period",
+    "lo": "ຍຸກສະໄໝ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_goc_xuat_xu",
+    "element_type": "text",
+    "vi": "Nguồn gốc xuất xứ",
+    "en": "Origin",
+    "lo": "ຕົ້ນກຳເນີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_lieu",
+    "element_type": "text",
+    "vi": "Chất liệu",
+    "en": "Material",
+    "lo": "ວັດສະດຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_thuoc",
+    "element_type": "text",
+    "vi": "Kích thước",
+    "en": "Dimensions",
+    "lo": "ຂະໜາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ky_thuat_che_tac",
+    "element_type": "text",
+    "vi": "Kỹ thuật chế tác",
+    "en": "Crafting technique",
+    "lo": "ເຕັກນິກການປະດິດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phien_am_han_nom",
+    "element_type": "text",
+    "vi": "Phiên âm Hán Nôm",
+    "en": "Han Nom transcription",
+    "lo": "ການຖອດສຽງຮານນົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dich_nghia",
+    "element_type": "text",
+    "vi": "Dịch nghĩa",
+    "en": "Translation",
+    "lo": "ຄວາມໝາຍຄຳແປ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nhan_vat_gan_lien",
+    "element_type": "text",
+    "vi": "Nhân vật gắn liền",
+    "en": "Related historical figure",
+    "lo": "ບຸກຄົນສຳຄັນທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_lich_su",
+    "element_type": "text",
+    "vi": "Câu chuyện lịch sử",
+    "en": "Historical story",
+    "lo": "ເລື່ອງລາວປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_bao_quan",
+    "element_type": "text",
+    "vi": "Tình trạng bảo quản",
+    "en": "Conservation status",
+    "lo": "ສະພາບການອະນຸລັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quy_dinh_bao_ve",
+    "element_type": "text",
+    "vi": "Quy định bảo vệ",
+    "en": "Protection regulations",
+    "lo": "ລະບຽບການປົກປ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_lich_su",
+    "element_type": "text",
+    "vi": "Giá trị lịch sử",
+    "en": "Historical value",
+    "lo": "ຄຸນຄ່າທາງປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_van_hoa",
+    "element_type": "text",
+    "vi": "Giá trị văn hóa",
+    "en": "Cultural value",
+    "lo": "ຄຸນຄ່າທາງວັດທະນະທຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_nghe_thuat",
+    "element_type": "text",
+    "vi": "Giá trị nghệ thuật",
+    "en": "Artistic value",
+    "lo": "ຄຸນຄ່າທາງສິລະປະ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.su_kien_lien_quan",
+    "element_type": "text",
+    "vi": "Sự kiện liên quan",
+    "en": "Related events",
+    "lo": "ເຫດການທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cho_phep_chup_anh",
+    "element_type": "text",
+    "vi": "Cho phép chụp ảnh",
+    "en": "Photography permitted",
+    "lo": "ອະນຸຍາດໃຫ້ຖ່າຍຮູບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cho_phep_so_hoa",
+    "element_type": "text",
+    "vi": "Cho phép số hóa",
+    "en": "Digitization permitted",
+    "lo": "ອະນຸຍາດໃຫ້ແປງເປັນດິຈິຕອນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.can_bao_ve_dac_biet",
+    "element_type": "text",
+    "vi": "Yêu cầu bảo vệ đặc biệt",
+    "en": "Special protection required",
+    "lo": "ຕ້ອງການການປົກປ້ອງພິເສດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thong_tin_de_nham_lan",
+    "element_type": "text",
+    "vi": "Thông tin dễ nhầm lẫn",
+    "en": "Potentially confusing information",
+    "lo": "ຂໍ້ມູນທີ່ອາດສັບສົນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_loai_hang_muc_en",
+    "element_type": "text",
+    "vi": "Phân loại hạng mục",
+    "en": "Category (English)",
+    "lo": "ປະເພດລາຍການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi_tri_dat_de_en",
+    "element_type": "text",
+    "vi": "Vị trí đặt để",
+    "en": "Display location (English)",
+    "lo": "ສະຖານທີ່ຈັດວາງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nien_dai_en",
+    "element_type": "text",
+    "vi": "Niên đại",
+    "en": "Period (English)",
+    "lo": "ຍຸກສະໄໝ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_goc_xuat_xu_en",
+    "element_type": "text",
+    "vi": "Nguồn gốc xuất xứ",
+    "en": "Origin (English)",
+    "lo": "ຕົ້ນກຳເນີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_lieu_en",
+    "element_type": "text",
+    "vi": "Chất liệu",
+    "en": "Material (English)",
+    "lo": "ວັດສະດຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_thuoc_en",
+    "element_type": "text",
+    "vi": "Kích thước",
+    "en": "Dimensions (English)",
+    "lo": "ຂະໜາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ky_thuat_che_tac_en",
+    "element_type": "text",
+    "vi": "Kỹ thuật chế tác",
+    "en": "Crafting technique (English)",
+    "lo": "ເຕັກນິກການປະດິດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phien_am_han_nom_en",
+    "element_type": "text",
+    "vi": "Phiên âm Hán Nôm",
+    "en": "Han Nom transcription (English)",
+    "lo": "ການຖອດສຽງຮານນົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dich_nghia_en",
+    "element_type": "text",
+    "vi": "Dịch nghĩa",
+    "en": "Translation (English)",
+    "lo": "ຄວາມໝາຍຄຳແປ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nhan_vat_gan_lien_en",
+    "element_type": "text",
+    "vi": "Nhân vật gắn liền",
+    "en": "Related historical figure (English)",
+    "lo": "ບຸກຄົນສຳຄັນທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_lich_su_en",
+    "element_type": "text",
+    "vi": "Câu chuyện lịch sử",
+    "en": "Historical story (English)",
+    "lo": "ເລື່ອງລາວປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_bao_quan_en",
+    "element_type": "text",
+    "vi": "Tình trạng bảo quản",
+    "en": "Conservation status (English)",
+    "lo": "ສະພາບການອະນຸລັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quy_dinh_bao_ve_en",
+    "element_type": "text",
+    "vi": "Quy định bảo vệ",
+    "en": "Protection regulations (English)",
+    "lo": "ລະບຽບການປົກປ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_lich_su_en",
+    "element_type": "text",
+    "vi": "Giá trị lịch sử",
+    "en": "Historical value (English)",
+    "lo": "ຄຸນຄ່າທາງປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_van_hoa_en",
+    "element_type": "text",
+    "vi": "Giá trị văn hóa",
+    "en": "Cultural value (English)",
+    "lo": "ຄຸນຄ່າທາງວັດທະນະທຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_nghe_thuat_en",
+    "element_type": "text",
+    "vi": "Giá trị nghệ thuật",
+    "en": "Artistic value (English)",
+    "lo": "ຄຸນຄ່າທາງສິລະປະ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.su_kien_lien_quan_en",
+    "element_type": "text",
+    "vi": "Sự kiện liên quan",
+    "en": "Related events (English)",
+    "lo": "ເຫດການທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.can_bao_ve_dac_biet_en",
+    "element_type": "text",
+    "vi": "Yêu cầu bảo vệ đặc biệt",
+    "en": "Special protection required (English)",
+    "lo": "ຕ້ອງການການປົກປ້ອງພິເສດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thong_tin_de_nham_lan_en",
+    "element_type": "text",
+    "vi": "Thông tin dễ nhầm lẫn",
+    "en": "Potentially confusing information (English)",
+    "lo": "ຂໍ້ມູນທີ່ອາດສັບສົນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_loai_hang_muc_lo",
+    "element_type": "text",
+    "vi": "Phân loại hạng mục",
+    "en": "Category",
+    "lo": "ປະເພດລາຍການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi_tri_dat_de_lo",
+    "element_type": "text",
+    "vi": "Vị trí đặt để",
+    "en": "Display location",
+    "lo": "ສະຖານທີ່ຈັດວາງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nien_dai_lo",
+    "element_type": "text",
+    "vi": "Niên đại",
+    "en": "Period",
+    "lo": "ຍຸກສະໄໝ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_goc_xuat_xu_lo",
+    "element_type": "text",
+    "vi": "Nguồn gốc xuất xứ",
+    "en": "Origin",
+    "lo": "ຕົ້ນກຳເນີດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_lieu_lo",
+    "element_type": "text",
+    "vi": "Chất liệu",
+    "en": "Material",
+    "lo": "ວັດສະດຸ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_thuoc_lo",
+    "element_type": "text",
+    "vi": "Kích thước",
+    "en": "Dimensions",
+    "lo": "ຂະໜາດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ky_thuat_che_tac_lo",
+    "element_type": "text",
+    "vi": "Kỹ thuật chế tác",
+    "en": "Crafting technique",
+    "lo": "ເຕັກນິກການປະດິດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phien_am_han_nom_lo",
+    "element_type": "text",
+    "vi": "Phiên âm Hán Nôm",
+    "en": "Han Nom transcription",
+    "lo": "ການຖອດສຽງຮານນົມ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dich_nghia_lo",
+    "element_type": "text",
+    "vi": "Dịch nghĩa",
+    "en": "Translation",
+    "lo": "ຄວາມໝາຍຄຳແປ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nhan_vat_gan_lien_lo",
+    "element_type": "text",
+    "vi": "Nhân vật gắn liền",
+    "en": "Related historical figure",
+    "lo": "ບຸກຄົນສຳຄັນທີ່ກ່ຽວຂ້ອງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_lich_su_lo",
+    "element_type": "text",
+    "vi": "Câu chuyện lịch sử",
+    "en": "Historical story",
+    "lo": "ເລື່ອງລາວປະຫວັດສາດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_bao_quan_lo",
+    "element_type": "text",
+    "vi": "Tình trạng bảo quản",
+    "en": "Conservation status",
+    "lo": "ສະພາບການອະນຸລັກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quy_dinh_bao_ve_lo",
+    "element_type": "text",
+    "vi": "Quy định bảo vệ",
+    "en": "Protection regulations",
+    "lo": "ລະບຽບການປົກປ້ອງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_lich_su_lo",
+    "element_type": "text",
+    "vi": "Giá trị lịch sử",
+    "en": "Historical value",
+    "lo": "ຄຸນຄ່າທາງປະຫວັດສາດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_van_hoa_lo",
+    "element_type": "text",
+    "vi": "Giá trị văn hóa",
+    "en": "Cultural value",
+    "lo": "ຄຸນຄ່າທາງວັດທະນະທຳ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_nghe_thuat_lo",
+    "element_type": "text",
+    "vi": "Giá trị nghệ thuật",
+    "en": "Artistic value",
+    "lo": "ຄຸນຄ່າທາງສິລະປະ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.su_kien_lien_quan_lo",
+    "element_type": "text",
+    "vi": "Sự kiện liên quan",
+    "en": "Related events",
+    "lo": "ເຫດການທີ່ກ່ຽວຂ້ອງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.can_bao_ve_dac_biet_lo",
+    "element_type": "text",
+    "vi": "Yêu cầu bảo vệ đặc biệt",
+    "en": "Special protection required",
+    "lo": "ຕ້ອງການການປົກປ້ອງພິເສດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thong_tin_de_nham_lan_lo",
+    "element_type": "text",
+    "vi": "Thông tin dễ nhầm lẫn",
+    "en": "Potentially confusing information",
+    "lo": "ຂໍ້ມູນທີ່ອາດສັບສົນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_danh_nhan",
+    "element_type": "text",
+    "vi": "Mã danh nhân",
+    "en": "Ma Danh Nhan",
+    "lo": "ຂໍ້ມູນ ma danh nhan",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tom_tat_tieu_su",
+    "element_type": "text",
+    "vi": "Tóm tắt tiểu sử",
+    "en": "Biography summary",
+    "lo": "ສະຫຼຸບປະຫວັດຊີວິດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cong_trang_noi_bat",
+    "element_type": "text",
+    "vi": "Công trạng nổi bật",
+    "en": "Notable achievements",
+    "lo": "ຜົນງານທີ່ໂດດເດັ່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dong_gop_xu_nghe",
+    "element_type": "text",
+    "vi": "Đóng góp cho xứ Nghệ",
+    "en": "Contributions to Nghe An",
+    "lo": "ການປະກອບສ່ວນໃຫ້ເຫງະອານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_tuong_triet_ly",
+    "element_type": "text",
+    "vi": "Tư tưởng, triết lý",
+    "en": "Thought and philosophy",
+    "lo": "ແນວຄິດ ແລະ ປັດຊະຍາ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tac_pham_truoc_tac",
+    "element_type": "text",
+    "vi": "Tác phẩm, trước tác",
+    "en": "Works and writings",
+    "lo": "ຜົນງານ ແລະ ບົດປະພັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.truyen_thuyet_giai_thoai",
+    "element_type": "text",
+    "vi": "Truyền thuyết, giai thoại",
+    "en": "Legends and anecdotes",
+    "lo": "ຕຳນານ ແລະ ເລື່ອງເລົ່າ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_giao_duc",
+    "element_type": "text",
+    "vi": "Giá trị giáo dục",
+    "en": "Educational value",
+    "lo": "ຄຸນຄ່າດ້ານການສຶກສາ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.than_phu_than_mau_dong_ho",
+    "element_type": "text",
+    "vi": "Thân phụ, thân mẫu, dòng họ",
+    "en": "Parents and family lineage",
+    "lo": "ບິດາ ມານດາ ແລະ ຕະກູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.di_tich_tho_tuong",
+    "element_type": "text",
+    "vi": "Di tích thờ tự, tưởng niệm",
+    "en": "Worship and memorial sites",
+    "lo": "ສະຖານທີ່ບູຊາ ແລະ ລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cong_trinh_bieu_tuong",
+    "element_type": "text",
+    "vi": "Công trình biểu tượng",
+    "en": "Landmark structures",
+    "lo": "ສິ່ງປຸກສ້າງສັນຍະລັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_diem_dang_huong",
+    "element_type": "text",
+    "vi": "Địa điểm dâng hương",
+    "en": "Worship and memorial location",
+    "lo": "ສະຖານທີ່ບູຊາລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.do_luu_niem",
+    "element_type": "text",
+    "vi": "Đồ lưu niệm",
+    "en": "Memorial keepsakes",
+    "lo": "ຂອງທີ່ລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.le_hoi_tuong_niem",
+    "element_type": "text",
+    "vi": "Lễ hội tưởng niệm",
+    "en": "Commemorative festival",
+    "lo": "ບຸນປະເພນີເພື່ອລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lam_dieu_dan_ca",
+    "element_type": "text",
+    "vi": "Làn điệu dân ca",
+    "en": "Folk song melodies",
+    "lo": "ທຳນອງເພງພື້ນເມືອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tuc_tho_cung_nghi_le",
+    "element_type": "text",
+    "vi": "Tục thờ cúng, nghi lễ",
+    "en": "Worship customs and rituals",
+    "lo": "ປະເພນີການບູຊາ ແລະ ພິທີກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_uu_tien_hinh_anh",
+    "element_type": "text",
+    "vi": "Mức độ ưu tiên hình ảnh",
+    "en": "Image priority",
+    "lo": "ລະດັບຄວາມສຳຄັນຂອງຮູບພາບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_uu_tien_video",
+    "element_type": "text",
+    "vi": "Mức độ ưu tiên video",
+    "en": "Video priority",
+    "lo": "ລະດັບຄວາມສຳຄັນຂອງວິດີໂອ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_ban_ghi_am",
+    "element_type": "text",
+    "vi": "Tình trạng bản ghi âm",
+    "en": "Audio recording status",
+    "lo": "ສະພາບການບັນທຶກສຽງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_quet_3d",
+    "element_type": "text",
+    "vi": "Tình trạng quét 3D",
+    "en": "3D scanning status",
+    "lo": "ສະຖານະການສະແກນ 3D",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tac_pham_dieu_khac",
+    "element_type": "text",
+    "vi": "Tác phẩm điêu khắc",
+    "en": "Sculptures",
+    "lo": "ຜົນງານປະຕິມາກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_creator",
+    "element_type": "text",
+    "vi": "Tác giả (Dublin Core)",
+    "en": "Creator (Dublin Core)",
+    "lo": "ຜູ້ສ້າງ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_subject",
+    "element_type": "text",
+    "vi": "Chủ đề (Dublin Core)",
+    "en": "Subject (Dublin Core)",
+    "lo": "ຫົວຂໍ້ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_rights",
+    "element_type": "text",
+    "vi": "Quyền sử dụng (Dublin Core)",
+    "en": "Rights (Dublin Core)",
+    "lo": "ສິດທິ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_source",
+    "element_type": "text",
+    "vi": "Nguồn (Dublin Core)",
+    "en": "Source (Dublin Core)",
+    "lo": "ແຫຼ່ງທີ່ມາ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_nhan_dang",
+    "element_type": "text",
+    "vi": "Từ khóa nhận dạng",
+    "en": "Identification keywords",
+    "lo": "ຄຳສຳຄັນສຳລັບການຈຳແນກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_noi_danh_ngon",
+    "element_type": "text",
+    "vi": "Câu nói, danh ngôn",
+    "en": "Quotes and sayings",
+    "lo": "ຄຳເວົ້າ ແລະ ຄຳຄົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_ban_ke_chuyen_ai",
+    "element_type": "text",
+    "vi": "Kịch bản kể chuyện bằng AI",
+    "en": "AI storytelling script",
+    "lo": "ບົດສະຄຣິບເລົ່າເລື່ອງດ້ວຍ AI",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.faq_du_khach",
+    "element_type": "text",
+    "vi": "Câu hỏi thường gặp cho du khách",
+    "en": "Visitor questions and answers",
+    "lo": "ຄຳຖາມສຳລັບນັກທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thong_tin_can_dinh_chinh",
+    "element_type": "text",
+    "vi": "Thông tin cần đính chính",
+    "en": "Information requiring correction",
+    "lo": "ຂໍ້ມູນທີ່ຕ້ອງປັບແກ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_nhay_cam",
+    "element_type": "text",
+    "vi": "Nội dung nhạy cảm",
+    "en": "Sensitive content",
+    "lo": "ເນື້ອໃນອ່ອນໄຫວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_tham_chieu",
+    "element_type": "text",
+    "vi": "Nguồn tham chiếu",
+    "en": "Reference source",
+    "lo": "ແຫຼ່ງອ້າງອີງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi_do",
+    "element_type": "text",
+    "vi": "Vĩ độ",
+    "en": "Latitude",
+    "lo": "ເສັ້ນຂະໜານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kinh_do",
+    "element_type": "text",
+    "vi": "Kinh độ",
+    "en": "Longitude",
+    "lo": "ເສັ້ນແວງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.logo",
+    "element_type": "text",
+    "vi": "Logo, ảnh đại diện",
+    "en": "Logo or cover image",
+    "lo": "ໂລໂກ້ ຫຼື ຮູບໜ້າປົກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tom_tat_tieu_su_en",
+    "element_type": "text",
+    "vi": "Tóm tắt tiểu sử",
+    "en": "Biography summary (English)",
+    "lo": "ສະຫຼຸບປະຫວັດຊີວິດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cong_trang_noi_bat_en",
+    "element_type": "text",
+    "vi": "Công trạng nổi bật",
+    "en": "Notable achievements (English)",
+    "lo": "ຜົນງານທີ່ໂດດເດັ່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dong_gop_xu_nghe_en",
+    "element_type": "text",
+    "vi": "Đóng góp cho xứ Nghệ",
+    "en": "Contributions to Nghe An (English)",
+    "lo": "ການປະກອບສ່ວນໃຫ້ເຫງະອານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_tuong_triet_ly_en",
+    "element_type": "text",
+    "vi": "Tư tưởng, triết lý",
+    "en": "Thought and philosophy (English)",
+    "lo": "ແນວຄິດ ແລະ ປັດຊະຍາ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tac_pham_truoc_tac_en",
+    "element_type": "text",
+    "vi": "Tác phẩm, trước tác",
+    "en": "Works and writings (English)",
+    "lo": "ຜົນງານ ແລະ ບົດປະພັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.truyen_thuyet_giai_thoai_en",
+    "element_type": "text",
+    "vi": "Truyền thuyết, giai thoại",
+    "en": "Legends and anecdotes (English)",
+    "lo": "ຕຳນານ ແລະ ເລື່ອງເລົ່າ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_giao_duc_en",
+    "element_type": "text",
+    "vi": "Giá trị giáo dục",
+    "en": "Educational value (English)",
+    "lo": "ຄຸນຄ່າດ້ານການສຶກສາ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.than_phu_than_mau_dong_ho_en",
+    "element_type": "text",
+    "vi": "Thân phụ, thân mẫu, dòng họ",
+    "en": "Parents and family lineage (English)",
+    "lo": "ບິດາ ມານດາ ແລະ ຕະກູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.di_tich_tho_tuong_en",
+    "element_type": "text",
+    "vi": "Di tích thờ tự, tưởng niệm",
+    "en": "Worship and memorial sites (English)",
+    "lo": "ສະຖານທີ່ບູຊາ ແລະ ລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cong_trinh_bieu_tuong_en",
+    "element_type": "text",
+    "vi": "Công trình biểu tượng",
+    "en": "Landmark structures (English)",
+    "lo": "ສິ່ງປຸກສ້າງສັນຍະລັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_diem_dang_huong_en",
+    "element_type": "text",
+    "vi": "Địa điểm dâng hương",
+    "en": "Worship and memorial location (English)",
+    "lo": "ສະຖານທີ່ບູຊາລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.do_luu_niem_en",
+    "element_type": "text",
+    "vi": "Đồ lưu niệm",
+    "en": "Memorial keepsakes (English)",
+    "lo": "ຂອງທີ່ລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.le_hoi_tuong_niem_en",
+    "element_type": "text",
+    "vi": "Lễ hội tưởng niệm",
+    "en": "Commemorative festival (English)",
+    "lo": "ບຸນປະເພນີເພື່ອລະນຶກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lam_dieu_dan_ca_en",
+    "element_type": "text",
+    "vi": "Làn điệu dân ca",
+    "en": "Folk song melodies (English)",
+    "lo": "ທຳນອງເພງພື້ນເມືອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tuc_tho_cung_nghi_le_en",
+    "element_type": "text",
+    "vi": "Tục thờ cúng, nghi lễ",
+    "en": "Worship customs and rituals (English)",
+    "lo": "ປະເພນີການບູຊາ ແລະ ພິທີກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_uu_tien_hinh_anh_en",
+    "element_type": "text",
+    "vi": "Mức độ ưu tiên hình ảnh",
+    "en": "Image priority (English)",
+    "lo": "ລະດັບຄວາມສຳຄັນຂອງຮູບພາບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_uu_tien_video_en",
+    "element_type": "text",
+    "vi": "Mức độ ưu tiên video",
+    "en": "Video priority (English)",
+    "lo": "ລະດັບຄວາມສຳຄັນຂອງວິດີໂອ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_ban_ghi_am_en",
+    "element_type": "text",
+    "vi": "Tình trạng bản ghi âm",
+    "en": "Audio recording status (English)",
+    "lo": "ສະພາບການບັນທຶກສຽງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_quet_3d_en",
+    "element_type": "text",
+    "vi": "Tình trạng quét 3D",
+    "en": "3D scanning status (English)",
+    "lo": "ສະຖານະການສະແກນ 3D",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tac_pham_dieu_khac_en",
+    "element_type": "text",
+    "vi": "Tác phẩm điêu khắc",
+    "en": "Sculptures (English)",
+    "lo": "ຜົນງານປະຕິມາກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_creator_en",
+    "element_type": "text",
+    "vi": "Tác giả (Dublin Core)",
+    "en": "Creator (Dublin Core) (English)",
+    "lo": "ຜູ້ສ້າງ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_subject_en",
+    "element_type": "text",
+    "vi": "Chủ đề (Dublin Core)",
+    "en": "Subject (Dublin Core) (English)",
+    "lo": "ຫົວຂໍ້ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_rights_en",
+    "element_type": "text",
+    "vi": "Quyền sử dụng (Dublin Core)",
+    "en": "Rights (Dublin Core) (English)",
+    "lo": "ສິດທິ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_source_en",
+    "element_type": "text",
+    "vi": "Nguồn (Dublin Core)",
+    "en": "Source (Dublin Core) (English)",
+    "lo": "ແຫຼ່ງທີ່ມາ (Dublin Core)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_nhan_dang_en",
+    "element_type": "text",
+    "vi": "Từ khóa nhận dạng",
+    "en": "Identification keywords (English)",
+    "lo": "ຄຳສຳຄັນສຳລັບການຈຳແນກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_noi_danh_ngon_en",
+    "element_type": "text",
+    "vi": "Câu nói, danh ngôn",
+    "en": "Quotes and sayings (English)",
+    "lo": "ຄຳເວົ້າ ແລະ ຄຳຄົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_ban_ke_chuyen_ai_en",
+    "element_type": "text",
+    "vi": "Kịch bản kể chuyện bằng AI",
+    "en": "AI storytelling script (English)",
+    "lo": "ບົດສະຄຣິບເລົ່າເລື່ອງດ້ວຍ AI",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.faq_du_khach_en",
+    "element_type": "text",
+    "vi": "Câu hỏi thường gặp cho du khách",
+    "en": "Visitor questions and answers (English)",
+    "lo": "ຄຳຖາມສຳລັບນັກທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thong_tin_can_dinh_chinh_en",
+    "element_type": "text",
+    "vi": "Thông tin cần đính chính",
+    "en": "Information requiring correction (English)",
+    "lo": "ຂໍ້ມູນທີ່ຕ້ອງປັບແກ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_nhay_cam_en",
+    "element_type": "text",
+    "vi": "Nội dung nhạy cảm",
+    "en": "Sensitive content (English)",
+    "lo": "ເນື້ອໃນອ່ອນໄຫວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_tham_chieu_en",
+    "element_type": "text",
+    "vi": "Nguồn tham chiếu",
+    "en": "Reference source (English)",
+    "lo": "ແຫຼ່ງອ້າງອີງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tom_tat_tieu_su_lo",
+    "element_type": "text",
+    "vi": "Tóm tắt tiểu sử",
+    "en": "Biography summary",
+    "lo": "ສະຫຼຸບປະຫວັດຊີວິດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cong_trang_noi_bat_lo",
+    "element_type": "text",
+    "vi": "Công trạng nổi bật",
+    "en": "Notable achievements",
+    "lo": "ຜົນງານທີ່ໂດດເດັ່ນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dong_gop_xu_nghe_lo",
+    "element_type": "text",
+    "vi": "Đóng góp cho xứ Nghệ",
+    "en": "Contributions to Nghe An",
+    "lo": "ການປະກອບສ່ວນໃຫ້ເຫງະອານ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_tuong_triet_ly_lo",
+    "element_type": "text",
+    "vi": "Tư tưởng, triết lý",
+    "en": "Thought and philosophy",
+    "lo": "ແນວຄິດ ແລະ ປັດຊະຍາ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tac_pham_truoc_tac_lo",
+    "element_type": "text",
+    "vi": "Tác phẩm, trước tác",
+    "en": "Works and writings",
+    "lo": "ຜົນງານ ແລະ ບົດປະພັນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.truyen_thuyet_giai_thoai_lo",
+    "element_type": "text",
+    "vi": "Truyền thuyết, giai thoại",
+    "en": "Legends and anecdotes",
+    "lo": "ຕຳນານ ແລະ ເລື່ອງເລົ່າ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_giao_duc_lo",
+    "element_type": "text",
+    "vi": "Giá trị giáo dục",
+    "en": "Educational value",
+    "lo": "ຄຸນຄ່າດ້ານການສຶກສາ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.than_phu_than_mau_dong_ho_lo",
+    "element_type": "text",
+    "vi": "Thân phụ, thân mẫu, dòng họ",
+    "en": "Parents and family lineage",
+    "lo": "ບິດາ ມານດາ ແລະ ຕະກູນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.di_tich_tho_tuong_lo",
+    "element_type": "text",
+    "vi": "Di tích thờ tự, tưởng niệm",
+    "en": "Worship and memorial sites",
+    "lo": "ສະຖານທີ່ບູຊາ ແລະ ລະນຶກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cong_trinh_bieu_tuong_lo",
+    "element_type": "text",
+    "vi": "Công trình biểu tượng",
+    "en": "Landmark structures",
+    "lo": "ສິ່ງປຸກສ້າງສັນຍະລັກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_diem_dang_huong_lo",
+    "element_type": "text",
+    "vi": "Địa điểm dâng hương",
+    "en": "Worship and memorial location",
+    "lo": "ສະຖານທີ່ບູຊາລະນຶກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.do_luu_niem_lo",
+    "element_type": "text",
+    "vi": "Đồ lưu niệm",
+    "en": "Memorial keepsakes",
+    "lo": "ຂອງທີ່ລະນຶກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.le_hoi_tuong_niem_lo",
+    "element_type": "text",
+    "vi": "Lễ hội tưởng niệm",
+    "en": "Commemorative festival",
+    "lo": "ບຸນປະເພນີເພື່ອລະນຶກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lam_dieu_dan_ca_lo",
+    "element_type": "text",
+    "vi": "Làn điệu dân ca",
+    "en": "Folk song melodies",
+    "lo": "ທຳນອງເພງພື້ນເມືອງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tuc_tho_cung_nghi_le_lo",
+    "element_type": "text",
+    "vi": "Tục thờ cúng, nghi lễ",
+    "en": "Worship customs and rituals",
+    "lo": "ປະເພນີການບູຊາ ແລະ ພິທີກຳ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_uu_tien_hinh_anh_lo",
+    "element_type": "text",
+    "vi": "Mức độ ưu tiên hình ảnh",
+    "en": "Image priority",
+    "lo": "ລະດັບຄວາມສຳຄັນຂອງຮູບພາບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_uu_tien_video_lo",
+    "element_type": "text",
+    "vi": "Mức độ ưu tiên video",
+    "en": "Video priority",
+    "lo": "ລະດັບຄວາມສຳຄັນຂອງວິດີໂອ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_ban_ghi_am_lo",
+    "element_type": "text",
+    "vi": "Tình trạng bản ghi âm",
+    "en": "Audio recording status",
+    "lo": "ສະພາບການບັນທຶກສຽງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_quet_3d_lo",
+    "element_type": "text",
+    "vi": "Tình trạng quét 3D",
+    "en": "3D scanning status",
+    "lo": "ສະຖານະການສະແກນ 3D (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tac_pham_dieu_khac_lo",
+    "element_type": "text",
+    "vi": "Tác phẩm điêu khắc",
+    "en": "Sculptures",
+    "lo": "ຜົນງານປະຕິມາກຳ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_creator_lo",
+    "element_type": "text",
+    "vi": "Tác giả (Dublin Core)",
+    "en": "Creator (Dublin Core)",
+    "lo": "ຜູ້ສ້າງ (Dublin Core) (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_subject_lo",
+    "element_type": "text",
+    "vi": "Chủ đề (Dublin Core)",
+    "en": "Subject (Dublin Core)",
+    "lo": "ຫົວຂໍ້ (Dublin Core) (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_rights_lo",
+    "element_type": "text",
+    "vi": "Quyền sử dụng (Dublin Core)",
+    "en": "Rights (Dublin Core)",
+    "lo": "ສິດທິ (Dublin Core) (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dc_source_lo",
+    "element_type": "text",
+    "vi": "Nguồn (Dublin Core)",
+    "en": "Source (Dublin Core)",
+    "lo": "ແຫຼ່ງທີ່ມາ (Dublin Core) (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_nhan_dang_lo",
+    "element_type": "text",
+    "vi": "Từ khóa nhận dạng",
+    "en": "Identification keywords",
+    "lo": "ຄຳສຳຄັນສຳລັບການຈຳແນກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_noi_danh_ngon_lo",
+    "element_type": "text",
+    "vi": "Câu nói, danh ngôn",
+    "en": "Quotes and sayings",
+    "lo": "ຄຳເວົ້າ ແລະ ຄຳຄົມ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_ban_ke_chuyen_ai_lo",
+    "element_type": "text",
+    "vi": "Kịch bản kể chuyện bằng AI",
+    "en": "AI storytelling script",
+    "lo": "ບົດສະຄຣິບເລົ່າເລື່ອງດ້ວຍ AI (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.faq_du_khach_lo",
+    "element_type": "text",
+    "vi": "Câu hỏi thường gặp cho du khách",
+    "en": "Visitor questions and answers",
+    "lo": "ຄຳຖາມສຳລັບນັກທ່ອງທ່ຽວ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thong_tin_can_dinh_chinh_lo",
+    "element_type": "text",
+    "vi": "Thông tin cần đính chính",
+    "en": "Information requiring correction",
+    "lo": "ຂໍ້ມູນທີ່ຕ້ອງປັບແກ້ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_nhay_cam_lo",
+    "element_type": "text",
+    "vi": "Nội dung nhạy cảm",
+    "en": "Sensitive content",
+    "lo": "ເນື້ອໃນອ່ອນໄຫວ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_tham_chieu_lo",
+    "element_type": "text",
+    "vi": "Nguồn tham chiếu",
+    "en": "Reference source",
+    "lo": "ແຫຼ່ງອ້າງອີງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_tien_ich",
+    "element_type": "text",
+    "vi": "Mã tiện ích",
+    "en": "Ma Tien Ich",
+    "lo": "ຂໍ້ມູນ ma tien ich",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi_tri_cu_the",
+    "element_type": "text",
+    "vi": "Vị trí cụ thể",
+    "en": "Specific location",
+    "lo": "ສະຖານທີ່ລະອຽດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quy_mo_cong_suat",
+    "element_type": "text",
+    "vi": "Quy mô, công suất",
+    "en": "Scale and capacity",
+    "lo": "ຂະໜາດ ແລະ ກຳລັງຮອງຮັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.suc_chua_cong_suat",
+    "element_type": "text",
+    "vi": "Sức chứa, công suất",
+    "en": "Capacity",
+    "lo": "ຄວາມຈຸ ແລະ ກຳລັງຮອງຮັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.trang_thiet_bi",
+    "element_type": "text",
+    "vi": "Trang thiết bị",
+    "en": "Equipment",
+    "lo": "ອຸປະກອນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gio_hoat_dong",
+    "element_type": "text",
+    "vi": "Giờ hoạt động",
+    "en": "Operating hours",
+    "lo": "ເວລາເຮັດວຽກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_hoat_dong",
+    "element_type": "text",
+    "vi": "Tình trạng hoạt động",
+    "en": "Operating status",
+    "lo": "ສະຖານະການໃຊ້ງານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tieu_chuan_chat_luong",
+    "element_type": "text",
+    "vi": "Tiêu chuẩn chất lượng",
+    "en": "Quality standard",
+    "lo": "ມາດຕະຖານຄຸນນະພາບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mien_phi",
+    "element_type": "text",
+    "vi": "Miễn phí",
+    "en": "Free of charge",
+    "lo": "ບໍ່ເສຍຄ່າ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_gia_dich_vu",
+    "element_type": "text",
+    "vi": "Mức giá dịch vụ",
+    "en": "Service price range",
+    "lo": "ລາຄາບໍລິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ho_tro_nguoi_khuyet_tat",
+    "element_type": "text",
+    "vi": "Hỗ trợ người khuyết tật",
+    "en": "Disability support",
+    "lo": "ການຊ່ວຍເຫຼືອຄົນພິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_van_hanh",
+    "element_type": "text",
+    "vi": "Đơn vị vận hành",
+    "en": "Operating organization",
+    "lo": "ໜ່ວຍງານດຳເນີນງານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_dien_thoai_ho_tro",
+    "element_type": "text",
+    "vi": "Số điện thoại hỗ trợ",
+    "en": "Support phone number",
+    "lo": "ເບີໂທລະສັບຊ່ວຍເຫຼືອ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_ky_thuat_dich_vu",
+    "element_type": "text",
+    "vi": "Đặc điểm kỹ thuật, dịch vụ",
+    "en": "Technical and service details",
+    "lo": "ລັກສະນະດ້ານເຕັກນິກ ແລະ ບໍລິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi_tri_cu_the_en",
+    "element_type": "text",
+    "vi": "Vị trí cụ thể",
+    "en": "Specific location (English)",
+    "lo": "ສະຖານທີ່ລະອຽດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quy_mo_cong_suat_en",
+    "element_type": "text",
+    "vi": "Quy mô, công suất",
+    "en": "Scale and capacity (English)",
+    "lo": "ຂະໜາດ ແລະ ກຳລັງຮອງຮັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.suc_chua_cong_suat_en",
+    "element_type": "text",
+    "vi": "Sức chứa, công suất",
+    "en": "Capacity (English)",
+    "lo": "ຄວາມຈຸ ແລະ ກຳລັງຮອງຮັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.trang_thiet_bi_en",
+    "element_type": "text",
+    "vi": "Trang thiết bị",
+    "en": "Equipment (English)",
+    "lo": "ອຸປະກອນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gio_hoat_dong_en",
+    "element_type": "text",
+    "vi": "Giờ hoạt động",
+    "en": "Operating hours (English)",
+    "lo": "ເວລາເຮັດວຽກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_hoat_dong_en",
+    "element_type": "text",
+    "vi": "Tình trạng hoạt động",
+    "en": "Operating status (English)",
+    "lo": "ສະຖານະການໃຊ້ງານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tieu_chuan_chat_luong_en",
+    "element_type": "text",
+    "vi": "Tiêu chuẩn chất lượng",
+    "en": "Quality standard (English)",
+    "lo": "ມາດຕະຖານຄຸນນະພາບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mien_phi_en",
+    "element_type": "text",
+    "vi": "Miễn phí",
+    "en": "Free of charge (English)",
+    "lo": "ບໍ່ເສຍຄ່າ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_gia_dich_vu_en",
+    "element_type": "text",
+    "vi": "Mức giá dịch vụ",
+    "en": "Service price range (English)",
+    "lo": "ລາຄາບໍລິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ho_tro_nguoi_khuyet_tat_en",
+    "element_type": "text",
+    "vi": "Hỗ trợ người khuyết tật",
+    "en": "Disability support (English)",
+    "lo": "ການຊ່ວຍເຫຼືອຄົນພິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_van_hanh_en",
+    "element_type": "text",
+    "vi": "Đơn vị vận hành",
+    "en": "Operating organization (English)",
+    "lo": "ໜ່ວຍງານດຳເນີນງານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_ky_thuat_dich_vu_en",
+    "element_type": "text",
+    "vi": "Đặc điểm kỹ thuật, dịch vụ",
+    "en": "Technical and service details (English)",
+    "lo": "ລັກສະນະດ້ານເຕັກນິກ ແລະ ບໍລິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi_tri_cu_the_lo",
+    "element_type": "text",
+    "vi": "Vị trí cụ thể",
+    "en": "Specific location",
+    "lo": "ສະຖານທີ່ລະອຽດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quy_mo_cong_suat_lo",
+    "element_type": "text",
+    "vi": "Quy mô, công suất",
+    "en": "Scale and capacity",
+    "lo": "ຂະໜາດ ແລະ ກຳລັງຮອງຮັບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.suc_chua_cong_suat_lo",
+    "element_type": "text",
+    "vi": "Sức chứa, công suất",
+    "en": "Capacity",
+    "lo": "ຄວາມຈຸ ແລະ ກຳລັງຮອງຮັບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.trang_thiet_bi_lo",
+    "element_type": "text",
+    "vi": "Trang thiết bị",
+    "en": "Equipment",
+    "lo": "ອຸປະກອນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gio_hoat_dong_lo",
+    "element_type": "text",
+    "vi": "Giờ hoạt động",
+    "en": "Operating hours",
+    "lo": "ເວລາເຮັດວຽກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tinh_trang_hoat_dong_lo",
+    "element_type": "text",
+    "vi": "Tình trạng hoạt động",
+    "en": "Operating status",
+    "lo": "ສະຖານະການໃຊ້ງານ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tieu_chuan_chat_luong_lo",
+    "element_type": "text",
+    "vi": "Tiêu chuẩn chất lượng",
+    "en": "Quality standard",
+    "lo": "ມາດຕະຖານຄຸນນະພາບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mien_phi_lo",
+    "element_type": "text",
+    "vi": "Miễn phí",
+    "en": "Free of charge",
+    "lo": "ບໍ່ເສຍຄ່າ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_gia_dich_vu_lo",
+    "element_type": "text",
+    "vi": "Mức giá dịch vụ",
+    "en": "Service price range",
+    "lo": "ລາຄາບໍລິການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ho_tro_nguoi_khuyet_tat_lo",
+    "element_type": "text",
+    "vi": "Hỗ trợ người khuyết tật",
+    "en": "Disability support",
+    "lo": "ການຊ່ວຍເຫຼືອຄົນພິການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_van_hanh_lo",
+    "element_type": "text",
+    "vi": "Đơn vị vận hành",
+    "en": "Operating organization",
+    "lo": "ໜ່ວຍງານດຳເນີນງານ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_ky_thuat_dich_vu_lo",
+    "element_type": "text",
+    "vi": "Đặc điểm kỹ thuật, dịch vụ",
+    "en": "Technical and service details",
+    "lo": "ລັກສະນະດ້ານເຕັກນິກ ແລະ ບໍລິການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_chinh_thuc",
+    "element_type": "text",
+    "vi": "Tên chính thức",
+    "en": "Official name",
+    "lo": "ຊື່ທາງການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_khai_sinh",
+    "element_type": "text",
+    "vi": "Tên khai sinh",
+    "en": "Birth name",
+    "lo": "ຊື່ເກີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tu_hieu",
+    "element_type": "text",
+    "vi": "Tên tự, hiệu",
+    "en": "Courtesy name and sobriquet",
+    "lo": "ຊື່ສຸພາບ ແລະ ນາມສະກຸນທາງການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tieng_anh",
+    "element_type": "text",
+    "vi": "Tên tiếng anh",
+    "en": "English name",
+    "lo": "ຊື່ພາສາອັງກິດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_nhan_vat",
+    "element_type": "text",
+    "vi": "Loại nhân vật",
+    "en": "Figure type",
+    "lo": "ປະເພດບຸກຄົນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.danh_hieu",
+    "element_type": "text",
+    "vi": "Danh hiệu",
+    "en": "Honorary title",
+    "lo": "ຕຳແໜ່ງກຽດຕິຍົດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_ky_lich_su",
+    "element_type": "text",
+    "vi": "Thời kỳ lịch sử",
+    "en": "Historical period",
+    "lo": "ຍຸກປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.sinh_duong_lich",
+    "element_type": "text",
+    "vi": "Ngày sinh dương lịch",
+    "en": "Gregorian date of birth",
+    "lo": "ວັນເກີດ (ປະຕິທິນສາກົນ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mat_duong_lich",
+    "element_type": "text",
+    "vi": "Ngày mất dương lịch",
+    "en": "Gregorian date of death",
+    "lo": "ວັນເສຍຊີວິດ (ປະຕິທິນສາກົນ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.sinh_am_lich",
+    "element_type": "text",
+    "vi": "Ngày sinh âm lịch",
+    "en": "Lunar-calendar date of birth",
+    "lo": "ວັນເກີດ (ປະຕິທິນຈັນທະຄະຕິ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mat_am_lich",
+    "element_type": "text",
+    "vi": "Ngày mất âm lịch",
+    "en": "Lunar-calendar date of death",
+    "lo": "ວັນເສຍຊີວິດ (ປະຕິທິນຈັນທະຄະຕິ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.que_quan_goc",
+    "element_type": "text",
+    "vi": "Quê quán",
+    "en": "Place of origin",
+    "lo": "ບ້ານເກີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_sinh",
+    "element_type": "text",
+    "vi": "Nơi sinh",
+    "en": "Place of birth",
+    "lo": "ບ່ອນເກີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_an_tang",
+    "element_type": "text",
+    "vi": "Nơi an táng",
+    "en": "Burial place",
+    "lo": "ສະຖານທີ່ຝັງສົບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_tin_cay",
+    "element_type": "text",
+    "vi": "Mức độ tin cậy",
+    "en": "Confidence level",
+    "lo": "ລະດັບຄວາມໜ້າເຊື່ອຖື",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguoi_khao_sat",
+    "element_type": "text",
+    "vi": "Người khảo sát",
+    "en": "Surveyed by",
+    "lo": "ຜູ້ສຳຫຼວດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngay_khao_sat",
+    "element_type": "text",
+    "vi": "Ngày khảo sát",
+    "en": "Survey date",
+    "lo": "ວັນທີສຳຫຼວດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_dieu_tra",
+    "element_type": "text",
+    "vi": "Đơn vị điều tra",
+    "en": "Surveying organization",
+    "lo": "ໜ່ວຍງານສຳຫຼວດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguoi_cap_nhat",
+    "element_type": "text",
+    "vi": "Người cập nhật",
+    "en": "Updated by",
+    "lo": "ຜູ້ປັບປຸງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngay_cap_nhat_gan_nhat",
+    "element_type": "text",
+    "vi": "Ngày cập nhật gần nhất",
+    "en": "Last updated",
+    "lo": "ວັນທີປັບປຸງຫຼ້າສຸດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phien_ban_du_lieu",
+    "element_type": "text",
+    "vi": "Phiên bản dữ liệu",
+    "en": "Data version",
+    "lo": "ລຸ້ນຂໍ້ມູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_chinh_thuc_en",
+    "element_type": "text",
+    "vi": "Tên chính thức",
+    "en": "Official name (English)",
+    "lo": "ຊື່ທາງການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_khai_sinh_en",
+    "element_type": "text",
+    "vi": "Tên khai sinh",
+    "en": "Birth name (English)",
+    "lo": "ຊື່ເກີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tu_hieu_en",
+    "element_type": "text",
+    "vi": "Tên tự, hiệu",
+    "en": "Courtesy name and sobriquet (English)",
+    "lo": "ຊື່ສຸພາບ ແລະ ນາມສະກຸນທາງການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_nhan_vat_en",
+    "element_type": "text",
+    "vi": "Loại nhân vật",
+    "en": "Figure type (English)",
+    "lo": "ປະເພດບຸກຄົນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.danh_hieu_en",
+    "element_type": "text",
+    "vi": "Danh hiệu",
+    "en": "Honorary title (English)",
+    "lo": "ຕຳແໜ່ງກຽດຕິຍົດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_ky_lich_su_en",
+    "element_type": "text",
+    "vi": "Thời kỳ lịch sử",
+    "en": "Historical period (English)",
+    "lo": "ຍຸກປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.sinh_am_lich_en",
+    "element_type": "text",
+    "vi": "Ngày sinh âm lịch",
+    "en": "Lunar-calendar date of birth (English)",
+    "lo": "ວັນເກີດ (ປະຕິທິນຈັນທະຄະຕິ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mat_am_lich_en",
+    "element_type": "text",
+    "vi": "Ngày mất âm lịch",
+    "en": "Lunar-calendar date of death (English)",
+    "lo": "ວັນເສຍຊີວິດ (ປະຕິທິນຈັນທະຄະຕິ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.que_quan_goc_en",
+    "element_type": "text",
+    "vi": "Quê quán",
+    "en": "Place of origin (English)",
+    "lo": "ບ້ານເກີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_sinh_en",
+    "element_type": "text",
+    "vi": "Nơi sinh",
+    "en": "Place of birth (English)",
+    "lo": "ບ່ອນເກີດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_an_tang_en",
+    "element_type": "text",
+    "vi": "Nơi an táng",
+    "en": "Burial place (English)",
+    "lo": "ສະຖານທີ່ຝັງສົບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_tin_cay_en",
+    "element_type": "text",
+    "vi": "Mức độ tin cậy",
+    "en": "Confidence level (English)",
+    "lo": "ລະດັບຄວາມໜ້າເຊື່ອຖື",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_dieu_tra_en",
+    "element_type": "text",
+    "vi": "Đơn vị điều tra",
+    "en": "Surveying organization (English)",
+    "lo": "ໜ່ວຍງານສຳຫຼວດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tieng_lao",
+    "element_type": "text",
+    "vi": "Tên",
+    "en": "Lao name",
+    "lo": "ຊື່ພາສາລາວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_chinh_thuc_lo",
+    "element_type": "text",
+    "vi": "Tên chính thức",
+    "en": "Official name",
+    "lo": "ຊື່ທາງການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_khai_sinh_lo",
+    "element_type": "text",
+    "vi": "Tên khai sinh",
+    "en": "Birth name",
+    "lo": "ຊື່ເກີດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tu_hieu_lo",
+    "element_type": "text",
+    "vi": "Tên tự, hiệu",
+    "en": "Courtesy name and sobriquet",
+    "lo": "ຊື່ສຸພາບ ແລະ ນາມສະກຸນທາງການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_nhan_vat_lo",
+    "element_type": "text",
+    "vi": "Loại nhân vật",
+    "en": "Figure type",
+    "lo": "ປະເພດບຸກຄົນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.danh_hieu_lo",
+    "element_type": "text",
+    "vi": "Danh hiệu",
+    "en": "Honorary title",
+    "lo": "ຕຳແໜ່ງກຽດຕິຍົດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_ky_lich_su_lo",
+    "element_type": "text",
+    "vi": "Thời kỳ lịch sử",
+    "en": "Historical period",
+    "lo": "ຍຸກປະຫວັດສາດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.sinh_am_lich_lo",
+    "element_type": "text",
+    "vi": "Ngày sinh âm lịch",
+    "en": "Lunar-calendar date of birth",
+    "lo": "ວັນເກີດ (ປະຕິທິນຈັນທະຄະຕິ) (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mat_am_lich_lo",
+    "element_type": "text",
+    "vi": "Ngày mất âm lịch",
+    "en": "Lunar-calendar date of death",
+    "lo": "ວັນເສຍຊີວິດ (ປະຕິທິນຈັນທະຄະຕິ) (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.que_quan_goc_lo",
+    "element_type": "text",
+    "vi": "Quê quán",
+    "en": "Place of origin",
+    "lo": "ບ້ານເກີດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_sinh_lo",
+    "element_type": "text",
+    "vi": "Nơi sinh",
+    "en": "Place of birth",
+    "lo": "ບ່ອນເກີດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_an_tang_lo",
+    "element_type": "text",
+    "vi": "Nơi an táng",
+    "en": "Burial place",
+    "lo": "ສະຖານທີ່ຝັງສົບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.muc_do_tin_cay_lo",
+    "element_type": "text",
+    "vi": "Mức độ tin cậy",
+    "en": "Confidence level",
+    "lo": "ລະດັບຄວາມໜ້າເຊື່ອຖື (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_dieu_tra_lo",
+    "element_type": "text",
+    "vi": "Đơn vị điều tra",
+    "en": "Surveying organization",
+    "lo": "ໜ່ວຍງານສຳຫຼວດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_tai_lieu",
+    "element_type": "text",
+    "vi": "Loại tài lieu",
+    "en": "Document type",
+    "lo": "ປະເພດເອກະສານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.van_ban_goc",
+    "element_type": "text",
+    "vi": "Van ban gốc",
+    "en": "Original text",
+    "lo": "ຂໍ້ຄວາມຕົ້ນສະບັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phien_am",
+    "element_type": "text",
+    "vi": "Phien am",
+    "en": "Transcription",
+    "lo": "ການຖອດສຽງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_tai_lieu_en",
+    "element_type": "text",
+    "vi": "Loại tài lieu",
+    "en": "Document type (English)",
+    "lo": "ປະເພດເອກະສານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.van_ban_goc_en",
+    "element_type": "text",
+    "vi": "Van ban gốc",
+    "en": "Original text (English)",
+    "lo": "ຂໍ້ຄວາມຕົ້ນສະບັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phien_am_en",
+    "element_type": "text",
+    "vi": "Phien am",
+    "en": "Transcription (English)",
+    "lo": "ການຖອດສຽງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_tai_lieu_lo",
+    "element_type": "text",
+    "vi": "Loại tài lieu",
+    "en": "Document type",
+    "lo": "ປະເພດເອກະສານ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.van_ban_goc_lo",
+    "element_type": "text",
+    "vi": "Van ban gốc",
+    "en": "Original text",
+    "lo": "ຂໍ້ຄວາມຕົ້ນສະບັບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phien_am_lo",
+    "element_type": "text",
+    "vi": "Phien am",
+    "en": "Transcription",
+    "lo": "ການຖອດສຽງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_hien_vat",
+    "element_type": "text",
+    "vi": "Mã hiện vật",
+    "en": "Artifact code",
+    "lo": "ລະຫັດວັດຖຸຈັດສະແດງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_hien_vat",
+    "element_type": "text",
+    "vi": "Tên hiện vật",
+    "en": "Artifact name",
+    "lo": "ຊື່ວັດຖຸຈັດສະແດງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_goi_khac",
+    "element_type": "text",
+    "vi": "Tên gọi khác",
+    "en": "Alternative names",
+    "lo": "ຊື່ອື່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_hien_vat",
+    "element_type": "text",
+    "vi": "Loại hiện vật",
+    "en": "Artifact type",
+    "lo": "ປະເພດວັດຖຸຈັດສະແດງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nhan_vat_lich_su_lien_quan",
+    "element_type": "text",
+    "vi": "Nhân vật lịch sử liên quan",
+    "en": "Related historical figures",
+    "lo": "ບຸກຄົນປະຫວັດສາດທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cho_phep_so_hien_vat",
+    "element_type": "text",
+    "vi": "Cho phép chạm vào hiện vật",
+    "en": "Touching artifacts permitted",
+    "lo": "ອະນຸຍາດໃຫ້ສຳຜັດວັດຖຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_thuyet_minh_ai",
+    "element_type": "text",
+    "vi": "Nội dung thuyết minh bằng AI",
+    "en": "AI interpretation content",
+    "lo": "ເນື້ອໃນບັນຍາຍດ້ວຍ AI",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa",
+    "element_type": "text",
+    "vi": "Từ khóa",
+    "en": "Keywords",
+    "lo": "ຄຳສຳຄັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.danh_sach_faq",
+    "element_type": "text",
+    "vi": "Danh sách câu hỏi thường gặp",
+    "en": "Frequently asked questions",
+    "lo": "ຄຳຖາມທີ່ພົບເລື້ອຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.anh",
+    "element_type": "text",
+    "vi": "Đường dẫn ảnh",
+    "en": "Image URL",
+    "lo": "ລິ້ງຮູບພາບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.video",
+    "element_type": "text",
+    "vi": "Video",
+    "en": "Video URL",
+    "lo": "ລິ້ງວິດີໂອ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_hinh_3d",
+    "element_type": "text",
+    "vi": "Mô hình 3D",
+    "en": "3D model",
+    "lo": "ແບບຈຳລອງ 3D",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.audio",
+    "element_type": "text",
+    "vi": "Đường dẫn âm thanh",
+    "en": "Audio URL",
+    "lo": "ລິ້ງສຽງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_thong_tin",
+    "element_type": "text",
+    "vi": "Nguồn thông tin",
+    "en": "Information source",
+    "lo": "ແຫຼ່ງຂໍ້ມູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.version_data",
+    "element_type": "text",
+    "vi": "Phiên bản dữ liệu",
+    "en": "Data version",
+    "lo": "ລຸ້ນຂໍ້ມູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngay_tao",
+    "element_type": "text",
+    "vi": "Ngày tạo",
+    "en": "Created date",
+    "lo": "ວັນທີສ້າງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngay_cap_nhat",
+    "element_type": "text",
+    "vi": "Ngày cập nhật",
+    "en": "Updated date",
+    "lo": "ວັນທີປັບປຸງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_hien_vat_en",
+    "element_type": "text",
+    "vi": "Tên hiện vật",
+    "en": "Artifact name (English)",
+    "lo": "ຊື່ວັດຖຸຈັດສະແດງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_goi_khac_en",
+    "element_type": "text",
+    "vi": "Tên gọi khác",
+    "en": "Alternative names (English)",
+    "lo": "ຊື່ອື່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_hien_vat_en",
+    "element_type": "text",
+    "vi": "Loại hiện vật",
+    "en": "Artifact type (English)",
+    "lo": "ປະເພດວັດຖຸຈັດສະແດງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nhan_vat_lich_su_lien_quan_en",
+    "element_type": "text",
+    "vi": "Nhân vật lịch sử liên quan",
+    "en": "Related historical figures (English)",
+    "lo": "ບຸກຄົນປະຫວັດສາດທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_thuyet_minh_ai_en",
+    "element_type": "text",
+    "vi": "Nội dung thuyết minh bằng AI",
+    "en": "AI interpretation content (English)",
+    "lo": "ເນື້ອໃນບັນຍາຍດ້ວຍ AI",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_en",
+    "element_type": "text",
+    "vi": "Từ khóa",
+    "en": "Keywords (English)",
+    "lo": "ຄຳສຳຄັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.danh_sach_faq_en",
+    "element_type": "text",
+    "vi": "Danh sách câu hỏi thường gặp",
+    "en": "Frequently asked questions (English)",
+    "lo": "ຄຳຖາມທີ່ພົບເລື້ອຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_thong_tin_en",
+    "element_type": "text",
+    "vi": "Nguồn thông tin",
+    "en": "Information source (English)",
+    "lo": "ແຫຼ່ງຂໍ້ມູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_hien_vat_lo",
+    "element_type": "text",
+    "vi": "Tên hiện vật",
+    "en": "Artifact name",
+    "lo": "ຊື່ວັດຖຸຈັດສະແດງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_goi_khac_lo",
+    "element_type": "text",
+    "vi": "Tên gọi khác",
+    "en": "Alternative names",
+    "lo": "ຊື່ອື່ນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_hien_vat_lo",
+    "element_type": "text",
+    "vi": "Loại hiện vật",
+    "en": "Artifact type",
+    "lo": "ປະເພດວັດຖຸຈັດສະແດງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nhan_vat_lich_su_lien_quan_lo",
+    "element_type": "text",
+    "vi": "Nhân vật lịch sử liên quan",
+    "en": "Related historical figures",
+    "lo": "ບຸກຄົນປະຫວັດສາດທີ່ກ່ຽວຂ້ອງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_thuyet_minh_ai_lo",
+    "element_type": "text",
+    "vi": "Nội dung thuyết minh bằng AI",
+    "en": "AI interpretation content",
+    "lo": "ເນື້ອໃນບັນຍາຍດ້ວຍ AI (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_lo",
+    "element_type": "text",
+    "vi": "Từ khóa",
+    "en": "Keywords",
+    "lo": "ຄຳສຳຄັນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.danh_sach_faq_lo",
+    "element_type": "text",
+    "vi": "Danh sách câu hỏi thường gặp",
+    "en": "Frequently asked questions",
+    "lo": "ຄຳຖາມທີ່ພົບເລື້ອຍ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_thong_tin_lo",
+    "element_type": "text",
+    "vi": "Nguồn thông tin",
+    "en": "Information source",
+    "lo": "ແຫຼ່ງຂໍ້ມູນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tieng_viet",
+    "element_type": "text",
+    "vi": "Tên tiếng việt",
+    "en": "Vietnamese name",
+    "lo": "ຊື່ພາສາຫວຽດນາມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_tu",
+    "element_type": "text",
+    "vi": "Số từ",
+    "en": "Word count",
+    "lo": "ຈຳນວນຄຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dat_yeu_cau",
+    "element_type": "text",
+    "vi": "Đạt yêu cầu",
+    "en": "Meets requirements",
+    "lo": "ຜ່ານຂໍ້ກຳນົດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngay_kiem_tra",
+    "element_type": "text",
+    "vi": "Ngày kiểm tra",
+    "en": "Inspection date",
+    "lo": "ວັນທີກວດສອບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tieng_viet_en",
+    "element_type": "text",
+    "vi": "Tên tiếng việt",
+    "en": "Vietnamese name (English)",
+    "lo": "ຊື່ພາສາຫວຽດນາມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tieng_viet_lo",
+    "element_type": "text",
+    "vi": "Tên tiếng việt",
+    "en": "Vietnamese name",
+    "lo": "ຊື່ພາສາຫວຽດນາມ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_diem_den",
+    "element_type": "text",
+    "vi": "Tên điểm đến",
+    "en": "Ten Diem Den",
+    "lo": "ຂໍ້ມູນ ten diem den",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thu_tu_tham_quan",
+    "element_type": "text",
+    "vi": "Thứ tự tham quan",
+    "en": "Visit order",
+    "lo": "ລຳດັບການຢ້ຽມຊົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_tham_quan",
+    "element_type": "text",
+    "vi": "Thoi gian tham quan",
+    "en": "Thoi Gian Tham Quan",
+    "lo": "ຂໍ້ມູນ thoi gian tham quan",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_media",
+    "element_type": "text",
+    "vi": "Loại media",
+    "en": "Loai Media",
+    "lo": "ຂໍ້ມູນ loai media",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tieu_de",
+    "element_type": "text",
+    "vi": "Tiêu đề",
+    "en": "Title",
+    "lo": "ຫົວຂໍ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.duong_dan_file",
+    "element_type": "text",
+    "vi": "Duong dan file",
+    "en": "Duong Dan File",
+    "lo": "ຂໍ້ມູນ duong dan file",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta",
+    "element_type": "text",
+    "vi": "Mô tả",
+    "en": "Description",
+    "lo": "ຄຳອະທິບາຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thumbnail",
+    "element_type": "text",
+    "vi": "Thumbnail",
+    "en": "Thumbnail",
+    "lo": "ຂໍ້ມູນ thumbnail",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thu_tu_hien_thi",
+    "element_type": "text",
+    "vi": "Thứ tự hiển thị",
+    "en": "Display order",
+    "lo": "ລຳດັບການສະແດງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.file_3d",
+    "element_type": "text",
+    "vi": "File 3D",
+    "en": "File 3D",
+    "lo": "ຂໍ້ມູນ file 3D",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_diem_360",
+    "element_type": "text",
+    "vi": "So điểm 360",
+    "en": "So Diem 360",
+    "lo": "ຂໍ້ມູນ so diem 360",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.doi_tuong_loai",
+    "element_type": "text",
+    "vi": "Doi tuong loại",
+    "en": "Doi Tuong Loai",
+    "lo": "ຂໍ້ມູນ doi tuong loai",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dinh_dang_file",
+    "element_type": "text",
+    "vi": "Dinh dang file",
+    "en": "Dinh Dang File",
+    "lo": "ຂໍ້ມູນ dinh dang file",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.kich_thuoc_file",
+    "element_type": "text",
+    "vi": "Kích thước file",
+    "en": "Kich Thuoc File",
+    "lo": "ຂໍ້ມູນ kich thuoc file",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.trang_thai",
+    "element_type": "text",
+    "vi": "Trạng thái",
+    "en": "Status",
+    "lo": "ສະຖານະ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguoi_tao",
+    "element_type": "text",
+    "vi": "Nguoi tao",
+    "en": "Nguoi Tao",
+    "lo": "ຂໍ້ມູນ nguoi tao",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tieu_de_en",
+    "element_type": "text",
+    "vi": "Tiêu đề",
+    "en": "Title (English)",
+    "lo": "ຫົວຂໍ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_en",
+    "element_type": "text",
+    "vi": "Mô tả",
+    "en": "Description (English)",
+    "lo": "ຄຳອະທິບາຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.anh_360",
+    "element_type": "text",
+    "vi": "Anh 360",
+    "en": "Anh 360",
+    "lo": "ຂໍ້ມູນ anh 360",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tieu_de_lo",
+    "element_type": "text",
+    "vi": "Tiêu đề",
+    "en": "Title",
+    "lo": "ຫົວຂໍ້ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_lo",
+    "element_type": "text",
+    "vi": "Mô tả",
+    "en": "Description",
+    "lo": "ຄຳອະທິບາຍ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.duong_dan_local",
+    "element_type": "text",
+    "vi": "Duong dan local",
+    "en": "Duong Dan Local",
+    "lo": "ຂໍ້ມູນ duong dan local",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.source_media_id",
+    "element_type": "text",
+    "vi": "Source media id",
+    "en": "Source Media Id",
+    "lo": "ຂໍ້ມູນ source media id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.target_media_id",
+    "element_type": "text",
+    "vi": "Target media id",
+    "en": "Target Media Id",
+    "lo": "ຂໍ້ມູນ target media id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.yaw",
+    "element_type": "text",
+    "vi": "Yaw",
+    "en": "Yaw",
+    "lo": "ຂໍ້ມູນ yaw",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.pitch",
+    "element_type": "text",
+    "vi": "Pitch",
+    "en": "Pitch",
+    "lo": "ຂໍ້ມູນ pitch",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.setting_key",
+    "element_type": "text",
+    "vi": "Setting key",
+    "en": "Setting Key",
+    "lo": "ຂໍ້ມູນ setting key",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.media_id",
+    "element_type": "text",
+    "vi": "Media id",
+    "en": "Media Id",
+    "lo": "ຂໍ້ມູນ media id",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_nguon",
+    "element_type": "text",
+    "vi": "Loại nguồn",
+    "en": "Source type",
+    "lo": "ປະເພດແຫຼ່ງຂໍ້ມູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tac_gia",
+    "element_type": "text",
+    "vi": "Tác giả",
+    "en": "Author",
+    "lo": "ຜູ້ຂຽນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nam_xuat_ban",
+    "element_type": "text",
+    "vi": "Năm xuất bản",
+    "en": "Publication year",
+    "lo": "ປີຈັດພິມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nha_xuat_ban",
+    "element_type": "text",
+    "vi": "Nhà xuất bản",
+    "en": "Publisher",
+    "lo": "ສຳນັກພິມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.file_dinh_kem",
+    "element_type": "text",
+    "vi": "Tệp đính kèm",
+    "en": "Attachment",
+    "lo": "ໄຟລ໌ແນບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.url_nguon",
+    "element_type": "text",
+    "vi": "Đường dẫn nguồn",
+    "en": "Source URL",
+    "lo": "URL ແຫຼ່ງຂໍ້ມູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_nguon_en",
+    "element_type": "text",
+    "vi": "Loại nguồn",
+    "en": "Source type (English)",
+    "lo": "ປະເພດແຫຼ່ງຂໍ້ມູນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_nguon_lo",
+    "element_type": "text",
+    "vi": "Loại nguồn",
+    "en": "Source type",
+    "lo": "ປະເພດແຫຼ່ງຂໍ້ມູນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_thuc_the",
+    "element_type": "text",
+    "vi": "Loại thực thể",
+    "en": "Entity type",
+    "lo": "ປະເພດວັດຖຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_muc",
+    "element_type": "text",
+    "vi": "Mã mục nội dung",
+    "en": "Section code",
+    "lo": "ລະຫັດຫົວຂໍ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_muc",
+    "element_type": "text",
+    "vi": "Tên mục nội dung",
+    "en": "Section name",
+    "lo": "ຊື່ລາຍການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thu_tu",
+    "element_type": "text",
+    "vi": "Thứ tự",
+    "en": "Order",
+    "lo": "ລຳດັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_thuc_the_en",
+    "element_type": "text",
+    "vi": "Loại thực thể (tiếng anh)",
+    "en": "Entity type (English)",
+    "lo": "ປະເພດວັດຖຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_muc_en",
+    "element_type": "text",
+    "vi": "Tên mục nội dung",
+    "en": "Section name (English)",
+    "lo": "ຊື່ລາຍການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_en",
+    "element_type": "text",
+    "vi": "Nội dung",
+    "en": "Content (English)",
+    "lo": "ເນື້ອໃນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_thuc_the_lo",
+    "element_type": "text",
+    "vi": "Loại thực thể",
+    "en": "Entity type",
+    "lo": "ປະເພດວັດຖຸ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_muc_lo",
+    "element_type": "text",
+    "vi": "Tên mục nội dung",
+    "en": "Section name",
+    "lo": "ຊື່ລາຍການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_lo",
+    "element_type": "text",
+    "vi": "Nội dung",
+    "en": "Content",
+    "lo": "ເນື້ອໃນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lich_su_hinh_thanh",
+    "element_type": "text",
+    "vi": "Lịch sự hình thanh",
+    "en": "History of establishment",
+    "lo": "ປະຫວັດການກໍ່ຕັ້ງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.y_nghia_lich_su",
+    "element_type": "text",
+    "vi": "Ý nghĩa lịch sử",
+    "en": "Historical significance",
+    "lo": "ຄວາມໝາຍທາງປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_noi_bat",
+    "element_type": "text",
+    "vi": "Giá trị nổi bật",
+    "en": "Outstanding value",
+    "lo": "ຄຸນຄ່າທີ່ໂດດເດັ່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_kien_truc",
+    "element_type": "text",
+    "vi": "Dac điểm kiện truc",
+    "en": "Architectural characteristics",
+    "lo": "ລັກສະນະສະຖາປັດຕະຍະກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_canh_quan",
+    "element_type": "text",
+    "vi": "Dac điểm canh quan",
+    "en": "Landscape characteristics",
+    "lo": "ລັກສະນະທິວທັດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_sinh_thai",
+    "element_type": "text",
+    "vi": "Đặc điểm sinh thái",
+    "en": "Ecological characteristics",
+    "lo": "ລັກສະນະທາງນິເວດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_tom_tat",
+    "element_type": "text",
+    "vi": "Cau chuyen tom tat",
+    "en": "Story summary",
+    "lo": "ສະຫຼຸບເລື່ອງລາວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_chi_tiet",
+    "element_type": "text",
+    "vi": "Mô tả chi tiết",
+    "en": "Detailed description",
+    "lo": "ຄຳອະທິບາຍລະອຽດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_du_lich",
+    "element_type": "text",
+    "vi": "Giá trị du lịch",
+    "en": "Tourism value",
+    "lo": "ຄຸນຄ່າດ້ານການທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lich_su_hinh_thanh_en",
+    "element_type": "text",
+    "vi": "Lịch sự hình thanh",
+    "en": "History of establishment (English)",
+    "lo": "ປະຫວັດການກໍ່ຕັ້ງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.y_nghia_lich_su_en",
+    "element_type": "text",
+    "vi": "Ý nghĩa lịch sử",
+    "en": "Historical significance (English)",
+    "lo": "ຄວາມໝາຍທາງປະຫວັດສາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_noi_bat_en",
+    "element_type": "text",
+    "vi": "Giá trị nổi bật",
+    "en": "Outstanding value (English)",
+    "lo": "ຄຸນຄ່າທີ່ໂດດເດັ່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_kien_truc_en",
+    "element_type": "text",
+    "vi": "Dac điểm kiện truc",
+    "en": "Architectural characteristics (English)",
+    "lo": "ລັກສະນະສະຖາປັດຕະຍະກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_canh_quan_en",
+    "element_type": "text",
+    "vi": "Dac điểm canh quan",
+    "en": "Landscape characteristics (English)",
+    "lo": "ລັກສະນະທິວທັດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_sinh_thai_en",
+    "element_type": "text",
+    "vi": "Đặc điểm sinh thái",
+    "en": "Ecological characteristics (English)",
+    "lo": "ລັກສະນະທາງນິເວດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_tom_tat_en",
+    "element_type": "text",
+    "vi": "Cau chuyen tom tat",
+    "en": "Story summary (English)",
+    "lo": "ສະຫຼຸບເລື່ອງລາວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_chi_tiet_en",
+    "element_type": "text",
+    "vi": "Mô tả chi tiết",
+    "en": "Detailed description (English)",
+    "lo": "ຄຳອະທິບາຍລະອຽດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_du_lich_en",
+    "element_type": "text",
+    "vi": "Giá trị du lịch",
+    "en": "Tourism value (English)",
+    "lo": "ຄຸນຄ່າດ້ານການທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lich_su_hinh_thanh_lo",
+    "element_type": "text",
+    "vi": "Lịch sự hình thanh",
+    "en": "History of establishment",
+    "lo": "ປະຫວັດການກໍ່ຕັ້ງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.y_nghia_lich_su_lo",
+    "element_type": "text",
+    "vi": "Ý nghĩa lịch sử",
+    "en": "Historical significance",
+    "lo": "ຄວາມໝາຍທາງປະຫວັດສາດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_noi_bat_lo",
+    "element_type": "text",
+    "vi": "Giá trị nổi bật",
+    "en": "Outstanding value",
+    "lo": "ຄຸນຄ່າທີ່ໂດດເດັ່ນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_kien_truc_lo",
+    "element_type": "text",
+    "vi": "Dac điểm kiện truc",
+    "en": "Architectural characteristics",
+    "lo": "ລັກສະນະສະຖາປັດຕະຍະກຳ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_canh_quan_lo",
+    "element_type": "text",
+    "vi": "Dac điểm canh quan",
+    "en": "Landscape characteristics",
+    "lo": "ລັກສະນະທິວທັດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dac_diem_sinh_thai_lo",
+    "element_type": "text",
+    "vi": "Đặc điểm sinh thái",
+    "en": "Ecological characteristics",
+    "lo": "ລັກສະນະທາງນິເວດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_tom_tat_lo",
+    "element_type": "text",
+    "vi": "Cau chuyen tom tat",
+    "en": "Story summary",
+    "lo": "ສະຫຼຸບເລື່ອງລາວ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_chi_tiet_lo",
+    "element_type": "text",
+    "vi": "Mô tả chi tiết",
+    "en": "Detailed description",
+    "lo": "ຄຳອະທິບາຍລະອຽດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_du_lich_lo",
+    "element_type": "text",
+    "vi": "Giá trị du lịch",
+    "en": "Tourism value",
+    "lo": "ຄຸນຄ່າດ້ານການທ່ອງທ່ຽວ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.page_key",
+    "element_type": "text",
+    "vi": "Page key",
+    "en": "Page Key",
+    "lo": "ຂໍ້ມູນ page key",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vi",
+    "element_type": "text",
+    "vi": "Vị",
+    "en": "Vi",
+    "lo": "ຂໍ້ມູນ vi",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.en",
+    "element_type": "text",
+    "vi": "En",
+    "en": "En",
+    "lo": "ຂໍ້ມູນ en",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lo",
+    "element_type": "text",
+    "vi": "Lo",
+    "en": "Lo",
+    "lo": "ຂໍ້ມູນ lo",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.sort_order",
+    "element_type": "text",
+    "vi": "Thứ tự hiển thị",
+    "en": "Sort Order",
+    "lo": "ຂໍ້ມູນ sort order",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.translation_key",
+    "element_type": "text",
+    "vi": "Translation key",
+    "en": "Translation Key",
+    "lo": "ຂໍ້ມູນ translation key",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.element_type",
+    "element_type": "text",
+    "vi": "Element type",
+    "en": "Element Type",
+    "lo": "ຂໍ້ມູນ element type",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngay_thong_ke",
+    "element_type": "text",
+    "vi": "Ngày thống kê",
+    "en": "Statistics date",
+    "lo": "ວັນທີສະຖິຕິ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_khach",
+    "element_type": "text",
+    "vi": "Số khách",
+    "en": "Visitor count",
+    "lo": "ຈຳນວນນັກທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_khach_quoc_te",
+    "element_type": "text",
+    "vi": "Số khách quốc tế",
+    "en": "International visitor count",
+    "lo": "ຈຳນວນນັກທ່ອງທ່ຽວຕ່າງປະເທດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quoc_tich_khach_chinh",
+    "element_type": "text",
+    "vi": "Quốc tịch khách chính",
+    "en": "Main visitor nationalities",
+    "lo": "ສັນຊາດຂອງນັກທ່ອງທ່ຽວຫຼັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mua_du_lich",
+    "element_type": "text",
+    "vi": "Mùa du lịch",
+    "en": "Tourism season",
+    "lo": "ລະດູທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quoc_tich_khach_chinh_en",
+    "element_type": "text",
+    "vi": "Quốc tịch khách chính",
+    "en": "Main visitor nationalities (English)",
+    "lo": "ສັນຊາດຂອງນັກທ່ອງທ່ຽວຫຼັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mua_du_lich_en",
+    "element_type": "text",
+    "vi": "Mùa du lịch",
+    "en": "Tourism season (English)",
+    "lo": "ລະດູທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quoc_tich_khach_chinh_lo",
+    "element_type": "text",
+    "vi": "Quốc tịch khách chính",
+    "en": "Main visitor nationalities",
+    "lo": "ສັນຊາດຂອງນັກທ່ອງທ່ຽວຫຼັກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mua_du_lich_lo",
+    "element_type": "text",
+    "vi": "Mùa du lịch",
+    "en": "Tourism season",
+    "lo": "ລະດູທ່ອງທ່ຽວ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_cha",
+    "element_type": "text",
+    "vi": "Mã cấp trên",
+    "en": "Parent entity code",
+    "lo": "ລະຫັດວັດຖຸແມ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_do",
+    "element_type": "text",
+    "vi": "Cấp độ",
+    "en": "Level",
+    "lo": "ລະດັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_khac",
+    "element_type": "text",
+    "vi": "Tên gọi khác",
+    "en": "Other names",
+    "lo": "ຊື່ອື່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_nhom",
+    "element_type": "text",
+    "vi": "Phân nhóm",
+    "en": "Category",
+    "lo": "ໝວດໝູ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_xep_hang",
+    "element_type": "text",
+    "vi": "Cấp xếp hạng",
+    "en": "Classification",
+    "lo": "ລະດັບການຈັດປະເພດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_quyet_dinh",
+    "element_type": "text",
+    "vi": "Số quyết định",
+    "en": "Decision number",
+    "lo": "ເລກທີຄຳສັ່ງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_hinh_quan_ly",
+    "element_type": "text",
+    "vi": "Mô hình quản lý",
+    "en": "Management model",
+    "lo": "ຮູບແບບການຄຸ້ມຄອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_quan_ly",
+    "element_type": "text",
+    "vi": "Đơn vị quản lý",
+    "en": "Managing organization",
+    "lo": "ອົງການຄຸ້ມຄອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguoi_lien_he",
+    "element_type": "text",
+    "vi": "Người liên hệ",
+    "en": "Contact person",
+    "lo": "ຜູ້ຕິດຕໍ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_dien_thoai",
+    "element_type": "text",
+    "vi": "Số điện thoại liên hệ",
+    "en": "Contact phone number",
+    "lo": "ເບີໂທລະສັບຕິດຕໍ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_chi_hien_hanh",
+    "element_type": "text",
+    "vi": "Địa chỉ hiện nay",
+    "en": "Current address",
+    "lo": "ທີ່ຢູ່ປັດຈຸບັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_chi_cu",
+    "element_type": "text",
+    "vi": "Địa chỉ trước đây",
+    "en": "Former address",
+    "lo": "ທີ່ຢູ່ເກົ່າ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.do_cao",
+    "element_type": "text",
+    "vi": "Độ cao",
+    "en": "Elevation",
+    "lo": "ຄວາມສູງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dien_tich",
+    "element_type": "text",
+    "vi": "Diện tích",
+    "en": "Area",
+    "lo": "ເນື້ອທີ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ranh_gioi_geojson",
+    "element_type": "text",
+    "vi": "Ranh giới địa lý (GeoJSON)",
+    "en": "Geographic boundary (GeoJSON)",
+    "lo": "ເຂດແດນພູມສາດ (GeoJSON)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_tang",
+    "element_type": "text",
+    "vi": "Số tầng",
+    "en": "Number of floors",
+    "lo": "ຈຳນວນຊັ້ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.doi_tuong_khach_phu_hop",
+    "element_type": "text",
+    "vi": "Đối tượng khách phù hợp",
+    "en": "Suitable visitors",
+    "lo": "ກຸ່ມນັກທ່ອງທ່ຽວທີ່ເໝາະສົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.diem_check_in",
+    "element_type": "text",
+    "vi": "Điểm check-in",
+    "en": "Check-in point",
+    "lo": "ຈຸດເຊັກອິນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_diem_tham_quan_dep_nhat",
+    "element_type": "text",
+    "vi": "Thời điểm tham quan đẹp nhất",
+    "en": "Best time to visit",
+    "lo": "ເວລາທີ່ເໝາະສົມໃນການຢ້ຽມຊົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_chung",
+    "element_type": "text",
+    "vi": "Mô tả chung",
+    "en": "General description",
+    "lo": "ຄຳອະທິບາຍທົ່ວໄປ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lich_su",
+    "element_type": "text",
+    "vi": "Lịch sử",
+    "en": "History",
+    "lo": "ປະຫວັດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.truyen_thuyet",
+    "element_type": "text",
+    "vi": "Truyền thuyết",
+    "en": "Legend",
+    "lo": "ຕຳນານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_kien_truc",
+    "element_type": "text",
+    "vi": "Giá trị kiến trúc",
+    "en": "Architectural value",
+    "lo": "ຄຸນຄ່າດ້ານສະຖາປັດຕະຍະກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_canh_quan",
+    "element_type": "text",
+    "vi": "Giá trị cảnh quan",
+    "en": "Landscape value",
+    "lo": "ຄຸນຄ່າດ້ານທິວທັດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_mo_cua",
+    "element_type": "text",
+    "vi": "Thời gian mở cửa",
+    "en": "Opening hours",
+    "lo": "ເວລາເປີດເຮັດການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.suc_chua",
+    "element_type": "text",
+    "vi": "Sức chứa",
+    "en": "Capacity",
+    "lo": "ຄວາມຈຸ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tiep_can_khuyet_tat",
+    "element_type": "text",
+    "vi": "Khả năng tiếp cận cho người khuyết tật",
+    "en": "Accessibility",
+    "lo": "ການເຂົ້າເຖິງສຳລັບຄົນພິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.luu_y_an_toan",
+    "element_type": "text",
+    "vi": "Lưu ý an toàn",
+    "en": "Safety notes",
+    "lo": "ຂໍ້ຄວນລະວັງດ້ານຄວາມປອດໄພ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.khuyen_cao",
+    "element_type": "text",
+    "vi": "Khuyến cáo",
+    "en": "Recommendations",
+    "lo": "ຄຳແນະນຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_thuyet_minh",
+    "element_type": "text",
+    "vi": "Nội dung thuyết minh",
+    "en": "Interpretation content",
+    "lo": "ເນື້ອໃນການບັນຍາຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_ke",
+    "element_type": "text",
+    "vi": "Câu chuyện kể",
+    "en": "Story",
+    "lo": "ເລື່ອງລາວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_luong_hinh_anh",
+    "element_type": "text",
+    "vi": "Chất lượng hình ảnh",
+    "en": "Image quality",
+    "lo": "ຄຸນນະພາບຮູບພາບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_luong_video",
+    "element_type": "text",
+    "vi": "Chất lượng video",
+    "en": "Video quality",
+    "lo": "ຄຸນນະພາບວິດີໂອ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.has_panorama_360",
+    "element_type": "text",
+    "vi": "Có ảnh toàn cảnh 360°",
+    "en": "360° panorama available",
+    "lo": "ມີພາໂນຣາມາ 360°",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.has_audio_guide",
+    "element_type": "text",
+    "vi": "Có thuyết minh âm thanh",
+    "en": "Audio guide available",
+    "lo": "ມີຄູ່ມືສຽງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.obj_lien_quan",
+    "element_type": "text",
+    "vi": "Hiện vật liên quan",
+    "en": "Related artifacts",
+    "lo": "ວັດຖຸທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.amenity_lien_quan",
+    "element_type": "text",
+    "vi": "Tiện ích liên quan",
+    "en": "Related amenities",
+    "lo": "ສິ່ງອຳນວຍຄວາມສະດວກທີ່ກ່ຽວຂ້ອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_ve_rieng",
+    "element_type": "text",
+    "vi": "Giá vé riêng",
+    "en": "Admission fee",
+    "lo": "ຄ່າເຂົ້າຊົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_tham_quan_tb",
+    "element_type": "text",
+    "vi": "Thời gian tham quan trung bình",
+    "en": "Average visit duration",
+    "lo": "ໄລຍະເວລາຢ້ຽມຊົມໂດຍສະເລ່ຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_cap",
+    "element_type": "text",
+    "vi": "Cấp phân loại",
+    "en": "Hierarchy",
+    "lo": "ລຳດັບຊັ້ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_tam_linh",
+    "element_type": "text",
+    "vi": "Giá trị tâm linh",
+    "en": "Spiritual significance",
+    "lo": "ຄຸນຄ່າທາງຈິດວິນຍານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_do_en",
+    "element_type": "text",
+    "vi": "Cấp độ",
+    "en": "Level (English)",
+    "lo": "ລະດັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_khac_en",
+    "element_type": "text",
+    "vi": "Tên gọi khác",
+    "en": "Other names (English)",
+    "lo": "ຊື່ອື່ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_nhom_en",
+    "element_type": "text",
+    "vi": "Phân nhóm",
+    "en": "Category (English)",
+    "lo": "ໝວດໝູ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_xep_hang_en",
+    "element_type": "text",
+    "vi": "Cấp xếp hạng",
+    "en": "Classification (English)",
+    "lo": "ລະດັບການຈັດປະເພດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_hinh_quan_ly_en",
+    "element_type": "text",
+    "vi": "Mô hình quản lý",
+    "en": "Management model (English)",
+    "lo": "ຮູບແບບການຄຸ້ມຄອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_quan_ly_en",
+    "element_type": "text",
+    "vi": "Đơn vị quản lý",
+    "en": "Managing organization (English)",
+    "lo": "ອົງການຄຸ້ມຄອງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_chi_hien_hanh_en",
+    "element_type": "text",
+    "vi": "Địa chỉ hiện nay",
+    "en": "Current address (English)",
+    "lo": "ທີ່ຢູ່ປັດຈຸບັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_chi_cu_en",
+    "element_type": "text",
+    "vi": "Địa chỉ trước đây",
+    "en": "Former address (English)",
+    "lo": "ທີ່ຢູ່ເກົ່າ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_tang_en",
+    "element_type": "text",
+    "vi": "Số tầng",
+    "en": "Number of floors (English)",
+    "lo": "ຈຳນວນຊັ້ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.doi_tuong_khach_phu_hop_en",
+    "element_type": "text",
+    "vi": "Đối tượng khách phù hợp",
+    "en": "Suitable visitors (English)",
+    "lo": "ກຸ່ມນັກທ່ອງທ່ຽວທີ່ເໝາະສົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.diem_check_in_en",
+    "element_type": "text",
+    "vi": "Điểm check-in",
+    "en": "Check-in point (English)",
+    "lo": "ຈຸດເຊັກອິນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_diem_tham_quan_dep_nhat_en",
+    "element_type": "text",
+    "vi": "Thời điểm tham quan đẹp nhất",
+    "en": "Best time to visit (English)",
+    "lo": "ເວລາທີ່ເໝາະສົມໃນການຢ້ຽມຊົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_chung_en",
+    "element_type": "text",
+    "vi": "Mô tả chung (tiếng anh)",
+    "en": "General description (English)",
+    "lo": "ຄຳອະທິບາຍທົ່ວໄປ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lich_su_en",
+    "element_type": "text",
+    "vi": "Lịch sử",
+    "en": "History (English)",
+    "lo": "ປະຫວັດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.truyen_thuyet_en",
+    "element_type": "text",
+    "vi": "Truyền thuyết",
+    "en": "Legend (English)",
+    "lo": "ຕຳນານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_kien_truc_en",
+    "element_type": "text",
+    "vi": "Giá trị kiến trúc",
+    "en": "Architectural value (English)",
+    "lo": "ຄຸນຄ່າດ້ານສະຖາປັດຕະຍະກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_canh_quan_en",
+    "element_type": "text",
+    "vi": "Giá trị cảnh quan",
+    "en": "Landscape value (English)",
+    "lo": "ຄຸນຄ່າດ້ານທິວທັດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_mo_cua_en",
+    "element_type": "text",
+    "vi": "Thời gian mở cửa",
+    "en": "Opening hours (English)",
+    "lo": "ເວລາເປີດເຮັດການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tiep_can_khuyet_tat_en",
+    "element_type": "text",
+    "vi": "Khả năng tiếp cận cho người khuyết tật",
+    "en": "Accessibility (English)",
+    "lo": "ການເຂົ້າເຖິງສຳລັບຄົນພິການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.luu_y_an_toan_en",
+    "element_type": "text",
+    "vi": "Lưu ý an toàn",
+    "en": "Safety notes (English)",
+    "lo": "ຂໍ້ຄວນລະວັງດ້ານຄວາມປອດໄພ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.khuyen_cao_en",
+    "element_type": "text",
+    "vi": "Khuyến cáo",
+    "en": "Recommendations (English)",
+    "lo": "ຄຳແນະນຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_thuyet_minh_en",
+    "element_type": "text",
+    "vi": "Nội dung thuyết minh",
+    "en": "Interpretation content (English)",
+    "lo": "ເນື້ອໃນການບັນຍາຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_ke_en",
+    "element_type": "text",
+    "vi": "Câu chuyện kể",
+    "en": "Story (English)",
+    "lo": "ເລື່ອງລາວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_luong_hinh_anh_en",
+    "element_type": "text",
+    "vi": "Chất lượng hình ảnh",
+    "en": "Image quality (English)",
+    "lo": "ຄຸນນະພາບຮູບພາບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_luong_video_en",
+    "element_type": "text",
+    "vi": "Chất lượng video",
+    "en": "Video quality (English)",
+    "lo": "ຄຸນນະພາບວິດີໂອ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_ve_rieng_en",
+    "element_type": "text",
+    "vi": "Giá vé riêng",
+    "en": "Admission fee (English)",
+    "lo": "ຄ່າເຂົ້າຊົມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_tham_quan_tb_en",
+    "element_type": "text",
+    "vi": "Thời gian tham quan trung bình",
+    "en": "Average visit duration (English)",
+    "lo": "ໄລຍະເວລາຢ້ຽມຊົມໂດຍສະເລ່ຍ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_cap_en",
+    "element_type": "text",
+    "vi": "Cấp phân loại",
+    "en": "Hierarchy (English)",
+    "lo": "ລຳດັບຊັ້ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_tam_linh_en",
+    "element_type": "text",
+    "vi": "Giá trị tâm linh",
+    "en": "Spiritual significance (English)",
+    "lo": "ຄຸນຄ່າທາງຈິດວິນຍານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_do_lo",
+    "element_type": "text",
+    "vi": "Cấp độ",
+    "en": "Level",
+    "lo": "ລະດັບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_khac_lo",
+    "element_type": "text",
+    "vi": "Tên gọi khác",
+    "en": "Other names",
+    "lo": "ຊື່ອື່ນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_nhom_lo",
+    "element_type": "text",
+    "vi": "Phân nhóm",
+    "en": "Category",
+    "lo": "ໝວດໝູ່ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_xep_hang_lo",
+    "element_type": "text",
+    "vi": "Cấp xếp hạng",
+    "en": "Classification",
+    "lo": "ລະດັບການຈັດປະເພດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_hinh_quan_ly_lo",
+    "element_type": "text",
+    "vi": "Mô hình quản lý",
+    "en": "Management model",
+    "lo": "ຮູບແບບການຄຸ້ມຄອງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.don_vi_quan_ly_lo",
+    "element_type": "text",
+    "vi": "Đơn vị quản lý",
+    "en": "Managing organization",
+    "lo": "ອົງການຄຸ້ມຄອງ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_chi_hien_hanh_lo",
+    "element_type": "text",
+    "vi": "Địa chỉ hiện nay",
+    "en": "Current address",
+    "lo": "ທີ່ຢູ່ປັດຈຸບັນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_chi_cu_lo",
+    "element_type": "text",
+    "vi": "Địa chỉ trước đây",
+    "en": "Former address",
+    "lo": "ທີ່ຢູ່ເກົ່າ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cap_tang_lo",
+    "element_type": "text",
+    "vi": "Số tầng",
+    "en": "Number of floors",
+    "lo": "ຈຳນວນຊັ້ນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.doi_tuong_khach_phu_hop_lo",
+    "element_type": "text",
+    "vi": "Đối tượng khách phù hợp",
+    "en": "Suitable visitors",
+    "lo": "ກຸ່ມນັກທ່ອງທ່ຽວທີ່ເໝາະສົມ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.diem_check_in_lo",
+    "element_type": "text",
+    "vi": "Điểm check-in",
+    "en": "Check-in point",
+    "lo": "ຈຸດເຊັກອິນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_diem_tham_quan_dep_nhat_lo",
+    "element_type": "text",
+    "vi": "Thời điểm tham quan đẹp nhất",
+    "en": "Best time to visit",
+    "lo": "ເວລາທີ່ເໝາະສົມໃນການຢ້ຽມຊົມ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_chung_lo",
+    "element_type": "text",
+    "vi": "Mô tả chung",
+    "en": "General description",
+    "lo": "ຄຳອະທິບາຍທົ່ວໄປ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.lich_su_lo",
+    "element_type": "text",
+    "vi": "Lịch sử",
+    "en": "History",
+    "lo": "ປະຫວັດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.truyen_thuyet_lo",
+    "element_type": "text",
+    "vi": "Truyền thuyết",
+    "en": "Legend",
+    "lo": "ຕຳນານ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_kien_truc_lo",
+    "element_type": "text",
+    "vi": "Giá trị kiến trúc",
+    "en": "Architectural value",
+    "lo": "ຄຸນຄ່າດ້ານສະຖາປັດຕະຍະກຳ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_canh_quan_lo",
+    "element_type": "text",
+    "vi": "Giá trị cảnh quan",
+    "en": "Landscape value",
+    "lo": "ຄຸນຄ່າດ້ານທິວທັດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_mo_cua_lo",
+    "element_type": "text",
+    "vi": "Thời gian mở cửa",
+    "en": "Opening hours",
+    "lo": "ເວລາເປີດເຮັດການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tiep_can_khuyet_tat_lo",
+    "element_type": "text",
+    "vi": "Khả năng tiếp cận cho người khuyết tật",
+    "en": "Accessibility",
+    "lo": "ການເຂົ້າເຖິງສຳລັບຄົນພິການ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.luu_y_an_toan_lo",
+    "element_type": "text",
+    "vi": "Lưu ý an toàn",
+    "en": "Safety notes",
+    "lo": "ຂໍ້ຄວນລະວັງດ້ານຄວາມປອດໄພ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.khuyen_cao_lo",
+    "element_type": "text",
+    "vi": "Khuyến cáo",
+    "en": "Recommendations",
+    "lo": "ຄຳແນະນຳ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_thuyet_minh_lo",
+    "element_type": "text",
+    "vi": "Nội dung thuyết minh",
+    "en": "Interpretation content",
+    "lo": "ເນື້ອໃນການບັນຍາຍ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_chuyen_ke_lo",
+    "element_type": "text",
+    "vi": "Câu chuyện kể",
+    "en": "Story",
+    "lo": "ເລື່ອງລາວ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_luong_hinh_anh_lo",
+    "element_type": "text",
+    "vi": "Chất lượng hình ảnh",
+    "en": "Image quality",
+    "lo": "ຄຸນນະພາບຮູບພາບ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.chat_luong_video_lo",
+    "element_type": "text",
+    "vi": "Chất lượng video",
+    "en": "Video quality",
+    "lo": "ຄຸນນະພາບວິດີໂອ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_ve_rieng_lo",
+    "element_type": "text",
+    "vi": "Giá vé riêng",
+    "en": "Admission fee",
+    "lo": "ຄ່າເຂົ້າຊົມ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.thoi_gian_tham_quan_tb_lo",
+    "element_type": "text",
+    "vi": "Thời gian tham quan trung bình",
+    "en": "Average visit duration",
+    "lo": "ໄລຍະເວລາຢ້ຽມຊົມໂດຍສະເລ່ຍ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phan_cap_lo",
+    "element_type": "text",
+    "vi": "Cấp phân loại",
+    "en": "Hierarchy",
+    "lo": "ລຳດັບຊັ້ນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.gia_tri_tam_linh_lo",
+    "element_type": "text",
+    "vi": "Giá trị tâm linh",
+    "en": "Spiritual significance",
+    "lo": "ຄຸນຄ່າທາງຈິດວິນຍານ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_thoi_diem_tham_quan",
+    "element_type": "text",
+    "vi": "Mô tả thời điểm tham quan",
+    "en": "Season description",
+    "lo": "ຄຳອະທິບາຍລະດູການທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.mo_ta_thoi_diem_tham_quan_en",
+    "element_type": "text",
+    "vi": "Mô tả thời điểm tham quan",
+    "en": "Season description (English)",
+    "lo": "ຄຳອະທິບາຍລະດູການທ່ອງທ່ຽວ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.diem_chup_anh_dep",
+    "element_type": "text",
+    "vi": "Các điểm chụp ảnh đẹp",
+    "en": "Best photo spots",
+    "lo": "ຈຸດຖ່າຍຮູບທີ່ສວຍງາມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.diem_chup_anh_dep_en",
+    "element_type": "text",
+    "vi": "Các điểm chụp ảnh đẹp",
+    "en": "Best photo spots (English)",
+    "lo": "ຈຸດຖ່າຍຮູບທີ່ສວຍງາມ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.hoat_dong_theo_mua",
+    "element_type": "text",
+    "vi": "Hoạt động theo mùa",
+    "en": "Seasonal activities",
+    "lo": "ກິດຈະກຳຕາມລະດູການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.hoat_dong_theo_mua_en",
+    "element_type": "text",
+    "vi": "Hoạt động theo mùa",
+    "en": "Seasonal activities (English)",
+    "lo": "ກິດຈະກຳຕາມລະດູການ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.luu_y_thoi_tiet",
+    "element_type": "text",
+    "vi": "Lưu ý thời tiết",
+    "en": "Weather notes",
+    "lo": "ຂໍ້ຄວນລະວັງດ້ານອາກາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.luu_y_thoi_tiet_en",
+    "element_type": "text",
+    "vi": "Lưu ý thời tiết",
+    "en": "Weather notes (English)",
+    "lo": "ຂໍ້ຄວນລະວັງດ້ານອາກາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_nhan_vat",
+    "element_type": "text",
+    "vi": "Mã nhân vật",
+    "en": "Figure code",
+    "lo": "ລະຫັດບຸກຄົນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vai_tro",
+    "element_type": "text",
+    "vi": "Vai trò",
+    "en": "Role",
+    "lo": "ບົດບາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vai_tro_en",
+    "element_type": "text",
+    "vi": "Vai trò",
+    "en": "Role (English)",
+    "lo": "ບົດບາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.vai_tro_lo",
+    "element_type": "text",
+    "vi": "Vai trò",
+    "en": "Role",
+    "lo": "ບົດບາດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ngon_ngu",
+    "element_type": "text",
+    "vi": "Ngôn ngữ",
+    "en": "Language",
+    "lo": "ພາສາ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_noi_dung",
+    "element_type": "text",
+    "vi": "Loại nội dung",
+    "en": "Content type",
+    "lo": "ປະເພດເນື້ອໃນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.file_audio",
+    "element_type": "text",
+    "vi": "Tệp âm thanh",
+    "en": "Audio file",
+    "lo": "ໄຟລ໌ສຽງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tien_ich",
+    "element_type": "text",
+    "vi": "Tên tiện ích",
+    "en": "Amenity name",
+    "lo": "ຊື່ສິ່ງອຳນວຍຄວາມສະດວກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_hinh_tien_ich",
+    "element_type": "text",
+    "vi": "Loại hình tiện ích",
+    "en": "Amenity type",
+    "lo": "ປະເພດສິ່ງອຳນວຍຄວາມສະດວກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phuong_thuc_thanh_toan",
+    "element_type": "text",
+    "vi": "Phương thức thanh toán",
+    "en": "Payment method",
+    "lo": "ວິທີການຊຳລະເງິນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.bieu_tuong_ban_do",
+    "element_type": "text",
+    "vi": "Biểu tượng bản đồ",
+    "en": "Map icon",
+    "lo": "ສັນຍະລັກແຜນທີ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_tim_kiem",
+    "element_type": "text",
+    "vi": "Từ khóa tìm kiếm",
+    "en": "Search keywords",
+    "lo": "ຄຳຄົ້ນຫາ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_tra_loi_mau_ai",
+    "element_type": "text",
+    "vi": "Câu trả lời mẫu của AI",
+    "en": "AI sample answer",
+    "lo": "ຄຳຕອບຕົວຢ່າງຈາກ AI",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.bien_chi_dan",
+    "element_type": "text",
+    "vi": "Biển chỉ dẫn",
+    "en": "Signage",
+    "lo": "ປ້າຍຊີ້ບອກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ghi_chu_dac_biet",
+    "element_type": "text",
+    "vi": "Ghi chú đặc biệt",
+    "en": "Special notes",
+    "lo": "ໝາຍເຫດພິເສດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tien_ich_en",
+    "element_type": "text",
+    "vi": "Tên tiện ích",
+    "en": "Amenity name (English)",
+    "lo": "ຊື່ສິ່ງອຳນວຍຄວາມສະດວກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_hinh_tien_ich_en",
+    "element_type": "text",
+    "vi": "Loại hình tiện ích",
+    "en": "Amenity type (English)",
+    "lo": "ປະເພດສິ່ງອຳນວຍຄວາມສະດວກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phuong_thuc_thanh_toan_en",
+    "element_type": "text",
+    "vi": "Phương thức thanh toán",
+    "en": "Payment method (English)",
+    "lo": "ວິທີການຊຳລະເງິນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_tim_kiem_en",
+    "element_type": "text",
+    "vi": "Từ khóa tìm kiếm",
+    "en": "Search keywords (English)",
+    "lo": "ຄຳຄົ້ນຫາ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_tra_loi_mau_ai_en",
+    "element_type": "text",
+    "vi": "Câu trả lời mẫu của AI",
+    "en": "AI sample answer (English)",
+    "lo": "ຄຳຕອບຕົວຢ່າງຈາກ AI",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.bien_chi_dan_en",
+    "element_type": "text",
+    "vi": "Biển chỉ dẫn",
+    "en": "Signage (English)",
+    "lo": "ປ້າຍຊີ້ບອກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ghi_chu_dac_biet_en",
+    "element_type": "text",
+    "vi": "Ghi chú đặc biệt",
+    "en": "Special notes (English)",
+    "lo": "ໝາຍເຫດພິເສດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_tien_ich_lo",
+    "element_type": "text",
+    "vi": "Tên tiện ích",
+    "en": "Amenity name",
+    "lo": "ຊື່ສິ່ງອຳນວຍຄວາມສະດວກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_hinh_tien_ich_lo",
+    "element_type": "text",
+    "vi": "Loại hình tiện ích",
+    "en": "Amenity type",
+    "lo": "ປະເພດສິ່ງອຳນວຍຄວາມສະດວກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phuong_thuc_thanh_toan_lo",
+    "element_type": "text",
+    "vi": "Phương thức thanh toán",
+    "en": "Payment method",
+    "lo": "ວິທີການຊຳລະເງິນ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_khoa_tim_kiem_lo",
+    "element_type": "text",
+    "vi": "Từ khóa tìm kiếm",
+    "en": "Search keywords",
+    "lo": "ຄຳຄົ້ນຫາ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.cau_tra_loi_mau_ai_lo",
+    "element_type": "text",
+    "vi": "Câu trả lời mẫu của AI",
+    "en": "AI sample answer",
+    "lo": "ຄຳຕອບຕົວຢ່າງຈາກ AI (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.bien_chi_dan_lo",
+    "element_type": "text",
+    "vi": "Biển chỉ dẫn",
+    "en": "Signage",
+    "lo": "ປ້າຍຊີ້ບອກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ghi_chu_dac_biet_lo",
+    "element_type": "text",
+    "vi": "Ghi chú đặc biệt",
+    "en": "Special notes",
+    "lo": "ໝາຍເຫດພິເສດ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.loai_tuong_tac",
+    "element_type": "text",
+    "vi": "Loại tuong tac",
+    "en": "Loai Tuong Tac",
+    "lo": "ຂໍ້ມູນ loai tuong tac",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.so_sao",
+    "element_type": "text",
+    "vi": "So sao",
+    "en": "So Sao",
+    "lo": "ຂໍ້ມູນ so sao",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.user_id",
+    "element_type": "text",
+    "vi": "Mã người dùng",
+    "en": "User ID",
+    "lo": "ລະຫັດຜູ້ໃຊ້",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.full_name",
+    "element_type": "text",
+    "vi": "Họ và tên",
+    "en": "Full Name",
+    "lo": "ຂໍ້ມູນ full name",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.phone",
+    "element_type": "text",
+    "vi": "Số điện thoại",
+    "en": "Phone",
+    "lo": "ຂໍ້ມູນ phone",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nationality_code",
+    "element_type": "text",
+    "vi": "Nationality code",
+    "en": "Nationality Code",
+    "lo": "ຂໍ້ມູນ nationality code",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_le_hoi",
+    "element_type": "text",
+    "vi": "Tên lễ hội",
+    "en": "Festival name",
+    "lo": "ຊື່ບຸນປະເພນີ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.tu_ngay",
+    "element_type": "text",
+    "vi": "Từ ngày",
+    "en": "Start date",
+    "lo": "ວັນທີເລີ່ມຕົ້ນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.den_ngay",
+    "element_type": "text",
+    "vi": "Đến ngày",
+    "en": "End date",
+    "lo": "ວັນທີສິ້ນສຸດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.id_xa_phuong",
+    "element_type": "text",
+    "vi": "Mã xã, phường",
+    "en": "Commune or ward ID",
+    "lo": "ລະຫັດຕາແສງ ຫຼື ບ້ານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_xa_phuong",
+    "element_type": "text",
+    "vi": "Tên xã, phường",
+    "en": "Commune or ward name",
+    "lo": "ຊື່ຕາແສງ ແລະ ໝູ່ບ້ານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.quy_mo",
+    "element_type": "text",
+    "vi": "Quy mô",
+    "en": "Scale",
+    "lo": "ຂະໜາດ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_chinh",
+    "element_type": "text",
+    "vi": "Nội dung chính",
+    "en": "Main content",
+    "lo": "ເນື້ອໃນຫຼັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.is_chia_se",
+    "element_type": "text",
+    "vi": "Trạng thái chia sẻ",
+    "en": "Shared status",
+    "lo": "ສະຖານະການແບ່ງປັນ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.files",
+    "element_type": "text",
+    "vi": "Danh sách tệp",
+    "en": "Files",
+    "lo": "ລາຍການໄຟລ໌",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.raw_data",
+    "element_type": "text",
+    "vi": "Dữ liệu gốc",
+    "en": "Original source data",
+    "lo": "ຂໍ້ມູນຕົ້ນສະບັບ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.nguon_api",
+    "element_type": "text",
+    "vi": "Nguồn api",
+    "en": "Nguon Api",
+    "lo": "ຂໍ້ມູນ nguon api",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ma_thuc_the_nguon",
+    "element_type": "text",
+    "vi": "Mã thực thể nguồn",
+    "en": "Source entity code",
+    "lo": "ລະຫັດວັດຖຸຕົ້ນທາງ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_diem",
+    "element_type": "text",
+    "vi": "Địa điểm",
+    "en": "Location",
+    "lo": "ສະຖານທີ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_le_hoi_en",
+    "element_type": "text",
+    "vi": "Tên lễ hội",
+    "en": "Festival name (English)",
+    "lo": "ຊື່ບຸນປະເພນີ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_xa_phuong_en",
+    "element_type": "text",
+    "vi": "Tên xã, phường",
+    "en": "Commune or ward name (English)",
+    "lo": "ຊື່ຕາແສງ ແລະ ໝູ່ບ້ານ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_chinh_en",
+    "element_type": "text",
+    "vi": "Nội dung chính",
+    "en": "Main content (English)",
+    "lo": "ເນື້ອໃນຫຼັກ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_diem_en",
+    "element_type": "text",
+    "vi": "Địa điểm",
+    "en": "Location (English)",
+    "lo": "ສະຖານທີ່",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_le_hoi_lo",
+    "element_type": "text",
+    "vi": "Tên lễ hội",
+    "en": "Festival name",
+    "lo": "ຊື່ບຸນປະເພນີ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_xa_phuong_lo",
+    "element_type": "text",
+    "vi": "Tên xã, phường",
+    "en": "Commune or ward name",
+    "lo": "ຊື່ຕາແສງ ແລະ ໝູ່ບ້ານ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.noi_dung_chinh_lo",
+    "element_type": "text",
+    "vi": "Nội dung chính",
+    "en": "Main content",
+    "lo": "ເນື້ອໃນຫຼັກ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.dia_diem_lo",
+    "element_type": "text",
+    "vi": "Địa điểm",
+    "en": "Location",
+    "lo": "ສະຖານທີ່ (ພາສາລາວ)",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_su_kien",
+    "element_type": "text",
+    "vi": "Tên sự kiện",
+    "en": "Event name",
+    "lo": "ຊື່ກິດຈະກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.id_don_vi_quan_ly",
+    "element_type": "text",
+    "vi": "Mã đơn vị quản lý",
+    "en": "Id Don Vi Quan Ly",
+    "lo": "ຂໍ້ມູນ id don vi quan ly",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_su_kien_en",
+    "element_type": "text",
+    "vi": "Tên sự kiện",
+    "en": "Event name (English)",
+    "lo": "ຊື່ກິດຈະກຳ",
+    "page_key": "admin"
+  },
+  {
+    "translation_key": "key:admin.database.column.ten_su_kien_lo",
+    "element_type": "text",
+    "vi": "Tên sự kiện",
+    "en": "Event name",
+    "lo": "ຊື່ກິດຈະກຳ (ພາສາລາວ)",
+    "page_key": "admin"
+  }
+]

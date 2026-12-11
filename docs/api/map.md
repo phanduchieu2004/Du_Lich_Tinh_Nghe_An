@@ -73,12 +73,16 @@ Content-Type: application/json
     { "lat": 18.6763, "lng": 105.6722 },
     { "lat": 18.8, "lng": 105.7 }
   ],
-  "profile": "driving"
+  "profile": "driving",
+  "optimize": true
 }
 ```
 
 Cần từ 2 đến 26 điểm; tọa độ dùng độ thập phân (`lat` từ -90 đến 90, `lng`
 từ -180 đến 180). `profile` là `driving` hoặc `walking`, mặc định `driving`.
+Khi `optimize` là `true`, API trả `stopIndexes`, `distanceMeters` và
+`durationSeconds` cho tuyến khép kín tối ưu theo quãng đường. Dùng `stopIndexes`
+để sắp xếp lại các điểm đã chọn trước khi vẽ tuyến; tối đa 10 điểm dừng.
 Kết quả gồm `coordinates` theo thứ tự `[longitude, latitude]`,
 `distanceMeters`, `durationSeconds` và các bước chỉ đường `steps`.
 

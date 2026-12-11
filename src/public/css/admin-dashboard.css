@@ -1321,6 +1321,51 @@
   outline-offset: -2px;
 }
 
+.tourism-table-wrap .tourism-folder-row {
+  background: #fffaf9;
+}
+
+.tourism-folder-icon {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  margin-right: 8px;
+  border: 1px solid #b91c1c;
+  border-radius: 2px;
+  background: #fee2e2;
+  vertical-align: -1px;
+}
+
+.tourism-folder-icon::before {
+  position: absolute;
+  top: -5px;
+  left: 2px;
+  width: 7px;
+  height: 4px;
+  border: 1px solid #b91c1c;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  background: #fee2e2;
+  content: "";
+}
+
+.tourism-folder-back {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b91c1c;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tourism-folder-back:hover {
+  text-decoration: underline;
+}
+
 .tourism-row-action {
   color: #b91c1c;
   font-size: 10px;
@@ -2302,6 +2347,25 @@
   text-transform: none;
 }
 
+.database-rows-wrap .database-row-actions-header,
+.database-rows-wrap .database-row-actions-cell {
+  position: sticky;
+  right: 0;
+  min-width: 145px;
+  white-space: nowrap;
+  box-shadow: -8px 0 10px -10px rgba(15, 23, 42, .45);
+}
+
+.database-rows-wrap .database-row-actions-header {
+  z-index: 3;
+  background: #f8fafc;
+}
+
+.database-rows-wrap .database-row-actions-cell {
+  z-index: 2;
+  background: #fff;
+}
+
 .database-rows-wrap th,
 .database-rows-wrap td {
   max-width: 260px;
@@ -2318,6 +2382,10 @@
 }
 
 .database-rows-wrap tbody tr:hover {
+  background: #fffafa;
+}
+
+.database-rows-wrap tbody tr:hover .database-row-actions-cell {
   background: #fffafa;
 }
 
@@ -2382,6 +2450,21 @@
   padding: 22px;
 }
 
+.database-record-dialog.is-localized-edit {
+  width: min(96vw, 1560px);
+  max-height: min(92vh, 940px);
+  margin: auto 2vw auto auto;
+}
+
+.database-record-empty-language {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  color: #64748b;
+  text-align: center;
+}
+
 .database-record-dialog::backdrop {
   background: rgba(15, 23, 42, .58);
   backdrop-filter: blur(3px);
@@ -2431,19 +2514,74 @@
 
 .database-record-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.database-record-language-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  height: 70vh;
+  max-height: 70vh;
+  gap: 10px;
+  min-width: 0;
   overflow: auto;
+  padding: 0 8px 8px 0;
+  border-right: 1px solid #e2e8f0;
+}
+
+.database-record-secondary-column {
+  display: grid;
+  height: 70vh;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.database-record-secondary-column .database-record-language-panel {
+  height: auto;
+  max-height: none;
+  border-right: 0;
+}
+
+.database-record-dialog.is-localized-edit .database-record-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.database-record-language-panel[hidden] {
+  display: none;
+}
+
+.database-record-language-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+  color: #b91c1c;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .database-record-fields .database-field {
   display: grid;
   min-width: 0;
-  align-content: start;
-  gap: 6px;
+  grid-template-columns: minmax(120px, .35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
   color: #475569;
   font-size: 10px;
   font-weight: 750;
+}
+
+.database-record-fields .database-field-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .database-record-fields input,
@@ -2472,6 +2610,7 @@
 }
 
 .database-record-fields small {
+  grid-column: 2;
   color: #94a3b8;
   font-size: 9px;
   font-weight: 500;
@@ -2526,6 +2665,27 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 12px;
+  }
+
+  .database-record-dialog.is-localized-edit {
+    width: min(96vw, 700px);
+    max-height: 92vh;
+    margin: auto;
+  }
+
+  .database-record-dialog.is-localized-edit .database-record-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .database-record-language-panel {
+    height: auto;
+    max-height: none;
+    border-right: 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .database-record-secondary-column {
+    height: auto;
   }
 }
 

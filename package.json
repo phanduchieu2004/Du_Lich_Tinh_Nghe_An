@@ -17,6 +17,8 @@
     "start:prod": "node dist/main",
     "admin:create": "node scripts/create-admin.mjs",
     "demo:seed": "node scripts/seed-demo-accounts.mjs",
+    "db:migrate:ui-translations": "node scripts/migrate-site-ui-translations.mjs",
+    "ui:sync-translations": "node scripts/sync-site-ui-source-texts.mjs --write",
     "media:google-auth": "node scripts/refresh-google-drive-token.mjs",
     "media:sync-local": "npm run build && node scripts/sync-drive-media-to-local.mjs",
     "lint": "oxlint --type-aware src/ e2e/",

@@ -13,18 +13,22 @@ import {
   AreaManagerSessionGuard,
 } from './area-manager.controller.js';
 import { TestService } from '../test/test.service.js';
+import { NgonNguModule } from '../ngon-ngu/ngon-ngu.module.js';
 import {
   AdminAuthController,
   AdminManagementController,
   AdminPageController,
   AdminSessionGuard,
 } from './admin.controller.js';
+import { AdminSiteUiTranslationsController } from './admin-site-ui-translations.controller.js';
 
 @Module({
+  imports: [NgonNguModule],
   controllers: [
     AdminPageController,
     AdminAuthController,
     AdminManagementController,
+    AdminSiteUiTranslationsController,
     AreaManagerPageController,
     AdminAreaManagerController,
     AreaManagerAuthController,

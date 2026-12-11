@@ -59,9 +59,17 @@ export interface TableRowsPage {
   pageSize: number;
 }
 
+export interface EditableTableRow {
+  columns: ColumnMetadata[];
+  columnsByLanguage: Record<DatabaseLanguage, ColumnMetadata[]>;
+  primaryKey: string[];
+  row: JsonRecord;
+}
+
 export interface AdminTourismPage {
   category: 'destinations' | 'festivals' | 'best-times';
   rows: JsonRecord[];
+  parent: JsonRecord | null;
   total: number;
   page: number;
   pageSize: number;
@@ -550,10 +558,48 @@ export class TestService {
     };
   }
 
+  async getRow(
+    tableName: string,
+    input: unknown,
+    allowProduction = false,
+    adminView = false,
+  ): Promise<EditableTableRow> {
+    const table = await this.getTable(tableName, allowProduction, adminView);
+    const primaryKey = this.requirePrimaryKey(table);
+    const body = this.readBody(input);
+    const key = this.readKey(body.key, primaryKey);
+    const where = this.keyCondition(primaryKey, key, 1);
+    const columns = table.columns
+      .map(({ columnName }) => this.quoteIdentifier(columnName))
+      .join(', ');
+    const result = await this.getPool(allowProduction).query<JsonRecord>(
+      `SELECT ${columns}
+       FROM ${this.qualifiedTable(table.tableName, table.schemaName)}
+       WHERE ${where.sql}`,
+      where.values,
+    );
+    const row = result.rows[0];
+    if (!row) {
+      throw new NotFoundException('Không tìm thấy bản ghi cần cập nhật.');
+    }
+
+    return {
+      columns: table.columns,
+      columnsByLanguage: {
+        vi: this.getLocalizedColumns(table.columns, 'vi'),
+        en: this.getLocalizedColumns(table.columns, 'en'),
+        lo: this.getLocalizedColumns(table.columns, 'lo'),
+      },
+      primaryKey,
+      row,
+    };
+  }
+
   async getAdminTourismRows(
     category: 'destinations' | 'festivals' | 'best-times',
     search: string,
     page: number,
+    parentId?: number,
   ): Promise<AdminTourismPage> {
     const tableName =
       category === 'festivals' ? 'vhttdl_le_hoi' : 'thuc_the_diem_den';
@@ -608,16 +654,12 @@ export class TestService {
               'cap_xep_hang',
               'dia_chi_hien_hanh',
               'trang_thai',
+              'ma_thuc_the',
+              'ma_cha',
             ];
     const term = search.trim();
-    const params: unknown[] = [];
-    let where = '';
-    if (term) {
-      params.push(`%${term}%`);
-      where = `WHERE (${searchableColumns
-        .map((column) => `${this.quoteIdentifier(column)}::text ILIKE $1`)
-        .join(' OR ')})`;
-    }
+    let queryParams: unknown[] = [];
+    const whereConditions: string[] = [];
 
     const qualifiedTable = this.qualifiedTable(tableName, 'public');
     const pool = this.getPool(true);
@@ -625,22 +667,103 @@ export class TestService {
     const selectedColumnsSql = selectedColumns
       .map((column) => this.quoteIdentifier(column))
       .join(', ');
+    let parent: JsonRecord | null = null;
+    let sourceSql =
+      category === 'destinations'
+        ? `${qualifiedTable} AS destination`
+        : qualifiedTable;
+    if (category === 'destinations' && parentId !== undefined) {
+      const parentResult = await pool.query<JsonRecord>(
+        `SELECT ${selectedColumnsSql}
+         FROM ${qualifiedTable}
+         WHERE "id" = $1`,
+        [parentId],
+      );
+      parent = parentResult.rows[0] ?? null;
+      if (!parent) {
+        throw new NotFoundException('Không tìm thấy điểm đến cha.');
+      }
+      sourceSql = `(
+        WITH RECURSIVE destination_tree(id, code, depth, path) AS (
+          SELECT "id", "ma_thuc_the", 0, ARRAY["id"]
+          FROM ${qualifiedTable}
+          WHERE "id" = $1
+          UNION ALL
+          SELECT child."id", child."ma_thuc_the", parent.depth + 1,
+                 parent.path || child."id"
+          FROM ${qualifiedTable} AS child
+          JOIN destination_tree AS parent
+            ON child."ma_cha" = parent.code
+          WHERE NOT child."id" = ANY(parent.path)
+        )
+        SELECT destination.*
+        FROM destination_tree AS tree
+        JOIN ${qualifiedTable} AS destination ON destination."id" = tree.id
+      ) AS destination`;
+      queryParams = [parentId];
+    }
+    if (category === 'destinations' && parentId === undefined) {
+      whereConditions.push(
+        '(destination."ma_cha" IS NULL OR destination."ma_cha" = destination."ma_thuc_the")',
+      );
+    }
+    if (term) {
+      queryParams.push(`%${term}%`);
+      const searchParameter = queryParams.length;
+      whereConditions.push(`(${searchableColumns
+        .map(
+          (column) =>
+            `${this.quoteIdentifier(column)}::text ILIKE $${searchParameter}`,
+        )
+        .join(' OR ')})`);
+    }
+    const where =
+      whereConditions.length > 0
+        ? `WHERE ${whereConditions.join(' AND ')}`
+        : '';
+    const childCountSql =
+      category === 'destinations'
+        ? `, (SELECT COUNT(*)::int
+             FROM ${qualifiedTable} AS child
+             WHERE child."ma_cha" = ${
+               parentId === undefined
+                 ? 'destination."ma_thuc_the"'
+                 : 'destination."ma_thuc_the"'
+             }) AS "childCount"`
+        : '';
+    const parentIdSql =
+      category === 'destinations'
+        ? `, (SELECT parent."id"
+             FROM ${qualifiedTable} AS parent
+             WHERE parent."ma_thuc_the" = ${
+               parentId === undefined
+                 ? 'destination."ma_cha"'
+                 : 'destination."ma_cha"'
+             }
+             LIMIT 1) AS "parentId"`
+        : '';
+    const selectedSourceColumnsSql =
+      parentId === undefined
+        ? selectedColumnsSql
+        : selectedColumns
+            .map((column) => `destination.${this.quoteIdentifier(column)}`)
+            .join(', ');
     const rowsResult = await pool.query<JsonRecord>(
-      `SELECT ${selectedColumnsSql}, COUNT(*) OVER()::text AS "__admin_total"
-       FROM ${qualifiedTable} ${where}
+      `SELECT ${selectedSourceColumnsSql}${childCountSql}${parentIdSql}, COUNT(*) OVER()::text AS "__admin_total"
+       FROM ${sourceSql} ${where}
        ORDER BY ${
          category === 'festivals'
            ? '"tu_ngay" NULLS LAST, "id"'
            : '"thu_tu_hien_thi" NULLS LAST, "id"'
        }
-       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, PAGE_SIZE, offset],
+       LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}`,
+      [...queryParams, PAGE_SIZE, offset],
     );
     let total = Number(rowsResult.rows[0]?.__admin_total ?? 0);
     if (rowsResult.rows.length === 0) {
       const countResult = await pool.query<{ count: string }>(
-        `SELECT COUNT(*)::text AS count FROM ${qualifiedTable} ${where}`,
-        params,
+        `SELECT COUNT(*)::text AS count FROM ${sourceSql} ${where}`,
+        queryParams,
       );
       total = Number(countResult.rows[0]?.count ?? 0);
     }
@@ -650,7 +773,7 @@ export class TestService {
       return visibleRow;
     });
 
-    return { category, rows, total, page, pageSize: PAGE_SIZE };
+    return { category, rows, parent, total, page, pageSize: PAGE_SIZE };
   }
 
   async getAdminExcelTable(

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18181b">
+  <title data-site-i18n="admin.language-management.title">Quản lý ngôn ngữ | Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/atlas-navigation.css">
+  <link rel="stylesheet" href="/css/atlas-typography.css">
+  <link rel="stylesheet" href="/css/vietiso-inspired.css">
+  <link rel="stylesheet" href="/css/admin-language-management.css">
+</head>
+<body class="admin-language-page">
+  <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/admin/languages' }) %>
+  <main class="language-management">
+    <header class="language-management-heading">
+      <div>
+        <span class="language-management-eyebrow" data-site-i18n="admin.language-management.eyebrow">CẤU HÌNH GIAO DIỆN</span>
+        <h1 data-site-i18n="admin.language-management">Quản lý ngôn ngữ</h1>
+        <p data-site-i18n="admin.language-management.description">Tra cứu và chỉnh sửa nội dung giao diện tiếng Việt, tiếng Anh và tiếng Lào.</p>
+      </div>
+      <div class="language-management-total" aria-live="polite">
+        <strong id="translationTotal">—</strong>
+        <span data-site-i18n="admin.language-management.total-label">mục trong danh mục</span>
+      </div>
+    </header>
+
+    <section class="language-management-card" aria-label="Danh sách nội dung giao diện" data-site-i18n-aria-label="admin.language-management.section-label">
+      <div class="language-management-toolbar">
+        <label class="language-search">
+          <span data-site-i18n="admin.language-management.search-label">Tìm nội dung</span>
+          <input id="translationSearch" type="search" placeholder="Tìm theo khóa hoặc bản dịch" data-site-i18n-placeholder="admin.language-management.search-placeholder">
+        </label>
+        <label class="language-type-filter">
+          <span data-site-i18n="admin.language-management.type-label">Loại hiển thị</span>
+          <select id="translationType">
+            <option value="all" data-site-i18n="admin.language-management.filter-all">Tất cả</option>
+            <option value="button" data-site-i18n="admin.language-management.filter-buttons">Nút bấm</option>
+            <option value="text" data-site-i18n="admin.language-management.filter-text">Chữ</option>
+          </select>
+        </label>
+        <label class="language-page-filter">
+          <span data-site-i18n="admin.language-management.page-label">Trang</span>
+          <select id="translationPage" aria-label="Lọc theo trang" data-site-i18n-aria-label="admin.language-management.page-label">
+            <option value="all">Tất cả các trang</option>
+          </select>
+        </label>
+      </div>
+      <p class="language-management-status" id="translationStatus" role="status" aria-live="polite" data-site-i18n="admin.language-management.loading">Đang tải danh sách...</p>
+      <div class="language-table-wrap">
+        <table class="language-table">
+          <thead>
+            <tr>
+              <th scope="col" id="translation-column-key" data-site-i18n="admin.language-management.column-key">Khóa giao diện</th>
+              <th scope="col" id="translation-column-type" data-site-i18n="admin.language-management.column-type">Loại</th>
+              <th scope="col" id="translation-column-vi" data-site-i18n="admin.language-management.column-vi">Tiếng Việt</th>
+              <th scope="col" id="translation-column-en" data-site-i18n="admin.language-management.column-en">Tiếng Anh</th>
+              <th scope="col" id="translation-column-lo" data-site-i18n="admin.language-management.column-lo">Tiếng Lào</th>
+              <th scope="col"><span class="visually-hidden" data-site-i18n="admin.language-management.column-actions">Thao tác</span></th>
+            </tr>
+          </thead>
+          <tbody id="translationRows"></tbody>
+        </table>
+      </div>
+      <footer class="language-pagination">
+        <span id="translationPageSummary">—</span>
+        <div>
+          <button id="translationPrevious" type="button" disabled data-site-i18n="admin.language-management.previous">Trước</button>
+          <button id="translationNext" type="button" disabled data-site-i18n="admin.language-management.next">Sau</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <script src="/js/admin-language-management.js" defer></script>
+</body>
+</html>
