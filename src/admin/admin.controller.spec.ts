@@ -50,6 +50,14 @@ describe('AdminAuthController role switching', () => {
     getAdminForRequest: vi.fn().mockResolvedValue({
       id: 'admin-1',
       email: 'admin@example.com',
+      displayName: 'Administrator',
+      avatarUrl: null,
+    }),
+    updateOwnProfile: vi.fn().mockResolvedValue({
+      id: 'admin-1',
+      email: 'admin@example.com',
+      displayName: 'Administrator',
+      avatarUrl: null,
     }),
     getStatistics: vi.fn().mockResolvedValue({
       period: 'month',
@@ -78,16 +86,18 @@ describe('AdminAuthController role switching', () => {
       page: 1,
       pageSize: 50,
       total: 1,
-      rows: [{
-        id: 'rating-1',
-        type: 'rating',
-        accountId: 'user-1',
-        accountName: 'Nguyễn An',
-        targetName: 'Khu du lịch mẫu',
-        rating: 5,
-        content: null,
-        occurredAt: '2026-12-01T10:00:00.000Z',
-      }],
+      rows: [
+        {
+          id: 'rating-1',
+          type: 'rating',
+          accountId: 'user-1',
+          accountName: 'Nguyễn An',
+          targetName: 'Khu du lịch mẫu',
+          rating: 5,
+          content: null,
+          occurredAt: '2026-12-01T10:00:00.000Z',
+        },
+      ],
     }),
   };
   const databaseEditorService = {
@@ -136,6 +146,8 @@ describe('AdminAuthController role switching', () => {
     adminAuthService.getAdminForRequest.mockResolvedValue({
       id: 'admin-1',
       email: 'admin@example.com',
+      displayName: 'Administrator',
+      avatarUrl: null,
     });
     adminAuthService.getStatistics.mockResolvedValue({
       period: 'month',
@@ -215,6 +227,11 @@ describe('AdminAuthController role switching', () => {
       .expect(/Quản lý khu du lịch/)
       .expect(/data-tourism-category="destinations"/)
       .expect(/data-tourism-category="festivals"/)
+      .expect(/data-tourism-category="area-manager-review"/)
+      .expect(/id="area-manager-review-panel"/)
+      .expect(/id="review-status"/)
+      .expect(/id="review-requests"/)
+      .expect(/Thay đổi chỉ được ghi vào CSDL sau khi duyệt/)
       .expect(/id="tourism-rows"/)
       .expect(/id="tourism-add-destination"/)
       .expect(/id="tourism-add-festival"/)
@@ -245,10 +262,18 @@ describe('AdminAuthController role switching', () => {
       .expect(/data-dashboard-stat="festivalsTotal"/)
       .expect(/data-dashboard-stat="usersTotal"/)
       .expect(/data-dashboard-status="festivals"/)
-      .expect(/class="admin-summary-card" data-summary-kind="areas" href="\/admin\/statistics\?tab=areas"/)
-      .expect(/class="admin-summary-card" data-summary-kind="destinations" href="\/admin\/statistics\?tab=destinations"/)
-      .expect(/class="admin-summary-card" data-summary-kind="festivals" href="\/admin\/statistics\?tab=festivals"/)
-      .expect(/class="admin-summary-card" data-summary-kind="users" href="\/admin\/statistics\?tab=accounts"/)
+      .expect(
+        /class="admin-summary-card" data-summary-kind="areas" href="\/admin\/statistics\?tab=areas"/,
+      )
+      .expect(
+        /class="admin-summary-card" data-summary-kind="destinations" href="\/admin\/statistics\?tab=destinations"/,
+      )
+      .expect(
+        /class="admin-summary-card" data-summary-kind="festivals" href="\/admin\/statistics\?tab=festivals"/,
+      )
+      .expect(
+        /class="admin-summary-card" data-summary-kind="users" href="\/admin\/statistics\?tab=accounts"/,
+      )
       .expect(/data-tab="media"/)
       .expect(/data-tab="handbooks"/)
       .expect(
@@ -273,6 +298,20 @@ describe('AdminAuthController role switching', () => {
         expect(navigation).not.toContain('href="/cam-nang/quan-ly"');
       })
       .expect(/id="user-form"/)
+      .expect(/data-tab="area-managers"/)
+      .expect(/id="area-manager-account-form"/)
+      .expect(/id="area-manager-account-rows"/)
+      .expect(/<th>Email<\/th><th>Chức vụ<\/th>/)
+      .expect(/id="area-manager-accounts-prev"/)
+      .expect(/id="area-manager-accounts-page"/)
+      .expect(/id="area-manager-accounts-next"/)
+      .expect(/href="\/css\/area-manager.css"/)
+      .expect(/Quản lý khu vực/)
+      .expect(/data-nationality-picker/)
+      .expect(/name="nationalityCode"/)
+      .expect(/id="usersNationalityHeading">Quốc tịch<\/th>/)
+      .expect(/id="nationality-options-data"/)
+      .expect(/src="\/js\/nationality-picker.js"/)
       .expect(/data-tab="users"/)
       .expect(/id="database"/)
       .expect((response) => {
@@ -280,6 +319,57 @@ describe('AdminAuthController role switching', () => {
         expect(response.text).not.toContain('id="region-form"');
       })
       .expect(/id="adminLogoutButton"/);
+  });
+
+  it('renders the administrator profile editor', async () => {
+    await request(app.getHttpServer())
+      .get('/admin/account')
+      .expect(200)
+      .expect(/data-profile-role="admin"/)
+      .expect(/data-profile-endpoint="\/api\/admin\/profile"/)
+      .expect(/name="displayName"/);
+  });
+
+  it('returns administrator identity for the shared navigation', async () => {
+    await request(app.getHttpServer()).get('/api/admin/session').expect(200, {
+      email: 'admin@example.com',
+      displayName: 'Administrator',
+      avatarUrl: null,
+    });
+  });
+
+  it('requires an administrator request header before updating a profile', async () => {
+    await request(app.getHttpServer())
+      .patch('/api/admin/profile')
+      .send({
+        displayName: 'Administrator',
+        email: 'admin@example.com',
+      })
+      .expect(403);
+    expect(adminAuthService.updateOwnProfile).not.toHaveBeenCalled();
+  });
+
+  it('updates the authenticated administrator profile with the required request header', async () => {
+    await request(app.getHttpServer())
+      .patch('/api/admin/profile')
+      .set('X-Admin-Request', '1')
+      .field('displayName', 'Administrator')
+      .field('email', 'admin@example.com')
+      .expect(200, {
+        id: 'admin-1',
+        email: 'admin@example.com',
+        displayName: 'Administrator',
+        avatarUrl: null,
+      });
+
+    expect(adminAuthService.updateOwnProfile).toHaveBeenCalledWith(
+      'admin-1',
+      expect.objectContaining({
+        displayName: 'Administrator',
+        email: 'admin@example.com',
+      }),
+      undefined,
+    );
   });
 
   it('downloads the multi-table Excel template', async () => {
@@ -360,10 +450,12 @@ describe('AdminAuthController role switching', () => {
     ];
     databaseEditorService.getAdminExcelTable.mockResolvedValue({
       columns,
-      rows: [{
-        ten_tieng_viet:
-          'Khu du lịch mẫu có nội dung dài được giữ trên một dòng trong ô Excel',
-      }],
+      rows: [
+        {
+          ten_tieng_viet:
+            'Khu du lịch mẫu có nội dung dài được giữ trên một dòng trong ô Excel',
+        },
+      ],
     });
 
     const response = await request(app.getHttpServer())
@@ -451,12 +543,12 @@ describe('AdminAuthController role switching', () => {
       'danh_nhan',
       'chi_tiet_danh_nhan',
     ]);
-    expect(workbook.getWorksheet('thuc_the_diem_den')?.getCell(2, 1).value).toBe(
-      'Khu đã chọn',
-    );
-    expect(workbook.getWorksheet('thuc_the_diem_den')?.getCell(3, 1).value).toBe(
-      'Điểm con',
-    );
+    expect(
+      workbook.getWorksheet('thuc_the_diem_den')?.getCell(2, 1).value,
+    ).toBe('Khu đã chọn');
+    expect(
+      workbook.getWorksheet('thuc_the_diem_den')?.getCell(3, 1).value,
+    ).toBe('Điểm con');
     expect(placeEditorService.getEditor).toHaveBeenCalledWith(42);
   });
 
@@ -506,18 +598,20 @@ describe('AdminAuthController role switching', () => {
       userRegistrations: [],
       engagement: {
         ...emptyEngagement,
-        destinations: [{
-          id: '42',
-          name: 'Bảo tàng Nghệ An',
-          active: true,
-          level: 'point',
-          likeCount: 1,
-          ratingCount: 2,
-          averageRating: 4.5,
-          commentCount: 3,
-          visitCount: 4,
-          uniqueVisitors: 2,
-        }],
+        destinations: [
+          {
+            id: '42',
+            name: 'Bảo tàng Nghệ An',
+            active: true,
+            level: 'point',
+            likeCount: 1,
+            ratingCount: 2,
+            averageRating: 4.5,
+            commentCount: 3,
+            visitCount: 4,
+            uniqueVisitors: 2,
+          },
+        ],
       },
     });
     const response = await request(app.getHttpServer())
@@ -596,7 +690,19 @@ describe('AdminAuthController role switching', () => {
       .expect(/id="engagementChart"/)
       .expect(/id="engagementTimelineChart"/)
       .expect(/id="statisticsPeriod"/)
+      .expect(/option value="last-day">1 ngày \(24 giờ gần nhất\)<\/option>/)
+      .expect(/option value="last-week">1 tuần \(7 ngày gần nhất\)<\/option>/)
       .expect(/id="statisticsExport"/)
+      .expect(
+        /data-summary-kind="locations" href="\/admin\/statistics\?tab=areas"/,
+      )
+      .expect(/data-summary-kind="media" href="\/media"/)
+      .expect(
+        /data-summary-kind="users" href="\/admin\/statistics\?tab=accounts"/,
+      )
+      .expect(
+        /data-summary-kind="registrations" href="\/admin\/statistics#userLineChart"/,
+      )
       .expect(/id="statisticsOverviewRatingStars"/)
       .expect(/id="statisticsOverviewRatingCount"/)
       .expect(/data-overview-interaction="like"/)
@@ -745,19 +851,18 @@ describe('AdminAuthController role switching', () => {
           '<body class="login-page admin-login-page">',
         );
         expect(response.text).not.toContain('class="admin-login-story"');
-        expect(response.text).toContain(
-          'id="destinationPanoramaBackground"',
-        );
+        expect(response.text).toContain('id="destinationPanoramaBackground"');
         expect(response.text).toContain(
           '<script type="module" src="/js/kham-pha-panorama.js"></script>',
         );
-        expect(response.text).toContain(
-          'class="login-card admin-login-card"',
-        );
+        expect(response.text).toContain('class="login-card admin-login-card"');
         expect(response.text).toContain(
           'class="page-back-arrow" href="/" aria-label="Về trang du lịch công khai"',
         );
         expect(response.text).toContain('id="login-form"');
+        expect(response.text).toContain(
+          'href="/khu-vuc/dang-nhap">Đăng nhập cổng quản lý khu vực</a>',
+        );
         expect(response.text).toContain('id="adminPasswordVisibility"');
         expect(response.text).toContain('aria-label="Hiển thị mật khẩu"');
         expect(response.text).toContain(

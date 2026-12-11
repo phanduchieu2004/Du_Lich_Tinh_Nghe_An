@@ -143,6 +143,9 @@ triển.
 | --- | --- | --- |
 | `GET` | `/api/admin/database-editor/tables` | Liệt kê bảng được phép chỉnh sửa |
 | `GET` | `/api/admin/database-editor/tables/{table}?q=&page=1&language=vi` | Tìm kiếm và phân trang; tối đa 50 dòng |
+| `GET` | `/api/admin/session` | Trả email, tên hiển thị và ảnh đại diện của quản trị viên hiện tại |
+| `GET` | `/api/admin/profile` | Đọc hồ sơ của quản trị viên hiện tại |
+| `PATCH` | `/api/admin/profile` | Cập nhật tên, email, ảnh đại diện; có thể đổi mật khẩu khi gửi mật khẩu hiện tại và mật khẩu mới |
 | `POST` | `/api/admin/database-editor/tables/{table}` | Tạo dòng bằng `{ "values": { ... } }` |
 | `PATCH` | `/api/admin/database-editor/tables/{table}` | Cập nhật theo `{ "key": ..., "values": { ... } }` |
 | `DELETE` | `/api/admin/database-editor/tables/{table}` | Xóa theo `{ "key": ... }` |
@@ -212,15 +215,23 @@ không cần cookie đăng nhập; chi tiết xem [API media](media.md).
 
 | Phương thức | Endpoint             | Mô tả                                                    |
 | ----------- | -------------------- | -------------------------------------------------------- |
-| `POST`      | `/api/user/register` | Tạo tài khoản bằng `{ "fullName", "email", "password" }` |
-| `POST`      | `/api/user/login`    | Đăng nhập bằng `{ "email", "password" }`                 |
-| `GET`       | `/api/user/session`  | Trả thông tin người dùng hiện tại                        |
-| `POST`      | `/api/user/logout`   | Đăng xuất; cần `x-user-request: 1`                       |
+| `POST`      | `/api/user/register` | Tạo tài khoản bằng `{ "fullName", "email", "password", "nationalityCode" }` |
+| `POST`      | `/api/user/login`    | Đăng nhập bằng `{ "email", "password" }` |
+| `GET`       | `/api/user/session`  | Trả hồ sơ người dùng hiện tại |
+| `GET`       | `/api/user/profile`  | Đọc hồ sơ người dùng hiện tại |
+| `PATCH`     | `/api/user/profile`  | Cập nhật tên, email, số điện thoại, quốc tịch và ảnh; có thể đổi mật khẩu khi gửi mật khẩu hiện tại và mật khẩu mới |
+| `POST`      | `/api/user/logout`   | Đăng xuất; cần `x-user-request: 1` |
 
 Đăng nhập đặt cookie HttpOnly `user_session`; gửi cookie với
 `credentials: 'include'`. Trang đăng nhập là `/dang-nhap`; sau đăng nhập hoặc
-đăng ký, người dùng được chuyển về `/`. Đường dẫn tài khoản cũ `/tai-khoan`
-cũng chuyển về `/`. Lỗi đăng nhập hoặc phiên hết hạn trả HTTP 401.
+đăng ký, người dùng được chuyển về `/`. Trang `/tai-khoan` cho phép người dùng
+cập nhật hồ sơ; quản trị viên dùng `/admin/account`. Các API cập nhật hồ sơ cần
+`x-user-request: 1` hoặc `x-admin-request: 1` tương ứng. Ảnh đại diện nhận
+JPEG, PNG hoặc WebP, tối đa 5 MB; ảnh được lưu dưới `database/images/profile-avatars`
+và phục vụ qua `/media-files/profile-avatars/`. Khi khởi động với `DB_PASSWORD`,
+ứng dụng tự thêm các cột hồ sơ còn thiếu; cũng có thể chạy
+`database/migrations/2026-12-07-add-account-profile-fields.sql` trước khi triển khai.
+Lỗi đăng nhập hoặc phiên hết hạn trả HTTP 401.
 
 ## Lỗi
 

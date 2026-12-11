@@ -44,11 +44,28 @@
       ...identity,
       likeCount: 0,
       commentCount: 0,
+      visitCount: 0,
       ratingCount: 0,
       averageRating: null,
       userRating: null,
       liked: false,
     };
+  }
+
+  function isPlaceActive(status) {
+    if (typeof status === 'boolean') return status;
+    if (typeof status !== 'string' || !status.trim()) return true;
+    return !/(?:ẩn|hidden|inactive|không hoạt động|ngừng|tạm ngừng|đóng cửa|false|^0$)/iu.test(
+      status.trim(),
+    );
+  }
+
+  function createStatusBadge(status) {
+    const active = isPlaceActive(status);
+    const badge = document.createElement('span');
+    badge.className = `destination-card-status${active ? '' : ' is-inactive'}`;
+    badge.textContent = active ? 'Hoạt động' : 'Không hoạt động';
+    return badge;
   }
 
   function createActionButton(action, identity, label, className) {
@@ -111,12 +128,49 @@
     summary.className = 'destination-rating-summary';
     rating.append(stars, summary);
 
+    const visits = document.createElement('span');
+    const visitIcon = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'svg',
+    );
+    const visitOutline = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'path',
+    );
+    const visitPupil = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle',
+    );
+    const visitLabel = document.createElement('span');
+    const visitCount = document.createElement('span');
+    visits.className = 'destination-visit-stat';
+    visitIcon.setAttribute('viewBox', '0 0 24 24');
+    visitIcon.setAttribute('fill', 'none');
+    visitIcon.setAttribute('stroke', 'currentColor');
+    visitIcon.setAttribute('stroke-width', '1.8');
+    visitIcon.setAttribute('stroke-linecap', 'round');
+    visitIcon.setAttribute('stroke-linejoin', 'round');
+    visitIcon.setAttribute('aria-hidden', 'true');
+    visitIcon.classList.add('destination-action-icon');
+    visitOutline.setAttribute(
+      'd',
+      'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z',
+    );
+    visitPupil.setAttribute('cx', '12');
+    visitPupil.setAttribute('cy', '12');
+    visitPupil.setAttribute('r', '3');
+    visitIcon.append(visitOutline, visitPupil);
+    visitLabel.textContent = 'Lượt tham quan';
+    visitCount.className = 'destination-visit-total';
+    visitCount.textContent = '0';
+    visits.append(visitIcon, visitLabel, visitCount);
+
     const status = document.createElement('p');
     status.className = 'journey-destination-interaction-status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     actions.className = 'journey-destination-interactions';
-    actions.append(like, comments, rating, status);
+    actions.append(like, comments, rating, visits, status);
 
     const key = identityKey(identity);
     const widget = {
@@ -128,6 +182,7 @@
       commentCount,
       stars,
       summary,
+      visitCount,
       status,
     };
     const widgets = widgetsByIdentity.get(key) || new Set();
@@ -153,6 +208,7 @@
     widget.like.classList.toggle('is-liked', state.liked);
     widget.likeCount.textContent = String(state.likeCount);
     widget.commentCount.textContent = String(state.commentCount);
+    widget.visitCount.textContent = String(state.visitCount ?? 0);
     const displayedRating =
       state.userRating ?? Math.round(state.averageRating ?? 0);
     widget.stars.querySelectorAll('button').forEach((star) => {
@@ -482,5 +538,6 @@
 
   window.DestinationInteractionWidgets = {
     mount: createActions,
+    createStatusBadge,
   };
 })();

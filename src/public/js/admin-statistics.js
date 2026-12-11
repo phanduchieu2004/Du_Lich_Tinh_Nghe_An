@@ -2,14 +2,28 @@
   const root = document.querySelector('[data-statistics-root]');
   if (!root) return;
 
+  const statisticsApiBase = root.dataset.statisticsApiBase || '/api/admin';
+  const statisticsLoginPath =
+    root.dataset.statisticsLoginPath || '/admin/login';
+  const isAreaManagerStatistics =
+    root.dataset.statisticsScope === 'area-manager';
   const status = root.querySelector('#statisticsStatus');
   const refreshButton = root.querySelector('#statisticsRefresh');
   const exportButton = root.querySelector('#statisticsExport');
   const detailExportButton = root.querySelector('#statisticsDetailExport');
-  const detailExportStatus = root.querySelector('#statisticsDetailExportStatus');
+  const detailExportStatus = root.querySelector(
+    '#statisticsDetailExportStatus',
+  );
   const periodSelect = root.querySelector('#statisticsPeriod');
   const svgNamespace = 'http://www.w3.org/2000/svg';
-  const palette = ['#dc3e45', '#f28b50', '#3b72b9', '#8e6ac8', '#19a58a', '#d2a13a'];
+  const palette = [
+    '#dc3e45',
+    '#f28b50',
+    '#3b72b9',
+    '#8e6ac8',
+    '#19a58a',
+    '#d2a13a',
+  ];
   const timelinePalette = ['#dc3e45', '#3b72b9', '#f28b50', '#19a58a'];
   const localeByLanguage = { vi: 'vi-VN', en: 'en', lo: 'lo-LA' };
   const locale = localeByLanguage[window.siteLanguage] || 'vi-VN';
@@ -45,8 +59,11 @@
       exportLoading: 'Đang tạo báo cáo Excel...',
       exportSuccess: 'Đã tải báo cáo Excel chi tiết.',
       exportFailed: 'Không thể xuất báo cáo Excel chi tiết.',
-      imageCatalogFailed: 'Đã tải số liệu nhưng không thể tải thư viện ảnh điểm đến.',
+      imageCatalogFailed:
+        'Đã tải số liệu nhưng không thể tải thư viện ảnh điểm đến.',
       periods: {
+        'last-day': '24 giờ gần nhất',
+        'last-week': '7 ngày gần nhất',
         day: '30 ngày gần nhất',
         week: '12 tuần gần nhất',
         month: '12 tháng gần nhất',
@@ -87,6 +104,8 @@
       imageCatalogFailed:
         'Statistics loaded, but the destination image catalog could not be loaded.',
       periods: {
+        'last-day': 'Last 24 hours',
+        'last-week': 'Last 7 days',
         day: 'Last 30 days',
         week: 'Last 12 weeks',
         month: 'Last 12 months',
@@ -127,6 +146,8 @@
       imageCatalogFailed:
         'ໂຫຼດສະຖິຕິແລ້ວ ແຕ່ບໍ່ສາມາດໂຫຼດລາຍການຮູບພາບຈຸດໝາຍປາຍທາງໄດ້.',
       periods: {
+        'last-day': '24 ຊົ່ວໂມງຜ່ານມາ',
+        'last-week': '7 ມື້ຜ່ານມາ',
         day: '30 ມື້ຜ່ານມາ',
         week: '12 ອາທິດຜ່ານມາ',
         month: '12 ເດືອນຜ່ານມາ',
@@ -137,7 +158,9 @@
   const interactionCopy =
     interactionCopyByLanguage[window.siteLanguage] ||
     interactionCopyByLanguage.vi;
-  detailExportButton.textContent = interactionCopy.exportButton;
+  if (detailExportButton) {
+    detailExportButton.textContent = interactionCopy.exportButton;
+  }
   const recordCardPageSize = 15;
   const chartPageSize = 7;
   const locationLabels = {
@@ -357,7 +380,10 @@
   };
   const chartDefinitions = {
     areas: { svgId: 'areaActivityChart', dataKey: 'areas' },
-    destinations: { svgId: 'destinationActivityChart', dataKey: 'destinations' },
+    destinations: {
+      svgId: 'destinationActivityChart',
+      dataKey: 'destinations',
+    },
     festivals: { svgId: 'festivalActivityChart', dataKey: 'festivals' },
     seasons: { svgId: 'seasonActivityChart', dataKey: 'seasons' },
     accounts: { svgId: 'accountActivityChart', dataKey: 'accounts' },
@@ -369,21 +395,35 @@
     other: 'Khác',
   };
   const metricIconPaths = {
-    destinationCount: 'M12 22s8-4.35 8-12a8 8 0 1 0-16 0c0 7.65 8 12 8 12Z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
-    destinationsVisited: 'M12 22s8-4.35 8-12a8 8 0 1 0-16 0c0 7.65 8 12 8 12Z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
-    likeCount: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z',
-    ratingCount: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z',
-    commentCount: 'M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.9L3 21l1.9-4.5A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z',
-    visitCount: 'M12 22s8-4.35 8-12a8 8 0 1 0-16 0c0 7.65 8 12 8 12Z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
-    uniqueVisitors: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M20 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
-    pinCount: 'M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V22l-6-4-6 4V4.5Z',
-    totalInteractions: 'm12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z M19 14l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z',
-    createdAt: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z',
-    bestTime: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z',
+    destinationCount:
+      'M12 22s8-4.35 8-12a8 8 0 1 0-16 0c0 7.65 8 12 8 12Z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+    destinationsVisited:
+      'M12 22s8-4.35 8-12a8 8 0 1 0-16 0c0 7.65 8 12 8 12Z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+    likeCount:
+      'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z',
+    ratingCount:
+      'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z',
+    commentCount:
+      'M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.9L3 21l1.9-4.5A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z',
+    visitCount:
+      'M12 22s8-4.35 8-12a8 8 0 1 0-16 0c0 7.65 8 12 8 12Z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+    uniqueVisitors:
+      'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M20 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
+    pinCount:
+      'M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V22l-6-4-6 4V4.5Z',
+    totalInteractions:
+      'm12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z M19 14l1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z',
+    createdAt:
+      'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z',
+    bestTime:
+      'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z',
     seasonDescription: 'M4 5h16 M4 10h16 M4 15h10 M4 20h8',
-    seasonalActivities: 'm12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z',
-    weatherNotes: 'M20 16.5a4.5 4.5 0 0 0-2.5-8.2A6 6 0 0 0 6 9.5a3.5 3.5 0 0 0 .5 7H20Z',
-    photoSpots: 'M4 7h3l2-3h6l2 3h3v13H4V7Z M12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
+    seasonalActivities:
+      'm12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z',
+    weatherNotes:
+      'M20 16.5a4.5 4.5 0 0 0-2.5-8.2A6 6 0 0 0 6 9.5a3.5 3.5 0 0 0 .5 7H20Z',
+    photoSpots:
+      'M4 7h3l2-3h6l2 3h3v13H4V7Z M12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
   };
 
   function makeSvgElement(tagName, attributes = {}) {
@@ -509,11 +549,19 @@
     if (previous) previous.disabled = page <= 0;
     if (next) next.disabled = totalPages === 0 || page >= totalPages - 1;
     if (indicator) {
-      indicator.textContent = totalPages ? `${page + 1} / ${totalPages}` : '0 / 0';
+      indicator.textContent = totalPages
+        ? `${page + 1} / ${totalPages}`
+        : '0 / 0';
     }
   }
 
-  function renderHorizontalBars(svgId, rows, labelKey, valueForRow, pagerKey = null) {
+  function renderHorizontalBars(
+    svgId,
+    rows,
+    labelKey,
+    valueForRow,
+    pagerKey = null,
+  ) {
     const svg = root.querySelector(`#${svgId}`);
     if (!svg) return;
     const sortedEntries = rows
@@ -583,6 +631,7 @@
 
   function formatTimelineBucket(bucket, period) {
     if (period === 'year') return bucket;
+    if (period === 'last-day') return bucket;
     const dateValue = period === 'month' ? `${bucket}-01` : bucket;
     const date = new Date(`${dateValue}T00:00:00`);
     if (Number.isNaN(date.getTime())) return bucket;
@@ -639,9 +688,7 @@
           buckets.length === 1
             ? left + plotWidth / 2
             : left + (plotWidth * bucketIndex) / (buckets.length - 1),
-        y:
-          top + plotHeight -
-          (bucket.values[seriesIndex] / max) * plotHeight,
+        y: top + plotHeight - (bucket.values[seriesIndex] / max) * plotHeight,
       })),
     );
 
@@ -995,8 +1042,7 @@
       const driveId =
         rawUrl.match(
           /(?:^|\/)file\/d\/([A-Za-z0-9_-]{10,200})(?:\/|[?#]|$)/u,
-        )?.[1] ??
-        rawUrl.match(/[?&]id=([A-Za-z0-9_-]{10,200})(?:&|$)/u)?.[1];
+        )?.[1] ?? rawUrl.match(/[?&]id=([A-Za-z0-9_-]{10,200})(?:&|$)/u)?.[1];
       if (driveId) {
         return publicDriveImageUrl(driveId);
       }
@@ -1055,7 +1101,10 @@
         const byName = new Map();
         for (const row of rows) {
           if (!row || typeof row !== 'object') continue;
-          const imageUrl = getStatisticsImageUrl(row.imageUrl, String(row.id || ''));
+          const imageUrl = getStatisticsImageUrl(
+            row.imageUrl,
+            String(row.id || ''),
+          );
           if (!imageUrl) continue;
           const entry = { id: String(row.id || ''), imageUrl };
           if (entry.id) byId.set(entry.id, entry);
@@ -1093,9 +1142,7 @@
   function renderRecordCards(name, rows) {
     const definition = recordCardDefinitions[name];
     const container = root.querySelector(definition.container);
-    const pagination = root.querySelector(
-      `[data-record-pagination="${name}"]`,
-    );
+    const pagination = root.querySelector(`[data-record-pagination="${name}"]`);
     const pageIndicator = root.querySelector(
       `#${name === 'areas' ? 'area' : name}StatisticsPage`,
     );
@@ -1106,7 +1153,9 @@
         record.name,
         record.level ? locationLabels[record.level] || record.level : '',
         displayCellValue('active', record.active),
-        ...definition.metrics.map(([key]) => displayCellValue(key, record[key])),
+        ...definition.metrics.map(([key]) =>
+          displayCellValue(key, record[key]),
+        ),
       ];
       return searchableValues.some((value) =>
         String(value).toLocaleLowerCase(locale).includes(query),
@@ -1119,7 +1168,9 @@
     recordPages[name] = page;
     if (pagination) pagination.hidden = totalPages <= 1;
     if (pageIndicator) {
-      pageIndicator.textContent = totalPages ? `${page + 1} / ${totalPages}` : '0 / 0';
+      pageIndicator.textContent = totalPages
+        ? `${page + 1} / ${totalPages}`
+        : '0 / 0';
     }
     const previous = pagination?.querySelector('[data-direction="previous"]');
     const next = pagination?.querySelector('[data-direction="next"]');
@@ -1138,70 +1189,71 @@
     filteredRows
       .slice(page * recordCardPageSize, (page + 1) * recordCardPageSize)
       .forEach((record) => {
-      const card = document.createElement('button');
-      const imageFrame = document.createElement('div');
-      const image = document.createElement('img');
-      const imagePlaceholder = document.createElement('span');
-      const heading = document.createElement('div');
-      const titleGroup = document.createElement('div');
-      const title = document.createElement('h3');
-      const subtitle = document.createElement('p');
-      const state = document.createElement('span');
-      const metrics = document.createElement('div');
-      const action = document.createElement('span');
-      const panel = root.querySelector(
-        `[data-statistics-panel="${name}"]`,
-      );
-      card.type = 'button';
-      card.className = 'statistics-record-card';
-      card.setAttribute('aria-haspopup', 'dialog');
-      imageFrame.className = 'statistics-record-image is-placeholder';
-      imagePlaceholder.className = 'statistics-record-image-placeholder';
-      imagePlaceholder.textContent =
-        definition.image === 'avatar'
-          ? String(record.name || '?').trim().slice(0, 1).toLocaleUpperCase(locale)
-          : 'Chưa có ảnh minh họa';
-      image.alt = `Ảnh minh họa ${record.name || definition.label}`;
-      image.loading = panel?.hidden ? 'lazy' : 'eager';
-      if (definition.image === 'avatar') {
-        imageFrame.classList.add('is-avatar');
-        image.remove();
-      } else {
-        const imageDestinationId = String(
-          record.imageDestinationId || record.id || '',
-        );
-        const imageUrlCandidates = [
-          getStatisticsImageUrl(record.imageUrl, imageDestinationId),
-          getStatisticsImageUrl(record.imageUrl),
-        ];
-        if (definition.image === 'destination') {
-          for (const destinationId of [
-            imageDestinationId,
-            String(record.id || ''),
-          ]) {
-            if (/^\d+$/u.test(destinationId)) {
-              imageUrlCandidates.push(
-                getStatisticsImageUrl(
-                  `/api/public/destinations/${encodeURIComponent(destinationId)}/image`,
-                  destinationId,
-                ),
-              );
+        const card = document.createElement('button');
+        const imageFrame = document.createElement('div');
+        const image = document.createElement('img');
+        const imagePlaceholder = document.createElement('span');
+        const heading = document.createElement('div');
+        const titleGroup = document.createElement('div');
+        const title = document.createElement('h3');
+        const subtitle = document.createElement('p');
+        const state = document.createElement('span');
+        const metrics = document.createElement('div');
+        const action = document.createElement('span');
+        const panel = root.querySelector(`[data-statistics-panel="${name}"]`);
+        card.type = 'button';
+        card.className = 'statistics-record-card';
+        card.setAttribute('aria-haspopup', 'dialog');
+        imageFrame.className = 'statistics-record-image is-placeholder';
+        imagePlaceholder.className = 'statistics-record-image-placeholder';
+        imagePlaceholder.textContent =
+          definition.image === 'avatar'
+            ? String(record.name || '?')
+                .trim()
+                .slice(0, 1)
+                .toLocaleUpperCase(locale)
+            : 'Chưa có ảnh minh họa';
+        image.alt = `Ảnh minh họa ${record.name || definition.label}`;
+        image.loading = panel?.hidden ? 'lazy' : 'eager';
+        if (definition.image === 'avatar') {
+          imageFrame.classList.add('is-avatar');
+          image.remove();
+        } else {
+          const imageDestinationId = String(
+            record.imageDestinationId || record.id || '',
+          );
+          const imageUrlCandidates = [
+            getStatisticsImageUrl(record.imageUrl, imageDestinationId),
+            getStatisticsImageUrl(record.imageUrl),
+          ];
+          if (definition.image === 'destination') {
+            for (const destinationId of [
+              imageDestinationId,
+              String(record.id || ''),
+            ]) {
+              if (/^\d+$/u.test(destinationId)) {
+                imageUrlCandidates.push(
+                  getStatisticsImageUrl(
+                    `/api/public/destinations/${encodeURIComponent(destinationId)}/image`,
+                    destinationId,
+                  ),
+                );
+              }
             }
           }
-        }
-        const validImageUrls = [
-          ...new Set(imageUrlCandidates.filter((url) => typeof url === 'string')),
-        ];
-        const imageUrl = validImageUrls[0];
-        if (imageUrl) {
-          let nextFallbackIndex = 1;
-          image.addEventListener('load', () => {
-            imageFrame.classList.remove('is-placeholder');
-            imageFrame.classList.add('has-image');
-          });
-          image.addEventListener(
-            'error',
-            () => {
+          const validImageUrls = [
+            ...new Set(
+              imageUrlCandidates.filter((url) => typeof url === 'string'),
+            ),
+          ];
+          const imageUrl = validImageUrls[0];
+          if (imageUrl) {
+            let nextFallbackIndex = 1;
+            image.addEventListener('load', () => {
+              imageFrame.classList.remove('is-placeholder');
+              imageFrame.classList.add('has-image');
+            });
+            image.addEventListener('error', () => {
               if (nextFallbackIndex < validImageUrls.length) {
                 image.src = validImageUrls[nextFallbackIndex];
                 nextFallbackIndex += 1;
@@ -1209,47 +1261,46 @@
               }
               imageFrame.classList.add('is-placeholder');
               image.remove();
-            },
-          );
-          image.src = imageUrl;
-        } else {
-          image.remove();
+            });
+            image.src = imageUrl;
+          } else {
+            image.remove();
+          }
         }
-      }
-      imageFrame.append(image, imagePlaceholder);
-      heading.className = 'statistics-record-card-heading';
-      titleGroup.className = 'statistics-record-card-title';
-      title.textContent = record.name || 'Chưa có tên';
-      subtitle.textContent =
-        typeof definition.subtitle === 'function'
-          ? definition.subtitle(record)
-          : definition.subtitle;
-      state.className = record.active
-        ? 'statistics-record-state statistics-state-active'
-        : 'statistics-record-state statistics-state-inactive';
-      state.textContent = record.active ? 'Hoạt động' : 'Không hoạt động';
-      metrics.className = 'statistics-record-card-metrics';
-      if (definition.previewMetrics.length > 3) {
-        metrics.classList.add('has-four-metrics');
-      }
-      action.className = 'statistics-record-card-action';
-      action.textContent = 'Xem thống kê đầy đủ →';
-      titleGroup.append(title, subtitle);
-      heading.append(titleGroup, state);
-      definition.previewMetrics.forEach(([key, label]) => {
-        metrics.append(
-          createMetricElement(
-            label,
-            displayCellValue(key, record[key]),
-            'statistics-record-preview-metric',
-            key,
-            record,
-          ),
-        );
-      });
-      card.append(imageFrame, heading, metrics, action);
-      card.addEventListener('click', () => showRecordDetails(name, record));
-      container.append(card);
+        imageFrame.append(image, imagePlaceholder);
+        heading.className = 'statistics-record-card-heading';
+        titleGroup.className = 'statistics-record-card-title';
+        title.textContent = record.name || 'Chưa có tên';
+        subtitle.textContent =
+          typeof definition.subtitle === 'function'
+            ? definition.subtitle(record)
+            : definition.subtitle;
+        state.className = record.active
+          ? 'statistics-record-state statistics-state-active'
+          : 'statistics-record-state statistics-state-inactive';
+        state.textContent = record.active ? 'Hoạt động' : 'Không hoạt động';
+        metrics.className = 'statistics-record-card-metrics';
+        if (definition.previewMetrics.length > 3) {
+          metrics.classList.add('has-four-metrics');
+        }
+        action.className = 'statistics-record-card-action';
+        action.textContent = 'Xem thống kê đầy đủ →';
+        titleGroup.append(title, subtitle);
+        heading.append(titleGroup, state);
+        definition.previewMetrics.forEach(([key, label]) => {
+          metrics.append(
+            createMetricElement(
+              label,
+              displayCellValue(key, record[key]),
+              'statistics-record-preview-metric',
+              key,
+              record,
+            ),
+          );
+        });
+        card.append(imageFrame, heading, metrics, action);
+        card.addEventListener('click', () => showRecordDetails(name, record));
+        container.append(card);
       });
   }
 
@@ -1287,9 +1338,10 @@
     const description = root.querySelector('#statisticsDetailDescription');
     const metrics = root.querySelector('#statisticsDetailMetrics');
     const stateLabel = record.active ? 'Hoạt động' : 'Không hoạt động';
-    const recordLevel = name === 'areas'
-      ? ` · ${locationLabels[record.level] || record.level || 'Khu vực'}`
-      : '';
+    const recordLevel =
+      name === 'areas'
+        ? ` · ${locationLabels[record.level] || record.level || 'Khu vực'}`
+        : '';
 
     activeStatisticsRecord = { type: name, id: String(record.id) };
     detailExportStatus.textContent = '';
@@ -1364,7 +1416,8 @@
     const occurredAt = document.createElement('time');
     item.className = 'statistics-interaction-row';
     account.className = 'statistics-interaction-account';
-    accountName.textContent = record.accountName || interactionCopy.deletedAccount;
+    accountName.textContent =
+      record.accountName || interactionCopy.deletedAccount;
     accountId.textContent = `${interactionCopy.accountId}: ${record.accountId}`;
     target.className = 'statistics-interaction-target';
     target.textContent = `${interactionCopy.target}: ${record.targetName || interactionCopy.noTarget}`;
@@ -1461,14 +1514,18 @@
           query.set('includeDescendants', 'true');
         }
       }
-      const response = await fetch(`/api/admin/statistics/interactions?${query}`, {
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
-      });
+      const response = await fetch(
+        `${statisticsApiBase}/statistics/interactions?${query}`,
+        {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        },
+      );
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
         throw new Error(
-          result.message || `${interactionCopy.failed} (HTTP ${response.status}).`,
+          result.message ||
+            `${interactionCopy.failed} (HTTP ${response.status}).`,
         );
       }
       const result = await response.json();
@@ -1517,16 +1574,11 @@
   function renderEngagement(engagement) {
     updateEngagementSummary(engagement);
     const totals = engagement.totals;
-    const periodLabels = {
-      day: '30 ngày gần nhất',
-      week: '12 tuần gần nhất',
-      month: '12 tháng gần nhất',
-      year: '5 năm gần nhất',
-    };
     const period = loadedStatistics?.period || periodSelect.value || 'month';
     const periodSummary = root.querySelector('#statisticsPeriodSummary');
     if (periodSummary) {
-      periodSummary.textContent = periodLabels[period] || periodLabels.month;
+      periodSummary.textContent =
+        interactionCopy.periods[period] || interactionCopy.periods.month;
     }
     renderEngagementTimeline(engagement.timeline || [], period);
     renderHorizontalBars(
@@ -1546,8 +1598,8 @@
       [1, 2, 3, 4, 5].map((rating) => ({
         name: `${rating} sao`,
         value:
-          engagement.ratingsByScore.find((row) => row.rating === rating)?.total ||
-          0,
+          engagement.ratingsByScore.find((row) => row.rating === rating)
+            ?.total || 0,
       })),
       'name',
       (row) => row.value,
@@ -1613,7 +1665,11 @@
       const url = new URL(window.location.href);
       if (selectedTab === 'overview') url.searchParams.delete('tab');
       else url.searchParams.set('tab', selectedTab);
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      window.history.replaceState(
+        null,
+        '',
+        `${url.pathname}${url.search}${url.hash}`,
+      );
     }
   }
 
@@ -1878,7 +1934,8 @@
         class: 'chart-axis-label',
         'text-anchor': 'middle',
       });
-      monthLabel.textContent = index % 2 === 0 || index === points.length - 1 ? point.label : '';
+      monthLabel.textContent =
+        index % 2 === 0 || index === points.length - 1 ? point.label : '';
       const title = makeSvgElement('title');
       title.textContent = `${point.label}: ${point.value} người dùng`;
       circle.append(title);
@@ -1894,10 +1951,10 @@
     try {
       const selectedPeriod = periodSelect.value || 'month';
       const response = await fetch(
-        `/api/admin/statistics?period=${encodeURIComponent(selectedPeriod)}`,
+        `${statisticsApiBase}/statistics?period=${encodeURIComponent(selectedPeriod)}`,
         {
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
         },
       );
       if (!response.ok) {
@@ -1908,11 +1965,16 @@
       }
       const data = await response.json();
       let imageCatalogError = '';
-      try {
-        applyDestinationImages(data.engagement, await loadDestinationImageIndex());
-      } catch (error) {
-        imageCatalogError =
-          error instanceof Error ? error.message : String(error);
+      if (!isAreaManagerStatistics) {
+        try {
+          applyDestinationImages(
+            data.engagement,
+            await loadDestinationImageIndex(),
+          );
+        } catch (error) {
+          imageCatalogError =
+            error instanceof Error ? error.message : String(error);
+        }
       }
       loadedStatistics = data;
       periodSelect.value = data.period || selectedPeriod;
@@ -1925,14 +1987,20 @@
       renderLine(data.userRegistrations);
       status.textContent = imageCatalogError
         ? `${interactionCopy.imageCatalogFailed} (${imageCatalogError})`
-        : `Đã cập nhật số liệu tương tác theo ${periodSelect.options[periodSelect.selectedIndex].text.toLocaleLowerCase(locale)}.`;
+        : isAreaManagerStatistics
+          ? `Đã cập nhật số liệu trong phạm vi khu vực được giao theo ${periodSelect.options[periodSelect.selectedIndex].text.toLocaleLowerCase(locale)}.`
+          : `Đã cập nhật số liệu tương tác theo ${periodSelect.options[periodSelect.selectedIndex].text.toLocaleLowerCase(locale)}.`;
       status.classList.toggle('error', Boolean(imageCatalogError));
     } catch (error) {
       status.classList.add('error');
       loadedStatistics = null;
       status.textContent =
-        error instanceof Error ? error.message : 'Không thể tải số liệu thống kê.';
-      root.querySelectorAll('svg').forEach((svg) => setEmpty(svg, 'Không thể tải dữ liệu'));
+        error instanceof Error
+          ? error.message
+          : 'Không thể tải số liệu thống kê.';
+      root
+        .querySelectorAll('svg')
+        .forEach((svg) => setEmpty(svg, 'Không thể tải dữ liệu'));
       root.querySelector('#locationPieLegend')?.replaceChildren();
       root.querySelector('#engagementTimelineLegend')?.replaceChildren();
       root.querySelector('#statisticsRecordPieLegend')?.replaceChildren();
@@ -1965,14 +2033,17 @@
     try {
       const period = periodSelect.value || 'month';
       const response = await fetch(
-        `/api/admin/statistics/excel/export?period=${encodeURIComponent(period)}`,
+        `${statisticsApiBase}/statistics/excel/export?period=${encodeURIComponent(period)}`,
         {
           credentials: 'same-origin',
-          headers: { Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+          headers: {
+            Accept:
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          },
         },
       );
       if (response.status === 401) {
-        window.location.href = '/admin/login';
+        window.location.href = statisticsLoginPath;
         throw new Error('Phiên đăng nhập đã hết hạn.');
       }
       if (!response.ok) {
@@ -1994,14 +2065,17 @@
     } catch (error) {
       status.classList.add('error');
       status.textContent =
-        error instanceof Error ? error.message : 'Không thể xuất báo cáo Excel.';
+        error instanceof Error
+          ? error.message
+          : 'Không thể xuất báo cáo Excel.';
     } finally {
       exportButton.disabled = false;
     }
   }
 
   async function exportStatisticsRecord() {
-    if (!activeStatisticsRecord) return;
+    if (!detailExportButton || !detailExportStatus || !activeStatisticsRecord)
+      return;
     detailExportButton.disabled = true;
     detailExportStatus.classList.remove('error');
     detailExportStatus.textContent = interactionCopy.exportLoading;
@@ -2012,7 +2086,7 @@
         id: activeStatisticsRecord.id,
       });
       const response = await fetch(
-        `/api/admin/statistics/excel/export-record?${query}`,
+        `${statisticsApiBase}/statistics/excel/export-record?${query}`,
         {
           credentials: 'same-origin',
           headers: {
@@ -2022,14 +2096,12 @@
         },
       );
       if (response.status === 401) {
-        window.location.href = '/admin/login';
+        window.location.href = statisticsLoginPath;
         throw new Error('Phiên đăng nhập đã hết hạn.');
       }
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
-        throw new Error(
-          result.message || interactionCopy.exportFailed,
-        );
+        throw new Error(result.message || interactionCopy.exportFailed);
       }
       const blob = await response.blob();
       const filename =
@@ -2077,7 +2149,11 @@
   root.querySelectorAll('[data-chart-page]').forEach((button) => {
     button.addEventListener('click', () => {
       const name = button.dataset.chartPage;
-      if (!loadedStatistics || !Object.prototype.hasOwnProperty.call(chartPages, name)) return;
+      if (
+        !loadedStatistics ||
+        !Object.prototype.hasOwnProperty.call(chartPages, name)
+      )
+        return;
       chartPages[name] = Math.max(
         0,
         chartPages[name] + (button.dataset.direction === 'next' ? 1 : -1),
@@ -2088,9 +2164,7 @@
         definition.svgId,
         loadedStatistics.engagement[definition.dataKey],
         'name',
-        name === 'accounts'
-          ? (row) => row.totalInteractions
-          : interactionCount,
+        name === 'accounts' ? (row) => row.totalInteractions : interactionCount,
         name,
       );
     });
@@ -2104,10 +2178,7 @@
         0,
         recordPages[name] + (button.dataset.direction === 'next' ? 1 : -1),
       );
-      renderRecordCards(
-        name,
-        loadedStatistics.engagement[definition.dataKey],
-      );
+      renderRecordCards(name, loadedStatistics.engagement[definition.dataKey]);
     });
   });
   root.querySelector('#statisticsDetailClose').addEventListener('click', () => {
@@ -2115,7 +2186,7 @@
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
   });
-  detailExportButton.addEventListener('click', () => {
+  detailExportButton?.addEventListener('click', () => {
     void exportStatisticsRecord();
   });
   root.querySelectorAll('[data-overview-interaction]').forEach((button) => {
@@ -2123,30 +2194,27 @@
       showInteractionDetails(button.dataset.overviewInteraction),
     );
   });
-  root.querySelector('#statisticsInteractionPrevious').addEventListener(
-    'click',
-    () => {
+  root
+    .querySelector('#statisticsInteractionPrevious')
+    .addEventListener('click', () => {
       if (activeInteractionType && interactionPage > 1) {
         void loadInteractionDetails(activeInteractionType, interactionPage - 1);
       }
-    },
-  );
-  root.querySelector('#statisticsInteractionNext').addEventListener(
-    'click',
-    () => {
+    });
+  root
+    .querySelector('#statisticsInteractionNext')
+    .addEventListener('click', () => {
       if (activeInteractionType) {
         void loadInteractionDetails(activeInteractionType, interactionPage + 1);
       }
-    },
-  );
-  root.querySelector('#statisticsInteractionClose').addEventListener(
-    'click',
-    () => {
+    });
+  root
+    .querySelector('#statisticsInteractionClose')
+    .addEventListener('click', () => {
       const dialog = root.querySelector('#statisticsInteractionDialog');
       if (typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
-    },
-  );
+    });
   root
     .querySelector('#statisticsInteractionDialog')
     .addEventListener('close', () => {
@@ -2159,7 +2227,7 @@
     void loadStatistics();
   });
   refreshButton.addEventListener('click', loadStatistics);
-  exportButton.addEventListener('click', exportStatistics);
+  exportButton?.addEventListener('click', exportStatistics);
   const requestedTab = new URLSearchParams(window.location.search).get('tab');
   selectTab(requestedTab, false);
   void loadStatistics();

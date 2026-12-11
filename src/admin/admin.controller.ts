@@ -26,6 +26,7 @@ import ExcelJS from 'exceljs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
+import type { Express } from 'express';
 import {
   AdminAuthService,
   type AdminRegion,
@@ -35,7 +36,12 @@ import {
 } from './admin-auth.service.js';
 import { getEditorFieldLabel } from './editor-field-labels.js';
 import { AdminPlaceEditorService } from './admin-place-editor.service.js';
+import { getNationalityOptions } from '../user-auth/nationalities.js';
 import { UserAuthService } from '../user-auth/user-auth.service.js';
+import {
+  MAX_PROFILE_AVATAR_BYTES,
+  PROFILE_AVATAR_TYPES,
+} from '../user-auth/profile-avatar.js';
 import {
   TestService,
   type ColumnMetadata,
@@ -345,7 +351,26 @@ export class AdminPageController {
       response.redirect('/admin/login');
       return;
     }
-    response.render('admin-dashboard', { adminEmail: admin.email });
+    response.render('admin-dashboard', {
+      adminEmail: admin.email,
+      nationalityOptions: getNationalityOptions(request.query.lang),
+    });
+  }
+
+  @Get('account')
+  async accountPage(
+    @Res() response: Response,
+    @Req() request: Request,
+  ): Promise<void> {
+    const admin = await this.authService.getAdminForRequest(request);
+    if (!admin) {
+      response.redirect('/admin/login');
+      return;
+    }
+    response.render('account-profile', {
+      profileRole: 'admin',
+      nationalityOptions: [],
+    });
   }
 
   @Get('statistics')
@@ -391,7 +416,8 @@ export class AdminAuthController {
   ): Promise<{ ok: true }> {
     const input = this.readObject(body);
     const result = await this.authService.login(input.email, input.password);
-    if (!result) throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
+    if (!result)
+      throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
     response.clearCookie(UserAuthService.cookieName, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -412,7 +438,46 @@ export class AdminAuthController {
   async session(@Req() request: Request) {
     const admin = await this.authService.getAdminForRequest(request);
     if (!admin) throw new UnauthorizedException();
-    return { email: admin.email };
+    return {
+      email: admin.email,
+      displayName: admin.displayName,
+      avatarUrl: admin.avatarUrl,
+    };
+  }
+
+  @Get('profile')
+  @UseGuards(AdminSessionGuard)
+  async profile(@Req() request: Request) {
+    const admin = await this.authService.getAdminForRequest(request);
+    if (!admin) throw new UnauthorizedException();
+    return admin;
+  }
+
+  @Patch('profile')
+  @UseGuards(AdminSessionGuard)
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      limits: { files: 1, fileSize: MAX_PROFILE_AVATAR_BYTES },
+      fileFilter: (_request, file, callback) => {
+        if (!PROFILE_AVATAR_TYPES.has(file.mimetype.toLowerCase())) {
+          callback(
+            new BadRequestException('Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP.'),
+            false,
+          );
+          return;
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  async updateProfile(
+    @Req() request: Request,
+    @Body() body: unknown,
+    @UploadedFile() avatar?: Express.Multer.File,
+  ) {
+    const admin = await this.authService.getAdminForRequest(request);
+    if (!admin) throw new UnauthorizedException();
+    return this.authService.updateOwnProfile(admin.id, body, avatar);
   }
 
   @Post('logout')
@@ -454,9 +519,7 @@ export class AdminManagementController {
   }
 
   @Get('statistics')
-  getStatistics(
-    @Query('period') period = 'month',
-  ): Promise<AdminStatistics> {
+  getStatistics(@Query('period') period = 'month'): Promise<AdminStatistics> {
     return this.authService.getStatistics(period);
   }
 
@@ -519,7 +582,8 @@ export class AdminManagementController {
       !isDatabaseLanguage(language) ||
       !Number.isSafeInteger(pageNumber) ||
       pageNumber < 1 ||
-      pageNumber > Math.floor(Number.MAX_SAFE_INTEGER / DATABASE_EDITOR_PAGE_SIZE)
+      pageNumber >
+        Math.floor(Number.MAX_SAFE_INTEGER / DATABASE_EDITOR_PAGE_SIZE)
     ) {
       throw new BadRequestException('Bộ lọc hoặc số trang không hợp lệ.');
     }
@@ -534,9 +598,7 @@ export class AdminManagementController {
   }
 
   @Get('tourism/excel/template')
-  async downloadTourismExcelTemplate(
-    @Res() response: Response,
-  ): Promise<void> {
+  async downloadTourismExcelTemplate(@Res() response: Response): Promise<void> {
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Du lịch Nghệ An';
     for (const tableName of TOURISM_EXCEL_TABLES) {
@@ -598,7 +660,10 @@ export class AdminManagementController {
         rows,
         ids,
       );
-      const relatedRows = new Map<string, Map<string, Record<string, unknown>>>();
+      const relatedRows = new Map<
+        string,
+        Map<string, Record<string, unknown>>
+      >();
       const editors = await Promise.all(
         [...ids].map((id) => this.placeEditor.getEditor(Number(id))),
       );
@@ -651,7 +716,7 @@ export class AdminManagementController {
             typeof value === 'object' &&
             !(value instanceof Date)
             ? JSON.stringify(value)
-            : value ?? null;
+            : (value ?? null);
         }),
       );
     }
@@ -896,7 +961,11 @@ export class AdminManagementController {
             if (key === 'active' && typeof value === 'boolean') {
               return value ? 'Hoạt động' : 'Ngừng hoạt động';
             }
-            if (key === 'averageRating' && value !== null && value !== undefined) {
+            if (
+              key === 'averageRating' &&
+              value !== null &&
+              value !== undefined
+            ) {
               return `${value} / 5`;
             }
             return value ?? null;
@@ -1015,15 +1084,13 @@ export class AdminManagementController {
     }
     if ('bestTime' in record) {
       addReportRow('Thời điểm tham quan đẹp nhất', record.bestTime ?? null);
-      addReportRow(
-        'Mô tả mùa tham quan',
-        record.seasonDescription ?? null,
-      );
+      addReportRow('Mô tả mùa tham quan', record.seasonDescription ?? null);
       addReportRow('Hoạt động theo mùa', record.seasonalActivities ?? null);
       addReportRow('Lưu ý thời tiết', record.weatherNotes ?? null);
       addReportRow('Điểm chụp ảnh', record.photoSpots ?? null);
     }
-    if ('createdAt' in record) addReportRow('Ngày tạo tài khoản', record.createdAt);
+    if ('createdAt' in record)
+      addReportRow('Ngày tạo tài khoản', record.createdAt);
     if ('pinCount' in record) addReportRow('Lượt ghim', record.pinCount);
     if ('destinationsVisited' in record) {
       addReportRow('Số điểm đã tham quan', record.destinationsVisited);
@@ -1080,12 +1147,7 @@ export class AdminManagementController {
         'Chế độ nhập Excel không hợp lệ. Chọn thêm mới hoặc cập nhật.',
       );
     }
-    return this.databaseEditor.importExcel(
-      file.buffer,
-      true,
-      true,
-      importMode,
-    );
+    return this.databaseEditor.importExcel(file.buffer, true, true, importMode);
   }
 
   @Get('tourism/:category')
@@ -1103,7 +1165,8 @@ export class AdminManagementController {
       search.length > 200 ||
       !Number.isSafeInteger(pageNumber) ||
       pageNumber < 1 ||
-      pageNumber > Math.floor(Number.MAX_SAFE_INTEGER / DATABASE_EDITOR_PAGE_SIZE)
+      pageNumber >
+        Math.floor(Number.MAX_SAFE_INTEGER / DATABASE_EDITOR_PAGE_SIZE)
     ) {
       throw new BadRequestException(
         'Danh mục, bộ lọc hoặc số trang không hợp lệ.',
@@ -1117,10 +1180,7 @@ export class AdminManagementController {
   }
 
   @Patch('tourism/best-times/:id')
-  updateDestinationBestTime(
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
+  updateDestinationBestTime(@Param('id') id: string, @Body() body: unknown) {
     if (
       typeof body !== 'object' ||
       body === null ||
@@ -1137,9 +1197,7 @@ export class AdminManagementController {
 
   @Delete('tourism/best-times/:id')
   deleteDestinationBestTime(@Param('id') id: string) {
-    return this.databaseEditor.deleteAdminDestinationBestTime(
-      this.parseId(id),
-    );
+    return this.databaseEditor.deleteAdminDestinationBestTime(this.parseId(id));
   }
 
   @Post('database-editor/tables/:table')
@@ -1195,7 +1253,10 @@ export class AdminManagementController {
   }
 
   @Patch('users/:id')
-  updateUser(@Param('id') id: string, @Body() body: unknown): Promise<AdminUser> {
+  updateUser(
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<AdminUser> {
     return this.authService.updateUser(this.parseId(id), body);
   }
 
@@ -1210,10 +1271,7 @@ export class AdminManagementController {
   }
 
   @Patch('places/:id/editor')
-  updatePlaceEditor(
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
+  updatePlaceEditor(@Param('id') id: string, @Body() body: unknown) {
     return this.placeEditor.updateEditor(this.parseId(id), body);
   }
 
@@ -1297,7 +1355,7 @@ export class AdminManagementController {
               typeof value === 'object' &&
               !(value instanceof Date)
               ? JSON.stringify(value)
-              : value ?? null;
+              : (value ?? null);
           }),
         );
       }

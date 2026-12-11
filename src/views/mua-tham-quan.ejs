@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="/css/mua-tham-quan.css" />
   </head>
   <body class="best-time-public-page">
-    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
+    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
     <main class="best-time-shell">
       <nav class="best-time-breadcrumb" aria-label="Điều hướng">
         <a href="/">Trang chủ</a>
@@ -27,12 +27,73 @@
         <span aria-current="page">Mùa tham quan</span>
       </nav>
       <header class="best-time-intro">
-        <p class="best-time-eyebrow">GỢI Ý HÀNH TRÌNH</p>
-        <h1 id="bestTimePageTitle">Mùa tham quan đẹp nhất</h1>
-        <p id="bestTimePageDescription">
-          Khám phá thời điểm phù hợp để ghé thăm các điểm đến ở Nghệ An. Chọn
-          một địa điểm để xem thông tin, hình ảnh và nội dung chi tiết.
-        </p>
+        <div class="best-time-intro-copy">
+          <p class="best-time-eyebrow">GỢI Ý HÀNH TRÌNH</p>
+          <h1 id="bestTimePageTitle">Mùa tham quan đẹp nhất</h1>
+          <p id="bestTimePageDescription">
+            Khám phá thời điểm phù hợp để ghé thăm các điểm đến ở Nghệ An. Chọn
+            một địa điểm để xem thông tin, hình ảnh và nội dung chi tiết.
+          </p>
+          <a class="best-time-intro-link" href="#bestTimeResultsTitle">
+            <span id="bestTimeIntroLink">Tìm cảm hứng cho chuyến đi</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <div class="best-time-season-guide" aria-label="Gợi ý trải nghiệm theo mùa">
+          <p id="bestTimeGuideKicker">CHỌN MÙA CHO CHUYẾN ĐI</p>
+          <div class="best-time-season-guide-grid">
+            <button class="best-time-season-tile best-time-season-tile-spring" type="button" data-season-choice="spring" aria-expanded="false" aria-controls="bestTimeSeasonPanel">
+              <span class="best-time-season-icon" aria-hidden="true">☀</span>
+              <span class="best-time-season-tile-copy">
+                <span class="best-time-season-tile-title" id="bestTimeGuideSpringTitle">Mùa xuân</span>
+                <span class="best-time-season-tile-description" id="bestTimeGuideSpringDescription">Lễ hội đầu năm, di tích và sắc xanh mới.</span>
+              </span>
+            </button>
+            <button class="best-time-season-tile best-time-season-tile-summer" type="button" data-season-choice="summer" aria-expanded="false" aria-controls="bestTimeSeasonPanel">
+              <span class="best-time-season-icon" aria-hidden="true">☼</span>
+              <span class="best-time-season-tile-copy">
+                <span class="best-time-season-tile-title" id="bestTimeGuideSummerTitle">Mùa hè</span>
+                <span class="best-time-season-tile-description" id="bestTimeGuideSummerDescription">Biển xanh, nắng vàng và chuyến đi ngoài trời.</span>
+              </span>
+            </button>
+            <button class="best-time-season-tile best-time-season-tile-autumn" type="button" data-season-choice="autumn" aria-expanded="false" aria-controls="bestTimeSeasonPanel">
+              <span class="best-time-season-icon" aria-hidden="true">✦</span>
+              <span class="best-time-season-tile-copy">
+                <span class="best-time-season-tile-title" id="bestTimeGuideAutumnTitle">Mùa thu</span>
+                <span class="best-time-season-tile-description" id="bestTimeGuideAutumnDescription">Khám phá cảnh sắc và nhịp sống địa phương.</span>
+              </span>
+            </button>
+            <button class="best-time-season-tile best-time-season-tile-winter" type="button" data-season-choice="winter" aria-expanded="false" aria-controls="bestTimeSeasonPanel">
+              <span class="best-time-season-icon" aria-hidden="true">⌁</span>
+              <span class="best-time-season-tile-copy">
+                <span class="best-time-season-tile-title" id="bestTimeGuideWinterTitle">Mùa đông</span>
+                <span class="best-time-season-tile-description" id="bestTimeGuideWinterDescription">Chậm lại với di sản và ẩm thực xứ Nghệ.</span>
+              </span>
+            </button>
+            <button class="best-time-season-tile best-time-season-tile-festival" type="button" data-season-choice="festivals" aria-expanded="false" aria-controls="bestTimeSeasonPanel">
+              <span class="best-time-season-icon" aria-hidden="true">♫</span>
+              <span class="best-time-season-tile-copy">
+                <span class="best-time-season-tile-title" id="bestTimeGuideFestivalTitle">Lễ hội &amp; ngày Tết</span>
+                <span class="best-time-season-tile-description" id="bestTimeGuideFestivalDescription">Theo dấu lễ hội và sự kiện văn hóa Nghệ An.</span>
+              </span>
+            </button>
+          </div>
+          <p id="bestTimeGuideNote" class="best-time-season-note">
+            Chọn một mùa để xem gợi ý trải nghiệm và điểm đến phù hợp.
+          </p>
+          <section id="bestTimeSeasonPanel" class="best-time-season-panel" aria-live="polite" hidden>
+            <div class="best-time-season-panel-heading">
+              <div>
+                <p id="bestTimeSeasonPanelKicker" class="best-time-season-panel-kicker"></p>
+                <h2 id="bestTimeSeasonPanelTitle"></h2>
+              </div>
+              <button id="bestTimeSeasonPanelClose" class="best-time-season-panel-close" type="button" aria-label="Đóng gợi ý mùa">×</button>
+            </div>
+            <p id="bestTimeSeasonPanelDescription" class="best-time-season-panel-description"></p>
+            <div id="bestTimeSeasonPanelItems" class="best-time-season-panel-items"></div>
+            <a id="bestTimeSeasonPanelLink" class="best-time-season-panel-link" href="/le-hoi" hidden></a>
+          </section>
+        </div>
       </header>
 
       <section class="best-time-results" aria-labelledby="bestTimeResultsTitle">
@@ -59,6 +120,21 @@
               </select>
             </label>
           </form>
+        </div>
+
+        <div class="best-time-stats" aria-label="Tổng quan gợi ý">
+          <article class="best-time-stat-card best-time-stat-card-places">
+            <span class="best-time-stat-icon" aria-hidden="true">✦</span>
+            <div><strong id="bestTimeStatPlaces">0</strong><span id="bestTimeStatPlacesLabel">điểm đến phù hợp</span></div>
+          </article>
+          <article class="best-time-stat-card best-time-stat-card-types">
+            <span class="best-time-stat-icon" aria-hidden="true">◈</span>
+            <div><strong id="bestTimeStatTypes">0</strong><span id="bestTimeStatTypesLabel">nhóm trải nghiệm</span></div>
+          </article>
+          <article class="best-time-stat-card best-time-stat-card-tip">
+            <span class="best-time-stat-icon" aria-hidden="true">↗</span>
+            <div><strong id="bestTimeStatTipTitle">Lên lịch linh hoạt</strong><span id="bestTimeStatTipDescription">Đối chiếu mùa đẹp với thời gian bạn có</span></div>
+          </article>
         </div>
 
         <p id="bestTimeStatus" class="best-time-status" role="status" aria-live="polite"></p>

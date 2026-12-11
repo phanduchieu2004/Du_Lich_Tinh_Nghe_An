@@ -7,6 +7,7 @@ import type { Request, Response } from 'express';
 import request from 'supertest';
 import {
   DriveMediaController,
+  AreaManagerProposalMediaUploadController,
   MediaController,
   MediaAccessGuard,
   MediaPageController,
@@ -16,6 +17,8 @@ import {
 } from './media.controller.js';
 import { AdminSessionGuard } from '../admin/admin.controller.js';
 import { AdminAuthService } from '../admin/admin-auth.service.js';
+import { AreaManagerSessionGuard } from '../admin/area-manager.controller.js';
+import { AreaManagerService } from '../admin/area-manager.service.js';
 import { MediaService } from './media.service.js';
 import { GoogleDriveStorageService } from './google-drive-storage.service.js';
 import {
@@ -121,6 +124,14 @@ describe('MediaController', () => {
         email: 'admin@example.com',
       } as { id: string; email: string } | null),
   };
+  const areaManagerService = {
+    requireManager: vi.fn().mockResolvedValue({
+      permissions: ['media'],
+    }),
+    requirePlaceAccess: vi.fn().mockResolvedValue({
+      permissions: ['media'],
+    }),
+  };
   const userAuthService = {
     getUserForRequest: vi.fn().mockResolvedValue({
       id: 'user-1',
@@ -144,6 +155,7 @@ describe('MediaController', () => {
       controllers: [
         MediaPageController,
         MediaController,
+        AreaManagerProposalMediaUploadController,
         PublicPanoramaController,
         PublicDestinationImageController,
         PublicEventImageController,
@@ -151,9 +163,11 @@ describe('MediaController', () => {
       ],
       providers: [
         MediaAccessGuard,
+        AreaManagerSessionGuard,
         AdminSessionGuard,
         UserOrAdminSessionGuard,
         { provide: AdminAuthService, useValue: adminAuthService },
+        { provide: AreaManagerService, useValue: areaManagerService },
         { provide: UserAuthService, useValue: userAuthService },
         { provide: MediaService, useValue: mediaService },
         { provide: MediaUploadService, useValue: mediaUploadService },
@@ -197,6 +211,30 @@ describe('MediaController', () => {
     expect(response.text).not.toContain('<h1>Thư viện media</h1>');
     expect(response.text).not.toContain('<h1>Quản lý media</h1>');
     expect(response.text).not.toContain('data-site-navigation');
+  });
+
+  it('uploads area-manager replacement media without creating a public media row', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/area-manager/places/44/proposals/media-upload?publicName=proposed.jpg')
+      .set('X-Area-Manager-Request', '1')
+      .attach('file', Buffer.from('image bytes'), {
+        filename: 'proposed.jpg',
+        contentType: 'image/jpeg',
+      })
+      .expect(201, { secureUrl: 'https://example.com/a.jpg' });
+
+    expect(areaManagerService.requirePlaceAccess).toHaveBeenCalledWith(
+      expect.any(Object),
+      44,
+    );
+    expect(mediaService.getUploadFolder).toHaveBeenCalledWith('destination', 44);
+    expect(mediaUploadService.upload).toHaveBeenCalledWith(
+      expect.objectContaining({ originalname: 'proposed.jpg' }),
+      'khu-di-tich-kim-lien',
+      'proposed.jpg',
+    );
+    expect(mediaService.create).not.toHaveBeenCalled();
+    expect(response.status).toBe(201);
   });
 
   it.each(['add', 'batch'])(

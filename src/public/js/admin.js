@@ -2,6 +2,22 @@ const notice = document.querySelector('#notice');
 const userForm = document.querySelector('#user-form');
 let regions = [];
 let users = [];
+const nationalityOptions = JSON.parse(
+  document.querySelector('#nationality-options-data').textContent,
+);
+const nationalityNames = new Map(
+  nationalityOptions.map((option) => [option.code, option.name]),
+);
+const nationalityHeading = document.querySelector(
+  '#usersNationalityHeading',
+);
+if (nationalityHeading) {
+  nationalityHeading.textContent = localizedText(
+    'Quốc tịch',
+    'Nationality',
+    'ສັນຊາດ',
+  );
+}
 
 function currentLanguageUrl(path) {
   const url = new URL(path, window.location.origin);
@@ -41,6 +57,18 @@ function safeText(value) {
   return span.innerHTML;
 }
 
+function nationalityFlag(code) {
+  return [...code].map((letter) =>
+    String.fromCodePoint(0x1f1e6 + letter.charCodeAt(0) - 65),
+  ).join('');
+}
+
+function renderNationality(code) {
+  const name = nationalityNames.get(code);
+  if (!name) return '—';
+  return `<span class="nationality-display"><span class="nationality-display-flag" aria-hidden="true">${nationalityFlag(code)}</span>${safeText(name)}</span>`;
+}
+
 function fillRegionOptions() {
   const activeRegions = regions.filter((region) => region.is_active);
   const userOptions = activeRegions.map((region) =>
@@ -60,7 +88,7 @@ function renderUsers() {
   document.querySelector('#users-rows').innerHTML = users.map((user) => `
     <tr>
       <td>${safeText(user.full_name)}</td><td>${safeText(user.email)}</td>
-      <td>${safeText(user.phone || '—')}</td><td>${safeText(user.region_name || '—')}</td>
+      <td>${safeText(user.phone || '—')}</td><td>${renderNationality(user.nationality_code)}</td><td>${safeText(user.region_name || '—')}</td>
       <td><span class="status ${user.is_active ? '' : 'inactive'}">${user.is_active ? 'Hoạt động' : 'Đã khóa'}</span></td>
       <td class="actions"><button data-edit-user="${user.id}">Sửa</button><button class="button-secondary" data-delete-user="${user.id}">Xóa</button></td>
     </tr>`).join('');
@@ -239,6 +267,11 @@ document.querySelector('#users-rows').addEventListener('click', async (event) =>
     }
     retainInactiveSelection(userForm.elements.regionId, 'id', user.region_id);
     userForm.elements.regionId.value = user.region_id || '';
+    userForm.querySelector('[data-nationality-picker]').dispatchEvent(
+      new CustomEvent('nationality:set', {
+        detail: { code: user.nationality_code },
+      }),
+    );
     userForm.elements.isActive.checked = user.is_active;
     userForm.elements.password.value = '';
     userForm.elements.password.required = false;

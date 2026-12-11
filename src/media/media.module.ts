@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AdminModule } from '../admin/admin.module.js';
 import {
   DriveMediaController,
+  AreaManagerProposalMediaUploadController,
   MediaController,
   MediaAccessGuard,
   MediaPageController,
@@ -30,6 +31,7 @@ import { LocalMediaCatalogService } from './local-media-catalog.service.js';
     PublicEventImageController,
     PublicMediaController,
     DriveMediaController,
+    AreaManagerProposalMediaUploadController,
   ],
   providers: [
     MediaService,

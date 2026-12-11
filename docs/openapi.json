@@ -1097,7 +1097,41 @@
         "tags": ["Admin accounts"],
         "summary": "Thông tin phiên quản trị",
         "security": [{ "adminSession": [] }],
-        "responses": { "200": { "description": "Email quản trị đang đăng nhập", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminSession" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+        "responses": { "200": { "description": "Email, tên hiển thị và ảnh đại diện quản trị đang đăng nhập", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminSession" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/admin/profile": {
+      "get": {
+        "tags": ["Admin accounts"],
+        "summary": "Đọc hồ sơ quản trị viên hiện tại",
+        "security": [{ "adminSession": [] }],
+        "responses": { "200": { "description": "Hồ sơ quản trị viên", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminSession" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "patch": {
+        "tags": ["Admin accounts"],
+        "summary": "Cập nhật hồ sơ quản trị viên",
+        "description": "Đổi mật khẩu yêu cầu cung cấp mật khẩu hiện tại. Ảnh nhận JPEG, PNG hoặc WebP, tối đa 5 MB.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [{ "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["displayName", "email"],
+                "properties": {
+                  "displayName": { "type": "string", "maxLength": 200 },
+                  "email": { "type": "string", "format": "email", "maxLength": 254 },
+                  "currentPassword": { "type": "string", "maxLength": 128 },
+                  "newPassword": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "avatar": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Hồ sơ quản trị viên đã cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminSession" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "409": { "$ref": "#/components/responses/Conflict" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
       }
     },
     "/api/admin/logout": {
@@ -1302,6 +1336,42 @@
         "summary": "Thông tin người dùng hiện tại",
         "security": [{ "userSession": [] }],
         "responses": { "200": { "description": "Thông tin người dùng hiện tại", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthenticatedUser" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/user/profile": {
+      "get": {
+        "tags": ["User accounts"],
+        "summary": "Đọc hồ sơ người dùng hiện tại",
+        "security": [{ "userSession": [] }],
+        "responses": { "200": { "description": "Hồ sơ người dùng", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthenticatedUser" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      },
+      "patch": {
+        "tags": ["User accounts"],
+        "summary": "Cập nhật hồ sơ người dùng",
+        "description": "Đổi mật khẩu yêu cầu cung cấp mật khẩu hiện tại. Ảnh nhận JPEG, PNG hoặc WebP, tối đa 5 MB.",
+        "security": [{ "userSession": [] }],
+        "parameters": [{ "name": "x-user-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["fullName", "email"],
+                "properties": {
+                  "fullName": { "type": "string", "maxLength": 200 },
+                  "email": { "type": "string", "format": "email", "maxLength": 254 },
+                  "phone": { "type": "string", "maxLength": 40 },
+                  "nationalityCode": { "type": "string", "pattern": "^([A-Z]{2})?$" },
+                  "currentPassword": { "type": "string", "maxLength": 128 },
+                  "newPassword": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "avatar": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Hồ sơ người dùng đã cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthenticatedUser" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "409": { "$ref": "#/components/responses/Conflict" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
       }
     },
     "/api/user/logout": {
@@ -1756,16 +1826,24 @@
       "Deleted": { "type": "object", "required": ["deleted"], "properties": { "deleted": { "type": "boolean", "const": true } } },
       "AdminSession": {
         "type": "object",
-        "required": ["email"],
-        "properties": { "email": { "type": "string", "format": "email" } }
-      },
-      "AuthenticatedUser": {
-        "type": "object",
-        "required": ["id", "email", "fullName"],
+        "required": ["email", "displayName", "avatarUrl"],
         "properties": {
           "id": { "type": "string" },
           "email": { "type": "string", "format": "email" },
-          "fullName": { "type": "string" }
+          "displayName": { "type": "string" },
+          "avatarUrl": { "type": ["string", "null"], "format": "uri-reference" }
+        }
+      },
+      "AuthenticatedUser": {
+        "type": "object",
+        "required": ["id", "email", "fullName", "phone", "nationalityCode", "avatarUrl"],
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "fullName": { "type": "string" },
+          "phone": { "type": ["string", "null"] },
+          "nationalityCode": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+          "avatarUrl": { "type": ["string", "null"], "format": "uri-reference" }
         }
       },
       "AdminRegion": {

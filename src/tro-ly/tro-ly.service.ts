@@ -78,8 +78,22 @@ const DETAIL_INTENTS: { terms: string[]; titles: string[] }[] = [
       'admission',
       'ticket price',
       'entrance fee',
+      'ticket',
+      'price',
+      'cost',
+      'how much',
+      'bao nhieu tien',
+      'mat bao nhieu',
     ],
-    titles: ['gia ve', 'phi', 'admission', 'ticket price', 'entrance fee'],
+    titles: [
+      'gia ve',
+      'gia ve rieng',
+      'phi tham quan',
+      'admission',
+      'ticket price',
+      'entrance fee',
+      'ticket',
+    ],
   },
   {
     terms: [
@@ -88,12 +102,14 @@ const DETAIL_INTENTS: { terms: string[]; titles: string[] }[] = [
       'gio hoat dong',
       'opening hours',
       'open hours',
+      'opening time',
     ],
     titles: [
       'gio hoat dong',
       'gio mo cua',
       'thoi gian mo cua',
       'opening hours',
+      'opening time',
     ],
   },
   {
@@ -117,7 +133,73 @@ const DETAIL_INTENTS: { terms: string[]; titles: string[] }[] = [
       'best time',
       'when to visit',
     ],
-    titles: ['thoi diem', 'mua', 'best time to visit'],
+    titles: [
+      'thoi diem',
+      'mua',
+      'best time to visit',
+      'season description',
+      'seasonal activities',
+      'weather notes',
+      'photo spots',
+    ],
+  },
+  {
+    terms: [
+      'so dien thoai',
+      'dien thoai',
+      'sdt',
+      'hotline',
+      'phone number',
+      'telephone',
+      'contact number',
+    ],
+    titles: [
+      'so dien thoai',
+      'dien thoai',
+      'hotline',
+      'phone number',
+      'telephone',
+      'contact number',
+    ],
+  },
+  {
+    terms: [
+      'lien he',
+      'email',
+      'website',
+      'trang web',
+      'contact',
+      'email address',
+    ],
+    titles: ['lien he', 'email', 'website', 'trang web', 'contact'],
+  },
+  {
+    terms: [
+      'tien ich',
+      'co gi',
+      'dich vu',
+      'amenities',
+      'facilities',
+      'services',
+    ],
+    titles: [
+      'tien ich',
+      'dich vu',
+      'amenities',
+      'facilities',
+      'services',
+      'suc chua',
+      'doi tuong phu hop',
+      'tiep can',
+    ],
+  },
+  {
+    terms: ['lich su', 'history', 'historical significance'],
+    titles: ['lich su', 'history', 'historical significance'],
+  },
+  {
+    terms: ['mo ta', 'gioi thieu', 'description', 'about'],
+    titles: ['gioi thieu', 'mo ta', 'description', 'introduction', 'overview'],
   },
 ];
 
@@ -144,6 +226,21 @@ const CATEGORY_INTENTS: { terms: string[]; group: MapPlace['group'] }[] = [
   },
 ];
 
+const DETAIL_LABELS: Record<string, { vi: string; en: string }> = {
+  'gia ve': { vi: 'giá vé', en: 'admission price' },
+  'gio hoat dong': { vi: 'giờ hoạt động', en: 'opening hours' },
+  'thoi gian tham quan': {
+    vi: 'thời gian tham quan',
+    en: 'visit duration',
+  },
+  'thoi diem': { vi: 'thời điểm tham quan', en: 'best time to visit' },
+  'so dien thoai': { vi: 'số điện thoại', en: 'phone number' },
+  'lien he': { vi: 'thông tin liên hệ', en: 'contact information' },
+  'tien ich': { vi: 'tiện ích', en: 'amenities' },
+  'lich su': { vi: 'lịch sử', en: 'history' },
+  'gioi thieu': { vi: 'giới thiệu', en: 'introduction' },
+};
+
 @Injectable()
 export class TourismAssistantService {
   private readonly cachedPlaces = new Map<
@@ -165,12 +262,29 @@ export class TourismAssistantService {
       .filter((token) => token.length > 1 && !STOP_WORDS.has(token));
     const places = await this.getPlaces(language);
     const recommendations =
-      /goi y|di dau|diem den|tham quan|lich trinh|recommend|where to go|itinerary/u.test(
+      /goi y|di dau|di nhung dau|nhung dau|diem den|diem tham quan|nen tham quan|tham quan gi|lich trinh|du lich o dau|di du lich|recommend|where to go|where.*travel|what to see|places to visit|itinerary/u.test(
         normalizedQuestion,
       );
+    const detailedQuestion =
+      /chi tiet|thong tin day du|detailed information|full details|in detail/u.test(
+        normalizedQuestion,
+      );
+    const responseLength = detailedQuestion ? 'detailed' : length;
     const category = CATEGORY_INTENTS.find(({ terms }) =>
       terms.some((term) => normalizedQuestion.includes(term)),
     );
+    const locationTokens = [
+      ...new Set(
+        tokens.filter((token) =>
+          places.some((place) =>
+            this.normalize(this.placeLocation(place))
+              .split(' ')
+              .includes(token),
+          ),
+        ),
+      ),
+    ];
+    const localityBrowse = recommendations && locationTokens.length >= 2;
     const matches = places
       .map((place) => ({
         place,
@@ -185,8 +299,18 @@ export class TourismAssistantService {
           (recommendations && place.group === 'destinations'),
       )
       .sort((left, right) => right.score - left.score);
+    const relevantMatches = localityBrowse
+      ? matches.filter(({ place }) => {
+          const placeLocationTokens = new Set(
+            this.normalize(this.placeLocation(place)).split(' '),
+          );
+          return locationTokens.every((token) =>
+            placeLocationTokens.has(token),
+          );
+        })
+      : matches;
 
-    if (!matches.length) {
+    if (!relevantMatches.length) {
       return {
         answer:
           language === 'en'
@@ -197,10 +321,17 @@ export class TourismAssistantService {
     }
 
     const resultLimit =
-      length === 'short' ? 1 : length === 'detailed' ? 3 : 2;
-    const descriptionLimit =
-      length === 'short' ? 180 : length === 'detailed' ? 650 : 360;
-    const selected = matches.slice(0, resultLimit);
+      responseLength === 'short' ? 1 : responseLength === 'detailed' ? 3 : 2;
+    const exactNameMatches = relevantMatches.filter(({ place }) => {
+      const name = this.normalize(place.name);
+      return name && normalizedQuestion.includes(name);
+    });
+    const selected = localityBrowse
+      ? relevantMatches
+      : (exactNameMatches.length ? exactNameMatches : relevantMatches).slice(
+          0,
+          resultLimit,
+        );
     const addressQuestion =
       /dia chi|o dau|vi tri|duong di|address|where is|location|directions/u.test(
         normalizedQuestion,
@@ -208,24 +339,34 @@ export class TourismAssistantService {
     const intent = DETAIL_INTENTS.find(({ terms }) =>
       terms.some((term) => normalizedQuestion.includes(term)),
     );
-    const focusedResults =
-      addressQuestion || intent ? selected.slice(0, 1) : selected;
+    const focusedResults = localityBrowse
+      ? selected
+      : addressQuestion || intent || detailedQuestion
+        ? selected.slice(0, 1)
+        : selected;
     const paragraphs = focusedResults.map(({ place }, index) =>
-      this.formatPlace(
-        place,
-        index,
-        descriptionLimit,
-        addressQuestion,
-        intent?.titles ?? [],
-        language,
-      ),
+      localityBrowse
+        ? `${index + 1}. ${place.name}`
+        : this.formatPlace(
+            place,
+            index,
+            addressQuestion,
+            intent?.titles ?? [],
+            responseLength,
+            language,
+          ),
     );
+    const answerBody = paragraphs.join(localityBrowse ? '\n' : '\n\n');
 
     return {
       answer:
         language === 'en'
-          ? `Based on your tourism database, I found:\n\n${paragraphs.join('\n\n')}`
-          : `Dựa trên CSDL du lịch của bạn, mình tìm thấy:\n\n${paragraphs.join('\n\n')}`,
+          ? localityBrowse
+            ? `Places to visit in the requested area:\n\n${answerBody}`
+            : `Based on your tourism database, I found:\n\n${answerBody}`
+          : localityBrowse
+            ? `Các địa điểm trong khu vực bạn hỏi:\n\n${answerBody}`
+            : `Dựa trên CSDL du lịch của bạn, mình tìm thấy:\n\n${answerBody}`,
       sources: focusedResults.map(({ place }) => ({
         id: place.id,
         name: place.name,
@@ -266,11 +407,17 @@ export class TourismAssistantService {
     tokens: string[],
   ): number {
     const name = this.normalize(place.name);
-    const address = this.normalize(place.address ?? '');
+    const address = this.normalize(this.placeLocation(place));
     const searchable = this.normalize(
       [
         place.type,
         place.description,
+        place.bestTime,
+        place.seasonDescription,
+        place.photoSpots,
+        place.seasonalActivities,
+        place.weatherNotes,
+        place.status,
         ...(place.details ?? []).flatMap((detail) => [
           detail.label,
           detail.value,
@@ -294,12 +441,32 @@ export class TourismAssistantService {
     return score;
   }
 
+  private placeLocation(place: MapPlace): string {
+    const detailLocations = (place.details ?? [])
+      .filter(({ label }) =>
+        /dia diem|dia chi|location|address|locality/u.test(
+          this.normalize(label),
+        ),
+      )
+      .map(({ value }) => value);
+    const sectionLocations = (place.contentSections ?? [])
+      .filter(({ key, title }) =>
+        /dia diem|xa phuong|huyen|tinh|location|address/u.test(
+          this.normalize(`${key} ${title}`),
+        ),
+      )
+      .map(({ value }) => value);
+    return [place.address, ...detailLocations, ...sectionLocations]
+      .filter(Boolean)
+      .join(' ');
+  }
+
   private formatPlace(
     place: MapPlace,
     index: number,
-    descriptionLimit: number,
     addressQuestion: boolean,
     intentTitles: string[],
+    length: AssistantLength,
     language: SiteLanguage,
   ): string {
     const lines = [
@@ -311,42 +478,138 @@ export class TourismAssistantService {
           ? `Address: ${place.address ?? 'No address is available in the database.'}`
           : `Địa chỉ: ${place.address ?? 'CSDL chưa có địa chỉ cho địa điểm này.'}`,
       );
+      if (place.lat !== null && place.lng !== null) {
+        lines.push(
+          language === 'en'
+            ? `Coordinates: ${place.lat}, ${place.lng}`
+            : `Tọa độ: ${place.lat}, ${place.lng}`,
+        );
+      }
+      return lines.join('\n');
     }
 
-    const matchingDetails = [
-      ...(place.contentSections ?? []).map(({ title, value }) => ({
+    const facts = this.placeFacts(place, language);
+    if (intentTitles.length) {
+      const matchingDetails = facts.filter(({ key, title }) =>
+        intentTitles.some(
+          (term) =>
+            this.normalize(title).includes(term) ||
+            this.normalize(key).includes(term),
+        ),
+      );
+      if (matchingDetails.length) {
+        matchingDetails.forEach(({ title, value }) => {
+          lines.push(`${title}: ${value}`);
+        });
+      } else {
+        const primaryIntent = intentTitles[0];
+        const requestedDetail =
+          DETAIL_LABELS[primaryIntent]?.[
+            language === 'en' ? 'en' : 'vi'
+          ] ?? primaryIntent;
+        lines.push(
+          language === 'en'
+            ? `The database does not contain ${requestedDetail} information for this place.`
+            : `CSDL hiện chưa có thông tin "${requestedDetail}" cho địa điểm này.`,
+        );
+      }
+      return lines.join('\n');
+    }
+
+    if (length === 'detailed') {
+      const seen = new Set<string>();
+      for (const { title, value } of facts) {
+        const normalizedValue = this.normalize(value);
+        if (!normalizedValue || seen.has(normalizedValue)) continue;
+        seen.add(normalizedValue);
+        lines.push(`${title}: ${value}`);
+      }
+      if (facts.length === 0) {
+        lines.push(
+          language === 'en'
+            ? 'The database has no additional details for this place.'
+            : 'CSDL hiện chưa có thêm thông tin chi tiết cho địa điểm này.',
+        );
+      }
+    } else {
+      if (place.description) {
+        const descriptionLimit = length === 'short' ? 180 : 360;
+        lines.push(this.limitText(place.description, descriptionLimit));
+      }
+      if (place.address) {
+        lines.push(
+          language === 'en'
+            ? `Location: ${place.address}`
+            : `Địa điểm: ${place.address}`,
+        );
+      }
+      if (!place.description && !place.address) {
+        lines.push(
+          language === 'en'
+            ? 'No description or address is available in the database.'
+            : 'CSDL hiện chưa có mô tả hoặc địa chỉ cho địa điểm này.',
+        );
+      }
+    }
+    return lines.join('\n');
+  }
+
+  private placeFacts(
+    place: MapPlace,
+    language: SiteLanguage,
+  ): { key: string; title: string; value: string }[] {
+    const facts = [
+      ...(place.contentSections ?? []).map(({ key, title, value }) => ({
+        key,
         title,
         value,
       })),
       ...(place.details ?? []).map(({ label, value }) => ({
+        key: label,
         title: label,
         value,
       })),
-    ].filter(({ title }) =>
-      intentTitles.some((term) => this.normalize(title).includes(term)),
-    );
-    if (matchingDetails.length) {
-      matchingDetails.slice(0, 2).forEach(({ title, value }) => {
-        lines.push(`${title}: ${this.limitText(value, descriptionLimit)}`);
+      {
+        key: 'bestTime',
+        title: language === 'en' ? 'Best time to visit' : 'Thời điểm tham quan đẹp nhất',
+        value: place.bestTime ?? '',
+      },
+      {
+        key: 'seasonDescription',
+        title: language === 'en' ? 'Season description' : 'Mô tả mùa',
+        value: place.seasonDescription ?? '',
+      },
+      {
+        key: 'seasonalActivities',
+        title: language === 'en' ? 'Seasonal activities' : 'Hoạt động theo mùa',
+        value: place.seasonalActivities ?? '',
+      },
+      {
+        key: 'weatherNotes',
+        title: language === 'en' ? 'Weather notes' : 'Lưu ý thời tiết',
+        value: place.weatherNotes ?? '',
+      },
+      {
+        key: 'photoSpots',
+        title: language === 'en' ? 'Photo spots' : 'Điểm chụp ảnh',
+        value: place.photoSpots ?? '',
+      },
+    ];
+    if (place.description) {
+      facts.unshift({
+        key: 'description',
+        title: language === 'en' ? 'Introduction' : 'Giới thiệu',
+        value: place.description,
       });
-    } else if (place.description) {
-      lines.push(this.limitText(place.description, descriptionLimit));
     }
-    if (!addressQuestion && place.address) {
-      lines.push(
-        language === 'en'
-          ? `Location: ${place.address}`
-          : `Địa điểm: ${place.address}`,
-      );
+    if (place.address) {
+      facts.push({
+        key: 'address',
+        title: language === 'en' ? 'Address' : 'Địa chỉ',
+        value: place.address,
+      });
     }
-    if (!matchingDetails.length && !place.description && !place.address) {
-      lines.push(
-        language === 'en'
-          ? 'No description or address is available in the database.'
-          : 'CSDL hiện chưa có mô tả hoặc địa chỉ cho địa điểm này.',
-      );
-    }
-    return lines.join('\n');
+    return facts.filter(({ value }) => value.trim());
   }
 
   private limitText(value: string, limit: number): string {

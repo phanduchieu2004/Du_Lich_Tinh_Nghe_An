@@ -9,6 +9,7 @@ import {
   Head,
   Injectable,
   Param,
+  ForbiddenException,
   Patch,
   Post,
   Put,
@@ -28,6 +29,10 @@ import { pipeline } from 'node:stream/promises';
 import type { Request, Response } from 'express';
 import { AdminSessionGuard } from '../admin/admin.controller.js';
 import { AdminAuthService } from '../admin/admin-auth.service.js';
+import {
+  AreaManagerSessionGuard,
+} from '../admin/area-manager.controller.js';
+import { AreaManagerService } from '../admin/area-manager.service.js';
 import { UserOrAdminSessionGuard } from '../user-auth/user-or-admin-session.guard.js';
 import {
   GoogleDriveStorageService,
@@ -410,6 +415,66 @@ export class MediaController {
   ): Promise<string | null> {
     if (!targetType || !targetId) return null;
     return this.mediaService.getUploadFolder(targetType, targetId);
+  }
+}
+
+@Controller('api/area-manager/places')
+@UseGuards(AreaManagerSessionGuard)
+export class AreaManagerProposalMediaUploadController {
+  constructor(
+    private readonly areaManagerService: AreaManagerService,
+    private readonly mediaService: MediaService,
+    private readonly mediaUploadService: MediaUploadService,
+  ) {}
+
+  @Post(':id/proposals/media-upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_request, _file, callback) => callback(null, tmpdir()),
+        filename: (_request, file, callback) => {
+          const extension = extname(file.originalname)
+            .toLowerCase()
+            .replace(/[^a-z0-9.]/gu, '')
+            .slice(0, 20);
+          callback(null, `${randomUUID()}${extension}`);
+        },
+      }),
+      limits: { files: 1 },
+      fileFilter: (_request, file, callback) => {
+        if (!/^(image|video)\//iu.test(file.mimetype)) {
+          callback(
+            new BadRequestException('Chỉ chấp nhận ảnh hoặc video cho nội dung.'),
+            false,
+          );
+          return;
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  async upload(
+    @Req() request: Request,
+    @Param('id') idValue: string,
+    @UploadedFile() file: UploadedMediaFile | undefined,
+    @Query('publicName') publicName?: string,
+  ): Promise<unknown> {
+    const placeId = Number(idValue);
+    if (!Number.isSafeInteger(placeId) || placeId < 1) {
+      throw new BadRequestException('Mã địa điểm không hợp lệ.');
+    }
+    const manager = await this.areaManagerService.requirePlaceAccess(
+      request,
+      placeId,
+    );
+    if (!manager.permissions.includes('media')) {
+      throw new ForbiddenException('Bạn không được cấp quyền tải media.');
+    }
+    const folder = await this.mediaService.getUploadFolder(
+      'destination',
+      placeId,
+    );
+    return this.mediaUploadService.upload(file, folder, publicName ?? null);
   }
 }
 

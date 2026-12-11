@@ -1456,11 +1456,31 @@ body.destination-view .destination-visit-stat {
   min-height: 32px;
   align-items: center;
   gap: 5px;
-  padding: 0 8px;
-  border: 1px solid #e6ebf0;
-  border-radius: 8px;
-  color: #43556b;
+  padding: 0 10px;
+  border: 1px solid #bee8db;
+  border-radius: 999px;
+  background: #e8f7f1;
+  color: #087c62;
   font: 600 11px/1 Inter, sans-serif;
+}
+
+body.destination-view .destination-visit-stat svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+body.destination-view .destination-mini-card .destination-visit-stat {
+  min-height: 24px;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 0 7px;
+  font-size: 10px;
+}
+
+body.destination-view .destination-mini-card .destination-visit-stat svg {
+  width: 12px;
+  height: 12px;
 }
 
 body.destination-view .destination-card-actions > button:hover {

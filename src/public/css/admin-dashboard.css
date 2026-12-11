@@ -745,10 +745,360 @@
   font-weight: 700;
 }
 
+#admin-area-review-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.area-manager-review-count {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.area-manager-review-count[hidden] {
+  display: none;
+}
+
+.area-manager-review-count.is-error {
+  background: #b45309;
+}
+
 .tourism-category-tabs button.active {
   border-color: #fee2e2;
   background: #fff1f2;
   color: #b91c1c;
+}
+
+#tourism.show-area-manager-review > :not(.tourism-category-tabs):not(#area-manager-review-panel) {
+  display: none;
+}
+
+#tourism.show-area-manager-review > #area-manager-review-panel:not([hidden]) {
+  display: block;
+}
+
+#area-manager-review-panel[hidden] {
+  display: none;
+}
+
+.manager-review-list {
+  display: grid;
+  gap: 18px;
+}
+
+.manager-review-table-scroll {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.manager-review-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.manager-review-table th,
+.manager-review-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.manager-review-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.manager-review-table td {
+  color: #334155;
+  font-size: 13px;
+}
+
+.manager-review-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.manager-review-table tbody tr[data-proposal-url] {
+  cursor: pointer;
+}
+
+.manager-review-table tbody tr[data-proposal-url]:hover {
+  background: #fff7f7;
+}
+
+.manager-review-table tbody tr[data-proposal-url]:focus-visible {
+  outline: 2px solid #b91c1c;
+  outline-offset: -2px;
+}
+
+.manager-review-table .manager-review-status {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manager-review-table .manager-review-status.is-pending {
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.manager-review-table .manager-review-status.is-approved {
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.manager-review-table .manager-review-status.is-rejected {
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.manager-review-table-actions {
+  min-width: 150px;
+}
+
+.manager-review-table-actions .manager-review-open-link {
+  display: flex;
+  width: max-content;
+  margin: 0;
+}
+
+.manager-review-table-actions .manager-review-restore-link {
+  margin-top: 6px;
+}
+
+.manager-review-card {
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+}
+
+.manager-review-card > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.manager-review-card h4,
+.manager-review-change h5 {
+  margin: 0;
+  color: #172033;
+}
+
+.manager-review-place-link {
+  color: #334155;
+  text-decoration: none;
+}
+
+.manager-review-place-link:hover,
+.manager-review-place-link:focus-visible {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.manager-review-card > header p,
+.manager-review-status,
+.manager-review-summary {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.manager-review-card > .manager-review-status {
+  display: inline-flex;
+  margin: 8px 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+.manager-review-card > .manager-review-status.is-pending {
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.manager-review-card > .manager-review-status.is-approved {
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.manager-review-card > .manager-review-status.is-rejected {
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.manager-review-open-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  color: #b91c1c;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.manager-review-open-link:hover,
+.manager-review-open-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.manager-review-change {
+  margin-top: 16px;
+}
+
+.manager-review-change-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.manager-review-change-values > div {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.manager-review-change-values .manager-review-after {
+  background: #f0fdf4;
+}
+
+.manager-review-change-values strong {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.manager-review-change-values pre {
+  max-height: 260px;
+  margin: 0;
+  overflow: auto;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.manager-review-change-values img,
+.manager-review-change-values video,
+.manager-review-media-change img {
+  display: block;
+  width: min(100%, 360px);
+  max-height: 260px;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: #e2e8f0;
+  object-fit: contain;
+}
+
+.manager-review-change-values video {
+  background: #0f172a;
+}
+
+.manager-review-media-change {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.manager-review-media-change figcaption {
+  color: #334155;
+}
+
+.manager-review-actions {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.manager-review-actions textarea {
+  min-height: 42px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.manager-review-actions button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manager-review-actions button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.manager-review-approve {
+  background: #15803d;
+}
+
+.manager-review-reject {
+  background: #b91c1c;
+}
+
+.manager-review-status.is-approved {
+  color: #15803d;
+}
+
+.manager-review-status.is-rejected {
+  color: #b91c1c;
+}
+
+.manager-review-empty {
+  padding: 24px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  color: #64748b;
+  text-align: center;
+}
+
+.area-manager-unassigned-heading {
+  margin-top: 2rem;
+}
+
+@media (max-width: 760px) {
+  .manager-review-change-values,
+  .manager-review-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .admin-management .tourism-category-tabs button:hover:not(.active) {

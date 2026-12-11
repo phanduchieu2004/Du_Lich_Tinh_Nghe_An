@@ -23,7 +23,7 @@
     class="best-time-public-page best-time-detail-page"
     data-place-id="<%= placeId %>"
   >
-    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
+    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
     <main class="best-time-shell">
       <nav class="best-time-breadcrumb" aria-label="Điều hướng">
         <a id="bestTimeBackLink" class="page-back-arrow" href="/mua-tham-quan" aria-label="Mùa tham quan" title="Mùa tham quan">
@@ -75,6 +75,16 @@
         <% } %>
 
         <div class="best-time-detail-sections">
+          <section id="bestTimeStorySection" class="best-time-info-section best-time-story-section" hidden>
+            <p id="bestTimeStoryKicker" class="best-time-section-kicker">DẤU ẤN ĐIỂM ĐẾN</p>
+            <h2 id="bestTimeStoryTitle">Câu chuyện &amp; giá trị nổi bật</h2>
+            <div id="bestTimeStory" class="best-time-story-grid"></div>
+          </section>
+          <section id="bestTimeGallerySection" class="best-time-info-section best-time-gallery-section" hidden>
+            <p id="bestTimeGalleryKicker" class="best-time-section-kicker">SẮC MÀU XỨ NGHỆ</p>
+            <h2 id="bestTimeGalleryTitle">Khoảnh khắc tại điểm đến</h2>
+            <div id="bestTimeGallery" class="best-time-gallery"></div>
+          </section>
           <section id="bestTimeIntroductionSection" class="best-time-info-section" hidden>
             <p id="bestTimeIntroductionKicker" class="best-time-section-kicker">GIỚI THIỆU</p>
             <h2 id="bestTimeIntroductionTitle">Giới thiệu địa điểm</h2>

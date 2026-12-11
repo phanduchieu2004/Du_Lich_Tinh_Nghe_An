@@ -104,6 +104,11 @@ chuyển về trang chủ. Tài khoản được quản trị viên tạo trong 
 đăng nhập người dùng được lưu riêng trong `user_sessions`, có thời hạn 8 giờ và
 tự khóa 15 phút sau 5 lần nhập sai liên tiếp.
 
+Quốc tịch được lưu trong `public.users.nationality_code` theo mã ISO 3166-1
+alpha-2. Khi khởi động với `DB_PASSWORD`, ứng dụng tự thêm cột này nếu chưa có;
+có thể chạy thủ công migration
+`database/migrations/2026-12-06-add-user-nationality.sql` trước khi triển khai.
+
 Để tạo dữ liệu thử nghiệm trong môi trường phát triển, chạy lần lượt migration
 `database/migrations/20261121_user_portal.sql`, sau đó chạy
 `npm run demo:seed` từ thư mục `du_lich`. Lệnh tạo/cập nhật hai tài khoản mẫu

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duyệt nội dung đề xuất | Du lịch Nghệ An</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/cardiocare/assets/style.css" />
+    <link rel="stylesheet" href="/cardiocare/assets/output.css" />
+    <link rel="stylesheet" href="/css/chi-tiet.css" />
+    <link rel="stylesheet" href="/css/atlas-navigation.css" />
+    <link rel="stylesheet" href="/css/atlas-typography.css" />
+    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/trangchu-template.css" />
+    <link rel="stylesheet" href="/css/area-manager.css" />
+    <link rel="stylesheet" href="/css/admin-area-manager-proposal-detail.css" />
+  </head>
+  <body
+    class="font-body detail-page manager-review-detail-page"
+    data-proposal-id="<%= proposalId %>"
+  >
+    <%- include('./partials/site-navigation', { navigationActive: '/admin', navigationVariant: navigationVariant, templateNavigation: true, templateNavigationHome: false, templateNavigationScrolled: true }) %>
+    <main class="detail-template-main manager-proposal-review">
+      <a class="manager-review-back" href="/admin">← Quay lại cổng admin</a>
+      <article class="detail-article manager-review-detail">
+        <header class="detail-hero">
+          <div class="detail-cover">
+            <img id="reviewCover" alt="" hidden />
+            <div id="reviewCoverFallback" class="detail-image-fallback">Đang tải ảnh địa điểm...</div>
+          </div>
+        </header>
+        <section class="detail-content">
+          <aside class="detail-aside">
+            <section class="detail-info-card">
+              <p class="detail-card-label">DỮ LIỆU NỔI BẬT</p>
+              <h2>Thông tin nhanh</h2>
+              <div id="reviewFacts" class="detail-facts"></div>
+            </section>
+            <section class="detail-info-card manager-review-toc-card">
+              <p class="detail-card-label">KHÁM PHÁ NỘI DUNG</p>
+              <nav id="reviewToc" class="detail-toc" aria-label="Mục lục nội dung"></nav>
+            </section>
+          </aside>
+          <div class="detail-main">
+            <section class="detail-summary-card">
+              <div class="detail-summary-copy">
+                <p id="reviewType" class="detail-type-badge">ĐANG TẢI</p>
+                <h1 id="reviewTitle">Đang tải đề xuất...</h1>
+                <p id="reviewAddress" class="detail-address"></p>
+              </div>
+            </section>
+            <p id="reviewNotice" class="manager-proposal-notice" role="status" aria-live="polite">
+              Đang tải nội dung đề xuất...
+            </p>
+            <p id="reviewMediaShortcut" class="manager-review-media-shortcut" hidden>
+              <span id="reviewMediaShortcutText"></span>
+              <a href="#review-media-changes">Xem yêu cầu ảnh/media</a>
+            </p>
+            <section id="reviewIntroduction" class="detail-section detail-section-featured" hidden>
+              <p class="section-label">GIỚI THIỆU</p>
+              <div id="reviewDescription" class="detail-description"></div>
+              <div id="reviewIntroductionChanges"></div>
+            </section>
+            <section id="reviewBestTime" class="detail-section detail-best-time-section" hidden>
+              <p class="section-label">THỜI ĐIỂM THAM QUAN ĐẸP NHẤT</p>
+              <p id="reviewBestTimeCopy" class="detail-best-time-copy"></p>
+              <div id="reviewBestTimeChanges"></div>
+            </section>
+            <div id="reviewContentSections"></div>
+            <section id="reviewOtherChanges" class="detail-section" hidden>
+              <p class="section-label">CÁC THAY ĐỔI KHÁC</p>
+              <div id="reviewOtherChangesList"></div>
+            </section>
+            <section id="reviewFullSummary" class="detail-section manager-review-summary-section" hidden>
+              <p class="section-label">TỔNG HỢP NỘI DUNG ĐIỂM ĐẾN</p>
+              <div id="reviewFullSummaryContent" class="detail-description"></div>
+            </section>
+            <section id="reviewRestoreSection" class="manager-review-detail-actions manager-review-restore-section" hidden>
+              <div>
+                <p class="section-label">XEM LẠI CÁC MỤC ĐÃ DUYỆT</p>
+                <p>Tích vào từng mục muốn hoàn tác. Mục không tích sẽ giữ nguyên như hiện tại.</p>
+              </div>
+              <label class="manager-review-select-all">
+                <input id="reviewRestoreSelectAll" type="checkbox" />
+                <span>Chọn tất cả mục để hoàn tác</span>
+              </label>
+              <p id="reviewRestoreSelectionCount" class="manager-review-selection-state"></p>
+              <div id="reviewRestoreItems"></div>
+              <p id="reviewRestoreFeedback" class="manager-review-action-feedback" role="status" aria-live="polite" hidden></p>
+              <div class="manager-proposal-actions">
+                <button id="reviewRestoreButton" class="manager-review-approve" type="button">Hoàn tác các mục đã tích</button>
+              </div>
+            </section>
+            <section id="reviewActions" class="manager-review-detail-actions" hidden>
+              <div class="manager-review-primary-actions">
+                <label class="manager-review-select-all">
+                  <input id="reviewSelectAll" type="checkbox" checked />
+                  <span>Chọn tất cả nội dung và media</span>
+                </label>
+                <p id="reviewSelectionCount" class="manager-review-selection-state"></p>
+              </div>
+              <label>
+                Lý do từ chối (không bắt buộc)
+                <textarea id="reviewRejectNote" maxlength="1000" rows="3"></textarea>
+              </label>
+              <p id="reviewActionFeedback" class="manager-review-action-feedback" role="status" aria-live="polite" hidden></p>
+              <div class="manager-proposal-actions">
+                <button id="reviewApprove" class="manager-review-approve" type="button">Duyệt các mục đã tích</button>
+                <button id="reviewReject" class="manager-review-reject" type="button">Từ chối toàn bộ đề xuất</button>
+              </div>
+            </section>
+            <div class="manager-proposal-bottom-space" aria-hidden="true"></div>
+          </div>
+        </section>
+      </article>
+    </main>
+    <script src="/js/admin-area-manager-proposal-detail.js"></script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+.nationality-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.nationality-picker > label {
+  display: block;
+  margin-bottom: 7px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.nationality-picker-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  color: #101828;
+  font: inherit;
+}
+
+.nationality-picker-search:focus {
+  border-color: #d83a43;
+  outline: 3px solid rgba(216, 58, 67, .16);
+}
+
+.nationality-picker-list {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(16, 24, 40, .16);
+}
+
+.nationality-picker-option {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: #344054;
+  cursor: pointer;
+}
+
+.nationality-picker-option:hover,
+.nationality-picker-option.is-active,
+.nationality-picker-option.is-selected {
+  background: #fff1f1;
+  color: #9f242b;
+}
+
+.nationality-picker-flag {
+  width: 24px;
+  font-size: 19px;
+  line-height: 1;
+  text-align: center;
+}
+
+.nationality-picker-code {
+  margin-left: auto;
+  color: #667085;
+  font-size: 11px;
+}
+
+.nationality-picker-empty {
+  padding: 10px;
+  color: #667085;
+  font-size: 13px;
+}
+
+.nationality-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.nationality-display-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nationality-picker-list {
+    scroll-behavior: auto;
+  }
+}

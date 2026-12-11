@@ -185,6 +185,24 @@
   padding: 20px;
 }
 
+.summary-card-drilldown {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.summary-card-drilldown:hover {
+  border-color: #e4b4b6;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(16, 24, 40, .09);
+  transform: translateY(-2px);
+}
+
+.summary-card-drilldown:focus-visible {
+  outline: 3px solid rgba(216, 58, 67, .3);
+  outline-offset: 3px;
+}
+
 .summary-card-highlight {
   border-color: #f6d5d7;
   background: linear-gradient(135deg, #fff, #fff7f7);

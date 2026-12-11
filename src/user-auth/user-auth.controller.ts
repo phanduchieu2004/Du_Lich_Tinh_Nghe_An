@@ -7,18 +7,29 @@ import {
   ForbiddenException,
   Get,
   Injectable,
+  Patch,
   Post,
   Render,
   Req,
   Res,
+  UploadedFile,
   UnauthorizedException,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
+import type { Express } from 'express';
 import { AdminAuthService } from '../admin/admin-auth.service.js';
 import {
   UserAuthService,
   type AuthenticatedUser,
 } from './user-auth.service.js';
+import { getNationalityOptions } from './nationalities.js';
+import {
+  MAX_PROFILE_AVATAR_BYTES,
+  PROFILE_AVATAR_TYPES,
+} from './profile-avatar.js';
 
 export interface UserAuthenticatedRequest extends Request {
   authenticatedUser?: AuthenticatedUser;
@@ -56,6 +67,7 @@ export class UserAuthController {
       input.fullName,
       input.email,
       input.password,
+      input.nationalityCode,
     );
     this.setSessionCookie(response, result.token);
     return { ok: true };
@@ -88,6 +100,44 @@ export class UserAuthController {
     const user = await this.userAuthService.getUserForRequest(request);
     if (!user) throw new UnauthorizedException();
     return user;
+  }
+
+  @Get('profile')
+  @UseGuards(UserSessionGuard)
+  profile(@Req() request: UserAuthenticatedRequest): AuthenticatedUser {
+    return request.authenticatedUser!;
+  }
+
+  @Patch('profile')
+  @UseGuards(UserSessionGuard)
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      limits: { files: 1, fileSize: MAX_PROFILE_AVATAR_BYTES },
+      fileFilter: (_request, file, callback) => {
+        if (!PROFILE_AVATAR_TYPES.has(file.mimetype.toLowerCase())) {
+          callback(
+            new BadRequestException('Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP.'),
+            false,
+          );
+          return;
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  async updateProfile(
+    @Req() request: UserAuthenticatedRequest,
+    @Body() body: unknown,
+    @UploadedFile() avatar?: Express.Multer.File,
+  ): Promise<AuthenticatedUser> {
+    if (request.headers['x-user-request'] !== '1') {
+      throw new ForbiddenException('Yêu cầu cập nhật tài khoản không hợp lệ.');
+    }
+    return this.userAuthService.updateOwnProfile(
+      request.authenticatedUser!.id,
+      body,
+      avatar,
+    );
   }
 
   @Post('logout')
@@ -131,15 +181,15 @@ export class UserAuthController {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       path: '/',
-      ...(rememberMe
-        ? { maxAge: UserAuthService.rememberedSessionTtlMs }
-        : {}),
+      ...(rememberMe ? { maxAge: UserAuthService.rememberedSessionTtlMs } : {}),
     });
   }
 }
 
 @Controller()
 export class UserPortalController {
+  constructor(private readonly userAuthService: UserAuthService) {}
+
   @Get('dang-nhap')
   @Render('user-login')
   loginPage(@Req() request: Request): { redirectTo: string } {
@@ -148,13 +198,26 @@ export class UserPortalController {
 
   @Get('dang-ky')
   @Render('user-register')
-  registerPage(): Record<string, never> {
-    return {};
+  registerPage(@Req() request: Request) {
+    return {
+      nationalityOptions: getNationalityOptions(request.query.lang),
+    };
   }
 
   @Get('tai-khoan')
-  accountPage(@Res() response: Response): void {
-    response.redirect('/');
+  async accountPage(
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    const user = await this.userAuthService.getUserForRequest(request);
+    if (!user) {
+      response.redirect('/dang-nhap');
+      return;
+    }
+    response.render('account-profile', {
+      profileRole: 'user',
+      nationalityOptions: getNationalityOptions(request.query.lang),
+    });
   }
 
   private safeReturnPath(value: unknown): string {

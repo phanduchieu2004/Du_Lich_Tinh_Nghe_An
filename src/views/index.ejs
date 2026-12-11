@@ -19,7 +19,7 @@
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #80cdb9; outline-offset: 2px; }
     .app { height: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    .map-search-toolbar { height: 80px; min-height: 80px; flex: none; background: var(--surface); display: flex; align-items: center; justify-content: flex-start; gap: 14px; padding: 0 20px; position: relative; z-index: 1001; box-shadow: 0 1px 12px #18312612; }
+    .map-search-toolbar { height: 80px; min-height: 80px; flex: none; background: var(--surface); display: flex; align-items: center; justify-content: flex-start; gap: 14px; padding: 0 10px 0 20px; position: relative; z-index: 1001; box-shadow: 0 1px 12px #18312612; }
     .map-brand { display: flex; flex: none; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; white-space: nowrap; }
     .map-brand-logo { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; object-position: center 90%; }
     .map-brand-name small { color: #64748b; font-size: inherit; }
@@ -451,19 +451,45 @@
             <a class="location-button" href="/kham-pha" title="Mở danh mục dữ liệu" aria-label="Khám phá dữ liệu Nghệ An">
               <span data-site-i18n="nav.explore">Khám phá</span>
             </a>
-            <label class="site-language-switch">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
-              <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language">
-                <option value="vi">Tiếng Việt</option>
-                <option value="en">English</option>
-                <option value="lo">ພາສາລາວ</option>
-              </select>
-            </label>
-            <% if (isAdmin) { %>
-              <button id="adminLogoutButton" class="header-logout" type="button" aria-label="Đăng xuất" title="Đăng xuất">Đăng xuất</button>
-            <% } else { %>
-              <a class="header-login" href="/dang-nhap" aria-label="Đăng nhập cổng người dùng" data-user-session-control><span>Đăng nhập</span></a>
-            <% } %>
+            <div class="guest-account-actions" data-guest-account-actions<% if (isAdmin) { %> data-admin-account-actions<% } %>>
+              <label class="site-language-switch">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
+                <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language" data-site-language-switcher>
+                  <option value="vi">Tiếng Việt</option>
+                  <option value="en">English</option>
+                  <option value="lo">ພາສາລາວ</option>
+                </select>
+              </label>
+              <% if (!isAdmin) { %>
+                <a class="header-login" href="/dang-nhap" aria-label="Đăng nhập cổng người dùng">
+                  <span data-site-i18n="account.sign-in">Đăng nhập</span>
+                </a>
+              <% } %>
+            </div>
+            <details class="account-menu" data-account-menu data-account-role="<%= isAdmin ? 'admin' : 'user' %>" hidden>
+              <summary class="account-menu-trigger" aria-label="Mở menu tài khoản" data-site-i18n-aria-label="account.open-menu">
+                <span class="account-menu-name" data-account-name>Tài khoản</span>
+                <img class="account-menu-avatar" data-account-avatar alt="" hidden>
+                <span class="account-menu-initials" data-account-initials aria-hidden="true">?</span>
+              </summary>
+              <div class="account-menu-panel">
+                <p class="account-menu-identity" data-account-email></p>
+                <a href="<%= isAdmin ? '/admin/account' : '/tai-khoan' %>" data-site-i18n="account.edit">Chỉnh sửa tài khoản</a>
+                <label class="site-language-switch account-menu-language">
+                  <span data-site-i18n="account.language">Ngôn ngữ</span>
+                  <select data-site-language-switcher aria-label="Chọn ngôn ngữ / Choose language" data-site-i18n-aria-label="account.choose-language">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                    <option value="lo">ພາສາລາວ</option>
+                  </select>
+                </label>
+                <% if (isAdmin) { %>
+                  <button id="adminLogoutButton" class="account-menu-logout" type="button" data-site-i18n="account.sign-out">Đăng xuất</button>
+                <% } else { %>
+                  <button class="account-menu-logout" type="button" data-user-logout data-site-i18n="account.sign-out">Đăng xuất</button>
+                <% } %>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -582,6 +608,5 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
   <script src="/js/ban-do.js"></script>
-  <script src="/js/user-session-nav.js"></script>
 </body>
 </html>

@@ -3,9 +3,84 @@
     lucide.createIcons();
   }
 
+  function renderPendingProposalMedia() {
+    document
+      .querySelectorAll('.detail-section-media-admin-slot')
+      .forEach((slot) => {
+        slot.querySelector('.manager-proposed-media')?.remove();
+        const additions = pendingAreaManagerMedia.additions.filter(
+          (item) =>
+            item.sectionKey === slot.dataset.sectionKey &&
+            item.paragraphIndex === Number(slot.dataset.paragraphIndex),
+        );
+        if (!additions.length) return;
+        const preview = document.createElement('div');
+        preview.className = 'manager-proposed-media is-pending';
+        const heading = document.createElement('strong');
+        heading.textContent =
+          'Ảnh/video đề xuất · bản nháp, chưa gửi admin duyệt';
+        preview.append(heading);
+        additions.forEach((item) => {
+          const entry = document.createElement('figure');
+          entry.className = 'manager-proposed-media-item';
+          const mediaUrl = safeUrl(item.fileUrl);
+          if (item.mediaType === 'video' && mediaUrl) {
+            const video = document.createElement('video');
+            video.src = mediaUrl;
+            video.controls = true;
+            video.preload = 'metadata';
+            entry.append(video);
+          } else if (item.mediaType === 'video') {
+            const label = document.createElement('span');
+            label.textContent = 'Video đề xuất chưa thể xem trước';
+            entry.append(label);
+          } else {
+            if (mediaUrl) {
+              const image = document.createElement('img');
+              image.src = mediaUrl;
+              image.alt = item.sectionTitle;
+              image.loading = 'lazy';
+              image.addEventListener(
+                'error',
+                () => {
+                  image.replaceWith(
+                    document.createTextNode('Không tải được ảnh xem trước.'),
+                  );
+                },
+                { once: true },
+              );
+              entry.append(image);
+            } else {
+              const label = document.createElement('span');
+              label.textContent = 'Ảnh đề xuất chưa thể xem trước';
+              entry.append(label);
+            }
+          }
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'Bỏ';
+          remove.setAttribute('aria-label', 'Bỏ media khỏi đề xuất');
+          remove.addEventListener('click', () => {
+            const currentIndex =
+              pendingAreaManagerMedia.additions.indexOf(item);
+            if (currentIndex >= 0)
+              pendingAreaManagerMedia.additions.splice(currentIndex, 1);
+            if (activePlaceEditorData) {
+              renderInlineSectionMediaEditors(activePlaceEditorData);
+            }
+            renderPendingProposalMedia();
+          });
+          entry.append(remove);
+          preview.append(entry);
+        });
+        slot.insertBefore(preview, slot.firstChild);
+      });
+  }
+
   const IS_ENGLISH = window.siteLanguage === 'en';
   const SECTION_MEDIA_TITLE_PREFIX = '[detail-section:';
   const placeId = decodeURIComponent(document.body.dataset.placeId || '');
+  const IS_AREA_MANAGER = document.body.dataset.areaManager === 'true';
   const floatingAudio = document.getElementById('floatingAudio');
   const floatingIcon = document.getElementById('floatingAudioIcon');
   const floatingLabel = document.getElementById('floatingAudioLabel');
@@ -17,8 +92,12 @@
   const detailImageNext = document.getElementById('detailImageNext');
   const detailImagePosition = document.getElementById('detailImagePosition');
   const detailCover = document.querySelector('.detail-cover');
-  const detailAddJourneyButton = document.getElementById('detailAddJourneyButton');
-  const detailAddJourneyLabel = document.getElementById('detailAddJourneyLabel');
+  const detailAddJourneyButton = document.getElementById(
+    'detailAddJourneyButton',
+  );
+  const detailAddJourneyLabel = document.getElementById(
+    'detailAddJourneyLabel',
+  );
   const detailJourneyStatus = document.getElementById('detailJourneyStatus');
   const artifactsButton = document.getElementById('artifactsButton');
   const amenitiesButton = document.getElementById('amenitiesButton');
@@ -59,13 +138,17 @@
   let isPointerOverDetailCover = false;
   let isFocusWithinDetailCover = false;
 
-  document.addEventListener('play', (event) => {
-    if (event.target instanceof HTMLMediaElement) {
-      document.querySelectorAll('audio, video').forEach((media) => {
-        if (media !== event.target) media.pause();
-      });
-    }
-  }, true);
+  document.addEventListener(
+    'play',
+    (event) => {
+      if (event.target instanceof HTMLMediaElement) {
+        document.querySelectorAll('audio, video').forEach((media) => {
+          if (media !== event.target) media.pause();
+        });
+      }
+    },
+    true,
+  );
 
   window.addEventListener('pagehide', () => {
     document.querySelectorAll('audio, video').forEach((media) => media.pause());
@@ -78,7 +161,8 @@
 
   function scalarText(value) {
     if (typeof value === 'string') return text(value);
-    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+    if (typeof value === 'number' && Number.isFinite(value))
+      return String(value);
     return '';
   }
 
@@ -87,10 +171,23 @@
     try {
       const url = new URL(value, window.location.origin);
       if (url.origin === window.location.origin) {
-        if (/^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(url.pathname)) {
+        const driveProxyMatch = url.pathname.match(
+          /^\/api\/media\/drive\/([A-Za-z0-9_-]{10,200})$/u,
+        );
+        if (driveProxyMatch) {
+          if (IS_AREA_MANAGER) {
+            return new URL(
+              `/api/public/media/drive/${encodeURIComponent(driveProxyMatch[1])}`,
+              window.location.origin,
+            ).href;
+          }
           return url.href;
         }
-        if (/^\/api\/public\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(url.pathname)) {
+        if (
+          /^\/api\/public\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(
+            url.pathname,
+          )
+        ) {
           return url.href;
         }
         if (/^\/api\/public\/panoramas\/360\/\d+\/image$/u.test(url.pathname)) {
@@ -103,11 +200,24 @@
           return url.href;
         }
       }
-      if (url.hostname === 'drive.google.com' && url.protocol === 'https:' && !url.username && !url.password) {
-        const pathId = url.pathname.match(/(?:^|\/)file\/d\/([A-Za-z0-9_-]+)/u)?.[1];
+      if (
+        url.hostname === 'drive.google.com' &&
+        url.protocol === 'https:' &&
+        !url.username &&
+        !url.password
+      ) {
+        const pathId = url.pathname.match(
+          /(?:^|\/)file\/d\/([A-Za-z0-9_-]+)/u,
+        )?.[1];
         const fileId = pathId || url.searchParams.get('id');
         if (fileId && /^[A-Za-z0-9_-]{10,200}$/u.test(fileId)) {
-          return new URL(`/api/media/drive/${encodeURIComponent(fileId)}`, window.location.origin).href;
+          const route = IS_AREA_MANAGER
+            ? '/api/public/media/drive/'
+            : '/api/media/drive/';
+          return new URL(
+            `${route}${encodeURIComponent(fileId)}`,
+            window.location.origin,
+          ).href;
         }
         return null;
       }
@@ -125,7 +235,9 @@
     if (
       parsed.origin === window.location.origin &&
       !/^\/api\/public\/panoramas\/360\/\d+\/image$/u.test(parsed.pathname) &&
-      !/^\/(?:api\/media\/drive|api\/public\/media\/drive|media-files|uploads)\//u.test(parsed.pathname)
+      !/^\/(?:api\/media\/drive|api\/public\/media\/drive|media-files|uploads)\//u.test(
+        parsed.pathname,
+      )
     ) {
       return null;
     }
@@ -173,7 +285,8 @@
 
   function showDetailImage(index) {
     if (!detailImageSlides.length) return;
-    detailImageIndex = (index + detailImageSlides.length) % detailImageSlides.length;
+    detailImageIndex =
+      (index + detailImageSlides.length) % detailImageSlides.length;
     detailImage.src = detailImageSlides[detailImageIndex];
     detailImage.alt = detailImageAlt;
     detailImage.classList.remove('hidden');
@@ -315,22 +428,24 @@
       lang: IS_ENGLISH ? 'en' : 'vi',
     });
     const path = `/api/map/places/${encodeURIComponent(relatedRecordPlaceId)}/records?${query}`;
-    relatedRecordsRequest = fetch(window.siteApiUrl(path)).then(async (response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const records = await response.json();
-      if (
-        !records ||
-        !Array.isArray(records.artifacts) ||
-        !Array.isArray(records.amenities) ||
-        !Array.isArray(records.figures)
-      ) {
-        throw new Error('Invalid place records response');
-      }
-      return records;
-    }).catch((error) => {
-      relatedRecordsRequest = null;
-      throw error;
-    });
+    relatedRecordsRequest = fetch(window.siteApiUrl(path))
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const records = await response.json();
+        if (
+          !records ||
+          !Array.isArray(records.artifacts) ||
+          !Array.isArray(records.amenities) ||
+          !Array.isArray(records.figures)
+        ) {
+          throw new Error('Invalid place records response');
+        }
+        return records;
+      })
+      .catch((error) => {
+        relatedRecordsRequest = null;
+        throw error;
+      });
     return relatedRecordsRequest;
   }
 
@@ -480,16 +595,15 @@
       }
       if (!map) {
         map = window.L.map(mapElement, { scrollWheelZoom: false });
-        window.L.tileLayer(
-          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors',
-          },
-        ).addTo(map);
+        window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors',
+        }).addTo(map);
 
         const originLabel = document.createElement('span');
-        originLabel.textContent = IS_ENGLISH ? 'Your location' : 'Vị trí của bạn';
+        originLabel.textContent = IS_ENGLISH
+          ? 'Your location'
+          : 'Vị trí của bạn';
         const destinationLabel = document.createElement('span');
         destinationLabel.textContent = name;
 
@@ -525,20 +639,17 @@
         ? 'Calculating the route...'
         : 'Đang tính tuyến đường...';
       try {
-        const response = await fetch(
-          window.siteApiUrl('/api/map/route'),
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              points: [
-                { lat: origin.lat, lng: origin.lng },
-                { lat, lng },
-              ],
-              profile: 'driving',
-            }),
-          },
-        );
+        const response = await fetch(window.siteApiUrl('/api/map/route'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            points: [
+              { lat: origin.lat, lng: origin.lng },
+              { lat, lng },
+            ],
+            profile: 'driving',
+          }),
+        });
         if (!response.ok) {
           let message = IS_ENGLISH
             ? `Routing service returned ${response.status}.`
@@ -567,23 +678,25 @@
               : 'Dữ liệu tuyến đường trả về không hợp lệ.',
           );
         }
-        const routeCoordinates = result.coordinates.map(([routeLng, routeLat]) => {
-          if (
-            !Number.isFinite(routeLat) ||
-            !Number.isFinite(routeLng) ||
-            routeLat < -90 ||
-            routeLat > 90 ||
-            routeLng < -180 ||
-            routeLng > 180
-          ) {
-            throw new Error(
-              IS_ENGLISH
-                ? 'The route contains invalid coordinates.'
-                : 'Tuyến đường có tọa độ không hợp lệ.',
-            );
-          }
-          return [routeLat, routeLng];
-        });
+        const routeCoordinates = result.coordinates.map(
+          ([routeLng, routeLat]) => {
+            if (
+              !Number.isFinite(routeLat) ||
+              !Number.isFinite(routeLng) ||
+              routeLat < -90 ||
+              routeLat > 90 ||
+              routeLng < -180 ||
+              routeLng > 180
+            ) {
+              throw new Error(
+                IS_ENGLISH
+                  ? 'The route contains invalid coordinates.'
+                  : 'Tuyến đường có tọa độ không hợp lệ.',
+              );
+            }
+            return [routeLat, routeLng];
+          },
+        );
         const routeLine = window.L.polyline(routeCoordinates, {
           color: '#fff',
           weight: 9,
@@ -596,10 +709,9 @@
         }).addTo(map);
         map.fitBounds(routeLine.getBounds(), { padding: [24, 24] });
 
-        const distance = new Intl.NumberFormat(
-          IS_ENGLISH ? 'en-US' : 'vi-VN',
-          { maximumFractionDigits: 1 },
-        ).format(result.distanceMeters / 1000);
+        const distance = new Intl.NumberFormat(IS_ENGLISH ? 'en-US' : 'vi-VN', {
+          maximumFractionDigits: 1,
+        }).format(result.distanceMeters / 1000);
         const duration = Math.max(1, Math.ceil(result.durationSeconds / 60));
         status.textContent = IS_ENGLISH
           ? `${distance} km · about ${duration} min by road`
@@ -719,16 +831,43 @@
             [IS_ENGLISH ? 'Size' : 'Kích thước', item.size],
             [IS_ENGLISH ? 'Condition' : 'Tình trạng', item.condition],
             [IS_ENGLISH ? 'Location' : 'Vị trí', item.location],
-            [IS_ENGLISH ? 'Historical value' : 'Giá trị lịch sử', item.historicalValue],
-            [IS_ENGLISH ? 'Cultural value' : 'Giá trị văn hóa', item.culturalValue],
-            [IS_ENGLISH ? 'Artistic value' : 'Giá trị nghệ thuật', item.artisticValue],
-            [IS_ENGLISH ? 'Related people' : 'Nhân vật liên quan', item.relatedFigures],
-            [IS_ENGLISH ? 'Related events' : 'Sự kiện liên quan', item.relatedEvents],
+            [
+              IS_ENGLISH ? 'Historical value' : 'Giá trị lịch sử',
+              item.historicalValue,
+            ],
+            [
+              IS_ENGLISH ? 'Cultural value' : 'Giá trị văn hóa',
+              item.culturalValue,
+            ],
+            [
+              IS_ENGLISH ? 'Artistic value' : 'Giá trị nghệ thuật',
+              item.artisticValue,
+            ],
+            [
+              IS_ENGLISH ? 'Related people' : 'Nhân vật liên quan',
+              item.relatedFigures,
+            ],
+            [
+              IS_ENGLISH ? 'Related events' : 'Sự kiện liên quan',
+              item.relatedEvents,
+            ],
             [IS_ENGLISH ? 'Conservation' : 'Bảo quản', item.conservation],
-            [IS_ENGLISH ? 'Photography' : 'Quy định chụp ảnh', item.photoPermission],
-            [IS_ENGLISH ? 'Display permission' : 'Quy định trưng bày', item.displayPermission],
-            [IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL', item.dataSource],
-            [IS_ENGLISH ? 'Recorded confidence' : 'Độ tin cậy ghi trong CSDL', item.confidence],
+            [
+              IS_ENGLISH ? 'Photography' : 'Quy định chụp ảnh',
+              item.photoPermission,
+            ],
+            [
+              IS_ENGLISH ? 'Display permission' : 'Quy định trưng bày',
+              item.displayPermission,
+            ],
+            [
+              IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL',
+              item.dataSource,
+            ],
+            [
+              IS_ENGLISH ? 'Recorded confidence' : 'Độ tin cậy ghi trong CSDL',
+              item.confidence,
+            ],
           ]
         : kind === 'figures'
           ? [
@@ -737,44 +876,90 @@
               [IS_ENGLISH ? 'Other names' : 'Tên khác', item.alternateNames],
               [IS_ENGLISH ? 'Role' : 'Loại nhân vật', item.role],
               [IS_ENGLISH ? 'Title' : 'Danh hiệu', item.title],
-              [IS_ENGLISH ? 'Historical period' : 'Thời kỳ lịch sử', item.period],
+              [
+                IS_ENGLISH ? 'Historical period' : 'Thời kỳ lịch sử',
+                item.period,
+              ],
               [IS_ENGLISH ? 'Born' : 'Ngày sinh', item.birthDate],
               [IS_ENGLISH ? 'Died' : 'Ngày mất', item.deathDate],
               [IS_ENGLISH ? 'Hometown' : 'Quê quán', item.hometown],
               [IS_ENGLISH ? 'Birthplace' : 'Nơi sinh', item.birthplace],
               [IS_ENGLISH ? 'Burial place' : 'Nơi an táng', item.burialPlace],
-              [IS_ENGLISH ? 'Achievements' : 'Công trạng nổi bật', item.achievements],
-              [IS_ENGLISH ? 'Contribution to Nghệ An' : 'Đóng góp cho xứ Nghệ', item.regionalContribution],
-              [IS_ENGLISH ? 'Thought and philosophy' : 'Tư tưởng, triết lý', item.thought],
+              [
+                IS_ENGLISH ? 'Achievements' : 'Công trạng nổi bật',
+                item.achievements,
+              ],
+              [
+                IS_ENGLISH ? 'Contribution to Nghệ An' : 'Đóng góp cho xứ Nghệ',
+                item.regionalContribution,
+              ],
+              [
+                IS_ENGLISH ? 'Thought and philosophy' : 'Tư tưởng, triết lý',
+                item.thought,
+              ],
               [IS_ENGLISH ? 'Works' : 'Tác phẩm', item.works],
               [IS_ENGLISH ? 'Family' : 'Gia đình, dòng họ', item.family],
-              [IS_ENGLISH ? 'Memorial sites' : 'Di tích thờ tưởng niệm', item.memorialSites],
-              [IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL', item.dataSource],
-              [IS_ENGLISH ? 'Recorded confidence' : 'Độ tin cậy ghi trong CSDL', item.confidence],
+              [
+                IS_ENGLISH ? 'Memorial sites' : 'Di tích thờ tưởng niệm',
+                item.memorialSites,
+              ],
+              [
+                IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL',
+                item.dataSource,
+              ],
+              [
+                IS_ENGLISH
+                  ? 'Recorded confidence'
+                  : 'Độ tin cậy ghi trong CSDL',
+                item.confidence,
+              ],
             ]
           : [
-            [IS_ENGLISH ? 'Record code' : 'Mã hồ sơ', item.code],
-            [IS_ENGLISH ? 'Type' : 'Loại tiện ích', item.category],
-            [IS_ENGLISH ? 'Location' : 'Vị trí', item.location],
-            [IS_ENGLISH ? 'Latitude' : 'Vĩ độ', item.latitude],
-            [IS_ENGLISH ? 'Longitude' : 'Kinh độ', item.longitude],
-            [IS_ENGLISH ? 'Status' : 'Tình trạng hoạt động', item.status],
-            [IS_ENGLISH ? 'Hours' : 'Giờ phục vụ', item.hours],
-            [IS_ENGLISH ? 'Admission' : 'Miễn phí', item.free],
-            [IS_ENGLISH ? 'Price' : 'Mức giá', item.price],
-            [IS_ENGLISH ? 'Capacity' : 'Sức chứa', item.capacity],
-            [IS_ENGLISH ? 'Accessibility' : 'Hỗ trợ tiếp cận', item.accessibility],
-            [IS_ENGLISH ? 'Operator' : 'Đơn vị vận hành', item.operator],
-            [IS_ENGLISH ? 'Contact' : 'Điện thoại', item.phone],
-            [IS_ENGLISH ? 'Equipment' : 'Trang thiết bị', item.equipment],
-            [IS_ENGLISH ? 'Quality standard' : 'Tiêu chuẩn chất lượng', item.qualityStandard],
-            [IS_ENGLISH ? 'Technical details' : 'Đặc điểm kỹ thuật', item.technicalDetails],
-            [IS_ENGLISH ? 'Payment methods' : 'Thanh toán', item.paymentMethods],
-            [IS_ENGLISH ? 'Signage' : 'Biển chỉ dẫn', item.signage],
-            [IS_ENGLISH ? 'Special notes' : 'Ghi chú đặc biệt', item.specialNotes],
-            [IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL', item.dataSource],
-            [IS_ENGLISH ? 'Recorded confidence' : 'Độ tin cậy ghi trong CSDL', item.confidence],
-          ];
+              [IS_ENGLISH ? 'Record code' : 'Mã hồ sơ', item.code],
+              [IS_ENGLISH ? 'Type' : 'Loại tiện ích', item.category],
+              [IS_ENGLISH ? 'Location' : 'Vị trí', item.location],
+              [IS_ENGLISH ? 'Latitude' : 'Vĩ độ', item.latitude],
+              [IS_ENGLISH ? 'Longitude' : 'Kinh độ', item.longitude],
+              [IS_ENGLISH ? 'Status' : 'Tình trạng hoạt động', item.status],
+              [IS_ENGLISH ? 'Hours' : 'Giờ phục vụ', item.hours],
+              [IS_ENGLISH ? 'Admission' : 'Miễn phí', item.free],
+              [IS_ENGLISH ? 'Price' : 'Mức giá', item.price],
+              [IS_ENGLISH ? 'Capacity' : 'Sức chứa', item.capacity],
+              [
+                IS_ENGLISH ? 'Accessibility' : 'Hỗ trợ tiếp cận',
+                item.accessibility,
+              ],
+              [IS_ENGLISH ? 'Operator' : 'Đơn vị vận hành', item.operator],
+              [IS_ENGLISH ? 'Contact' : 'Điện thoại', item.phone],
+              [IS_ENGLISH ? 'Equipment' : 'Trang thiết bị', item.equipment],
+              [
+                IS_ENGLISH ? 'Quality standard' : 'Tiêu chuẩn chất lượng',
+                item.qualityStandard,
+              ],
+              [
+                IS_ENGLISH ? 'Technical details' : 'Đặc điểm kỹ thuật',
+                item.technicalDetails,
+              ],
+              [
+                IS_ENGLISH ? 'Payment methods' : 'Thanh toán',
+                item.paymentMethods,
+              ],
+              [IS_ENGLISH ? 'Signage' : 'Biển chỉ dẫn', item.signage],
+              [
+                IS_ENGLISH ? 'Special notes' : 'Ghi chú đặc biệt',
+                item.specialNotes,
+              ],
+              [
+                IS_ENGLISH ? 'Database source' : 'Nguồn ghi trong CSDL',
+                item.dataSource,
+              ],
+              [
+                IS_ENGLISH
+                  ? 'Recorded confidence'
+                  : 'Độ tin cậy ghi trong CSDL',
+                item.confidence,
+              ],
+            ];
 
     details.forEach(([label, value]) => {
       const valueText = scalarText(value);
@@ -938,10 +1123,7 @@
   function getActivePlaceLaterKey() {
     const placeId = String(activeJourneyPlace?.id ?? '').trim();
     if (!placeId) return null;
-    return JSON.stringify([
-      activeJourneyPlace.source || 'database',
-      placeId,
-    ]);
+    return JSON.stringify([activeJourneyPlace.source || 'database', placeId]);
   }
 
   function readSavedForLater() {
@@ -1049,7 +1231,8 @@
       url.searchParams.set('targetId', id);
       url.searchParams.set('targetType', text(targetType));
     }
-    if (text(targetTitle)) url.searchParams.set('targetTitle', text(targetTitle));
+    if (text(targetTitle))
+      url.searchParams.set('targetTitle', text(targetTitle));
     detail360Link.href = `${url.pathname}${url.search}`;
   }
 
@@ -1137,9 +1320,7 @@
         const card = document.createElement('article');
         card.className = 'detail-video';
         const title = document.createElement('strong');
-        title.textContent =
-          item.title ||
-          (IS_ENGLISH ? 'Video' : 'Video');
+        title.textContent = item.title || (IS_ENGLISH ? 'Video' : 'Video');
         const video = document.createElement('video');
         video.src = item.url;
         video.controls = true;
@@ -1167,8 +1348,7 @@
         card.className = 'detail-audio';
         const title = document.createElement('strong');
         title.textContent =
-          item.title ||
-          (IS_ENGLISH ? 'Audio guide' : 'Âm thanh thuyết minh');
+          item.title || (IS_ENGLISH ? 'Audio guide' : 'Âm thanh thuyết minh');
         const audio = document.createElement('audio');
         audio.src = item.url;
         audio.controls = true;
@@ -1203,12 +1383,12 @@
       const normalizedTitle = normalize(title);
       const normalizedRecord = normalize(recordId);
       const place =
-        places.find((item) =>
-          normalizedRecord &&
-          (normalize(item.id) === normalizedRecord ||
-            normalize(displayId(item)) === normalizedRecord),
-        ) ||
-        places.find((item) => normalize(item.name) === normalizedTitle);
+        places.find(
+          (item) =>
+            normalizedRecord &&
+            (normalize(item.id) === normalizedRecord ||
+              normalize(displayId(item)) === normalizedRecord),
+        ) || places.find((item) => normalize(item.name) === normalizedTitle);
       return Array.isArray(place?.media) ? place.media : [];
     } catch {
       return [];
@@ -1216,9 +1396,7 @@
   }
 
   async function loadFeedDetail(feed, recordId) {
-    const response = await fetch(
-      window.siteApiUrl(DETAIL_FEED_PATHS[feed]),
-    );
+    const response = await fetch(window.siteApiUrl(DETAIL_FEED_PATHS[feed]));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const items = Array.isArray(data)
@@ -1233,9 +1411,12 @@
     const item =
       items.find(
         (candidate) =>
-          displayId(candidate) && normalize(displayId(candidate)) === requestedId,
+          displayId(candidate) &&
+          normalize(displayId(candidate)) === requestedId,
       ) ||
-      items.find((candidate) => normalize(displayTitle(candidate)) === requestedTitle);
+      items.find(
+        (candidate) => normalize(displayTitle(candidate)) === requestedTitle,
+      );
     if (!item) {
       document.getElementById('detailTitle').textContent = IS_ENGLISH
         ? 'No data found'
@@ -1251,12 +1432,13 @@
       displayTitle(item) ||
       (IS_ENGLISH ? 'English version not available yet' : placeId);
     configureRecordButtons(item);
-    set360LinkTarget(
-      item.diaDiem || item.address || item.tenXaPhuong || title,
-    );
+    set360LinkTarget(item.diaDiem || item.address || item.tenXaPhuong || title);
     document.title = `${title} | Atlas Nghệ An`;
     document.getElementById('detailTitle').textContent = title;
-    document.getElementById('detailType').textContent = feed.replaceAll('-', ' ');
+    document.getElementById('detailType').textContent = feed.replaceAll(
+      '-',
+      ' ',
+    );
     document.getElementById('detailAddress').textContent =
       text(item.address || item.diaDiem || item.tenXaPhuong) ||
       (IS_ENGLISH ? 'Location is not available' : 'Chưa có dữ liệu địa điểm');
@@ -1355,11 +1537,18 @@
 
   let activePlaceEditorId = null;
   let activePlaceEditorKey = null;
+  let activePlaceEditorData = null;
   let activeCoverImageIds = [];
+  let activeAreaManagerCanManageMedia = false;
+  const pendingAreaManagerMedia = {
+    additions: [],
+    removals: [],
+  };
 
   function adminFieldValue(field) {
     if (field.value === null || field.value === undefined) return '';
-    if (typeof field.value === 'object') return JSON.stringify(field.value, null, 2);
+    if (typeof field.value === 'object')
+      return JSON.stringify(field.value, null, 2);
     if (typeof field.value === 'boolean') return field.value ? 'true' : 'false';
     return String(field.value);
   }
@@ -1542,6 +1731,23 @@
     );
     hideButton.addEventListener('click', (event) => {
       event.stopPropagation();
+      if (IS_AREA_MANAGER) {
+        const numericId = Number(mediaId);
+        if (
+          !pendingAreaManagerMedia.removals.some(
+            (item) => item.mediaId === numericId,
+          )
+        ) {
+          pendingAreaManagerMedia.removals.push({ mediaId: numericId });
+        }
+        hideButton.disabled = true;
+        hideButton.title = 'Đã thêm vào đề xuất gỡ media';
+        hideButton.setAttribute('aria-label', 'Đã thêm vào đề xuất gỡ media');
+        const status = document.getElementById('adminEditorStatus');
+        status.classList.remove('error');
+        status.textContent = 'Đã thêm yêu cầu gỡ media vào đề xuất tạm.';
+        return;
+      }
       void removeSectionMediaFromParagraph(mediaId, hideButton);
     });
     return hideButton;
@@ -1565,17 +1771,23 @@
     const validMedia = (items || []).flatMap((item) => {
       const url = safeImageUrl(item?.url);
       return url
-        ? [{
-            id: item.id,
-            type: item.type === 'video' ? 'video' : 'image',
-            url,
-          }]
+        ? [
+            {
+              id: item.id,
+              type: item.type === 'video' ? 'video' : 'image',
+              url,
+            },
+          ]
         : [];
     });
     if (!validMedia.length) return;
 
     const adminEditButton = document.getElementById('adminEditButton');
-    const canManageImages = Boolean(adminEditButton && !adminEditButton.hidden);
+    const canManageImages = Boolean(
+      adminEditButton &&
+      !adminEditButton.hidden &&
+      (!IS_AREA_MANAGER || activeAreaManagerCanManageMedia),
+    );
     const visibleMedia = validMedia.slice(0, 4);
     const gallery = document.createElement('div');
     gallery.className = 'detail-section-media';
@@ -1684,8 +1896,7 @@
       button.disabled = false;
       const status = document.getElementById('adminEditorStatus');
       status.classList.add('error');
-      status.textContent =
-        error.message || 'Không thể gỡ media khỏi đoạn này.';
+      status.textContent = error.message || 'Không thể gỡ media khỏi đoạn này.';
     }
   }
 
@@ -1723,12 +1934,16 @@
     const availableMedia = mediaRecords.filter((record) => {
       const mediaUrl = placeMediaImageUrl(record);
       const mediaType = adminRecordFieldValue(record, 'loai_media');
+      const alreadyProposed = pendingAreaManagerMedia.additions.some(
+        (item) => item.mediaId === Number(record.key?.id),
+      );
       return (
         record.key?.id !== undefined &&
         record.key.id !== null &&
         (mediaType === 'image' || mediaType === 'video') &&
         adminRecordFieldValue(record, 'anh_360') !== true &&
         !sectionMediaMarker(record) &&
+        !alreadyProposed &&
         mediaUrl &&
         !usedMediaUrls.has(mediaUrl)
       );
@@ -1884,8 +2099,7 @@
           thumbnail.loading = 'lazy';
         }
         const title = document.createElement('span');
-        title.textContent =
-          `${mediaType === 'video' ? 'Video' : 'Ảnh'}: ${adminRecordFieldValue(record, 'tieu_de') || `Media #${recordId}`}`;
+        title.textContent = `${mediaType === 'video' ? 'Video' : 'Ảnh'}: ${adminRecordFieldValue(record, 'tieu_de') || `Media #${recordId}`}`;
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
         removeButton.textContent = '×';
@@ -1895,7 +2109,9 @@
         );
         removeButton.addEventListener('click', () => {
           selectedRecords.delete(recordId);
-          const option = imageList.querySelector(`[data-media-id="${recordId}"]`);
+          const option = imageList.querySelector(
+            `[data-media-id="${recordId}"]`,
+          );
           option?.setAttribute('aria-selected', 'false');
           renderSelectedPreview();
         });
@@ -1913,11 +2129,18 @@
         section.title || sectionKey,
         [...selectedRecords.values()],
         inlineStatus,
-      ).finally(() => {
-        if (editorElement.isConnected) {
-          addImageButton.disabled = selectedRecords.size === 0;
-        }
-      });
+      )
+        .then((added) => {
+          if (added && editorElement.isConnected) {
+            selectedRecords.clear();
+            renderSelectedPreview();
+          }
+        })
+        .finally(() => {
+          if (editorElement.isConnected) {
+            addImageButton.disabled = selectedRecords.size === 0;
+          }
+        });
     });
 
     availableMedia.forEach((mediaRecord) => {
@@ -1957,8 +2180,7 @@
         thumbnail.decoding = 'async';
       }
       const optionLabel = document.createElement('span');
-      optionLabel.textContent =
-        `${mediaType === 'video' ? 'Video' : 'Ảnh'}: ${optionTitle}`;
+      optionLabel.textContent = `${mediaType === 'video' ? 'Video' : 'Ảnh'}: ${optionTitle}`;
       option.append(thumbnail, optionLabel);
       option.setAttribute('aria-label', optionLabel.textContent);
       option.addEventListener('pointerenter', () => {
@@ -1986,13 +2208,13 @@
     const filterMediaOptions = () => {
       const query = searchInput.value.trim().toLocaleLowerCase();
       let visibleCount = 0;
-      imageList.querySelectorAll('.admin-detail-media-picker-option').forEach(
-        (option) => {
+      imageList
+        .querySelectorAll('.admin-detail-media-picker-option')
+        .forEach((option) => {
           const matches = option.dataset.searchText.includes(query);
           option.hidden = !matches;
           if (matches) visibleCount += 1;
-        },
-      );
+        });
       emptySearchResult.hidden = visibleCount > 0;
     };
     searchInput.addEventListener('input', filterMediaOptions);
@@ -2028,17 +2250,13 @@
       .querySelectorAll('.detail-section-media-admin-slot')
       .forEach((slot) => {
         slot.replaceChildren();
+        if (IS_AREA_MANAGER && !activeAreaManagerCanManageMedia) return;
         const section = activeDetailContentSections.find(
           (item) => item.key === slot.dataset.sectionKey,
         );
         const paragraphIndex = Number(slot.dataset.paragraphIndex);
         if (!section || !Number.isInteger(paragraphIndex)) return;
-        appendContentSectionMediaEditor(
-          slot,
-          section,
-          paragraphIndex,
-          editor,
-        );
+        appendContentSectionMediaEditor(slot, section, paragraphIndex, editor);
       });
   }
 
@@ -2075,7 +2293,11 @@
 
   function renderCoverImageEditor(editor) {
     detailCover.querySelector('.detail-cover-admin-control')?.remove();
-    if (!activePlaceEditorId || document.getElementById('adminEditButton').hidden) {
+    if (
+      IS_AREA_MANAGER ||
+      !activePlaceEditorId ||
+      document.getElementById('adminEditButton').hidden
+    ) {
       return;
     }
 
@@ -2097,7 +2319,9 @@
     const toggleButton = document.createElement('button');
     toggleButton.type = 'button';
     toggleButton.className = 'detail-cover-admin-button';
-    toggleButton.textContent = IS_ENGLISH ? 'Change cover image' : 'Đổi ảnh đại diện';
+    toggleButton.textContent = IS_ENGLISH
+      ? 'Change cover image'
+      : 'Đổi ảnh đại diện';
     toggleButton.disabled = images.length === 0;
     toggleButton.setAttribute('aria-expanded', 'false');
 
@@ -2114,9 +2338,7 @@
     const searchInput = document.createElement('input');
     searchInput.type = 'search';
     searchInput.className = 'admin-detail-media-picker-search';
-    searchInput.placeholder = IS_ENGLISH
-      ? 'Search images...'
-      : 'Tìm ảnh...';
+    searchInput.placeholder = IS_ENGLISH ? 'Search images...' : 'Tìm ảnh...';
     const availableList = document.createElement('div');
     availableList.className =
       'detail-cover-admin-available admin-detail-media-picker-list';
@@ -2175,9 +2397,10 @@
       const id = String(record.key.id);
       const isSelected = selectedIds.includes(id);
       option.dataset.mediaId = id;
-      option.dataset.searchText = (
-        `${adminRecordFieldValue(record, 'tieu_de') || `Media #${id}`}`
-      ).toLocaleLowerCase('vi');
+      option.dataset.searchText =
+        `${adminRecordFieldValue(record, 'tieu_de') || `Media #${id}`}`.toLocaleLowerCase(
+          'vi',
+        );
       option.setAttribute('aria-selected', String(isSelected));
       option.classList.toggle('selected', isSelected);
       const thumbnail = document.createElement('img');
@@ -2198,9 +2421,7 @@
       option.setAttribute('aria-label', title.textContent);
       option.addEventListener('click', () => {
         if (selectedIds.includes(id)) {
-          selectedIds = selectedIds.filter(
-            (selectedId) => selectedId !== id,
-          );
+          selectedIds = selectedIds.filter((selectedId) => selectedId !== id);
         } else {
           selectedIds.push(id);
         }
@@ -2280,9 +2501,7 @@
         );
         removeButton.addEventListener('click', () => {
           selectedIds = selectedIds.filter((selectedId) => selectedId !== id);
-          const option = availableList.querySelector(
-            `[data-media-id="${id}"]`,
-          );
+          const option = availableList.querySelector(`[data-media-id="${id}"]`);
           option?.setAttribute('aria-selected', 'false');
           option?.classList.remove('selected');
           renderSelectedImages();
@@ -2315,6 +2534,7 @@
   function renderPlaceEditor(editor) {
     const groupsContainer = document.getElementById('adminEditorGroups');
     groupsContainer.replaceChildren();
+    activeAreaManagerCanManageMedia = editor.canManageMedia === true;
     (editor.groups || []).forEach((group) => {
       const groupElement = document.createElement('details');
       groupElement.className = 'admin-detail-editor-group';
@@ -2349,16 +2569,23 @@
         });
         recordElement.append(fieldsContainer);
 
-        if (record.tableName === 'media') {
+        if (
+          record.tableName === 'media' &&
+          (!IS_AREA_MANAGER || activeAreaManagerCanManageMedia)
+        ) {
           const mediaActions = document.createElement('div');
           mediaActions.className = 'admin-detail-media-actions';
           const fileInput = document.createElement('input');
           fileInput.type = 'file';
-          fileInput.accept = 'image/*,video/*,audio/*';
+          fileInput.accept = IS_AREA_MANAGER
+            ? 'image/*,video/*'
+            : 'image/*,video/*,audio/*';
           fileInput.dataset.mediaId = String(record.key.id ?? '');
           const uploadButton = document.createElement('button');
           uploadButton.type = 'button';
-          uploadButton.textContent = 'Thay thế hình ảnh/video/audio';
+          uploadButton.textContent = IS_AREA_MANAGER
+            ? 'Tải ảnh/video để đề xuất thay thế'
+            : 'Thay thế hình ảnh/video/audio';
           uploadButton.addEventListener('click', () => {
             void uploadPlaceMedia(record, fileInput);
           });
@@ -2371,13 +2598,19 @@
       groupsContainer.append(groupElement);
     });
     renderInlineSectionMediaEditors(editor);
-    renderCoverImageEditor(editor);
+    if (!IS_AREA_MANAGER) renderCoverImageEditor(editor);
   }
 
   async function loadPlaceEditorData(placeId) {
-    const response = await fetch(`/api/admin/places/${encodeURIComponent(placeId)}/editor`, {
-      headers: { 'X-Admin-Request': '1' },
-    });
+    const apiBase = IS_AREA_MANAGER ? '/api/area-manager' : '/api/admin';
+    const response = await fetch(
+      `${apiBase}/places/${encodeURIComponent(placeId)}/editor`,
+      {
+        headers: {
+          [IS_AREA_MANAGER ? 'X-Area-Manager-Request' : 'X-Admin-Request']: '1',
+        },
+      },
+    );
     if (!response.ok) {
       const result = await response.json().catch(() => ({}));
       throw new Error(
@@ -2391,27 +2624,32 @@
 
   async function loadPlaceEditor(placeId) {
     const status = document.getElementById('adminEditorStatus');
-    status.classList.remove('error');
+    status.classList.remove('error', 'success');
     status.textContent = 'Đang tải dữ liệu có thể chỉnh sửa...';
     const editor = await loadPlaceEditorData(placeId);
-    const coverResponse = await fetch(
-      `/api/media/destinations/${encodeURIComponent(placeId)}/cover-images`,
-      { headers: { 'X-Admin-Request': '1' } },
-    );
-    if (!coverResponse.ok) {
-      const result = await coverResponse.json().catch(() => ({}));
-      throw new Error(
-        Array.isArray(result.message)
-          ? result.message.join(', ')
-          : result.message || 'Không thể tải danh sách ảnh đầu trang.',
+    if (IS_AREA_MANAGER) {
+      activeCoverImageIds = [];
+    } else {
+      const coverResponse = await fetch(
+        `/api/media/destinations/${encodeURIComponent(placeId)}/cover-images`,
+        { headers: { 'X-Admin-Request': '1' } },
       );
+      if (!coverResponse.ok) {
+        const result = await coverResponse.json().catch(() => ({}));
+        throw new Error(
+          Array.isArray(result.message)
+            ? result.message.join(', ')
+            : result.message || 'Không thể tải danh sách ảnh đầu trang.',
+        );
+      }
+      const coverSelection = await coverResponse.json();
+      if (!Array.isArray(coverSelection?.mediaIds)) {
+        throw new Error('Danh sách ảnh đầu trang không hợp lệ.');
+      }
+      activeCoverImageIds = coverSelection.mediaIds.map(String);
     }
-    const coverSelection = await coverResponse.json();
-    if (!Array.isArray(coverSelection?.mediaIds)) {
-      throw new Error('Danh sách ảnh đầu trang không hợp lệ.');
-    }
-    activeCoverImageIds = coverSelection.mediaIds.map(String);
     activePlaceEditorKey = placeId;
+    activePlaceEditorData = editor;
     renderPlaceEditor(editor);
     status.textContent = `Đã tải ${editor.groups?.reduce((sum, group) => sum + group.records.length, 0) || 0} nhóm bản ghi.`;
   }
@@ -2437,21 +2675,23 @@
       storageFolderByObjectType[
         adminRecordFieldValue(record, 'doi_tuong_loai')
       ];
-    const uploadParams = new URLSearchParams({
-      targetType: 'destination',
-      targetId: String(activePlaceEditorId),
-      publicName: file.name,
-    });
-    if (storageFolder) uploadParams.set('storageFolder', storageFolder);
+    const uploadParams = new URLSearchParams({ publicName: file.name });
+    if (!IS_AREA_MANAGER) {
+      uploadParams.set('targetType', 'destination');
+      uploadParams.set('targetId', String(activePlaceEditorId));
+      if (storageFolder) uploadParams.set('storageFolder', storageFolder);
+    }
     try {
-      const uploadResponse = await fetch(
-        `/api/media/upload?${uploadParams}`,
-        {
-          method: 'POST',
-          headers: { 'X-Admin-Request': '1' },
-          body: formData,
+      const uploadUrl = IS_AREA_MANAGER
+        ? `/api/area-manager/places/${encodeURIComponent(activePlaceEditorId)}/proposals/media-upload?${uploadParams}`
+        : `/api/media/upload?${uploadParams}`;
+      const uploadResponse = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          [IS_AREA_MANAGER ? 'X-Area-Manager-Request' : 'X-Admin-Request']: '1',
         },
-      );
+        body: formData,
+      });
       if (!uploadResponse.ok) {
         const result = await uploadResponse.json().catch(() => ({}));
         throw new Error(result.message || 'Không thể tải tệp media.');
@@ -2461,6 +2701,49 @@
         uploaded.secureUrl || uploaded.url || uploaded.duong_dan_file;
       if (!secureUrl) throw new Error('Máy chủ không trả về đường dẫn media.');
       const currentTitle = adminRecordFieldValue(record, 'tieu_de');
+      const updatePayload = {
+        updates: [
+          {
+            tableName: 'media',
+            key: record.key,
+            values: {
+              loai_media: uploaded.resourceType,
+              duong_dan_file: secureUrl,
+              ...(uploaded.localUrl
+                ? { duong_dan_local: uploaded.localUrl }
+                : {}),
+              tieu_de: sectionMediaMarker(record) ? currentTitle : file.name,
+            },
+          },
+        ],
+      };
+      if (IS_AREA_MANAGER) {
+        const inputs = document.querySelectorAll(
+          '#adminEditorGroups [data-table-name="media"]',
+        );
+        inputs.forEach((input) => {
+          let key;
+          try {
+            key = JSON.parse(input.dataset.key);
+          } catch {
+            return;
+          }
+          if (String(key.id) !== String(record.key.id)) return;
+          const fieldValue =
+            updatePayload.updates[0].values[input.dataset.fieldName];
+          if (fieldValue === undefined) return;
+          input.value =
+            fieldValue === null
+              ? ''
+              : typeof fieldValue === 'object'
+                ? JSON.stringify(fieldValue, null, 2)
+                : String(fieldValue);
+        });
+        status.classList.remove('error');
+        status.textContent =
+          'Tệp đã tải lên và được thêm vào đề xuất tạm. Nội dung chỉ đổi sau khi admin duyệt.';
+        return;
+      }
       const updateResponse = await fetch(
         `/api/admin/places/${encodeURIComponent(activePlaceEditorKey)}/editor`,
         {
@@ -2469,26 +2752,16 @@
             'Content-Type': 'application/json',
             'X-Admin-Request': '1',
           },
-          body: JSON.stringify({
-            updates: [
-              {
-                tableName: 'media',
-                key: record.key,
-                values: {
-                  loai_media: uploaded.resourceType,
-                  duong_dan_file: secureUrl,
-                  duong_dan_local: uploaded.localUrl,
-                  tieu_de: sectionMediaMarker(record) ? currentTitle : file.name,
-                },
-              },
-            ],
-          }),
+          body: JSON.stringify(updatePayload),
         },
       );
       if (!updateResponse.ok) {
         const result = await updateResponse.json().catch(() => ({}));
-        throw new Error(result.message || 'Đã tải tệp nhưng không cập nhật được CSDL.');
+        throw new Error(
+          result.message || 'Đã tải tệp nhưng không cập nhật được CSDL.',
+        );
       }
+      await updateResponse.json();
       await loadPlaceEditor(activePlaceEditorId);
       await loadDetail();
       status.textContent = 'Đã cập nhật media thành công.';
@@ -2506,9 +2779,9 @@
     inlineStatus,
   ) {
     const setStatus = (message, isError = false) => {
-      const currentSlot = [...document.querySelectorAll(
-        '.detail-section-media-admin-slot',
-      )].find(
+      const currentSlot = [
+        ...document.querySelectorAll('.detail-section-media-admin-slot'),
+      ].find(
         (slot) =>
           slot.dataset.sectionKey === sectionKey &&
           Number(slot.dataset.paragraphIndex) === paragraphIndex,
@@ -2540,6 +2813,7 @@
           throw new Error(`Media đã chọn thứ ${index + 1} không hợp lệ.`);
         }
         return {
+          mediaId: Number(record.key.id),
           mediaType,
           fileUrl: fileUrl.trim(),
           localUrl: adminRecordFieldValue(record, 'duong_dan_local'),
@@ -2547,11 +2821,30 @@
       });
     } catch (error) {
       setStatus(error.message || 'Media đã chọn không hợp lệ.', true);
-      return;
+      return false;
     }
     if (!selectedMedia.length) {
       setStatus('Hãy chọn ít nhất một ảnh hoặc video để thêm.', true);
-      return;
+      return false;
+    }
+
+    if (IS_AREA_MANAGER) {
+      selectedMedia.forEach((media) => {
+        pendingAreaManagerMedia.additions.push({
+          ...media,
+          sectionKey,
+          paragraphIndex,
+          sectionTitle,
+        });
+      });
+      if (activePlaceEditorData) {
+        renderInlineSectionMediaEditors(activePlaceEditorData);
+      }
+      renderPendingProposalMedia();
+      setStatus(
+        'Đã thêm media vào bản nháp dưới đoạn văn. Ảnh đang hiển thị mờ và chưa công khai; hãy gửi đề xuất để admin duyệt.',
+      );
+      return true;
     }
 
     setStatus('');
@@ -2562,23 +2855,24 @@
         `Đang thêm media ${index + 1}/${selectedMedia.length} vào đoạn ${paragraphIndex + 1}...`,
       );
       try {
+        const payload = {
+          targetType: 'destination',
+          targetId: Number(activePlaceEditorId),
+          loai_media: media.mediaType,
+          tieu_de: `${SECTION_MEDIA_TITLE_PREFIX}${sectionKey}:p${paragraphIndex}] ${sectionTitle}`,
+          mo_ta: sectionTitle,
+          duong_dan_file: media.fileUrl,
+          ...(media.localUrl ? { duong_dan_local: media.localUrl } : {}),
+          anh_360: false,
+          trang_thai: true,
+        };
         const response = await fetch('/api/media', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'X-Admin-Request': '1',
           },
-          body: JSON.stringify({
-            targetType: 'destination',
-            targetId: Number(activePlaceEditorId),
-            loai_media: media.mediaType,
-            tieu_de: `${SECTION_MEDIA_TITLE_PREFIX}${sectionKey}:p${paragraphIndex}] ${sectionTitle}`,
-            mo_ta: sectionTitle,
-            duong_dan_file: media.fileUrl,
-            ...(media.localUrl ? { duong_dan_local: media.localUrl } : {}),
-            anh_360: false,
-            trang_thai: true,
-          }),
+          body: JSON.stringify(payload),
         });
         if (!response.ok) {
           const result = await response.json().catch(() => ({}));
@@ -2605,7 +2899,7 @@
           `Đã thêm ${addedCount}/${selectedMedia.length} media nhưng không thể tải lại nội dung: ${error.message || 'Lỗi không xác định.'}`,
           true,
         );
-        return;
+        return false;
       }
     }
     if (addError) {
@@ -2615,9 +2909,10 @@
           : addError.message || 'Không thể thêm media vào đoạn nội dung.',
         true,
       );
-      return;
+      return false;
     }
     setStatus(`Đã thêm ${addedCount} mục ảnh/video vào đoạn nội dung.`);
+    return addedCount > 0;
   }
 
   function readAdminInputValue(input) {
@@ -2627,22 +2922,62 @@
       return raw === 'true';
     }
     if (raw === '' && input.dataset.nullable === 'true') return null;
-    if (input.dataset.fieldType === 'json' || input.dataset.fieldType === 'jsonb') {
+    if (
+      input.dataset.fieldType === 'json' ||
+      input.dataset.fieldType === 'jsonb'
+    ) {
       if (!raw.trim()) return null;
       return JSON.parse(raw);
     }
-    if (input.dataset.fieldType === 'ARRAY') return raw ? raw.split(',').map((value) => value.trim()).filter(Boolean) : [];
-    if (/int|numeric|decimal|real|double/u.test(input.dataset.fieldType) && raw !== '') {
+    if (input.dataset.fieldType === 'ARRAY')
+      return raw
+        ? raw
+            .split(',')
+            .map((value) => value.trim())
+            .filter(Boolean)
+        : [];
+    if (
+      /int|numeric|decimal|real|double/u.test(input.dataset.fieldType) &&
+      raw !== ''
+    ) {
       const number = Number(raw);
-      if (!Number.isFinite(number)) throw new Error(`Giá trị trường ${input.dataset.fieldName} không hợp lệ.`);
+      if (!Number.isFinite(number))
+        throw new Error(
+          `Giá trị trường ${input.dataset.fieldName} không hợp lệ.`,
+        );
       return number;
     }
     return raw;
   }
 
+  function normalizeEditorText(value) {
+    return String(value ?? '').replace(/\r\n?/gu, '\n');
+  }
+
+  function isEditorValueUnchanged(input, next, original) {
+    if (
+      ['vi_do', 'kinh_do'].includes(input.dataset.fieldName) &&
+      String(original).trim() !== '' &&
+      next !== null &&
+      next !== ''
+    ) {
+      const currentCoordinate = Number(original);
+      if (Number.isFinite(currentCoordinate) && typeof next === 'number') {
+        return currentCoordinate === next;
+      }
+    }
+    const nextText =
+      next === null
+        ? ''
+        : typeof next === 'object'
+          ? JSON.stringify(next, null, 2)
+          : String(next);
+    return normalizeEditorText(nextText) === normalizeEditorText(original);
+  }
+
   async function savePlaceEditor() {
     const status = document.getElementById('adminEditorStatus');
-    status.classList.remove('error');
+    status.classList.remove('error', 'success');
     const updatesByRecord = new Map();
     const mediaUrlReplacements = [];
     const inputs = document.querySelectorAll(
@@ -2658,12 +2993,11 @@
         status.textContent = error.message;
         return;
       }
-      const nextText =
-        next === null ? '' :
-        typeof next === 'object' ? JSON.stringify(next, null, 2) :
-        String(next);
-      if (nextText === original) continue;
+      if (isEditorValueUnchanged(input, next, original)) {
+        continue;
+      }
       if (
+        !IS_AREA_MANAGER &&
         input.dataset.tableName === 'media' &&
         input.dataset.fieldName === 'duong_dan_file'
       ) {
@@ -2689,7 +3023,10 @@
       }
       updatesByRecord.get(recordKey).values[input.dataset.fieldName] = next;
     }
-    if (updatesByRecord.size === 0) {
+    const hasPendingMedia =
+      pendingAreaManagerMedia.additions.length > 0 ||
+      pendingAreaManagerMedia.removals.length > 0;
+    if (updatesByRecord.size === 0 && !hasPendingMedia) {
       if (mediaUrlReplacements.length === 0) {
         status.textContent = 'Không có thay đổi nào để lưu.';
         return;
@@ -2699,8 +3036,51 @@
     const saveButton = document.getElementById('adminEditorSave');
     saveButton.disabled = true;
     try {
+      if (IS_AREA_MANAGER) {
+        const response = await fetch(
+          `/api/area-manager/places/${encodeURIComponent(activePlaceEditorKey)}/proposals`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Area-Manager-Request': '1',
+            },
+            body: JSON.stringify({
+              updates: [...updatesByRecord.values()],
+              mediaAdditions: pendingAreaManagerMedia.additions.map(
+                ({ mediaId, sectionKey, paragraphIndex, sectionTitle }) => ({
+                  mediaId,
+                  sectionKey,
+                  paragraphIndex,
+                  sectionTitle,
+                }),
+              ),
+              mediaRemovals: pendingAreaManagerMedia.removals,
+            }),
+          },
+        );
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(
+            Array.isArray(result.message)
+              ? result.message.join(', ')
+              : result.message || 'Không thể gửi đề xuất chỉnh sửa.',
+          );
+        }
+        const proposal = await response.json();
+        pendingAreaManagerMedia.additions = [];
+        pendingAreaManagerMedia.removals = [];
+        await loadPlaceEditor(activePlaceEditorId);
+        await loadDetail();
+        status.classList.remove('error');
+        status.classList.add('success');
+        status.textContent = `Đề xuất #${proposal.id} đã được lưu tạm và đang chờ admin duyệt. Nội dung công khai chưa thay đổi.`;
+        return;
+      }
+
       for (const replacement of mediaUrlReplacements) {
-        status.textContent = 'Đang đưa media lên Google Drive và thay thế bản ghi...';
+        status.textContent =
+          'Đang đưa media lên Google Drive và thay thế bản ghi...';
         const replaceResponse = await fetch(
           `/api/media/${encodeURIComponent(replacement.mediaId)}/replace-url`,
           {
@@ -2764,37 +3144,82 @@
 
   async function setupPlaceAdminEditor(place) {
     if (!/^\d+$/.test(String(place.id))) return;
+    if (IS_AREA_MANAGER && activePlaceEditorKey === String(place.id)) return;
     try {
-      const response = await fetch('/api/admin/session', {
-        headers: { 'X-Admin-Request': '1' },
-      });
-      if (!response.ok) return;
-      await response.json();
+      if (!IS_AREA_MANAGER) {
+        const response = await fetch('/api/admin/session', {
+          headers: { 'X-Admin-Request': '1' },
+        });
+        if (!response.ok) return;
+        await response.json();
+      }
       activePlaceEditorId = String(place.id);
-      document.getElementById('adminEditButton').hidden = false;
+      if (IS_AREA_MANAGER) {
+        const editor = document.getElementById('adminEditor');
+        document.querySelector('#adminEditor .section-label').textContent =
+          'ĐỀ XUẤT CHỈNH SỬA';
+        document.querySelector('#adminEditor h2').textContent =
+          'Chỉnh sửa tạm thời nội dung địa điểm';
+        document.getElementById('adminEditorSave').textContent =
+          'Gửi đề xuất chờ admin duyệt';
+        editor.hidden = false;
+        document
+          .getElementById('adminEditButton')
+          .setAttribute('aria-expanded', 'true');
+        document.getElementById('adminEditorStatus').textContent =
+          'Đang tải nội dung chỉnh sửa...';
+      }
       await loadPlaceEditor(activePlaceEditorId);
-      appendSectionMediaRemoveButtons();
+      document.getElementById('adminEditButton').hidden = false;
+      if (!IS_AREA_MANAGER || activeAreaManagerCanManageMedia) {
+        appendSectionMediaRemoveButtons();
+      }
       refreshInlineEditButtons();
       window.setTimeout(refreshInlineEditButtons, 500);
-    } catch {
-      // Public visitors must not receive an editor or edit controls.
+      if (IS_AREA_MANAGER) {
+        document
+          .getElementById('adminEditor')
+          .scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (error) {
+      if (IS_AREA_MANAGER) {
+        const status = document.getElementById('adminEditorStatus');
+        status.classList.add('error');
+        status.textContent =
+          error.message ||
+          'Không thể tải nội dung chỉnh sửa trong phạm vi được giao.';
+      }
     }
   }
 
   function openPlaceEditorField(hints) {
     document.getElementById('adminEditor').hidden = false;
-    document.getElementById('adminEditButton').setAttribute('aria-expanded', 'true');
-    const normalizedHints = hints.map((hint) => String(hint || '').trim().toLowerCase()).filter(Boolean);
+    document
+      .getElementById('adminEditButton')
+      .setAttribute('aria-expanded', 'true');
+    const normalizedHints = hints
+      .map((hint) =>
+        String(hint || '')
+          .trim()
+          .toLowerCase(),
+      )
+      .filter(Boolean);
     const inputs = [
       ...document.querySelectorAll(
         '#adminEditorGroups input:not([data-media-picker]):not(:disabled), #adminEditorGroups textarea:not([data-media-picker]):not(:disabled), #adminEditorGroups select:not([data-media-picker]):not(:disabled)',
       ),
     ];
     const input = inputs.find((candidate) =>
-      normalizedHints.some((hint) =>
-        candidate.dataset.fieldName.toLowerCase().includes(hint) ||
-        String(candidate.value || '').toLowerCase().includes(hint) ||
-        candidate.dataset.fieldName.toLowerCase().replaceAll('_', ' ').includes(hint)
+      normalizedHints.some(
+        (hint) =>
+          candidate.dataset.fieldName.toLowerCase().includes(hint) ||
+          String(candidate.value || '')
+            .toLowerCase()
+            .includes(hint) ||
+          candidate.dataset.fieldName
+            .toLowerCase()
+            .replaceAll('_', ' ')
+            .includes(hint),
       ),
     );
     if (!input) {
@@ -2834,17 +3259,19 @@
       ['mo_ta_chung', 'mo_ta_chung_en'],
       'Chỉnh sửa phần giới thiệu',
     );
-    document.querySelectorAll('#detailRichText .detail-toc-section').forEach((section) => {
-      const heading = section.querySelector('h3');
-      const content = section.querySelector('p');
-      if (heading && content) {
-        appendInlineEditButton(
-          section,
-          [heading.textContent, content.textContent],
-          `Chỉnh sửa ${heading.textContent}`,
-        );
-      }
-    });
+    document
+      .querySelectorAll('#detailRichText .detail-toc-section')
+      .forEach((section) => {
+        const heading = section.querySelector('h3');
+        const content = section.querySelector('p');
+        if (heading && content) {
+          appendInlineEditButton(
+            section,
+            [heading.textContent, content.textContent],
+            `Chỉnh sửa ${heading.textContent}`,
+          );
+        }
+      });
     document.querySelectorAll('#detailFacts .detail-fact').forEach((fact) => {
       const label = fact.querySelector('strong')?.textContent;
       const value = fact.querySelector('span')?.textContent;
@@ -2869,7 +3296,8 @@
       const requestedRecordId = normalize(params.get('record'));
       const place =
         places.find(
-          (item) => requestedRecordId && normalize(item.id) === requestedRecordId,
+          (item) =>
+            requestedRecordId && normalize(item.id) === requestedRecordId,
         ) ||
         places.find((item) => normalize(item.id) === normalizedId) ||
         places.find((item) => normalize(item.name) === normalizedId) ||
@@ -2941,7 +3369,7 @@
               normalize('Best time to visit'),
             ].includes(normalize(item.label)),
         )
-        .map((item) => text(item.value) ? `${item.label}: ${item.value}` : '')
+        .map((item) => (text(item.value) ? `${item.label}: ${item.value}` : ''))
         .filter(Boolean);
       const richText = document.getElementById('detailRichText');
       activeDetailContentSections = Array.isArray(place.contentSections)
@@ -2984,7 +3412,9 @@
               mediaEditorSlot.dataset.paragraphIndex = String(paragraphIndex);
               articleSection.append(mediaEditorSlot);
               const paragraphMedia = (
-                place.sectionMedia || place.sectionImages || []
+                place.sectionMedia ||
+                place.sectionImages ||
+                []
               ).filter(
                 (item) =>
                   item.sectionKey === contentSection.key &&
@@ -3056,11 +3486,24 @@
       }
 
       renderDetailMedia(place.media);
+      if (
+        !document.getElementById('adminEditButton').hidden &&
+        (!IS_AREA_MANAGER || activeAreaManagerCanManageMedia)
+      ) {
+        appendSectionMediaRemoveButtons();
+        refreshInlineEditButtons();
+      }
+      renderPendingProposalMedia();
     } catch (error) {
       document.getElementById('detailTitle').textContent = IS_ENGLISH
         ? 'Unable to load data'
         : 'Không thể tải dữ liệu';
-      ['detailDescription', 'detailRichText', 'detailVideos', 'detailAudios'].forEach((id) => {
+      [
+        'detailDescription',
+        'detailRichText',
+        'detailVideos',
+        'detailAudios',
+      ].forEach((id) => {
         setMissing(document.getElementById(id));
       });
       console.error(error);
@@ -3072,23 +3515,28 @@
     else window.location.href = '/';
   });
 
-  document.getElementById('adminEditButton').addEventListener('click', async () => {
-    const editor = document.getElementById('adminEditor');
-    editor.hidden = false;
-    document.getElementById('adminEditButton').setAttribute('aria-expanded', 'true');
-    try {
-      await loadPlaceEditor(activePlaceEditorId);
-      editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (error) {
-      const status = document.getElementById('adminEditorStatus');
-      status.classList.add('error');
-      status.textContent = error.message || 'Không thể mở trình chỉnh sửa.';
-    }
-  });
+  document
+    .getElementById('adminEditButton')
+    .addEventListener('click', async () => {
+      const button = document.getElementById('adminEditButton');
+      const editor = document.getElementById('adminEditor');
+      editor.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      try {
+        await loadPlaceEditor(activePlaceEditorId);
+        editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (error) {
+        const status = document.getElementById('adminEditorStatus');
+        status.classList.add('error');
+        status.textContent = error.message || 'Không thể mở trình chỉnh sửa.';
+      }
+    });
   detailAddJourneyButton.addEventListener('click', toggleActivePlaceForLater);
   document.getElementById('adminEditorClose').addEventListener('click', () => {
     document.getElementById('adminEditor').hidden = true;
-    document.getElementById('adminEditButton').setAttribute('aria-expanded', 'false');
+    document
+      .getElementById('adminEditButton')
+      .setAttribute('aria-expanded', 'false');
   });
   document.getElementById('adminEditorSave').addEventListener('click', () => {
     void savePlaceEditor();

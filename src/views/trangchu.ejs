@@ -57,7 +57,7 @@
       </div>
     </div>
 
-    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', templateNavigation: true, templateNavigationHome: true }) %>
+    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', templateNavigation: true, templateNavigationHome: true }) %>
 
     <main>
       <section id="home" class="hero-section flex items-center relative pt-4">

@@ -3,8 +3,13 @@
   const isAdminNavigation =
     navVariant === 'admin' ||
     (typeof isAdmin !== 'undefined' && isAdmin === true);
+  const isAreaManagerNavigation = navVariant === 'area-manager';
   const isAdminLoginNavigation = navVariant === 'admin-login';
-  const isVrNavigation = navVariant === 'vr';
+  const isVrNavigation =
+    navVariant === 'vr' ||
+    (navVariant === 'area-manager' &&
+      typeof isVrNavigationPage !== 'undefined' &&
+      isVrNavigationPage === true);
   const isTemplateNavigation =
     typeof templateNavigation === 'undefined' || templateNavigation === true;
   const isTemplateHomeNavigation =
@@ -29,8 +34,8 @@
       <p id="tourSubtitle">Khu di tích lịch sử văn hóa tiêu biểu</p>
     </div>
   <% } %>
-  <nav class="main-nav<% if (!isAdminNavigation && !isAdminLoginNavigation) { %> user-navigation<% } %>" id="mainNav" aria-label="Điều hướng chính">
-    <% if (isAdminNavigation) { %>
+  <nav class="main-nav<% if (!isAdminNavigation && !isAreaManagerNavigation && !isAdminLoginNavigation) { %> user-navigation<% } %>" id="mainNav" aria-label="Điều hướng chính">
+    <% if (isAdminNavigation || isAreaManagerNavigation) { %>
       <details class="admin-explore-menu">
         <summary class="nav-link admin-explore-toggle" aria-controls="adminExploreLinks" aria-expanded="false">
           <span data-site-i18n="nav.explore">Khám phá</span>
@@ -75,6 +80,18 @@
       <a class="nav-link" href="/admin"<% if (activeNavigation === '/admin') { %> aria-current="page"<% } %>>Quản trị hệ thống</a>
       <a class="nav-link" href="/admin/statistics"<% if (activeNavigation === '/admin/statistics') { %> aria-current="page"<% } %>>Thống kê</a>
       <a class="nav-link" href="/admin/database"<% if (activeNavigation === '/admin/database') { %> aria-current="page"<% } %>>Bảng CSDL</a>
+    <% } else if (isAreaManagerNavigation) { %>
+      <% if (typeof managerCanManageAreas !== 'undefined' && managerCanManageAreas) { %>
+        <a class="nav-link" href="<% if (activeNavigation === '/khu-vuc') { %>#manager-areas-panel<% } else { %>/khu-vuc#manager-areas-panel<% } %>" data-manager-nav-tab="areas">Khu vực phụ trách</a>
+      <% } %>
+      <% if (typeof managerCanManagePlaces !== 'undefined' && managerCanManagePlaces) { %>
+        <a class="nav-link" href="<% if (activeNavigation === '/khu-vuc') { %>#manager-places-panel<% } else { %>/khu-vuc#manager-places-panel<% } %>" data-manager-nav-tab="places">Điểm đến, khu vực con và nội dung</a>
+      <% } %>
+      <% if (typeof managerCanManageSubordinates !== 'undefined' && managerCanManageSubordinates) { %>
+        <a class="nav-link" href="<% if (activeNavigation === '/khu-vuc') { %>#manager-accounts-panel<% } else { %>/khu-vuc#manager-accounts-panel<% } %>" data-manager-nav-tab="accounts">Cán bộ cấp dưới</a>
+      <% } %>
+      <a class="nav-link" href="/khu-vuc"<% if (activeNavigation === '/khu-vuc') { %> aria-current="page"<% } %>>Quản trị hệ thống</a>
+      <a class="nav-link" href="/khu-vuc/thong-ke"<% if (activeNavigation === '/khu-vuc/thong-ke') { %> aria-current="page"<% } %>>Thống kê</a>
     <% } %>
   </nav>
   <div class="header-actions<% if (isTemplateNavigation) { %> template-actions<% } %>">
@@ -89,25 +106,86 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12" /></svg>
       </a>
     <% } %>
-    <label class="site-language-switch<% if (isTemplateNavigation) { %> template-language-switch<% } %>">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
-      <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language">
-        <option value="vi">Tiếng Việt</option>
-        <option value="en">English</option>
-        <option value="lo">ພາສາລາວ</option>
-      </select>
-    </label>
-    <% if (isAdminNavigation) { %>
-      <button id="adminLogoutButton" class="header-logout" type="button" aria-label="Đăng xuất" title="Đăng xuất">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
-        <span>Đăng xuất</span>
-      </button>
+    <% if (isAreaManagerNavigation) { %>
+      <div class="guest-account-actions" data-area-manager-guest-actions>
+        <label class="site-language-switch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
+          <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language" data-site-language-switcher>
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+            <option value="lo">ພາສາລາວ</option>
+          </select>
+        </label>
+      </div>
+      <details class="account-menu" data-account-menu data-account-role="area-manager" hidden>
+        <summary class="account-menu-trigger" aria-label="Mở menu tài khoản" data-site-i18n-aria-label="account.open-menu">
+          <span class="account-menu-name" data-account-name>Cán bộ khu vực</span>
+          <span class="account-menu-initials" data-account-initials aria-hidden="true">KV</span>
+        </summary>
+        <div class="account-menu-panel">
+          <p class="account-menu-identity" data-account-email></p>
+          <a href="/khu-vuc" data-site-i18n="account.edit">Bảng điều khiển khu vực</a>
+          <label class="site-language-switch account-menu-language">
+            <span data-site-i18n="account.language">Ngôn ngữ</span>
+            <select data-site-language-switcher aria-label="Chọn ngôn ngữ / Choose language" data-site-i18n-aria-label="account.choose-language">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+              <option value="lo">ພາສາລາວ</option>
+            </select>
+          </label>
+          <button id="areaManagerLogoutButton" class="account-menu-logout" type="button" data-site-i18n="account.sign-out">Đăng xuất</button>
+        </div>
+      </details>
     <% } else if (isAdminLoginNavigation) { %>
+      <label class="site-language-switch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
+        <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language" data-site-language-switcher>
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+          <option value="lo">ພາສາລາວ</option>
+        </select>
+      </label>
       <a class="header-login" href="/admin/login" aria-label="Đăng nhập quản trị">Đăng nhập</a>
     <% } else { %>
-      <a class="header-login" href="/dang-nhap" aria-label="Đăng nhập cổng người dùng" data-user-session-control>
-        <span>Đăng nhập</span>
-      </a>
+      <div class="guest-account-actions" data-guest-account-actions<% if (isAdminNavigation) { %> data-admin-account-actions<% } %>>
+        <label class="site-language-switch<% if (isTemplateNavigation) { %> template-language-switch<% } %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18m-9-9a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" /></svg>
+          <select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ / Choose language" data-site-language-switcher>
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+            <option value="lo">ພາສາລາວ</option>
+          </select>
+        </label>
+        <% if (!isAdminNavigation) { %>
+          <a class="header-login" href="/dang-nhap" aria-label="Đăng nhập cổng người dùng">
+            <span data-site-i18n="account.sign-in">Đăng nhập</span>
+          </a>
+        <% } %>
+      </div>
+      <details class="account-menu" data-account-menu data-account-role="<%= isAdminNavigation ? 'admin' : 'user' %>" hidden>
+        <summary class="account-menu-trigger" aria-label="Mở menu tài khoản" data-site-i18n-aria-label="account.open-menu">
+          <span class="account-menu-name" data-account-name>Tài khoản</span>
+          <img class="account-menu-avatar" data-account-avatar alt="" hidden>
+          <span class="account-menu-initials" data-account-initials aria-hidden="true">?</span>
+        </summary>
+        <div class="account-menu-panel">
+          <p class="account-menu-identity" data-account-email></p>
+          <a href="<%= isAdminNavigation ? '/admin/account' : '/tai-khoan' %>" data-site-i18n="account.edit">Chỉnh sửa tài khoản</a>
+          <label class="site-language-switch account-menu-language">
+            <span data-site-i18n="account.language">Ngôn ngữ</span>
+            <select data-site-language-switcher aria-label="Chọn ngôn ngữ / Choose language" data-site-i18n-aria-label="account.choose-language">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+              <option value="lo">ພາສາລາວ</option>
+            </select>
+          </label>
+          <% if (isAdminNavigation) { %>
+            <button id="adminLogoutButton" class="account-menu-logout" type="button" data-site-i18n="account.sign-out">Đăng xuất</button>
+          <% } else { %>
+            <button class="account-menu-logout" type="button" data-user-logout data-site-i18n="account.sign-out">Đăng xuất</button>
+          <% } %>
+        </div>
+      </details>
     <% } %>
     <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Mở menu" aria-controls="mainNav" aria-expanded="false">
       <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -120,6 +198,8 @@
 <script src="/js/site-navigation.js" defer></script>
 <% if (isAdminNavigation) { %>
   <script src="/js/admin-navigation.js" defer></script>
+<% } else if (isAreaManagerNavigation) { %>
+  <script src="/js/area-manager-navigation.js" defer></script>
 <% } else if (!isAdminLoginNavigation) { %>
   <script src="/js/user-session-nav.js" defer></script>
 <% } %>

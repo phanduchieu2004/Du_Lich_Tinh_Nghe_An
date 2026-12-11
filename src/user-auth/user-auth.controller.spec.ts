@@ -5,6 +5,7 @@ import request from 'supertest';
 import {
   UserAuthController,
   UserPortalController,
+  UserSessionGuard,
 } from './user-auth.controller.js';
 import { UserAuthService } from './user-auth.service.js';
 import { configureViews } from '../configure-views.js';
@@ -21,17 +22,29 @@ describe('User authentication portals', () => {
       user: { id: '18', email: 'user@example.com', fullName: 'User' },
     }),
     getUserForRequest: vi.fn().mockResolvedValue(null),
+    updateOwnProfile: vi.fn().mockResolvedValue({
+      id: '18',
+      email: 'user@example.com',
+      fullName: 'User',
+      phone: null,
+      nationalityCode: 'VN',
+      avatarUrl: null,
+    }),
     logout: vi.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
+    userAuthService.getUserForRequest.mockResolvedValue(null);
     userAuthService.login.mockResolvedValue({
       token: 'user-session-token',
       user: { id: '18', email: 'user@example.com', fullName: 'User' },
     });
     const moduleRef = await Test.createTestingModule({
       controllers: [UserAuthController, UserPortalController],
-      providers: [{ provide: UserAuthService, useValue: userAuthService }],
+      providers: [
+        { provide: UserAuthService, useValue: userAuthService },
+        UserSessionGuard,
+      ],
     }).compile();
     app = moduleRef.createNestApplication();
     configureViews(app as NestExpressApplication);
@@ -50,6 +63,7 @@ describe('User authentication portals', () => {
         fullName: 'New User',
         email: 'new@example.com',
         password: 'strong-password',
+        nationalityCode: 'VN',
       })
       .expect(201, { ok: true });
 
@@ -57,6 +71,7 @@ describe('User authentication portals', () => {
       'New User',
       'new@example.com',
       'strong-password',
+      'VN',
     );
     const cookies = response.headers['set-cookie'] as string[];
     const userCookie = cookies.find((cookie) =>
@@ -71,11 +86,11 @@ describe('User authentication portals', () => {
     expect(clearedAdminCookie).toContain('Expires=');
   });
 
-  it('redirects the retired account page to the home page', async () => {
+  it('redirects signed-out visitors from the account page to sign-in', async () => {
     await request(app.getHttpServer())
       .get('/tai-khoan')
       .expect(302)
-      .expect('Location', '/');
+      .expect('Location', '/dang-nhap');
   });
 
   it('renders the shared navigation on user sign-in and registration pages', async () => {
@@ -93,7 +108,11 @@ describe('User authentication portals', () => {
     await request(app.getHttpServer())
       .get('/dang-ky')
       .expect(200)
-      .expect(/data-redirect="\/"/);
+      .expect(/data-redirect="\/"/)
+      .expect(/data-nationality-picker/)
+      .expect(/name="nationalityCode"/)
+      .expect(/id="nationality-options-data"/)
+      .expect(/src="\/js\/nationality-picker.js"/);
   });
 
   it('uses the centered layout on the user sign-in page', async () => {
@@ -123,17 +142,88 @@ describe('User authentication portals', () => {
       .expect(/data-redirect="\/"/);
   });
 
-  it('redirects authenticated users away from the retired account page', async () => {
+  it('renders the profile editor for an authenticated user', async () => {
     userAuthService.getUserForRequest.mockResolvedValue({
       id: '18',
       email: 'user@example.com',
       fullName: 'User',
+      phone: null,
+      nationalityCode: 'VN',
+      avatarUrl: null,
     });
 
     await request(app.getHttpServer())
       .get('/tai-khoan')
-      .expect(302)
-      .expect('Location', '/');
+      .expect(200)
+      .expect(/data-account-profile/)
+      .expect(/data-profile-endpoint="\/api\/user\/profile"/)
+      .expect(/name="nationalityCode"/);
+  });
+
+  it('requires an authenticated user for the profile API', async () => {
+    await request(app.getHttpServer())
+      .get('/api/user/profile')
+      .expect(401);
+  });
+
+  it('requires the user request header before updating a profile', async () => {
+    userAuthService.getUserForRequest.mockResolvedValue({
+      id: '18',
+      email: 'user@example.com',
+      fullName: 'User',
+      phone: null,
+      nationalityCode: 'VN',
+      avatarUrl: null,
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/user/profile')
+      .send({
+        fullName: 'Updated User',
+        email: 'user@example.com',
+        phone: '',
+        nationalityCode: 'VN',
+      })
+      .expect(403);
+    expect(userAuthService.updateOwnProfile).not.toHaveBeenCalled();
+  });
+
+  it('updates the authenticated user profile with the required request header', async () => {
+    userAuthService.getUserForRequest.mockResolvedValue({
+      id: '18',
+      email: 'user@example.com',
+      fullName: 'User',
+      phone: null,
+      nationalityCode: 'VN',
+      avatarUrl: null,
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/user/profile')
+      .set('X-User-Request', '1')
+      .field('fullName', 'Updated User')
+      .field('email', 'updated@example.com')
+      .field('phone', '555-0100')
+      .field('nationalityCode', 'VN')
+      .expect(200, {
+        id: '18',
+        email: 'user@example.com',
+        fullName: 'User',
+        phone: null,
+        nationalityCode: 'VN',
+        avatarUrl: null,
+      });
+
+    expect(userAuthService.updateOwnProfile).toHaveBeenCalledWith(
+      '18',
+      expect.objectContaining({
+        fullName: 'Updated User',
+        email: 'updated@example.com',
+        phone: '555-0100',
+        nationalityCode: 'VN',
+      }),
+      undefined,
+    );
   });
 
   it('creates a persistent user session when remember me is selected', async () => {

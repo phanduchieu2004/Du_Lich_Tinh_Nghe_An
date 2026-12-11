@@ -471,13 +471,19 @@ function renderDestinations(places) {
     link.append(makeImage(safeImage(place.imageUrl), safeText(place.name)));
 
     const copy = document.createElement('span');
+    const categoryRow = document.createElement('span');
     const type = document.createElement('small');
     type.textContent = safeText(place.type, 'Điểm đến');
+    categoryRow.className = 'destination-card-category-row';
+    categoryRow.append(
+      type,
+      window.DestinationInteractionWidgets.createStatusBadge(place.status),
+    );
     const title = document.createElement('strong');
     title.textContent = safeText(place.name, 'Điểm du lịch');
     const linkText = document.createElement('em');
     linkText.textContent = 'Xem thông tin →';
-    copy.append(type, title, linkText);
+    copy.append(categoryRow, title, linkText);
     link.append(copy);
     card.append(
       link,

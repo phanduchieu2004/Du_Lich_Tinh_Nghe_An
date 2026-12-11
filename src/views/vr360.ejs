@@ -771,7 +771,7 @@
 <body>
   <div class="vr-app" id="vrApp">
     <!-- Top Bar -->
-    <%- include('./partials/site-navigation', { navigationVariant: 'vr', isAdmin, navigationActive: '/vr360' }) %>
+    <%- include('./partials/site-navigation', { navigationVariant: isAreaManager ? 'area-manager' : 'vr', isVrNavigationPage: true, isAdmin, navigationActive: '/vr360' }) %>
 
     <!-- Mobile Menu Toggle Button -->
     <button class="vr-menu-toggle" id="menuToggleBtn" aria-label="Mở danh sách cảnh">

@@ -375,6 +375,8 @@
     const fallback = document.createElement('span');
     const type = document.createElement('span');
     const visitedBadge = document.createElement('span');
+    const activityBadge =
+      window.DestinationInteractionWidgets.createStatusBadge(place.status);
     const content = document.createElement('div');
     const title = document.createElement('h3');
     const address = document.createElement('p');
@@ -405,10 +407,11 @@
 
     type.className = 'journey-place-type';
     type.textContent = place.type || 'Điểm du lịch';
+    activityBadge.classList.add('journey-place-activity-badge');
     visitedBadge.className = 'journey-place-visited-badge';
     visitedBadge.textContent = '✓ Đã đi';
     visitedBadge.hidden = !isVisited;
-    imageRegion.append(type, visitedBadge);
+    imageRegion.append(type, visitedBadge, activityBadge);
     content.className = 'journey-place-content';
     title.textContent = place.name;
     address.className = 'journey-place-address';

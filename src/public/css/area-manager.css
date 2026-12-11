@@ -1,0 +1,850 @@
+.area-manager-page {
+  background: #f5f5f7;
+}
+
+.area-manager-dashboard .admin-hero {
+  min-height: 320px;
+}
+
+.area-manager-dashboard .admin-hero h1 {
+  max-width: 720px;
+}
+
+.area-manager-dashboard .area-manager-hero-region {
+  margin: 0 0 9px;
+  color: #fecaca;
+  font-family: Outfit, Inter, 'Segoe UI', sans-serif;
+  font-size: clamp(20px, 2.8vw, 29px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.area-manager-dashboard .admin-hero-content > p:not(.area-manager-hero-region) {
+  max-width: 620px;
+}
+
+.area-manager-visual-frame {
+  display: flex;
+  min-height: 250px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.area-manager-map-visual {
+  width: 100%;
+  max-height: 180px;
+  flex: 1;
+  padding: 8px;
+  overflow: visible;
+}
+
+.area-manager-map-visual path {
+  fill: rgba(220, 38, 38, 0.08);
+  stroke: rgba(248, 113, 113, 0.74);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.area-manager-map-visual circle {
+  fill: #fecaca;
+  stroke: #dc2626;
+  stroke-width: 3;
+}
+
+.area-manager-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.area-manager-summary .manager-email-summary {
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.area-manager-dashboard .admin-workspace {
+  scroll-margin-top: 24px;
+}
+
+.area-manager-dashboard .manager-form {
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+}
+
+.area-manager-dashboard .manager-form .manager-wide {
+  grid-column: 1 / -1;
+}
+
+.manager-permission-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #dfe4ec;
+  border-radius: 10px;
+}
+
+.manager-permission-picker legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.manager-permission-picker label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.manager-permission-picker input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: #dc2626;
+}
+
+.area-manager-dashboard .manager-search {
+  width: min(100%, 300px);
+  margin: 0;
+}
+
+.manager-content-tabs {
+  margin-bottom: 18px;
+}
+
+.manager-area-tabs {
+  margin-bottom: 18px;
+}
+
+.manager-area-panel[hidden] {
+  display: none;
+}
+
+.manager-proposal-history-status {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manager-proposal-history-status.is-pending {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.manager-proposal-history-status.is-approved {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.manager-proposal-history-status.is-rejected {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.manager-content-panel[hidden] {
+  display: none;
+}
+
+.manager-destination-tools {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.manager-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  color: #60736a;
+  font-size: 13px;
+}
+
+.manager-review-list {
+  display: grid;
+  gap: 14px;
+}
+
+.manager-review-table-wrap {
+  margin-top: 16px;
+}
+
+.manager-review-table {
+  min-width: 860px;
+}
+
+.manager-review-table tbody tr[data-review-request] {
+  cursor: pointer;
+}
+
+.manager-review-table tbody tr[data-review-request]:hover {
+  background: #fff7f7;
+}
+
+.manager-review-detail-link {
+  color: #b91c1c;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.manager-review-detail-link:hover {
+  text-decoration: underline;
+}
+
+.manager-review-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manager-review-status-approved {
+  background: #ecfdf3;
+  color: #166534;
+}
+
+.manager-review-status-rejected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.manager-review-detail {
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+}
+
+body.manager-review-detail-page .admin-hero {
+  display: none;
+}
+
+body.manager-review-detail-page .dashboard {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto 70px;
+  padding-top: 24px;
+}
+
+body.manager-review-detail-page .admin-workspace {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.manager-review-detail-page .manager-review-detail {
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.manager-review-detail-page .manager-review-detail .detail-main {
+  gap: 16px;
+  padding: 0 0 48px;
+}
+
+body.manager-review-detail-page .manager-review-back {
+  margin-bottom: 0;
+  border-color: #e2e8f0;
+}
+
+body.manager-review-detail-page .detail-cover [data-review-cover-slide] {
+  position: absolute;
+  inset: 0;
+}
+
+body.manager-review-detail-page .detail-cover {
+  height: clamp(240px, 30vw, 420px);
+}
+
+body.manager-review-detail-page .manager-review-request-info {
+  margin-top: 16px;
+}
+
+body.manager-review-detail-page .manager-review-associated-media {
+  display: grid;
+  gap: 14px;
+}
+
+body.manager-review-detail-page .manager-review-associated-item {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+body.manager-review-detail-page .manager-review-associated-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body.manager-review-detail-page .manager-review-associated-heading > div {
+  display: grid;
+  gap: 5px;
+}
+
+body.manager-review-detail-page .manager-review-associated-heading > div > span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+body.manager-review-detail-page .manager-review-toc-card .detail-toc {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+body.manager-review-detail-page .manager-review-introduction-copy {
+  padding-right: 0;
+}
+
+body.manager-review-detail-page .manager-review-content-section .detail-toc-section p {
+  margin-bottom: 4px;
+}
+
+body.manager-review-detail-page .manager-review-content-section .detail-toc-section + .detail-toc-section {
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+body.manager-review-detail-page .manager-review-content-section .detail-toc-section h3 {
+  margin-bottom: 4px;
+}
+
+body.manager-review-detail-page .manager-review-content-section .detail-section-media {
+  grid-auto-rows: clamp(64px, 10vw, 128px);
+  gap: 4px;
+  margin: 6px 0 8px;
+}
+
+body.manager-review-detail-page .manager-review-content-section .detail-section-media[data-count='1'] img {
+  max-height: 220px;
+}
+
+body.manager-review-detail-page .manager-review-media-error {
+  margin: 4px 0 10px;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+body.manager-review-detail-page .manager-review-introduction p,
+body.manager-review-detail-page .manager-review-content-section .detail-toc-section p,
+body.manager-review-detail-page .manager-review-change .detail-description,
+body.manager-review-detail-page .manager-review-proposed {
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  overflow-wrap: break-word;
+}
+
+body.manager-review-detail-page .manager-review-inline-change {
+  margin-top: 6px;
+}
+
+body.manager-review-detail-page .manager-review-proposal > .section-label {
+  color: #dc2626;
+  font-family: Inter, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+body.manager-review-detail-page .manager-review-summary-section {
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+body.manager-review-detail-page .manager-review-summary-section > .section-label {
+  margin-bottom: 12px;
+}
+
+body.manager-review-detail-page .manager-review-change .detail-description {
+  padding-right: 0;
+  font-family: Inter, sans-serif;
+}
+
+body.manager-review-detail-page .manager-review-history {
+  margin: 0;
+}
+
+.manager-review-back {
+  margin-bottom: 18px;
+  background: #f1f5f9;
+  color: #334155;
+  text-decoration: none;
+}
+
+.manager-review-detail > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.manager-review-detail > header h2 {
+  margin: 0 0 7px;
+  color: #172033;
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.manager-review-detail > header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.manager-review-detail-eyebrow {
+  margin-bottom: 7px !important;
+  color: #dc2626 !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.manager-review-detail-meta {
+  margin: 14px 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.manager-review-detail-actions {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.manager-review-primary-actions {
+  position: static;
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+}
+
+.manager-review-detail .manager-review-select-all {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.manager-review-select-all input {
+  width: 17px;
+  min-height: 17px;
+  margin: 0;
+  accent-color: #dc2626;
+}
+
+.manager-review-card {
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.manager-review-comparisons {
+  display: grid;
+  gap: 14px;
+}
+
+.manager-review-proposal {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.manager-review-proposal > h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.manager-review-comparison {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.manager-review-comparison h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.manager-review-change {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e8ece8;
+  background: #fff;
+}
+
+.manager-review-change:last-child {
+  border-bottom: 0;
+}
+
+.manager-review-change-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.manager-review-detail .manager-review-approval {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #355648;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.manager-review-approval input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: #16835d;
+}
+
+.manager-review-selection-state {
+  color: #64746b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.manager-review-change p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.manager-review-current {
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.manager-review-proposed {
+  padding: 9px 12px;
+  border-left: 3px solid #dc2626;
+  background: #fff5f5;
+  color: #b91c1c;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.manager-review-proposed em {
+  font-weight: 600;
+  font-style: italic;
+}
+
+.manager-review-media-preview {
+  display: block;
+  max-width: min(100%, 520px);
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f1f3f1;
+}
+
+.manager-review-audio-preview {
+  width: min(100%, 520px);
+}
+
+.manager-review-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: #334155;
+}
+
+.manager-review-card header span,
+.manager-review-card > p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.manager-review-history {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid #dbe5df;
+  border-radius: 10px;
+  background: #f7faf8;
+}
+
+.manager-review-history h3 {
+  margin: 0 0 8px;
+  color: #334155;
+  font-size: 14px;
+}
+
+.manager-review-history p {
+  margin: 5px 0 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.manager-review-card details {
+  margin: 12px 0;
+}
+
+.manager-review-card pre {
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.manager-review-card label,
+.manager-review-detail-actions > label:not(.manager-review-select-all) {
+  display: grid;
+  gap: 6px;
+  max-width: 720px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.manager-review-card textarea,
+.manager-review-detail textarea {
+  width: 100%;
+}
+
+.manager-area-form-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.manager-form[hidden],
+.manager-subarea-section[hidden] {
+  display: none;
+}
+
+.manager-subarea-section {
+  margin-bottom: 24px;
+  padding: 18px;
+  border: 1px solid #e6eaf0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.manager-subarea-section > .section-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.manager-subarea-section h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.manager-subarea-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.manager-area-detail-link {
+  color: #111827;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.manager-area-detail-link:hover {
+  color: #111827;
+  text-decoration: underline;
+}
+
+.area-manager-dashboard .status.active {
+  color: #15803d;
+}
+
+.area-manager-dashboard tr[data-row-url],
+.area-manager-dashboard tr[data-area-id] {
+  cursor: pointer;
+}
+
+.area-manager-dashboard tr[data-row-url]:hover,
+.area-manager-dashboard tr[data-area-id]:hover {
+  background: #fff7f7;
+}
+
+.area-manager-dashboard tr[data-row-url]:focus-visible,
+.area-manager-dashboard tr[data-area-id]:focus-visible {
+  outline: 2px solid #b91c1c;
+  outline-offset: -2px;
+}
+
+.manager-place-editor {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #e6eaf0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.manager-place-editor[hidden] {
+  display: none;
+}
+
+.manager-place-editor > .section-heading {
+  align-items: center;
+}
+
+.manager-place-editor h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.manager-editor-group {
+  margin: 22px 0;
+}
+
+.manager-editor-group h3 {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e6eaf0;
+  font-size: 18px;
+}
+
+.manager-record-form {
+  margin: 12px 0;
+  padding: 17px;
+  border: 1px solid #e6eaf0;
+  border-radius: 11px;
+  background: #fbfcfe;
+}
+
+.manager-record-form h4 {
+  margin: 0 0 13px;
+  font-size: 14px;
+}
+
+.manager-record-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+  gap: 4px 14px;
+}
+
+.manager-editor-field {
+  margin-bottom: 10px;
+}
+
+.manager-editor-field output {
+  display: block;
+  min-height: 42px;
+  padding: 11px 12px;
+  border: 1px solid #dfe4ec;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #57675e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.manager-record-form > button {
+  margin-top: 7px;
+}
+
+.manager-place-editor .section-heading button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 760px) {
+  .area-manager-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .area-manager-dashboard .manager-form,
+  .manager-record-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .manager-permission-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .area-manager-dashboard .manager-list-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .area-manager-dashboard .manager-destination-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .area-manager-dashboard .manager-search {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .area-manager-summary,
+  .area-manager-dashboard .manager-form,
+  .manager-record-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .area-manager-dashboard .manager-form .manager-wide {
+    grid-column: auto;
+  }
+
+  .manager-place-editor {
+    padding: 14px;
+  }
+
+  .manager-record-form {
+    padding: 13px;
+  }
+
+  body.manager-review-detail-page .manager-review-associated-heading {
+    flex-direction: column;
+  }
+
+  .area-manager-dashboard .admin-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manager-review-detail > header {
+    flex-direction: column;
+  }
+}

@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="/css/atlas-typography.css">
   <link rel="stylesheet" href="/css/vietiso-inspired.css">
   <link rel="stylesheet" href="/css/admin-dashboard.css">
+  <link rel="stylesheet" href="/css/area-manager.css">
+  <link rel="stylesheet" href="/css/nationality-picker.css">
 </head>
 <body class="dashboard-page cardiocare-dashboard">
   <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/admin' }) %>
@@ -35,6 +37,9 @@
           <button type="button" class="admin-hero-secondary" data-dashboard-tab="users">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.2a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 3 4.5V20" /></svg>
             Quản lý người dùng
+          </button>
+          <button type="button" class="admin-hero-secondary" data-dashboard-tab="area-managers">
+            Quản lý khu vực
           </button>
           <a class="admin-hero-statistics" href="/admin/statistics">
             Xem thống kê
@@ -113,6 +118,10 @@
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5a6 6 0 0 1 12 0V20M16 5.2a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 3 4.5V20" /></svg>
           Người dùng
         </button>
+        <button class="tab" data-tab="area-managers" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.9 7.5-9.5V6L12 3Z" /><path d="M9 12h6M12 9v6" /></svg>
+          Quản lý khu vực
+        </button>
         <button class="tab active" data-tab="database" type="button">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /></svg>
           Dữ liệu du lịch
@@ -147,13 +156,41 @@
           <label>Email<input name="email" type="email" required maxlength="254" placeholder="name@example.com"></label>
           <label>Mật khẩu<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"><small>Ít nhất 8 ký tự; để trống khi sửa nếu không đổi.</small></label>
           <label>Số điện thoại<input name="phone" maxlength="40" placeholder="Nhập số điện thoại"></label>
+          <div class="nationality-picker" data-nationality-picker>
+            <label for="user-nationality-search">Quốc tịch</label>
+            <input id="user-nationality-search" class="nationality-picker-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="user-nationality-options" autocomplete="off" placeholder="Tìm và chọn quốc tịch">
+            <input type="hidden" name="nationalityCode">
+            <div class="nationality-picker-list" id="user-nationality-options" role="listbox" hidden></div>
+          </div>
           <label>Khu vực<select name="regionId"><option value="">Chưa phân khu</option></select></label>
           <label class="checkbox"><input name="isActive" type="checkbox" checked>Đang hoạt động</label>
           <div class="form-actions"><button type="submit">Lưu người dùng</button><button type="button" class="button-secondary cancel-edit">Làm mới</button></div>
         </form>
         <div class="table-wrap admin-table-wrap">
-          <table><thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Khu vực</th><th>Trạng thái</th><th></th></tr></thead><tbody id="users-rows"></tbody></table>
+          <table><thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th id="usersNationalityHeading">Quốc tịch</th><th>Khu vực</th><th>Trạng thái</th><th></th></tr></thead><tbody id="users-rows"></tbody></table>
         </div>
+      </section>
+
+      <section id="area-managers" class="panel" aria-labelledby="areaManagersTitle">
+        <div class="section-heading">
+          <div><span class="admin-section-kicker">TÀI KHOẢN &amp; PHÂN QUYỀN</span><h2 id="areaManagersTitle">Quản lý khu vực</h2><p>Tạo tài khoản cán bộ, gán khu vực phụ trách hoặc khóa quyền truy cập.</p></div>
+        </div>
+        <p id="area-manager-admin-notice" class="notice" role="status"></p>
+        <form id="area-manager-account-form" class="editor admin-editor">
+          <label>Họ tên cán bộ<input name="displayName" type="text" maxlength="200" required placeholder="Nguyễn Văn A"></label>
+          <label>Email đăng nhập<input name="email" type="email" maxlength="254" required placeholder="canbo@example.com"></label>
+          <label>Mật khẩu ban đầu<input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"><small>Mật khẩu cán bộ cần có ít nhất 8 ký tự.</small></label>
+          <label>Khu vực được giao<select name="regionId" required><option value="">Đang tải khu vực…</option></select><small>Cán bộ được quản lý khu vực này và các cấp dưới.</small></label>
+          <div class="form-actions"><button type="submit">Tạo tài khoản cán bộ</button></div>
+        </form>
+        <div class="table-wrap admin-table-wrap">
+          <table><thead><tr><th>Họ tên</th><th>Email</th><th>Chức vụ</th><th>Khu vực phụ trách</th><th>Mã khu vực</th><th>Trạng thái</th><th></th></tr></thead><tbody id="area-manager-account-rows"></tbody></table>
+        </div>
+        <nav class="manager-pagination" aria-label="Phân trang tài khoản cán bộ khu vực">
+          <button id="area-manager-accounts-prev" class="button-secondary" type="button">Trước</button>
+          <span id="area-manager-accounts-page"></span>
+          <button id="area-manager-accounts-next" class="button-secondary" type="button">Sau</button>
+        </nav>
       </section>
 
       <section id="database" class="panel active database-panel" aria-labelledby="databaseTitle">
@@ -241,7 +278,20 @@
           <button type="button" class="active" data-tourism-category="destinations" role="tab" aria-selected="true">Quản lý điểm đến</button>
           <button type="button" data-tourism-category="festivals" role="tab" aria-selected="false">Quản lý lễ hội</button>
           <button type="button" data-tourism-category="best-times" role="tab" aria-selected="false">Mùa tham quan</button>
+          <button type="button" id="admin-area-review-tab" data-tourism-category="area-manager-review" role="tab" aria-selected="false" aria-controls="area-manager-review-panel">Duyệt đề xuất cán bộ<span id="admin-area-review-count" class="area-manager-review-count" role="status" aria-live="polite" hidden></span></button>
         </nav>
+        <section id="area-manager-review-panel" class="area-manager-review-panel" role="tabpanel" aria-labelledby="admin-area-review-tab" hidden>
+          <div id="review-controls" class="section-heading">
+            <div><h3>Duyệt đề xuất cán bộ khu vực</h3><p>Đối chiếu nội dung hiện tại với nội dung cán bộ đề xuất. Thay đổi chỉ được ghi vào CSDL sau khi duyệt.</p></div>
+            <label>Trạng thái<select id="review-status"><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Đã từ chối</option></select></label>
+          </div>
+          <p id="review-notice" class="notice" role="status"></p>
+          <div id="review-requests" class="manager-review-list"></div>
+          <div class="section-heading area-manager-unassigned-heading">
+            <div><h3>Cẩm nang chưa gán khu vực</h3><p>Chỉ admin mới có thể gán khu vực cho cẩm nang hiện chưa liên kết.</p></div>
+          </div>
+          <div id="unassigned-handbooks" class="table-wrap"></div>
+        </section>
         <div class="tourism-list-toolbar">
           <div>
             <strong id="tourism-list-title">Điểm đến</strong>
@@ -386,7 +436,10 @@
       </section>
     </section>
   </main>
+  <script type="application/json" id="nationality-options-data"><%- JSON.stringify(nationalityOptions).replace(/</g, '\\u003c') %></script>
+  <script src="/js/nationality-picker.js" defer></script>
   <script src="/js/admin.js" defer></script>
+  <script src="/js/area-manager-accounts.js" defer></script>
   <script src="/js/admin-database.js" defer></script>
   <script src="/js/admin-tourism.js" defer></script>
 </body>

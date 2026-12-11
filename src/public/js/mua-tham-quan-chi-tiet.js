@@ -45,6 +45,13 @@
         noImages: 'No unassigned images are available for this destination.',
         addImageAction: 'Add selected images',
         removeImage: 'Remove image from this paragraph',
+        storyKicker: 'DESTINATION HIGHLIGHTS',
+        storyTitle: 'Stories & highlights',
+        history: 'A story through time',
+        highlight: 'What makes it special',
+        galleryKicker: 'COLORS OF NGHE AN',
+        galleryTitle: 'Moments at this destination',
+        galleryImage: 'Destination photo',
       }
     : {
         title: 'Thông tin mùa tham quan',
@@ -77,6 +84,13 @@
         noImages: 'Không còn ảnh chưa gắn trong thư viện địa điểm.',
         addImageAction: 'Thêm ảnh đã chọn',
         removeImage: 'Gỡ ảnh khỏi đoạn này',
+        storyKicker: 'DẤU ẤN ĐIỂM ĐẾN',
+        storyTitle: 'Câu chuyện & giá trị nổi bật',
+        history: 'Câu chuyện lịch sử',
+        highlight: 'Giá trị nổi bật',
+        galleryKicker: 'SẮC MÀU XỨ NGHỆ',
+        galleryTitle: 'Khoảnh khắc tại điểm đến',
+        galleryImage: 'Ảnh điểm đến',
       };
 
   function text(value) {
@@ -514,6 +528,69 @@
     section.hidden = sectionsElement.childElementCount === 0;
   }
 
+  function renderStory(place) {
+    const section = document.getElementById('bestTimeStorySection');
+    const container = document.getElementById('bestTimeStory');
+    const details = Array.isArray(place.details) ? place.details : [];
+    const sections = contentSections(place);
+    const definitions = [
+      {
+        title: labels.history,
+        terms: ['lich su', 'history'],
+        keys: ['lich_su', 'history'],
+      },
+      {
+        title: labels.highlight,
+        terms: ['gia tri noi bat', 'highlight', 'tourism value'],
+        keys: ['gia_tri_noi_bat', 'highlight', 'gia_tri_du_lich'],
+      },
+    ];
+    container.replaceChildren();
+    for (const definition of definitions) {
+      const detail = details.find((item) =>
+        definition.terms.some((term) => normalize(item?.label).includes(term)),
+      );
+      const content = sections.find((item) =>
+        definition.keys.includes(normalize(item.key)),
+      );
+      const value = text(detail?.value) || text(content?.value);
+      if (!value) continue;
+
+      const article = document.createElement('article');
+      article.className = 'best-time-story-card';
+      const heading = document.createElement('h3');
+      heading.textContent = definition.title;
+      const copy = document.createElement('p');
+      copy.textContent = value;
+      article.append(heading, copy);
+      container.append(article);
+    }
+    section.hidden = container.childElementCount === 0;
+  }
+
+  function renderGallery(place, name) {
+    const section = document.getElementById('bestTimeGallerySection');
+    const gallery = document.getElementById('bestTimeGallery');
+    const heroImage = safeImageUrl(place.imageUrl);
+    const images = Array.isArray(place.images) ? place.images : [];
+    const urls = [...new Set(images.map(safeImageUrl).filter(Boolean))]
+      .filter((url) => url !== heroImage)
+      .slice(0, 8);
+    gallery.replaceChildren();
+    for (const [index, url] of urls.entries()) {
+      const figure = document.createElement('figure');
+      figure.className = 'best-time-gallery-item';
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = `${labels.galleryImage} ${index + 1} — ${name}`;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      figure.append(image);
+      gallery.append(figure);
+    }
+    section.hidden = gallery.childElementCount === 0;
+  }
+
   function renderSeasonalField(sectionId, valueId, value, key, title, place) {
     const section = document.getElementById(sectionId);
     const contentElement = document.getElementById(valueId);
@@ -857,6 +934,10 @@
     setText('bestTimeWeatherTitle', labels.weather);
     setText('bestTimeDestinationTitle', labels.destinationDescription);
     setText('bestTimeDestinationKicker', labels.destination);
+    setText('bestTimeStoryKicker', labels.storyKicker);
+    setText('bestTimeStoryTitle', labels.storyTitle);
+    setText('bestTimeGalleryKicker', labels.galleryKicker);
+    setText('bestTimeGalleryTitle', labels.galleryTitle);
     document.getElementById('bestTimeMapLink').textContent = labels.map;
     if (editButton) editButton.textContent = labels.edit;
     const directionsMap = document.getElementById('bestTimeDirectionsMap');
@@ -902,6 +983,8 @@
       setText('bestTimeDetailSummary', text(place.bestTime));
       setMapLink(place, name);
       initializeDirectionsMap(place, name);
+      renderStory(place);
+      renderGallery(place, name);
       renderSeasonalField(
         'bestTimeIntroductionSection',
         'bestTimeIntroduction',

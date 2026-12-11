@@ -21,13 +21,13 @@
     <link rel="stylesheet" href="/css/trangchu-template.css" />
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   </head>
-  <body class="font-body detail-page" data-place-id="<%= placeId %>">
+  <body class="font-body detail-page" data-place-id="<%= placeId %>" data-area-manager="<%= isAreaManager === true %>">
     <%- include('./partials/site-navigation', { navigationActive: '/chi-tiet', navigationVariant: navigationVariant, templateNavigation: true, templateNavigationHome: false, templateNavigationScrolled: true }) %>
 
     <main class="detail-template-main">
       <div class="back-row">
         <div class="back-row-actions">
-          <button id="adminEditButton" class="admin-detail-edit-button" type="button" hidden>Chỉnh sửa</button>
+          <button id="adminEditButton" class="admin-detail-edit-button" type="button" aria-controls="adminEditor" aria-expanded="false" hidden>Chỉnh sửa</button>
         </div>
       </div>
 

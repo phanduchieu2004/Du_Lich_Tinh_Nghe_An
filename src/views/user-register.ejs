@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/css/atlas-navigation.css">
   <link rel="stylesheet" href="/css/atlas-typography.css">
   <link rel="stylesheet" href="/css/vietiso-inspired.css">
+  <link rel="stylesheet" href="/css/nationality-picker.css">
 </head>
 <body class="login-page user-portal-page">
   <%- include('./partials/site-navigation') %>
@@ -19,6 +20,12 @@
     <form id="user-register-form" data-auth-endpoint="/api/user/register" data-redirect="/" data-confirm-password="true">
       <label>Họ và tên<input name="fullName" type="text" autocomplete="name" required minlength="1" maxlength="200" placeholder="Tên của bạn"></label>
       <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="ten@vidu.vn"></label>
+      <div class="nationality-picker" data-nationality-picker>
+        <label for="register-nationality-search">Quốc tịch</label>
+        <input id="register-nationality-search" class="nationality-picker-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-nationality-options" autocomplete="off" required placeholder="Tìm và chọn quốc tịch">
+        <input type="hidden" name="nationalityCode">
+        <div class="nationality-picker-list" id="register-nationality-options" role="listbox" hidden></div>
+      </div>
       <label>Mật khẩu<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Ít nhất 8 ký tự"></label>
       <label>Nhập lại mật khẩu<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Nhập lại mật khẩu"></label>
       <p class="form-error" id="user-register-error" role="alert"></p>
@@ -29,6 +36,8 @@
       <a href="/admin/login">Cổng quản trị</a>
     </nav>
   </main>
+  <script type="application/json" id="nationality-options-data"><%- JSON.stringify(nationalityOptions).replace(/</g, '\\u003c') %></script>
+  <script src="/js/nationality-picker.js" defer></script>
   <script src="/js/user-auth.js" defer></script>
 </body>
 </html>

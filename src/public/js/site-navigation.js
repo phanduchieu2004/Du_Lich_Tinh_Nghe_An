@@ -12,7 +12,9 @@
     : 980;
   const mobileActionControls = headerActions
     ? [...headerActions.children].filter((child) =>
-        child.matches('.site-language-switch, .header-login, .header-logout'),
+        child.matches(
+          '.site-language-switch, .header-login, .header-logout, .guest-account-actions, .account-menu',
+        ),
       )
     : [];
 

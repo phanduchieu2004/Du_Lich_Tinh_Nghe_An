@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   OnModuleDestroy,
@@ -44,6 +45,12 @@ export interface EditorGroup {
 }
 
 interface EditorUpdate {
+  tableName: string;
+  key: Record<string, unknown>;
+  values: Record<string, unknown>;
+}
+
+export interface EditorExpectedUpdate {
   tableName: string;
   key: Record<string, unknown>;
   values: Record<string, unknown>;
@@ -211,6 +218,26 @@ export class AdminPlaceEditorService implements OnModuleDestroy {
     placeId: number,
     input: unknown,
   ): Promise<{ groups: EditorGroup[] }> {
+    const client = await this.getPool().connect();
+    try {
+      await client.query('BEGIN');
+      await this.updateEditorInTransaction(client, placeId, input);
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    return this.getEditor(placeId);
+  }
+
+  async updateEditorInTransaction(
+    client: PoolClient,
+    placeId: number,
+    input: unknown,
+    expectedUpdates?: EditorExpectedUpdate[],
+  ): Promise<void> {
     const updates = this.readUpdates(input);
     const editor = await this.getEditor(placeId);
     const allowedRecords = new Map<string, EditorRecord>();
@@ -238,46 +265,65 @@ export class AdminPlaceEditorService implements OnModuleDestroy {
         if (Object.keys(values).length === 0) {
           throw new BadRequestException('Hãy thay đổi ít nhất một trường.');
         }
-        return { update, columns, values };
+        const expected = expectedUpdates?.find(
+          (item) =>
+            item.tableName === update.tableName &&
+            this.recordKey(item.tableName, item.key) ===
+              this.recordKey(update.tableName, update.key),
+        );
+        if (expectedUpdates && !expected) {
+          throw new BadRequestException(
+            'Thiếu dữ liệu gốc để đối chiếu đề xuất.',
+          );
+        }
+        const expectedValues = expected
+          ? this.readEditableValues(expected.values, columns)
+          : {};
+        return { update, columns, values, expectedValues };
       }),
     );
 
-    const client = await this.getPool().connect();
-    try {
-      await client.query('BEGIN');
-      for (const { update, columns, values } of prepared) {
-        const primaryKey = columns.filter((column) => column.isPrimaryKey);
-        const entries = Object.entries(values);
-        const assignments = entries.map(
-          ([name], index) => `${this.quoteIdentifier(name)} = $${index + 1}`,
-        );
-        const keyValues = primaryKey.map(
-          (column) => update.key[column.columnName],
-        );
-        const keyCondition = primaryKey
-          .map(
-            (column, index) =>
-              `${this.quoteIdentifier(column.columnName)} = $${entries.length + index + 1}`,
-          )
-          .join(' AND ');
-        const result = await client.query(
-          `UPDATE ${this.qualifiedTable(update.tableName)}
-           SET ${assignments.join(', ')}
-           WHERE ${keyCondition}`,
-          [...entries.map(([, value]) => value), ...keyValues],
-        );
-        if (!result.rowCount) {
-          throw new NotFoundException('Bản ghi không còn tồn tại.');
+    for (const { update, columns, values, expectedValues } of prepared) {
+      const primaryKey = columns.filter((column) => column.isPrimaryKey);
+      const entries = Object.entries(values);
+      const assignments = entries.map(
+        ([name], index) => `${this.quoteIdentifier(name)} = $${index + 1}`,
+      );
+      const keyValues = primaryKey.map(
+        (column) => update.key[column.columnName],
+      );
+      const keyCondition = primaryKey
+        .map(
+          (column, index) =>
+            `${this.quoteIdentifier(column.columnName)} = $${entries.length + index + 1}`,
+        )
+        .join(' AND ');
+      const expectedEntries = Object.entries(expectedValues);
+      const expectedCondition = expectedEntries
+        .map(
+          ([name], index) =>
+            `${this.quoteIdentifier(name)} IS NOT DISTINCT FROM $${entries.length + keyValues.length + index + 1}`,
+        )
+        .join(' AND ');
+      const result = await client.query(
+        `UPDATE ${this.qualifiedTable(update.tableName)}
+         SET ${assignments.join(', ')}
+         WHERE ${keyCondition}${expectedCondition ? ` AND ${expectedCondition}` : ''}`,
+        [
+          ...entries.map(([, value]) => value),
+          ...keyValues,
+          ...expectedEntries.map(([, value]) => value),
+        ],
+      );
+      if (!result.rowCount) {
+        if (expectedEntries.length > 0) {
+          throw new ConflictException(
+            'Nội dung đã thay đổi sau khi gửi đề xuất. Hãy tải lại và gửi lại thay đổi.',
+          );
         }
+        throw new NotFoundException('Bản ghi không còn tồn tại.');
       }
-      await client.query('COMMIT');
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
     }
-    return this.getEditor(placeId);
   }
 
   private async toEditorRecords(

@@ -61,6 +61,15 @@ function localizedText(vietnamese, english) {
   return IS_ENGLISH ? english : vietnamese;
 }
 
+function isDestinationActive(item) {
+  if (typeof item.active === 'boolean') return item.active;
+  const status = text(item.status);
+  if (!status) return true;
+  return !/(?:ẩn|hidden|inactive|không hoạt động|ngừng|tạm ngừng|đóng cửa|false|^0$)/iu.test(
+    status,
+  );
+}
+
 function setPinnedDestinationsExpanded(expanded) {
   const toggle = document.getElementById('destinationPinnedToggle');
   const grid = document.getElementById('destinationPinnedGrid');
@@ -316,6 +325,46 @@ function createInteractionButton(action, identity, label) {
   return button;
 }
 
+function createVisitStat() {
+  const visits = document.createElement('span');
+  const visitIcon = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'svg',
+  );
+  const visitOutline = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'path',
+  );
+  const visitPupil = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'circle',
+  );
+  const visitLabel = document.createElement('span');
+  const visitTotal = document.createElement('span');
+  visits.className = 'destination-visit-stat';
+  visitIcon.setAttribute('viewBox', '0 0 24 24');
+  visitIcon.setAttribute('fill', 'none');
+  visitIcon.setAttribute('stroke', 'currentColor');
+  visitIcon.setAttribute('stroke-width', '1.8');
+  visitIcon.setAttribute('stroke-linecap', 'round');
+  visitIcon.setAttribute('stroke-linejoin', 'round');
+  visitIcon.setAttribute('aria-hidden', 'true');
+  visitOutline.setAttribute(
+    'd',
+    'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z',
+  );
+  visitPupil.setAttribute('cx', '12');
+  visitPupil.setAttribute('cy', '12');
+  visitPupil.setAttribute('r', '3');
+  visitIcon.classList.add('destination-action-icon');
+  visitIcon.append(visitOutline, visitPupil);
+  visitLabel.textContent = localizedText('Lượt tham quan', 'Visits');
+  visitTotal.className = 'destination-visit-total';
+  visitTotal.textContent = '0';
+  visits.append(visitIcon, visitLabel, visitTotal);
+  return visits;
+}
+
 function createDestinationActions(item) {
   const identity = destinationIdentity(item);
   const targetLabel =
@@ -384,18 +433,7 @@ function createDestinationActions(item) {
   pin.className = 'destination-pin-button';
   pin.textContent = '📌';
 
-  const visits = document.createElement('span');
-  visits.className = 'destination-visit-stat';
-  const visitIcon = document.createElement('span');
-  visitIcon.className = 'destination-action-icon';
-  visitIcon.setAttribute('aria-hidden', 'true');
-  visitIcon.textContent = '⌖';
-  const visitLabel = document.createElement('span');
-  visitLabel.textContent = localizedText('Lượt tham quan', 'Visits');
-  const visitTotal = document.createElement('span');
-  visitTotal.className = 'destination-visit-total';
-  visitTotal.textContent = '0';
-  visits.append(visitIcon, visitLabel, visitTotal);
+  const visits = createVisitStat();
 
   actions.append(like, comments, rating, visits, pin);
   return actions;
@@ -454,7 +492,7 @@ function createDestinationCard(item, compact = false, pinned = false) {
   const category = document.createElement('small');
   category.textContent =
     text(item.type) || localizedText('Điểm đến', 'Destination');
-  const isActive = !/^(?:đang ẩn|hidden)$/iu.test(text(item.status));
+  const isActive = isDestinationActive(item);
   const status = document.createElement('span');
   status.className = `destination-card-status${isActive ? '' : ' is-inactive'}`;
   status.textContent = isActive
@@ -479,6 +517,7 @@ function createDestinationCard(item, compact = false, pinned = false) {
     content.append(details);
   }
   if (compact) {
+    content.append(createVisitStat());
     card.append(image, content);
   } else {
     const link = document.createElement('a');
@@ -872,7 +911,7 @@ async function loadDestinationInteractions(destinations) {
 
 function updateDestinationInteractionCards() {
   document
-    .querySelectorAll('.destination-main-card')
+    .querySelectorAll('.destination-main-card, .destination-mini-card')
     .forEach((card) => {
       const identity = {
         source: card.dataset.destinationSource,
@@ -882,6 +921,13 @@ function updateDestinationInteractionCards() {
         destinationInteractionStates.get(
           destinationIdentityKey(identity),
         ) ?? emptyDestinationInteractionState(identity);
+      const visitCount = card.querySelector('.destination-visit-total');
+      if (visitCount) {
+        visitCount.textContent = String(state.visitCount);
+      }
+
+      if (!card.classList.contains('destination-main-card')) return;
+
       const like = card.querySelector('[data-destination-action="like"]');
       const targetLabel =
         card.dataset.destinationLabel ||
@@ -906,9 +952,6 @@ function updateDestinationInteractionCards() {
       );
       comments.querySelector('.destination-comment-count').textContent =
         String(state.commentCount);
-
-      const visitCount = card.querySelector('.destination-visit-total');
-      visitCount.textContent = String(state.visitCount);
 
       card
         .querySelectorAll('[data-destination-action="rating"]')

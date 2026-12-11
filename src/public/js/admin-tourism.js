@@ -43,8 +43,12 @@ const tourismColumnsElement = document.querySelector('#tourism-columns');
 const tourismSearch = document.querySelector('#tourism-search');
 const tourismNotice = document.querySelector('#tourism-notice');
 const tourismExcelAddButton = document.querySelector('#tourism-excel-add');
-const tourismExcelUpdateButton = document.querySelector('#tourism-excel-update');
-const tourismExportSelectedButton = document.querySelector('#tourism-export-selected');
+const tourismExcelUpdateButton = document.querySelector(
+  '#tourism-excel-update',
+);
+const tourismExportSelectedButton = document.querySelector(
+  '#tourism-export-selected',
+);
 const tourismDialog = document.querySelector('#festival-detail-dialog');
 const bestTimeDialog = document.querySelector('#best-time-dialog');
 const bestTimeForm = document.querySelector('#best-time-form');
@@ -58,9 +62,7 @@ const bestTimeWeatherNotes = document.querySelector('#best-time-weather-notes');
 const bestTimePlaceName = document.querySelector('#best-time-place-name');
 const bestTimeFormError = document.querySelector('#best-time-form-error');
 const bestTimeSaveButton = document.querySelector('#best-time-save-button');
-const addDestinationButton = document.querySelector(
-  '#tourism-add-destination',
-);
+const addDestinationButton = document.querySelector('#tourism-add-destination');
 const addFestivalButton = document.querySelector('#tourism-add-festival');
 let editingBestTime = null;
 const destinationSurveyDialog = document.querySelector(
@@ -94,6 +96,242 @@ function currentAdminUrl(path) {
 function redirectToAdminLogin() {
   location.href = currentAdminUrl('/admin/login');
 }
+
+const reviewStatus = document.querySelector('#review-status');
+const reviewNotice = document.querySelector('#review-notice');
+const reviewRequests = document.querySelector('#review-requests');
+const reviewPendingBadge = document.querySelector('#admin-area-review-count');
+let isRefreshingReviewBadge = false;
+
+function renderAreaManagerProposals(proposals) {
+  reviewRequests.replaceChildren();
+  if (!proposals.length) {
+    const empty = document.createElement('p');
+    empty.className = 'manager-review-empty';
+    empty.textContent = 'Không có đề xuất ở trạng thái này.';
+    reviewRequests.append(empty);
+    return;
+  }
+  const showApprovalDetails = reviewStatus.value === 'approved';
+  const wrapper = document.createElement('div');
+  wrapper.className = 'manager-review-table-scroll';
+  const table = document.createElement('table');
+  table.className = 'manager-review-table';
+  const headers = [
+    'Tên điểm được yêu cầu',
+    'Tên người yêu cầu',
+    'Gmail người yêu cầu',
+    'Thời gian yêu cầu',
+    'Trạng thái',
+  ];
+  if (showApprovalDetails) {
+    headers.push('Người duyệt', 'Thời gian duyệt');
+  }
+  headers.push('Thao tác');
+  const head = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+  headers.forEach((label) => {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    headerRow.append(cell);
+  });
+  head.append(headerRow);
+  const body = document.createElement('tbody');
+
+  const formatDate = (value) =>
+    value ? new Date(value).toLocaleString('vi-VN') : '—';
+  const appendCell = (row, value) => {
+    const cell = document.createElement('td');
+    cell.textContent = value ?? '—';
+    row.append(cell);
+    return cell;
+  };
+
+  proposals.forEach((proposal) => {
+    const row = document.createElement('tr');
+    const placeName = proposal.placeName || `Địa điểm #${proposal.placeId}`;
+    const detailUrl = currentAdminUrl(
+      `/admin/area-manager-content-proposals/${encodeURIComponent(proposal.id)}`,
+    );
+    row.dataset.proposalUrl = detailUrl;
+    row.tabIndex = 0;
+    row.setAttribute('aria-label', `Mở đề xuất ${placeName}`);
+    const placeCell = appendCell(row, '');
+    const placeLink = document.createElement('a');
+    placeLink.className = 'manager-review-place-link';
+    placeLink.href = detailUrl;
+    placeLink.textContent = placeName;
+    placeCell.replaceChildren(placeLink);
+    appendCell(
+      row,
+      proposal.managerName ||
+        proposal.managerEmail?.split('@')[0] ||
+        '—',
+    );
+    appendCell(row, proposal.managerEmail);
+    appendCell(row, formatDate(proposal.submittedAt));
+    const statusCell = appendCell(row, '');
+    const status = document.createElement('span');
+    status.className = `manager-review-status is-${proposal.status}`;
+    status.textContent =
+      proposal.status === 'pending'
+        ? 'Chờ duyệt'
+        : proposal.status === 'approved'
+          ? 'Đã duyệt'
+          : 'Đã từ chối';
+    statusCell.append(status);
+
+    if (showApprovalDetails) {
+      appendCell(
+        row,
+        proposal.reviewerName || proposal.reviewedBy || '—',
+      );
+      appendCell(row, formatDate(proposal.reviewedAt));
+    }
+
+    const actions = appendCell(row, '');
+    actions.className = 'manager-review-table-actions';
+    const openLink = document.createElement('a');
+    openLink.className = 'manager-review-open-link';
+    openLink.href = detailUrl;
+    openLink.textContent =
+      proposal.status === 'pending' ? 'Mở nội dung và duyệt' : 'Xem đề xuất';
+    actions.append(openLink);
+    if (
+      proposal.status === 'approved' &&
+      Array.isArray(proposal.restoreItems) &&
+      proposal.restoreItems.length > 0
+    ) {
+      const restoreLink = document.createElement('a');
+      restoreLink.className =
+        'manager-review-open-link manager-review-restore-link';
+      restoreLink.href = currentAdminUrl(
+        `/admin/area-manager-content-proposals/${encodeURIComponent(proposal.id)}?mode=restore`,
+      );
+      restoreLink.textContent = 'Khôi phục từng mục';
+      actions.append(restoreLink);
+    }
+    body.append(row);
+  });
+
+  table.append(head, body);
+  wrapper.append(table);
+  reviewRequests.append(wrapper);
+}
+
+reviewRequests.addEventListener('click', (event) => {
+  const target = event.target;
+  if (
+    !(target instanceof Element) ||
+    target.closest('a, button, input, select, textarea')
+  ) {
+    return;
+  }
+  const row = target.closest('tr[data-proposal-url]');
+  if (row) window.location.assign(row.dataset.proposalUrl);
+});
+
+reviewRequests.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const target = event.target;
+  if (
+    !(target instanceof Element) ||
+    target.closest('a, button, input, select, textarea')
+  ) {
+    return;
+  }
+  const row = target.closest('tr[data-proposal-url]');
+  if (!row) return;
+  event.preventDefault();
+  window.location.assign(row.dataset.proposalUrl);
+});
+
+function setReviewPendingBadge(count) {
+  if (!reviewPendingBadge) return;
+  reviewPendingBadge.classList.remove('is-error');
+  reviewPendingBadge.hidden = count === 0;
+  reviewPendingBadge.textContent = count > 99 ? '99+' : String(count);
+  reviewPendingBadge.title = `${count} đề xuất chờ duyệt`;
+  reviewPendingBadge.setAttribute(
+    'aria-label',
+    `${count} đề xuất chờ duyệt`,
+  );
+}
+
+async function refreshReviewPendingBadge() {
+  if (isRefreshingReviewBadge || !reviewPendingBadge) return;
+  isRefreshingReviewBadge = true;
+  try {
+    const response = await fetch(
+      '/api/admin/area-manager-content-proposals?status=pending',
+      { headers: { 'X-Admin-Request': '1' } },
+    );
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(
+        Array.isArray(result.message)
+          ? result.message.join(', ')
+          : result.message || 'Không thể cập nhật thông báo đề xuất.',
+      );
+    }
+    const proposals = await response.json();
+    if (!Array.isArray(proposals)) {
+      throw new Error('Dữ liệu thông báo đề xuất không hợp lệ.');
+    }
+    setReviewPendingBadge(proposals.length);
+  } catch (error) {
+    reviewPendingBadge.hidden = false;
+    reviewPendingBadge.classList.add('is-error');
+    reviewPendingBadge.textContent = '!';
+    reviewPendingBadge.title =
+      error.message || 'Không thể cập nhật thông báo đề xuất.';
+    reviewPendingBadge.setAttribute(
+      'aria-label',
+      'Không thể cập nhật thông báo đề xuất chờ duyệt',
+    );
+    const reviewPanel = document.querySelector('#area-manager-review-panel');
+    if (reviewPanel && !reviewPanel.hidden) {
+      reviewNotice.classList.add('error');
+      reviewNotice.textContent = reviewPendingBadge.title;
+    }
+  } finally {
+    isRefreshingReviewBadge = false;
+  }
+}
+
+async function loadAreaManagerProposals() {
+  reviewNotice.classList.remove('error');
+  reviewNotice.textContent = 'Đang tải đề xuất...';
+  try {
+    const response = await fetch(
+      `/api/admin/area-manager-content-proposals?status=${encodeURIComponent(reviewStatus.value)}`,
+      { headers: { 'X-Admin-Request': '1' } },
+    );
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(
+        Array.isArray(result.message)
+          ? result.message.join(', ')
+          : result.message || 'Không thể tải đề xuất cán bộ.',
+      );
+    }
+    const proposals = await response.json();
+    if (!Array.isArray(proposals)) {
+      throw new Error('Dữ liệu đề xuất không hợp lệ.');
+    }
+    if (reviewStatus.value === 'pending') {
+      setReviewPendingBadge(proposals.length);
+    }
+    renderAreaManagerProposals(proposals);
+    reviewNotice.textContent = '';
+  } catch (error) {
+    reviewNotice.classList.add('error');
+    reviewNotice.textContent = error.message || 'Không thể tải đề xuất cán bộ.';
+    reviewRequests.replaceChildren();
+  }
+}
+
 const destinationSurveySave = document.querySelector(
   '#destination-survey-save',
 );
@@ -121,13 +359,16 @@ const surveyLocales = {
   vi: {
     title: 'Thêm khu du lịch',
     destinationKicker: 'PHIẾU KHẢO SÁT ĐIỂM ĐẾN',
-    intro: 'Nhập thông tin bằng các tab ngôn ngữ và loại phiếu. Các nhóm trường có thể thu gọn; nội dung dài sẽ tự mở rộng.',
+    intro:
+      'Nhập thông tin bằng các tab ngôn ngữ và loại phiếu. Các nhóm trường có thể thu gọn; nội dung dài sẽ tự mở rộng.',
     festivalTitle: 'Thêm lễ hội',
     festivalKicker: 'PHIẾU KHẢO SÁT LỄ HỘI',
-    festivalIntro: 'Nhập thông tin lễ hội bằng các tab ngôn ngữ. Các nhóm trường có thể thu gọn; nội dung dài sẽ tự mở rộng.',
+    festivalIntro:
+      'Nhập thông tin lễ hội bằng các tab ngôn ngữ. Các nhóm trường có thể thu gọn; nội dung dài sẽ tự mở rộng.',
     festivalSave: 'Tạo lễ hội',
     festival: 'Lễ hội',
-    festivalMediaIntro: 'Chọn ảnh, video hoặc audio để tải lên và tự động gắn vào lễ hội sau khi tạo.',
+    festivalMediaIntro:
+      'Chọn ảnh, video hoặc audio để tải lên và tự động gắn vào lễ hội sau khi tạo.',
     save: 'Lưu phiếu khảo sát',
     loading: 'Đang tải cấu trúc các phiếu...',
     destination: 'Khu du lịch',
@@ -156,13 +397,16 @@ const surveyLocales = {
   en: {
     title: 'Add tourist destination',
     destinationKicker: 'DESTINATION SURVEY FORM',
-    intro: 'Enter information using the language and record tabs. Field groups can be collapsed; long text expands as you type.',
+    intro:
+      'Enter information using the language and record tabs. Field groups can be collapsed; long text expands as you type.',
     festivalTitle: 'Add festival',
     festivalKicker: 'FESTIVAL SURVEY FORM',
-    festivalIntro: 'Enter festival information in each language tab. Field groups can be collapsed; long text expands as you type.',
+    festivalIntro:
+      'Enter festival information in each language tab. Field groups can be collapsed; long text expands as you type.',
     festivalSave: 'Create festival',
     festival: 'Festival',
-    festivalMediaIntro: 'Choose images, video, or audio to upload and attach to the festival after it is created.',
+    festivalMediaIntro:
+      'Choose images, video, or audio to upload and attach to the festival after it is created.',
     save: 'Save survey',
     loading: 'Loading survey fields...',
     destination: 'Destination',
@@ -191,13 +435,16 @@ const surveyLocales = {
   lo: {
     title: 'ເພີ່ມແຫຼ່ງທ່ອງທ່ຽວ',
     destinationKicker: 'ແບບສຳຫຼວດແຫຼ່ງທ່ອງທ່ຽວ',
-    intro: 'ປ້ອນຂໍ້ມູນຜ່ານແຖບພາສາ ແລະ ປະເພດແບບຟອມ. ສາມາດພັບກຸ່ມຟິວໄດ້; ຂໍ້ຄວາມຍາວຈະຂະຫຍາຍຕາມການພິມ.',
+    intro:
+      'ປ້ອນຂໍ້ມູນຜ່ານແຖບພາສາ ແລະ ປະເພດແບບຟອມ. ສາມາດພັບກຸ່ມຟິວໄດ້; ຂໍ້ຄວາມຍາວຈະຂະຫຍາຍຕາມການພິມ.',
     festivalTitle: 'ເພີ່ມງານບຸນ',
     festivalKicker: 'ແບບສຳຫຼວດງານບຸນ',
-    festivalIntro: 'ປ້ອນຂໍ້ມູນງານບຸນໃນແຕ່ລະແຖບພາສາ. ສາມາດພັບກຸ່ມຟິວໄດ້; ຂໍ້ຄວາມຍາວຈະຂະຫຍາຍຕາມການພິມ.',
+    festivalIntro:
+      'ປ້ອນຂໍ້ມູນງານບຸນໃນແຕ່ລະແຖບພາສາ. ສາມາດພັບກຸ່ມຟິວໄດ້; ຂໍ້ຄວາມຍາວຈະຂະຫຍາຍຕາມການພິມ.',
     festivalSave: 'ສ້າງງານບຸນ',
     festival: 'ງານບຸນ',
-    festivalMediaIntro: 'ເລືອກຮູບພາບ, ວິດີໂອ ຫຼື ສຽງ ເພື່ອອັບໂຫຼດ ແລະ ແນບກັບງານບຸນຫຼັງຈາກສ້າງແລ້ວ.',
+    festivalMediaIntro:
+      'ເລືອກຮູບພາບ, ວິດີໂອ ຫຼື ສຽງ ເພື່ອອັບໂຫຼດ ແລະ ແນບກັບງານບຸນຫຼັງຈາກສ້າງແລ້ວ.',
     save: 'ບັນທຶກແບບສຳຫຼວດ',
     loading: 'ກຳລັງໂຫຼດຟິວແບບສຳຫຼວດ...',
     destination: 'ແຫຼ່ງທ່ອງທ່ຽວ',
@@ -392,16 +639,22 @@ const destinationSurveyLabelsLo = {
 };
 const surveyPanelIntros = {
   vi: {
-    artifacts: 'Thêm hiện vật thuộc khu du lịch này. Mỗi phiếu hiện vật có thể thu gọn để dễ theo dõi.',
-    amenities: 'Thêm tiện ích, dịch vụ và thông tin vận hành thuộc khu du lịch này.',
+    artifacts:
+      'Thêm hiện vật thuộc khu du lịch này. Mỗi phiếu hiện vật có thể thu gọn để dễ theo dõi.',
+    amenities:
+      'Thêm tiện ích, dịch vụ và thông tin vận hành thuộc khu du lịch này.',
     figures: 'Thêm danh nhân gắn với khu du lịch này.',
-    media: 'Chọn ảnh, video hoặc audio để tải lên và tự động gắn vào khu du lịch sau khi tạo.',
+    media:
+      'Chọn ảnh, video hoặc audio để tải lên và tự động gắn vào khu du lịch sau khi tạo.',
   },
   en: {
-    artifacts: 'Add artifacts associated with this destination. Each artifact form can be collapsed.',
-    amenities: 'Add amenities, services, and operating information for this destination.',
+    artifacts:
+      'Add artifacts associated with this destination. Each artifact form can be collapsed.',
+    amenities:
+      'Add amenities, services, and operating information for this destination.',
     figures: 'Add historical figures associated with this destination.',
-    media: 'Choose images, video, or audio to upload and attach to this destination.',
+    media:
+      'Choose images, video, or audio to upload and attach to this destination.',
   },
   lo: {
     artifacts: 'ເພີ່ມວັດຖຸຈັດສະແດງທີ່ກ່ຽວຂ້ອງ. ແຕ່ລະແບບຟອມສາມາດພັບໄດ້.',
@@ -534,8 +787,7 @@ function surveyFieldLabel(column, language = destinationSurveyLanguage) {
   if (localeLabels[normalizedColumnName]) {
     return localeLabels[normalizedColumnName];
   }
-  const base = normalizedColumnName
-    .replaceAll('_', ' ');
+  const base = normalizedColumnName.replaceAll('_', ' ');
   if (language === 'lo') return `ຂໍ້ມູນ ${base}`;
   if (language === 'en') {
     return base
@@ -548,10 +800,14 @@ function surveyFieldLabel(column, language = destinationSurveyLanguage) {
 
 function surveyFieldGroup(name) {
   if (activeSurveyType === 'festival') {
-    if (/^(dia_diem|ten_xa_phuong|vi_do|kinh_do|tu_ngay|den_ngay)/u.test(name)) {
+    if (
+      /^(dia_diem|ten_xa_phuong|vi_do|kinh_do|tu_ngay|den_ngay)/u.test(name)
+    ) {
       return surveyLocales[destinationSurveyLanguage].location;
     }
-    if (/^(trang_thai|ngay_tao|ngay_cap_nhat|created_at|updated_at)/u.test(name)) {
+    if (
+      /^(trang_thai|ngay_tao|ngay_cap_nhat|created_at|updated_at)/u.test(name)
+    ) {
       return surveyLocales[destinationSurveyLanguage].status;
     }
     if (/^(ma_|ten_le_hoi|nguon_api|logo)/u.test(name)) {
@@ -573,7 +829,11 @@ function surveyFieldGroup(name) {
   ) {
     return surveyLocales[destinationSurveyLanguage].location;
   }
-  if (/^(trang_thai|thu_tu_hien_thi|ngay_tao|ngay_cap_nhat|created_at|updated_at)/u.test(name)) {
+  if (
+    /^(trang_thai|thu_tu_hien_thi|ngay_tao|ngay_cap_nhat|created_at|updated_at)/u.test(
+      name,
+    )
+  ) {
     return surveyLocales[destinationSurveyLanguage].status;
   }
   return surveyLocales[destinationSurveyLanguage].content;
@@ -626,7 +886,11 @@ function createSurveyControl(column, index, valueKey, language, required) {
     }
   } else {
     input = document.createElement('input');
-    if (/^(smallint|integer|bigint|numeric|decimal|real|double precision)$/u.test(type)) {
+    if (
+      /^(smallint|integer|bigint|numeric|decimal|real|double precision)$/u.test(
+        type,
+      )
+    ) {
       input.type = 'number';
       input.step = 'any';
     } else if (type === 'date') {
@@ -748,13 +1012,14 @@ function renderRelatedSurveyRows() {
           false,
         );
         input.querySelector('input, textarea, select').disabled = entry.saved;
-        input.querySelector('input, textarea, select').addEventListener(
-          'input',
-          (event) => {
+        input
+          .querySelector('input, textarea, select')
+          .addEventListener('input', (event) => {
             entry.values[column.columnName] = event.target.value;
-            summary.textContent = event.target.value || `${surveyLocales[destinationSurveyLanguage][kind]} #${entry.id}`;
-          },
-        );
+            summary.textContent =
+              event.target.value ||
+              `${surveyLocales[destinationSurveyLanguage][kind]} #${entry.id}`;
+          });
         fields.append(input);
       }
       card.append(summary, fields);
@@ -764,9 +1029,9 @@ function renderRelatedSurveyRows() {
         remove.className = 'button-secondary destination-survey-remove';
         remove.textContent = surveyLocales[destinationSurveyLanguage].remove;
         remove.addEventListener('click', () => {
-          destinationSurveyEntries[kind] = destinationSurveyEntries[kind].filter(
-            (item) => item.id !== entry.id,
-          );
+          destinationSurveyEntries[kind] = destinationSurveyEntries[
+            kind
+          ].filter((item) => item.id !== entry.id);
           renderRelatedSurveyRows();
         });
         card.append(remove);
@@ -818,7 +1083,8 @@ function renderSurveyMediaEntries() {
     fileInput.disabled = entry.saved || Boolean(entry.uploaded);
     fileInput.addEventListener('change', () => {
       entry.file = fileInput.files?.[0] || null;
-      summary.textContent = entry.title || entry.file?.name || summary.textContent;
+      summary.textContent =
+        entry.title || entry.file?.name || summary.textContent;
     });
     fileLabel.append(fileText, fileInput);
     const titleLabel = document.createElement('label');
@@ -880,13 +1146,18 @@ function renderSurveyMediaEntries() {
 function updateSurveyLocaleCopy() {
   const copy = surveyLocales[destinationSurveyLanguage];
   const isFestival = activeSurveyType === 'festival';
-  document.querySelector('#destination-survey-kicker').textContent =
-    isFestival ? copy.festivalKicker : copy.destinationKicker;
-  document.querySelector('#destination-survey-title').textContent =
-    isFestival ? copy.festivalTitle : copy.title;
-  document.querySelector('.destination-survey-intro').textContent =
-    isFestival ? copy.festivalIntro : copy.intro;
-  destinationSurveySave.textContent = isFestival ? copy.festivalSave : copy.save;
+  document.querySelector('#destination-survey-kicker').textContent = isFestival
+    ? copy.festivalKicker
+    : copy.destinationKicker;
+  document.querySelector('#destination-survey-title').textContent = isFestival
+    ? copy.festivalTitle
+    : copy.title;
+  document.querySelector('.destination-survey-intro').textContent = isFestival
+    ? copy.festivalIntro
+    : copy.intro;
+  destinationSurveySave.textContent = isFestival
+    ? copy.festivalSave
+    : copy.save;
   document.querySelector(
     '[data-destination-survey-close]:not(.database-dialog-close)',
   ).textContent = copy.cancel;
@@ -908,8 +1179,7 @@ function updateSurveyLocaleCopy() {
     media: copy.media,
   })) {
     const tab = document.querySelector(`[data-survey-tab="${key}"]`);
-    const availableInFestivalForm =
-      key === 'destination' || key === 'media';
+    const availableInFestivalForm = key === 'destination' || key === 'media';
     tab.hidden = isFestival && !availableInFestivalForm;
     tab.textContent =
       key === 'destination' && isFestival ? copy.festival : label;
@@ -922,11 +1192,14 @@ function updateSurveyLocaleCopy() {
           ? copy.festivalMediaIntro
           : surveyPanelIntros[destinationSurveyLanguage][key];
     }
-    const addButton = document.querySelector(`[data-add-survey-record="${key}"]`);
+    const addButton = document.querySelector(
+      `[data-add-survey-record="${key}"]`,
+    );
     if (addButton) addButton.textContent = `+ ${copy.addRecord[key]}`;
   }
   document.querySelectorAll('[data-survey-language]').forEach((button) => {
-    const selected = button.dataset.surveyLanguage === destinationSurveyLanguage;
+    const selected =
+      button.dataset.surveyLanguage === destinationSurveyLanguage;
     button.classList.toggle('active', selected);
     button.setAttribute('aria-selected', String(selected));
   });
@@ -1094,11 +1367,21 @@ function parseSurveyControl(input) {
   const type = input.dataset.dataType;
   if (type === 'boolean') return rawValue === 'true';
   if (
-    ['smallint', 'integer', 'bigint', 'numeric', 'decimal', 'real', 'double precision'].includes(type)
+    [
+      'smallint',
+      'integer',
+      'bigint',
+      'numeric',
+      'decimal',
+      'real',
+      'double precision',
+    ].includes(type)
   ) {
     const value = Number(rawValue);
     if (!Number.isFinite(value)) {
-      throw new Error(`Giá trị số của "${surveyFieldLabel({ columnName: input.dataset.columnName })}" không hợp lệ.`);
+      throw new Error(
+        `Giá trị số của "${surveyFieldLabel({ columnName: input.dataset.columnName })}" không hợp lệ.`,
+      );
     }
     return value;
   }
@@ -1106,7 +1389,9 @@ function parseSurveyControl(input) {
     try {
       return JSON.parse(rawValue);
     } catch {
-      throw new Error(`Dữ liệu JSON trong trường "${surveyFieldLabel({ columnName: input.dataset.columnName })}" không hợp lệ.`);
+      throw new Error(
+        `Dữ liệu JSON trong trường "${surveyFieldLabel({ columnName: input.dataset.columnName })}" không hợp lệ.`,
+      );
     }
   }
   return rawValue;
@@ -1114,7 +1399,9 @@ function parseSurveyControl(input) {
 
 function collectDestinationSurveyValues() {
   const values = {};
-  for (const input of destinationSurveyFields.querySelectorAll('[data-column-name]')) {
+  for (const input of destinationSurveyFields.querySelectorAll(
+    '[data-column-name]',
+  )) {
     const value = parseSurveyControl(input);
     if (value !== undefined) values[input.dataset.columnName] = value;
   }
@@ -1126,18 +1413,30 @@ function collectDestinationSurveyValues() {
       const type = column.dataType.toLowerCase();
       if (type === 'boolean') values[column.columnName] = value === 'true';
       else if (
-        ['smallint', 'integer', 'bigint', 'numeric', 'decimal', 'real', 'double precision'].includes(type)
+        [
+          'smallint',
+          'integer',
+          'bigint',
+          'numeric',
+          'decimal',
+          'real',
+          'double precision',
+        ].includes(type)
       ) {
         const numeric = Number(value);
         if (!Number.isFinite(numeric)) {
-          throw new Error(`Giá trị số của "${surveyFieldLabel(column, language)}" không hợp lệ.`);
+          throw new Error(
+            `Giá trị số của "${surveyFieldLabel(column, language)}" không hợp lệ.`,
+          );
         }
         values[column.columnName] = numeric;
       } else if (type === 'json' || type === 'jsonb' || type === 'array') {
         try {
           values[column.columnName] = JSON.parse(value);
         } catch {
-          throw new Error(`Dữ liệu JSON của "${surveyFieldLabel(column, language)}" không hợp lệ.`);
+          throw new Error(
+            `Dữ liệu JSON của "${surveyFieldLabel(column, language)}" không hợp lệ.`,
+          );
         }
       } else {
         values[column.columnName] = value;
@@ -1195,18 +1494,30 @@ async function saveRelatedSurveyEntries() {
         const type = column.dataType.toLowerCase();
         if (type === 'boolean') values[name] = value === 'true';
         else if (
-          ['smallint', 'integer', 'bigint', 'numeric', 'decimal', 'real', 'double precision'].includes(type)
+          [
+            'smallint',
+            'integer',
+            'bigint',
+            'numeric',
+            'decimal',
+            'real',
+            'double precision',
+          ].includes(type)
         ) {
           const numeric = Number(value);
           if (!Number.isFinite(numeric)) {
-            throw new Error(`Giá trị số trong phiếu ${surveyLocales[destinationSurveyLanguage][kind]} không hợp lệ.`);
+            throw new Error(
+              `Giá trị số trong phiếu ${surveyLocales[destinationSurveyLanguage][kind]} không hợp lệ.`,
+            );
           }
           values[name] = numeric;
         } else if (type === 'json' || type === 'jsonb' || type === 'array') {
           try {
             values[name] = JSON.parse(value);
           } catch {
-            throw new Error(`JSON trong phiếu ${surveyLocales[destinationSurveyLanguage][kind]} không hợp lệ.`);
+            throw new Error(
+              `JSON trong phiếu ${surveyLocales[destinationSurveyLanguage][kind]} không hợp lệ.`,
+            );
           }
         }
       }
@@ -1215,8 +1526,9 @@ async function saveRelatedSurveyEntries() {
         entry.saved = true;
         continue;
       }
-      const columns = ['vi', 'en', 'lo']
-        .flatMap((language) => relatedSurveyColumns[language][kind] || []);
+      const columns = ['vi', 'en', 'lo'].flatMap(
+        (language) => relatedSurveyColumns[language][kind] || [],
+      );
       for (const column of columns) {
         if (
           column.columnName === 'ma_thuc_the' ||
@@ -1246,7 +1558,8 @@ async function saveRelatedSurveyEntries() {
 }
 
 async function saveSurveyMedia() {
-  const targetType = activeSurveyType === 'festival' ? 'festival' : 'destination';
+  const targetType =
+    activeSurveyType === 'festival' ? 'festival' : 'destination';
   for (const entry of destinationSurveyMedia) {
     if (entry.saved) continue;
     if (!entry.file && !entry.uploaded) {
@@ -1274,11 +1587,11 @@ async function saveSurveyMedia() {
       entry.uploaded = uploaded;
     }
     const mediaType =
-      entry.uploaded.resourceType ||
-      entry.file?.type.split('/')[0] ||
-      '';
+      entry.uploaded.resourceType || entry.file?.type.split('/')[0] || '';
     if (!['image', 'audio', 'video'].includes(mediaType)) {
-      throw new Error(`Không xác định được loại tệp của "${entry.file?.name || entry.title}".`);
+      throw new Error(
+        `Không xác định được loại tệp của "${entry.file?.name || entry.title}".`,
+      );
     }
     const mediaResponse = await fetch('/api/media', {
       method: 'POST',
@@ -1294,7 +1607,8 @@ async function saveSurveyMedia() {
         duong_dan_file: entry.uploaded.secureUrl || entry.uploaded.url,
         duong_dan_local: entry.uploaded.localUrl || null,
         mo_ta: entry.description || '',
-        dinh_dang_file: entry.uploaded.format || entry.file?.name.split('.').pop() || '',
+        dinh_dang_file:
+          entry.uploaded.format || entry.file?.name.split('.').pop() || '',
         kich_thuoc_file: entry.uploaded.bytes || entry.file?.size || 0,
         trang_thai: true,
       }),
@@ -1357,9 +1671,7 @@ async function submitDestinationSurvey(event) {
         const festivalName = destinationSurveyValues.ten_le_hoi?.trim();
         setTourismNotice(
           localizedTourismText(
-            festivalName
-              ? `Đã tạo lễ hội ${festivalName}.`
-              : 'Đã tạo lễ hội.',
+            festivalName ? `Đã tạo lễ hội ${festivalName}.` : 'Đã tạo lễ hội.',
             festivalName
               ? `Festival ${festivalName} created.`
               : 'Festival created.',
@@ -1413,8 +1725,10 @@ function tourismRowAriaLabel(category, item) {
     category === 'festivals' ? item.ten_le_hoi : item.ten_tieng_viet,
   );
   if (language === 'en') {
-    if (category === 'best-times') return `Open visit season details for ${name}`;
-    if (category === 'destinations') return `Open destination details for ${name}`;
+    if (category === 'best-times')
+      return `Open visit season details for ${name}`;
+    if (category === 'destinations')
+      return `Open destination details for ${name}`;
     return `View festival details for ${name}`;
   }
   if (language === 'lo') {
@@ -1447,11 +1761,14 @@ function renderTourismRows() {
   selectPage.indeterminate =
     selectableIds.some((id) => tourismState.selectedIds.has(id)) &&
     !selectPage.checked;
-  selectPage.setAttribute('aria-label', localizedTourismText(
-    'Chọn tất cả bản ghi trên trang này',
-    'Select all records on this page',
-    'ເລືອກລາຍການທັງໝົດໃນໜ້ານີ້',
-  ));
+  selectPage.setAttribute(
+    'aria-label',
+    localizedTourismText(
+      'Chọn tất cả bản ghi trên trang này',
+      'Select all records on this page',
+      'ເລືອກລາຍການທັງໝົດໃນໜ້ານີ້',
+    ),
+  );
   selectPage.dataset.selectTourismPage = 'true';
   selectionHeader.scope = 'col';
   selectionHeader.className = 'tourism-selection-cell';
@@ -1585,7 +1902,9 @@ function updateTourismControls() {
   document.querySelector('#tourism-previous').disabled =
     tourismState.loading || !page || tourismState.pageNumber <= 1;
   document.querySelector('#tourism-next').disabled =
-    tourismState.loading || !page || tourismState.pageNumber * tourismPageSize >= page.total;
+    tourismState.loading ||
+    !page ||
+    tourismState.pageNumber * tourismPageSize >= page.total;
   tourismExportSelectedButton.disabled =
     tourismState.loading || tourismState.selectedIds.size === 0;
   tourismExportSelectedButton.textContent = localizedTourismText(
@@ -1593,14 +1912,14 @@ function updateTourismControls() {
     `Export selected (${tourismState.selectedIds.size})`,
     `ສົ່ງອອກທີ່ເລືອກ (${tourismState.selectedIds.size})`,
   );
-  document.querySelector('#tourism-selected-count').textContent =
-    tourismState.selectedIds.size
-      ? localizedTourismText(
-          `Đã chọn ${tourismState.selectedIds.size} bản ghi`,
-          `${tourismState.selectedIds.size} records selected`,
-          `ເລືອກແລ້ວ ${tourismState.selectedIds.size} ລາຍການ`,
-        )
-      : '';
+  document.querySelector('#tourism-selected-count').textContent = tourismState
+    .selectedIds.size
+    ? localizedTourismText(
+        `Đã chọn ${tourismState.selectedIds.size} bản ghi`,
+        `${tourismState.selectedIds.size} records selected`,
+        `ເລືອກແລ້ວ ${tourismState.selectedIds.size} ລາຍການ`,
+      )
+    : '';
 }
 
 async function loadTourismRows(pageNumber = 1, search = tourismState.search) {
@@ -1670,8 +1989,9 @@ function openFestivalDetails(recordId) {
     description.textContent = tourismText(value);
     list.append(term, description);
   }
-  document.querySelector('#festival-detail-title').textContent =
-    tourismText(festival.ten_le_hoi);
+  document.querySelector('#festival-detail-title').textContent = tourismText(
+    festival.ten_le_hoi,
+  );
   tourismDialog.showModal();
 }
 
@@ -1689,7 +2009,9 @@ function openBestTimeEditor(recordId) {
   bestTimeSeasonalActivities.value = place.hoat_dong_theo_mua || '';
   bestTimeWeatherNotes.value = place.luu_y_thoi_tiet || '';
   document.querySelector('#best-time-dialog-title').textContent =
-    bestTimeValue.value ? 'Sửa gợi ý mùa tham quan' : 'Thêm gợi ý mùa tham quan';
+    bestTimeValue.value
+      ? 'Sửa gợi ý mùa tham quan'
+      : 'Thêm gợi ý mùa tham quan';
   bestTimeDialog.showModal();
   bestTimeValue.focus();
 }
@@ -1770,7 +2092,9 @@ async function deleteBestTime(recordId) {
     await requestBestTimeChange(recordId, 'DELETE');
     await loadTourismRows(tourismState.pageNumber, tourismState.search);
     if (tourismState.page) {
-      setTourismNotice('Đã xóa gợi ý mùa tham quan. Địa điểm vẫn được giữ nguyên.');
+      setTourismNotice(
+        'Đã xóa gợi ý mùa tham quan. Địa điểm vẫn được giữ nguyên.',
+      );
     }
   } catch (error) {
     setTourismNotice(
@@ -1794,8 +2118,7 @@ async function downloadTourismExcel(url, fallbackName) {
   }
   const blob = await response.blob();
   const disposition = response.headers.get('Content-Disposition') || '';
-  const filename =
-    /filename="([^"]+)"/u.exec(disposition)?.[1] || fallbackName;
+  const filename = /filename="([^"]+)"/u.exec(disposition)?.[1] || fallbackName;
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = objectUrl;
@@ -1858,15 +2181,37 @@ async function importTourismExcel(file, mode) {
 
 document.querySelectorAll('[data-tourism-category]').forEach((button) => {
   button.addEventListener('click', () => {
+    const reviewPanel = document.querySelector('#area-manager-review-panel');
+    const tourismPanel = document.querySelector('#tourism');
     tourismState.selectedIds.clear();
-    tourismState.category = button.dataset.tourismCategory;
     document.querySelectorAll('[data-tourism-category]').forEach((tab) => {
       const selected = tab === button;
       tab.classList.toggle('active', selected);
       tab.setAttribute('aria-selected', String(selected));
     });
+    if (button.dataset.tourismCategory === 'area-manager-review') {
+      tourismPanel.classList.add('show-area-manager-review');
+      reviewPanel.hidden = false;
+      void loadAreaManagerProposals();
+      return;
+    }
+    tourismPanel.classList.remove('show-area-manager-review');
+    reviewPanel.hidden = true;
+    tourismState.category = button.dataset.tourismCategory;
     void loadTourismRows(1, '');
   });
+});
+
+reviewStatus?.addEventListener('change', () => {
+  void loadAreaManagerProposals();
+});
+
+void refreshReviewPendingBadge();
+window.setInterval(() => {
+  if (!document.hidden) void refreshReviewPendingBadge();
+}, 30_000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) void refreshReviewPendingBadge();
 });
 
 tourismExportSelectedButton.addEventListener('click', () => {
@@ -1916,28 +2261,34 @@ document.querySelectorAll('[data-add-survey-record]').forEach((button) => {
   });
 });
 
-document.querySelector('#destination-survey-add-media').addEventListener('click', () => {
-  createSurveyMediaEntry();
-  selectSurveyTab('media');
-});
+document
+  .querySelector('#destination-survey-add-media')
+  .addEventListener('click', () => {
+    createSurveyMediaEntry();
+    selectSurveyTab('media');
+  });
 
 destinationSurveyForm.addEventListener('submit', (event) => {
   void submitDestinationSurvey(event);
 });
 
-document.querySelector('#tourism-excel-template').addEventListener('click', () => {
-  void downloadTourismExcel(
-    '/api/admin/tourism/excel/template',
-    'mau-nhap-du-lich-nghe-an.xlsx',
-  ).catch((error) => setTourismNotice(error.message, true));
-});
+document
+  .querySelector('#tourism-excel-template')
+  .addEventListener('click', () => {
+    void downloadTourismExcel(
+      '/api/admin/tourism/excel/template',
+      'mau-nhap-du-lich-nghe-an.xlsx',
+    ).catch((error) => setTourismNotice(error.message, true));
+  });
 
-document.querySelector('#tourism-excel-export').addEventListener('click', () => {
-  void downloadTourismExcel(
-    `/api/admin/tourism/excel/export/${encodeURIComponent(tourismState.category)}`,
-    `du-lieu-${tourismState.category}.xlsx`,
-  ).catch((error) => setTourismNotice(error.message, true));
-});
+document
+  .querySelector('#tourism-excel-export')
+  .addEventListener('click', () => {
+    void downloadTourismExcel(
+      `/api/admin/tourism/excel/export/${encodeURIComponent(tourismState.category)}`,
+      `du-lieu-${tourismState.category}.xlsx`,
+    ).catch((error) => setTourismNotice(error.message, true));
+  });
 
 const tourismExcelImportInput = document.querySelector('#tourism-excel-import');
 let tourismExcelImportMode = 'add';
@@ -1985,39 +2336,43 @@ tourismExcelImportInput.addEventListener('change', () => {
     });
 });
 
-document.querySelectorAll('[data-destination-survey-close]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const hasPendingSurvey =
-      Object.values(destinationSurveyEntries).some((entries) =>
-        entries.some((entry) => !entry.saved),
-      ) || destinationSurveyMedia.some((entry) => !entry.saved);
-    if (
-      destinationSurveyPlace &&
-      hasPendingSurvey &&
-      !confirm(
-        localizedTourismText(
-          activeSurveyType === 'festival'
-            ? 'Đã tạo lễ hội nhưng còn media chưa lưu. Bạn có muốn đóng không?'
-            : 'Đã tạo điểm đến nhưng còn phiếu chưa lưu. Bạn có muốn đóng không?',
-          activeSurveyType === 'festival'
-            ? 'The festival has been created, but some media is unsaved. Close anyway?'
-            : 'The destination has been created, but some forms are unsaved. Close anyway?',
-          activeSurveyType === 'festival'
-            ? 'ສ້າງງານບຸນແລ້ວ ແຕ່ຍັງມີສື່ທີ່ບໍ່ໄດ້ບັນທຶກ. ຕ້ອງການປິດບໍ?'
-            : 'ສ້າງຈຸດໝາຍແລ້ວ ແຕ່ຍັງມີແບບຟອມທີ່ບໍ່ໄດ້ບັນທຶກ. ຕ້ອງການປິດບໍ?',
-        ),
-      )
-    ) {
-      return;
-    }
-    destinationSurveyDialog.close();
+document
+  .querySelectorAll('[data-destination-survey-close]')
+  .forEach((button) => {
+    button.addEventListener('click', () => {
+      const hasPendingSurvey =
+        Object.values(destinationSurveyEntries).some((entries) =>
+          entries.some((entry) => !entry.saved),
+        ) || destinationSurveyMedia.some((entry) => !entry.saved);
+      if (
+        destinationSurveyPlace &&
+        hasPendingSurvey &&
+        !confirm(
+          localizedTourismText(
+            activeSurveyType === 'festival'
+              ? 'Đã tạo lễ hội nhưng còn media chưa lưu. Bạn có muốn đóng không?'
+              : 'Đã tạo điểm đến nhưng còn phiếu chưa lưu. Bạn có muốn đóng không?',
+            activeSurveyType === 'festival'
+              ? 'The festival has been created, but some media is unsaved. Close anyway?'
+              : 'The destination has been created, but some forms are unsaved. Close anyway?',
+            activeSurveyType === 'festival'
+              ? 'ສ້າງງານບຸນແລ້ວ ແຕ່ຍັງມີສື່ທີ່ບໍ່ໄດ້ບັນທຶກ. ຕ້ອງການປິດບໍ?'
+              : 'ສ້າງຈຸດໝາຍແລ້ວ ແຕ່ຍັງມີແບບຟອມທີ່ບໍ່ໄດ້ບັນທຶກ. ຕ້ອງການປິດບໍ?',
+          ),
+        )
+      ) {
+        return;
+      }
+      destinationSurveyDialog.close();
+    });
   });
-});
 
-document.querySelector('#tourism-search-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  void loadTourismRows(1, tourismSearch.value.trim());
-});
+document
+  .querySelector('#tourism-search-form')
+  .addEventListener('submit', (event) => {
+    event.preventDefault();
+    void loadTourismRows(1, tourismSearch.value.trim());
+  });
 
 function openTourismRow(row) {
   if (tourismState.category === 'destinations') {
@@ -2088,7 +2443,10 @@ tourismColumnsElement.addEventListener('change', (event) => {
   for (const item of tourismState.page?.rows || []) {
     const id = String(item.id);
     if (event.target.checked) {
-      if (tourismState.selectedIds.size >= 500 && !tourismState.selectedIds.has(id)) {
+      if (
+        tourismState.selectedIds.size >= 500 &&
+        !tourismState.selectedIds.has(id)
+      ) {
         event.target.checked = false;
         setTourismNotice(
           localizedTourismText(
@@ -2125,8 +2483,10 @@ document.querySelector('#tourism-previous').addEventListener('click', () => {
 });
 
 document.querySelector('#tourism-next').addEventListener('click', () => {
-  if (tourismState.page &&
-      tourismState.pageNumber * tourismPageSize < tourismState.page.total) {
+  if (
+    tourismState.page &&
+    tourismState.pageNumber * tourismPageSize < tourismState.page.total
+  ) {
     void loadTourismRows(tourismState.pageNumber + 1);
   }
 });

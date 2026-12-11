@@ -21,8 +21,17 @@ describe('TourismAssistantService', () => {
         imageUrl: null,
         type: 'Di tích lịch sử',
         status: 'Đang hiển thị',
-        details: [{ label: 'Giá vé', value: 'Miễn phí' }],
-        contentSections: [],
+        details: [
+          { label: 'Giá vé', value: 'Miễn phí' },
+          { label: 'Số điện thoại', value: '0238 123 456' },
+        ],
+        contentSections: [
+          {
+            key: 'lich_su',
+            title: 'Lịch sử',
+            value: 'Di tích gắn với quê hương Chủ tịch Hồ Chí Minh.',
+          },
+        ],
       },
       {
         id: '855',
@@ -50,6 +59,51 @@ describe('TourismAssistantService', () => {
         lng: null,
         imageUrl: null,
         type: 'Lễ hội',
+        status: 'Đang hiển thị',
+        details: [],
+        contentSections: [],
+      },
+      {
+        id: '856',
+        source: 'database',
+        group: 'destinations',
+        name: 'Đền Chung Sơn',
+        description: 'Đền thờ gia tiên Chủ tịch Hồ Chí Minh.',
+        address: 'Xã Kim Liên, huyện Nam Đàn, Nghệ An',
+        lat: 18.68,
+        lng: 105.57,
+        imageUrl: null,
+        type: 'Công trình tâm linh',
+        status: 'Đang hiển thị',
+        details: [],
+        contentSections: [],
+      },
+      {
+        id: 'event:nam-dan',
+        source: 'cultural-events',
+        group: 'events',
+        name: 'Ngày hội làng Sen',
+        description: 'Chương trình lễ hội tại Nam Đàn.',
+        address: 'Huyện Nam Đàn, Nghệ An',
+        lat: null,
+        lng: null,
+        imageUrl: null,
+        type: 'Sự kiện',
+        status: 'Đang hiển thị',
+        details: [],
+        contentSections: [],
+      },
+      {
+        id: 'service:nam-dan',
+        source: 'accommodation',
+        group: 'services',
+        name: 'Nhà nghỉ Nam Đàn',
+        description: 'Cơ sở lưu trú tại địa phương.',
+        address: 'Thị trấn Nam Đàn, Nghệ An',
+        lat: null,
+        lng: null,
+        imageUrl: null,
+        type: 'Lưu trú',
         status: 'Đang hiển thị',
         details: [],
         contentSections: [],
@@ -93,12 +147,63 @@ describe('TourismAssistantService', () => {
     expect(reply.answer).toContain('Giá vé: Miễn phí');
   });
 
+  it('matches contact questions to the relevant database field', async () => {
+    const reply = await service.answer(
+      'Số điện thoại Khu di tích Kim Liên là gì?',
+    );
+
+    expect(reply.answer).toContain('Số điện thoại: 0238 123 456');
+    expect(reply.answer).not.toContain('Giới thiệu:');
+  });
+
+  it('states when the requested detail is missing instead of returning unrelated text', async () => {
+    const reply = await service.answer('Giá vé Vườn quốc gia Pù Mát bao nhiêu?');
+
+    expect(reply.sources).toMatchObject([
+      { id: '855', name: 'Vườn quốc gia Pù Mát' },
+    ]);
+    expect(reply.answer).toContain('CSDL hiện chưa có thông tin "giá vé"');
+    expect(reply.answer).not.toContain('Khu bảo tồn thiên nhiên');
+  });
+
+  it('returns all available record facts when a user asks for a place in detail', async () => {
+    const reply = await service.answer(
+      'Thông tin chi tiết Khu di tích Kim Liên',
+    );
+
+    expect(reply.answer).toContain(
+      'Lịch sử: Di tích gắn với quê hương Chủ tịch Hồ Chí Minh.',
+    );
+    expect(reply.answer).toContain('Giá vé: Miễn phí');
+    expect(reply.answer).toContain(
+      'Địa chỉ: Xóm Làng Sen, xã Kim Liên, huyện Nam Đàn',
+    );
+  });
+
   it('finds records by a broad tourism category', async () => {
     const reply = await service.answer('Có lễ hội nào ở Nghệ An?', 'short');
 
     expect(reply.sources).toMatchObject([
       { id: 'festival:25', name: 'Lễ hội Cầu Ngư Cửa Lò' },
     ]);
+  });
+
+  it('lists only names for every matching locality record without limiting its category or result count', async () => {
+    const reply = await service.answer('Nam Đàn đi du lịch ở đâu?');
+
+    expect(reply.sources.map(({ id }) => id).sort()).toEqual(
+      ['854', '856', 'event:nam-dan', 'service:nam-dan'].sort(),
+    );
+    expect(reply.sources).not.toContainEqual(
+      expect.objectContaining({ id: '855' }),
+    );
+    expect(reply.answer).toContain('Khu di tích Kim Liên');
+    expect(reply.answer).toContain('Đền Chung Sơn');
+    expect(reply.answer).toContain('Ngày hội làng Sen');
+    expect(reply.answer).toContain('Nhà nghỉ Nam Đàn');
+    expect(reply.answer).not.toContain('Giá vé:');
+    expect(reply.answer).not.toContain('Địa chỉ:');
+    expect(reply.answer).not.toContain('Di tích lịch sử');
   });
 
   it('does not invent information when no record matches', async () => {

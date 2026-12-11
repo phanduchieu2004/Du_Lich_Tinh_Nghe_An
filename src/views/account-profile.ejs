@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c32">
+  <title>Tài khoản | Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/atlas-navigation.css">
+  <link rel="stylesheet" href="/css/atlas-typography.css">
+  <link rel="stylesheet" href="/css/vietiso-inspired.css">
+  <link rel="stylesheet" href="/css/account-profile.css">
+  <% if (profileRole === 'user') { %>
+    <link rel="stylesheet" href="/css/nationality-picker.css">
+  <% } %>
+</head>
+<body class="account-profile-page">
+  <%- include('./partials/site-navigation', { navigationVariant: profileRole === 'admin' ? 'admin' : 'public' }) %>
+  <main
+    class="account-profile"
+    data-account-profile
+    data-profile-role="<%= profileRole %>"
+    data-profile-endpoint="<%= profileRole === 'admin' ? '/api/admin/profile' : '/api/user/profile' %>"
+  >
+    <section class="account-profile-card" aria-labelledby="accountProfileTitle">
+      <button
+        class="account-profile-close"
+        type="button"
+        data-profile-close
+        aria-label="Đóng trang"
+        data-site-i18n-aria-label="profile.close"
+        title="Đóng trang"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+      <p class="account-profile-eyebrow" data-site-i18n="profile.eyebrow">TÀI KHOẢN CỦA TÔI</p>
+      <h1 id="accountProfileTitle" data-site-i18n="profile.title">Chỉnh sửa tài khoản</h1>
+      <p class="account-profile-description" data-site-i18n="profile.description">
+        Cập nhật thông tin cá nhân và ảnh đại diện. Mật khẩu chỉ thay đổi khi bạn nhập mật khẩu mới.
+      </p>
+      <form class="account-profile-form" data-profile-form>
+        <div class="account-avatar-editor">
+          <div class="account-avatar-preview">
+            <img data-profile-avatar alt="" hidden>
+            <span data-profile-initials aria-hidden="true">?</span>
+          </div>
+          <label class="account-avatar-input">
+            <span data-site-i18n="profile.avatar">Ảnh đại diện</span>
+            <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp">
+            <small data-site-i18n="profile.avatar-help">JPEG, PNG hoặc WebP; tối đa 5 MB.</small>
+          </label>
+        </div>
+
+        <div class="account-profile-fields">
+          <% if (profileRole === 'admin') { %>
+            <label>
+              <span data-site-i18n="profile.display-name">Tên hiển thị</span>
+              <input name="displayName" type="text" autocomplete="name" required maxlength="200">
+            </label>
+          <% } else { %>
+            <label>
+              <span data-site-i18n="profile.full-name">Họ và tên</span>
+              <input name="fullName" type="text" autocomplete="name" required maxlength="200">
+            </label>
+          <% } %>
+          <label>
+            <span data-site-i18n="profile.email">Email</span>
+            <input name="email" type="email" autocomplete="email" required maxlength="254">
+          </label>
+          <% if (profileRole === 'user') { %>
+            <label>
+              <span data-site-i18n="profile.phone">Số điện thoại</span>
+              <input name="phone" type="tel" autocomplete="tel" maxlength="40">
+            </label>
+            <div class="nationality-picker" data-nationality-picker>
+              <label for="profile-nationality-search" data-site-i18n="profile.nationality">Quốc tịch</label>
+              <input
+                id="profile-nationality-search"
+                class="nationality-picker-search"
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="profile-nationality-options"
+                autocomplete="off"
+                placeholder="Tìm và chọn quốc tịch"
+              >
+              <input type="hidden" name="nationalityCode">
+              <div class="nationality-picker-list" id="profile-nationality-options" role="listbox" hidden></div>
+            </div>
+          <% } %>
+        </div>
+
+        <fieldset class="account-password-fields">
+          <legend data-site-i18n="profile.password-title">Đổi mật khẩu (không bắt buộc)</legend>
+          <p data-site-i18n="profile.password-help">Để trống nếu bạn không muốn đổi mật khẩu.</p>
+          <label>
+            <span data-site-i18n="profile.current-password">Mật khẩu hiện tại</span>
+            <input name="currentPassword" type="password" autocomplete="current-password" maxlength="128">
+          </label>
+          <label>
+            <span data-site-i18n="profile.new-password">Mật khẩu mới</span>
+            <input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128">
+          </label>
+        </fieldset>
+
+        <p class="account-profile-message" data-profile-message role="status" aria-live="polite"></p>
+        <div class="account-profile-actions">
+          <a href="<%= profileRole === 'admin' ? '/admin' : '/' %>" data-site-i18n="profile.cancel">Hủy</a>
+          <button type="submit" data-site-i18n="profile.save">Lưu thay đổi</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <% if (profileRole === 'user') { %>
+    <script type="application/json" id="nationality-options-data"><%- JSON.stringify(nationalityOptions).replace(/</g, '\\u003c') %></script>
+    <script src="/js/nationality-picker.js" defer></script>
+  <% } %>
+  <script src="/js/account-profile.js" defer></script>
+</body>
+</html>

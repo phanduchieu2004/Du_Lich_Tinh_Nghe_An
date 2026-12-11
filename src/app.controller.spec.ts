@@ -5,6 +5,7 @@ import request from 'supertest';
 import { AppController } from './app.controller.js';
 import { UserAuthService } from './user-auth/user-auth.service.js';
 import { AdminAuthService } from './admin/admin-auth.service.js';
+import { AreaManagerService } from './admin/area-manager.service.js';
 import { configureViews } from './configure-views.js';
 
 describe('AppController access', () => {
@@ -15,15 +16,22 @@ describe('AppController access', () => {
   const adminAuthService = {
     getAdminForRequest: vi.fn().mockResolvedValue(null),
   };
+  const areaManagerService = {
+    getManagerForRequest: vi.fn().mockResolvedValue(null),
+    requirePlaceAccess: vi.fn().mockResolvedValue(undefined),
+  };
 
   beforeEach(async () => {
     userAuthService.getUserForRequest.mockResolvedValue(null);
     adminAuthService.getAdminForRequest.mockResolvedValue(null);
+    areaManagerService.getManagerForRequest.mockResolvedValue(null);
+    areaManagerService.requirePlaceAccess.mockResolvedValue(undefined);
     const moduleRef = await Test.createTestingModule({
       controllers: [AppController],
       providers: [
         { provide: UserAuthService, useValue: userAuthService },
         { provide: AdminAuthService, useValue: adminAuthService },
+        { provide: AreaManagerService, useValue: areaManagerService },
       ],
     }).compile();
     app = moduleRef.createNestApplication();
@@ -80,6 +88,75 @@ describe('AppController access', () => {
       expect(navigation).toContain('>Thư viện</a>');
       expect(navigation).toContain('>VR 360°</a>');
     }
+  });
+
+  it('keeps area manager navigation on Explore pages and their details', async () => {
+    areaManagerService.getManagerForRequest.mockResolvedValue({
+      id: 8,
+      email: 'manager@example.com',
+      regionId: 3,
+      regionName: 'Khu vực mẫu',
+      regionCode: 'AREA-03',
+      isActive: true,
+      position: 'region_manager',
+      parentManagerId: null,
+      permissions: [
+        'areas',
+        'places',
+        'content',
+        'artifacts',
+        'amenities',
+        'figures',
+        'media',
+      ],
+    });
+
+    for (const path of [
+      '/kham-pha?section=destinations',
+      '/mua-tham-quan',
+      '/mua-tham-quan/44',
+      '/bat-dau-hanh-trinh',
+      '/le-hoi',
+      '/vr360',
+      '/chi-tiet/44',
+    ]) {
+      const response = await request(app.getHttpServer())
+        .get(path)
+        .expect(200);
+      expect(response.text).toContain('data-account-role="area-manager"');
+      expect(response.text).toContain('data-manager-nav-tab="areas"');
+      expect(response.text).toContain('data-manager-nav-tab="places"');
+      expect(response.text).toContain('class="admin-explore-menu"');
+    }
+  });
+
+  it('requires an area-manager session and assigned-area access for manager detail links', async () => {
+    await request(app.getHttpServer())
+      .get('/chi-tiet/44?portal=area-manager')
+      .expect(302)
+      .expect('location', '/khu-vuc/dang-nhap');
+
+    areaManagerService.getManagerForRequest.mockResolvedValue({
+      id: 8,
+      email: 'manager@example.com',
+      regionId: 3,
+      regionName: 'Khu vực mẫu',
+      regionCode: 'AREA-03',
+      isActive: true,
+      position: 'region_manager',
+      parentManagerId: null,
+      permissions: ['places'],
+    });
+
+    await request(app.getHttpServer())
+      .get('/chi-tiet/44?portal=area-manager')
+      .expect(200)
+      .expect(/data-account-role="area-manager"/);
+
+    expect(areaManagerService.requirePlaceAccess).toHaveBeenCalledWith(
+      expect.any(Object),
+      44,
+    );
   });
 
   it('renders the test VR360 viewer and gates its editor controls to admins', async () => {
@@ -326,6 +403,10 @@ describe('AppController access', () => {
       .get('/mua-tham-quan')
       .expect(200);
     expect(listPage.text).toContain('id="bestTimeCards"');
+    expect(listPage.text).toContain('data-season-choice="spring"');
+    expect(listPage.text).toContain('data-season-choice="festivals"');
+    expect(listPage.text).toContain('id="bestTimeSeasonPanel"');
+    expect(listPage.text).toContain('id="bestTimeGuideFestivalTitle"');
     expect(listPage.text).toContain(
       'href="/mua-tham-quan" aria-current="page"',
     );
@@ -349,7 +430,8 @@ describe('AppController access', () => {
       'id="bestTimeBackLink" class="page-back-arrow"',
     );
     expect(detailPage.text).toContain('aria-label="Mùa tham quan"');
-    expect(detailPage.text).not.toContain('bestTimeGallerySection');
+    expect(detailPage.text).toContain('id="bestTimeStorySection"');
+    expect(detailPage.text).toContain('id="bestTimeGallerySection"');
     expect(detailPage.text).not.toContain('bestTimeFullDetailLink');
     expect(detailPage.text).toContain(
       'src="/js/mua-tham-quan-chi-tiet.js"',

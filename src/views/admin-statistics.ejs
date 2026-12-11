@@ -1,29 +1,42 @@
+<%
+  const isAreaManagerStatistics = typeof statisticsScope !== 'undefined' && statisticsScope === 'area-manager';
+  const statisticsApiBaseValue = typeof statisticsApiBase !== 'undefined' ? statisticsApiBase : '/api/admin';
+  const statisticsLoginPathValue = typeof statisticsLoginPath !== 'undefined' ? statisticsLoginPath : '/admin/login';
+  const statisticsNavigationVariant = typeof navigationVariant !== 'undefined' ? navigationVariant : 'admin';
+  const statisticsNavigationActive = typeof navigationActive !== 'undefined' ? navigationActive : '/admin/statistics';
+  const statisticsScopeValue = isAreaManagerStatistics ? 'area-manager' : 'admin';
+  const statisticsPagePath = isAreaManagerStatistics ? '/khu-vuc/thong-ke' : '/admin/statistics';
+  const statisticsCanExport = typeof canExportStatistics === 'undefined' || canExportStatistics !== false;
+  const managerCanManageAreasValue = typeof managerCanManageAreas !== 'undefined' && managerCanManageAreas;
+  const managerCanManagePlacesValue = typeof managerCanManagePlaces !== 'undefined' && managerCanManagePlaces;
+  const managerCanManageSubordinatesValue = typeof managerCanManageSubordinates !== 'undefined' && managerCanManageSubordinates;
+%>
 <!doctype html>
 <html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8fafc">
-  <title>Thống kê | Du lịch Nghệ An</title>
+  <title><% if (isAreaManagerStatistics) { %>Thống kê khu vực<% } else { %>Thống kê<% } %> | Du lịch Nghệ An</title>
   <link rel="stylesheet" href="/css/admin.css">
   <link rel="stylesheet" href="/css/atlas-navigation.css">
   <link rel="stylesheet" href="/css/atlas-typography.css">
   <link rel="stylesheet" href="/css/vietiso-inspired.css">
   <link rel="stylesheet" href="/css/admin-statistics.css">
 </head>
-<body class="admin-statistics-page">
-  <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/admin/statistics' }) %>
-  <main class="statistics-dashboard" data-statistics-root>
+<body class="admin-statistics-page<% if (isAreaManagerStatistics) { %> area-manager-statistics-page<% } %>">
+  <%- include('./partials/site-navigation', { navigationVariant: statisticsNavigationVariant, navigationActive: statisticsNavigationActive, managerCanManageAreas: managerCanManageAreasValue, managerCanManagePlaces: managerCanManagePlacesValue, managerCanManageSubordinates: managerCanManageSubordinatesValue }) %>
+  <main class="statistics-dashboard" data-statistics-root data-statistics-api-base="<%= statisticsApiBaseValue %>" data-statistics-scope="<%= statisticsScopeValue %>" data-statistics-login-path="<%= statisticsLoginPathValue %>" data-statistics-export-enabled="<%= statisticsCanExport %>">
     <header class="statistics-heading">
       <div>
-        <span class="eyebrow">TỔNG QUAN DỮ LIỆU</span>
-        <h1>Thống kê hệ thống</h1>
-        <p>Theo dõi dữ liệu điểm đến, thư viện media và người dùng từ cơ sở dữ liệu.</p>
+        <span class="eyebrow"><% if (isAreaManagerStatistics) { %>TỔNG QUAN KHU VỰC<% } else { %>TỔNG QUAN DỮ LIỆU<% } %></span>
+        <h1><% if (isAreaManagerStatistics) { %>Thống kê khu vực<% } else { %>Thống kê hệ thống<% } %></h1>
+        <p><% if (isAreaManagerStatistics) { %>Số liệu chỉ bao gồm khu vực được giao và các cấp trực thuộc.<% } else { %>Theo dõi dữ liệu điểm đến, thư viện media và người dùng từ cơ sở dữ liệu.<% } %></p>
       </div>
       <div class="statistics-heading-actions">
-        <button class="statistics-refresh" id="statisticsExport" type="button">
-          Xuất báo cáo Excel
-        </button>
+        <% if (statisticsCanExport) { %>
+          <button class="statistics-refresh" id="statisticsExport" type="button">Xuất báo cáo Excel</button>
+        <% } %>
         <button class="statistics-refresh" id="statisticsRefresh" type="button">
           <span aria-hidden="true">↻</span> Làm mới số liệu
         </button>
@@ -34,6 +47,8 @@
     <div class="statistics-period-filter">
       <label for="statisticsPeriod">Thống kê tương tác theo</label>
       <select id="statisticsPeriod">
+        <option value="last-day">1 ngày (24 giờ gần nhất)</option>
+        <option value="last-week">1 tuần (7 ngày gần nhất)</option>
         <option value="day">Ngày (30 ngày gần nhất)</option>
         <option value="week">Tuần (12 tuần gần nhất)</option>
         <option value="month" selected>Tháng (12 tháng gần nhất)</option>
@@ -42,7 +57,7 @@
     </div>
 
     <nav class="statistics-tabs" role="tablist" aria-label="Danh mục thống kê">
-      <button id="statisticsTabOverview" class="statistics-tab" type="button" role="tab" data-statistics-tab="overview" aria-controls="statisticsPanelOverview" aria-selected="true">Tổng quan Nghệ An</button>
+      <button id="statisticsTabOverview" class="statistics-tab" type="button" role="tab" data-statistics-tab="overview" aria-controls="statisticsPanelOverview" aria-selected="true"><% if (isAreaManagerStatistics) { %>Tổng quan khu vực<% } else { %>Tổng quan Nghệ An<% } %></button>
       <button id="statisticsTabAreas" class="statistics-tab" type="button" role="tab" data-statistics-tab="areas" aria-controls="statisticsPanelAreas" aria-selected="false">Khu vực</button>
       <button id="statisticsTabDestinations" class="statistics-tab" type="button" role="tab" data-statistics-tab="destinations" aria-controls="statisticsPanelDestinations" aria-selected="false">Điểm du lịch</button>
       <button id="statisticsTabFestivals" class="statistics-tab" type="button" role="tab" data-statistics-tab="festivals" aria-controls="statisticsPanelFestivals" aria-selected="false">Lễ hội</button>
@@ -52,25 +67,25 @@
 
     <section id="statisticsPanelOverview" class="statistics-panel" data-statistics-panel="overview" role="tabpanel" aria-labelledby="statisticsTabOverview">
     <section class="statistics-summary" aria-label="Các chỉ số tổng quan">
-      <article class="summary-card">
+      <a class="summary-card summary-card-drilldown" data-summary-kind="locations" href="<%= statisticsPagePath %>?tab=areas">
         <span class="summary-icon summary-icon-red" aria-hidden="true">⌖</span>
         <div><p>Khu vực &amp; điểm đến</p><strong data-stat="locations">—</strong><small><span data-stat="activeLocations">—</span> đang hoạt động</small></div>
-      </article>
-      <article class="summary-card">
+      </a>
+      <a class="summary-card summary-card-drilldown" data-summary-kind="media" href="<% if (isAreaManagerStatistics) { %><%= statisticsPagePath %><% } else { %>/media<% } %>">
         <span class="summary-icon summary-icon-blue" aria-hidden="true">▧</span>
         <div><p>Tệp media</p><strong data-stat="media">—</strong><small><span data-stat="activeMedia">—</span> đang hoạt động</small></div>
-      </article>
-      <article class="summary-card">
+      </a>
+      <a class="summary-card summary-card-drilldown" data-summary-kind="users" href="<%= statisticsPagePath %>?tab=accounts">
         <span class="summary-icon summary-icon-orange" aria-hidden="true">♙</span>
         <div><p>Tài khoản người dùng</p><strong data-stat="users">—</strong><small><span data-stat="activeUsers">—</span> đang hoạt động</small></div>
-      </article>
-      <article class="summary-card summary-card-highlight">
+      </a>
+      <a class="summary-card summary-card-highlight summary-card-drilldown" data-summary-kind="registrations" href="<% if (isAreaManagerStatistics) { %><%= statisticsPagePath %><% } else { %>/admin/statistics<% } %>#userLineChart">
         <span class="summary-icon summary-icon-dark" aria-hidden="true">↗</span>
         <div><p>Đăng ký 12 tháng</p><strong data-stat="registrations">—</strong><small>Người dùng mới</small></div>
-      </article>
+      </a>
     </section>
 
-    <section class="statistics-summary statistics-engagement-summary" aria-label="Tương tác du lịch toàn tỉnh">
+    <section class="statistics-summary statistics-engagement-summary" aria-label="<% if (isAreaManagerStatistics) { %>Tương tác trong khu vực được giao<% } else { %>Tương tác du lịch toàn tỉnh<% } %>">
       <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="like" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Lượt thích</p><strong data-stat="likeCount">—</strong><small>Theo kỳ đã chọn</small></div></button>
       <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="rating" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Lượt đánh giá</p><strong data-stat="ratingCount">—</strong><small>Theo kỳ đã chọn</small></div></button>
       <button class="summary-card summary-card-engagement" type="button" data-overview-interaction="rating" aria-haspopup="dialog" aria-controls="statisticsInteractionDialog"><div><p>Điểm đánh giá trung bình</p><span class="statistics-overview-rating"><span class="statistics-rating-stars" id="statisticsOverviewRatingStars" role="img" aria-label="Chưa có đánh giá"></span><strong data-stat="averageRating">—</strong></span><small><span id="statisticsOverviewRatingCount">—</span> lượt đánh giá trong kỳ</small></div></button>
@@ -123,7 +138,7 @@
 
       <article class="chart-card chart-card-line">
         <div class="chart-heading">
-          <div><span class="chart-kicker">TĂNG TRƯỞNG NGƯỜI DÙNG</span><h2>Đăng ký mới theo tháng</h2></div>
+          <div><span class="chart-kicker"><% if (isAreaManagerStatistics) { %>TĂNG TRƯỞNG TÀI KHOẢN KHU VỰC<% } else { %>TĂNG TRƯỞNG NGƯỜI DÙNG<% } %></span><h2>Đăng ký mới theo tháng</h2></div>
           <span class="chart-badge">12 tháng gần nhất</span>
         </div>
         <div class="chart-visual chart-visual-wide"><svg id="userLineChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ đường số người dùng đăng ký theo tháng"></svg></div>
@@ -153,7 +168,7 @@
     </section>
 
     <section id="statisticsPanelFestivals" class="statistics-panel" data-statistics-panel="festivals" role="tabpanel" aria-labelledby="statisticsTabFestivals" hidden>
-      <header class="statistics-panel-heading"><div><span class="chart-kicker">PHÂN TÍCH LỄ HỘI</span><h2>Thống kê từng lễ hội</h2><p>Mức độ hoạt động và tương tác của các hồ sơ lễ hội trong hệ thống.</p></div></header>
+      <header class="statistics-panel-heading"><div><span class="chart-kicker">PHÂN TÍCH LỄ HỘI</span><h2>Thống kê từng lễ hội</h2><p><% if (isAreaManagerStatistics) { %>Chỉ hiển thị sau khi hồ sơ lễ hội được liên kết rõ ràng với khu vực; hiện chưa có liên kết địa lý an toàn để lọc.<% } else { %>Mức độ hoạt động và tương tác của các hồ sơ lễ hội trong hệ thống.<% } %></p></div></header>
       <article class="chart-card"><div class="chart-heading"><div><span class="chart-kicker">LỄ HỘI NỔI BẬT</span><h2>Lượt tương tác theo lễ hội</h2></div></div><div class="chart-visual chart-visual-wide"><svg id="festivalActivityChart" viewBox="0 0 760 320" role="img" aria-label="Biểu đồ tương tác theo lễ hội"></svg></div><nav class="chart-pagination" aria-label="Chuyển nhóm lễ hội"><button type="button" data-chart-page="festivals" data-direction="previous" aria-label="Xem 7 lễ hội trước">← Trước</button><span id="festivalsActivityPage" aria-live="polite">1 / 1</span><button type="button" data-chart-page="festivals" data-direction="next" aria-label="Xem 7 lễ hội tiếp theo">Tiếp →</button></nav></article>
       <div class="statistics-table-card">
         <div class="statistics-table-heading"><h3>Danh sách lễ hội</h3><label class="statistics-search"><span class="visually-hidden">Tìm lễ hội</span><input type="search" data-statistics-search="festivals" placeholder="Tìm lễ hội..."></label></div>
@@ -191,11 +206,15 @@
             <p id="statisticsDetailDescription"></p>
           </div>
           <div class="statistics-detail-heading-actions">
-            <button class="statistics-detail-export" id="statisticsDetailExport" type="button">Xuất báo cáo Excel</button>
+            <% if (statisticsCanExport) { %>
+              <button class="statistics-detail-export" id="statisticsDetailExport" type="button">Xuất báo cáo Excel</button>
+            <% } %>
             <button class="statistics-detail-close statistics-detail-dismiss" id="statisticsDetailClose" type="button" aria-label="Đóng thống kê chi tiết"></button>
           </div>
         </header>
-        <p class="statistics-detail-export-status" id="statisticsDetailExportStatus" role="status" aria-live="polite"></p>
+        <% if (statisticsCanExport) { %>
+          <p class="statistics-detail-export-status" id="statisticsDetailExportStatus" role="status" aria-live="polite"></p>
+        <% } %>
         <div class="statistics-detail-metrics" id="statisticsDetailMetrics"></div>
         <div class="statistics-detail-charts">
           <article class="chart-card statistics-detail-chart-card">

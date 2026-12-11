@@ -1,8 +1,17 @@
-import { Controller, Get, Param, Req, Res, Render } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Param,
+  Req,
+  Res,
+  Render,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AdminAuthService } from './admin/admin-auth.service.js';
+import { AreaManagerService } from './admin/area-manager.service.js';
 import { UserAuthService } from './user-auth/user-auth.service.js';
 
 @Controller()
@@ -10,6 +19,7 @@ export class AppController {
   constructor(
     private readonly userAuthService: UserAuthService,
     private readonly adminAuthService: AdminAuthService,
+    private readonly areaManagerService: AreaManagerService,
   ) {}
 
   @Get('api/docs/openapi.json')
@@ -158,11 +168,32 @@ export class AppController {
     view: string,
     additionalContext: Record<string, unknown> = {},
   ): Promise<void> {
-    const admin = await this.adminAuthService.getAdminForRequest(request);
+    const areaManager =
+      await this.areaManagerService.getManagerForRequest(request);
+    const admin = areaManager
+      ? null
+      : await this.adminAuthService.getAdminForRequest(request);
     const isAdmin = Boolean(admin);
     response.render(view, {
       isAdmin,
-      navigationVariant: isAdmin ? 'admin' : 'public',
+      isAreaManager: Boolean(areaManager),
+      managerCanManageAreas: Boolean(
+        areaManager?.permissions.includes('areas'),
+      ),
+      managerCanManagePlaces: Boolean(
+        areaManager?.permissions.some((permission) =>
+          ['places', 'content', 'artifacts', 'amenities', 'figures', 'media'].includes(
+            permission,
+          ),
+        ),
+      ),
+      managerCanManageSubordinates:
+        areaManager?.position === 'region_manager',
+      navigationVariant: areaManager
+        ? 'area-manager'
+        : isAdmin
+          ? 'admin'
+          : 'public',
       ...additionalContext,
     });
   }
@@ -172,14 +203,46 @@ export class AppController {
     request: Request,
     response: Response,
   ): Promise<void> {
-    const admin = await this.adminAuthService.getAdminForRequest(request);
+    const areaManager =
+      await this.areaManagerService.getManagerForRequest(request);
+    const admin = areaManager
+      ? null
+      : await this.adminAuthService.getAdminForRequest(request);
     if (!admin && request.query.portal === 'admin') {
       response.redirect('/admin/login');
       return;
     }
+    if (request.query.portal === 'area-manager') {
+      if (!areaManager) {
+        response.redirect('/khu-vuc/dang-nhap');
+        return;
+      }
+      const placeId = Number(id);
+      if (!Number.isSafeInteger(placeId) || placeId < 1) {
+        throw new BadRequestException('Mã điểm đến không hợp lệ.');
+      }
+      await this.areaManagerService.requirePlaceAccess(request, placeId);
+    }
     response.render('chi-tiet', {
       placeId: id,
-      navigationVariant: admin ? 'admin' : 'public',
+      navigationVariant: areaManager
+        ? 'area-manager'
+        : admin
+          ? 'admin'
+          : 'public',
+      isAreaManager: Boolean(areaManager),
+      managerCanManageAreas: Boolean(
+        areaManager?.permissions.includes('areas'),
+      ),
+      managerCanManagePlaces: Boolean(
+        areaManager?.permissions.some((permission) =>
+          ['places', 'content', 'artifacts', 'amenities', 'figures', 'media'].includes(
+            permission,
+          ),
+        ),
+      ),
+      managerCanManageSubordinates:
+        areaManager?.position === 'region_manager',
     });
   }
 }

@@ -16,7 +16,7 @@
 - [`api/destination-interactions.md`](api/destination-interactions.md): lượt thích, ghim, đánh giá và bình luận.
 - [`api/data-admin.md`](api/data-admin.md): API quản trị dữ liệu, tài khoản và import.
 
-Đặc tả OpenAPI là danh mục chuẩn cho toàn bộ **90 phương thức API** được khai
+Đặc tả OpenAPI là danh mục chuẩn cho toàn bộ **99 phương thức API** được khai
 báo trong NestJS controllers, bao gồm API công khai, tài khoản, quản trị media,
 quản trị dữ liệu và API chỉ dành cho phát triển. Trang `/docs` hiển thị phương
 thức, tham số, payload, response, cookie phiên và ghi chú môi trường. Các API

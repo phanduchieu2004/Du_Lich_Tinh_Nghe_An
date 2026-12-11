@@ -17,6 +17,30 @@
         'nav.library': 'Library',
         'nav.open-map': 'Open map',
         'nav.explore': 'Explore',
+        'account.sign-in': 'Sign in',
+        'account.sign-out': 'Sign out',
+        'account.edit': 'Edit account',
+        'account.language': 'Language',
+        'account.open-menu': 'Open account menu',
+        'account.choose-language': 'Choose language',
+        'profile.eyebrow': 'MY ACCOUNT',
+        'profile.title': 'Edit account',
+        'profile.description':
+          'Update your personal details and avatar. Your password changes only when you enter a new one.',
+        'profile.avatar': 'Profile photo',
+        'profile.avatar-help': 'JPEG, PNG, or WebP; up to 5 MB.',
+        'profile.display-name': 'Display name',
+        'profile.full-name': 'Full name',
+        'profile.email': 'Email',
+        'profile.phone': 'Phone number',
+        'profile.nationality': 'Nationality',
+        'profile.password-title': 'Change password (optional)',
+        'profile.password-help': 'Leave blank if you do not want to change your password.',
+        'profile.current-password': 'Current password',
+        'profile.new-password': 'New password',
+        'profile.close': 'Close page',
+        'profile.cancel': 'Cancel',
+        'profile.save': 'Save changes',
         'map.title': 'Nghe An Tourism — Interactive Map',
         'map.province-view': 'All of Nghe An',
         'map.database-label': 'PROJECT DATABASE',
@@ -134,6 +158,7 @@
         'Loại hình': 'Category',
         'Ngừng hoạt động': 'Inactive',
         'Hoạt động': 'Active',
+        'Lượt tham quan': 'Visits',
         'Đã khóa': 'Locked',
         'Sửa': 'Edit',
         'Thêm': 'Add',
@@ -684,6 +709,30 @@
         'nav.library': 'ຄັງຂໍ້ມູນ',
         'nav.open-map': 'ເປີດແຜນທີ່',
         'nav.explore': 'ສຳຫຼວດ',
+        'account.sign-in': 'ເຂົ້າລະບົບ',
+        'account.sign-out': 'ອອກຈາກລະບົບ',
+        'account.edit': 'ແກ້ໄຂບັນຊີ',
+        'account.language': 'ພາສາ',
+        'account.open-menu': 'ເປີດເມນູບັນຊີ',
+        'account.choose-language': 'ເລືອກພາສາ',
+        'profile.eyebrow': 'ບັນຊີຂອງຂ້ອຍ',
+        'profile.title': 'ແກ້ໄຂບັນຊີ',
+        'profile.description':
+          'ອັບເດດຂໍ້ມູນສ່ວນຕົວ ແລະ ຮູບໂປຣໄຟລ໌. ລະຫັດຜ່ານຈະປ່ຽນເມື່ອທ່ານປ້ອນລະຫັດໃໝ່ເທົ່ານັ້ນ.',
+        'profile.avatar': 'ຮູບໂປຣໄຟລ໌',
+        'profile.avatar-help': 'JPEG, PNG ຫຼື WebP; ສູງສຸດ 5 MB.',
+        'profile.display-name': 'ຊື່ສະແດງ',
+        'profile.full-name': 'ຊື່ເຕັມ',
+        'profile.email': 'ອີເມວ',
+        'profile.phone': 'ເບີໂທລະສັບ',
+        'profile.nationality': 'ສັນຊາດ',
+        'profile.password-title': 'ປ່ຽນລະຫັດຜ່ານ (ບໍ່ບັງຄັບ)',
+        'profile.password-help': 'ປ່ອຍຫວ່າງຖ້າບໍ່ຕ້ອງການປ່ຽນລະຫັດຜ່ານ.',
+        'profile.current-password': 'ລະຫັດຜ່ານປັດຈຸບັນ',
+        'profile.new-password': 'ລະຫັດຜ່ານໃໝ່',
+        'profile.close': 'ປິດໜ້ານີ້',
+        'profile.cancel': 'ຍົກເລີກ',
+        'profile.save': 'ບັນທຶກການປ່ຽນແປງ',
         'map.title': 'ການທ່ອງທ່ຽວແຂວງເງະອານ — ແຜນທີ່',
         'map.province-view': 'ທົ່ວແຂວງເງະອານ',
         'map.database-label': 'ຂໍ້ມູນຈາກຖານຂໍ້ມູນໂຄງການ',
@@ -1370,6 +1419,7 @@
         'Biểu đồ tương tác theo tài khoản': 'ແຜນພູມການມີສ່ວນຮ່ວມຕາມບັນຊີ',
         'Khu nhỏ': 'ເຂດຍ່ອຍ',
         'Không hoạt động': 'ບໍ່ໄດ້ໃຊ້ງານ',
+        'Lượt tham quan': 'ຈຳນວນການເຂົ້າຊົມ',
         'Chưa có tên': 'ບໍ່ມີຊື່',
         'Chưa có dữ liệu tương tác': 'ບໍ່ມີຂໍ້ມູນການມີສ່ວນຮ່ວມ',
         'Chưa có dữ liệu điểm đến': 'ບໍ່ມີຂໍ້ມູນຈຸດໝາຍ',
@@ -1538,8 +1588,10 @@
   }
 
   function initializeLanguage() {
-    const selector = document.getElementById('siteLanguageSwitcher');
-    if (selector) {
+    const selectors = document.querySelectorAll(
+      'select#siteLanguageSwitcher, select[data-site-language-switcher]',
+    );
+    selectors.forEach((selector) => {
       selector.value = language;
       selector.setAttribute(
         'aria-label',
@@ -1554,7 +1606,7 @@
         nextUrl.searchParams.set('lang', selector.value);
         window.location.assign(nextUrl);
       });
-    }
+    });
 
     translateTree(document.documentElement);
     const observer = new MutationObserver((records) => {

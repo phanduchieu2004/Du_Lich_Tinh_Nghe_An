@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18352f">
+  <title>Cán bộ khu vực | Quản trị Du lịch Nghệ An</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/area-manager.css">
+</head>
+<body>
+  <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/admin/area-managers' }) %>
+  <main class="dashboard">
+    <section class="dashboard-intro">
+      <span class="eyebrow">QUẢN TRỊ TÀI KHOẢN</span>
+      <h1>Cán bộ quản lý khu vực</h1>
+      <p>Tạo tài khoản và gán phạm vi khu vực. Cán bộ chỉ xem, sửa khu vực được giao cùng các cấp dưới.</p>
+      <p><a href="/admin">← Trở về quản trị hệ thống</a></p>
+    </section>
+    <p id="area-manager-admin-notice" class="notice" role="status"></p>
+    <form id="area-manager-account-form" class="editor manager-form">
+      <label>Họ tên cán bộ<input name="displayName" type="text" maxlength="200" required></label>
+      <label>Email đăng nhập<input name="email" type="email" maxlength="254" required></label>
+      <label>Mật khẩu ban đầu<input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"><small>Tối thiểu 8 ký tự.</small></label>
+      <label>Khu vực được giao<select name="regionId" required><option value="">Đang tải khu vực…</option></select></label>
+      <div class="form-actions"><button type="submit">Tạo tài khoản</button></div>
+    </form>
+    <div class="table-wrap">
+      <table><thead><tr><th>Họ tên</th><th>Email</th><th>Chức vụ</th><th>Khu vực</th><th>Mã khu vực</th><th>Trạng thái</th><th></th></tr></thead><tbody id="area-manager-account-rows"></tbody></table>
+    </div>
+    <nav class="manager-pagination" aria-label="Phân trang tài khoản cán bộ khu vực">
+      <button id="area-manager-accounts-prev" class="button-secondary" type="button">Trước</button>
+      <span id="area-manager-accounts-page"></span>
+      <button id="area-manager-accounts-next" class="button-secondary" type="button">Sau</button>
+    </nav>
+  </main>
+  <script src="/js/area-manager-accounts.js" defer></script>
+</body>
+</html>

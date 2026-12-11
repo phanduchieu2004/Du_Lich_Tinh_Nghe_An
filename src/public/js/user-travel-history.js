@@ -283,6 +283,10 @@
     const imageRegion = document.createElement('div');
     const fallback = document.createElement('span');
     const type = document.createElement('span');
+    const activityBadge =
+      window.DestinationInteractionWidgets.createStatusBadge(
+        place.status ?? false,
+      );
     const content = document.createElement('div');
     const title = document.createElement('h3');
     const address = document.createElement('p');
@@ -307,7 +311,8 @@
     }
     type.className = 'journey-place-type';
     type.textContent = place.type || 'Điểm đã tham quan';
-    imageRegion.append(type);
+    activityBadge.classList.add('journey-place-activity-badge');
+    imageRegion.append(type, activityBadge);
     content.className = 'journey-place-content';
     title.textContent = place.name;
     address.className = 'journey-place-address';

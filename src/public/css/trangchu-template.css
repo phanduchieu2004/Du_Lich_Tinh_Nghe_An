@@ -92,9 +92,14 @@ header.site-header.atlas-navigation.template-navigation .template-actions {
   gap: 8px;
 }
 
+header#navbar.site-header.atlas-navigation.template-navigation .account-menu-trigger:hover,
+header#navbar.site-header.atlas-navigation.template-navigation .account-menu[open] .account-menu-trigger {
+  background: #f8fafc;
+}
+
 @media (min-width: 1200px) {
   header#navbar.site-header.atlas-navigation.template-navigation {
-    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
   }
 
   header.site-header.atlas-navigation.template-navigation .brand {
@@ -102,11 +107,10 @@ header.site-header.atlas-navigation.template-navigation .template-actions {
   }
 
   header#navbar.site-header.atlas-navigation.template-navigation .main-nav {
-    width: 100%;
-    min-width: 0;
+    width: max-content;
     max-width: 100%;
-    justify-self: stretch;
-    justify-content: flex-start;
+    justify-self: center;
+    justify-content: center;
     overflow: visible;
   }
 
@@ -146,7 +150,7 @@ header.site-header.atlas-navigation.template-navigation .template-actions {
 
 @media (min-width: 1241px) {
   header#navbar.site-header.atlas-navigation.template-navigation {
-    padding-right: 40px;
+    padding-right: 20px;
   }
 }
 
@@ -380,6 +384,8 @@ header.site-header.atlas-navigation.template-navigation.scrolled .mobile-menu-to
 }
 
 .home-hero-copy {
+  position: relative;
+  top: -64px;
   width: 100%;
   max-width: 76rem;
 }
@@ -722,6 +728,14 @@ header.site-header.atlas-navigation.template-navigation.scrolled .mobile-menu-to
   border-color: #10a778;
   background: #10a778;
   color: #fff;
+}
+
+header.site-header.atlas-navigation.template-navigation .main-nav {
+  justify-content: center !important;
+}
+
+header.site-header.atlas-navigation.template-navigation .main-nav > .nav-link {
+  font-size: 15px !important;
 }
 
 @media (max-width: 650px) {
@@ -1307,6 +1321,7 @@ header.site-header.atlas-navigation.template-navigation.scrolled .mobile-menu-to
   }
 
   .home-hero-copy {
+    top: -24px;
     max-width: 42rem;
     margin-inline: auto;
   }

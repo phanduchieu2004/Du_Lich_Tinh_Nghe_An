@@ -70,7 +70,7 @@
   </style>
 </head>
 <body>
-  <%- include('./partials/site-navigation', { navigationVariant: 'vr', isAdmin, navigationActive: '/vr360' }) %>
+  <%- include('./partials/site-navigation', { navigationVariant: isAreaManager ? 'area-manager' : 'vr', isVrNavigationPage: true, isAdmin, navigationActive: '/vr360' }) %>
   <main class="vr360-page" id="vr360Page">
     <header class="vr360-heading">
       <div>

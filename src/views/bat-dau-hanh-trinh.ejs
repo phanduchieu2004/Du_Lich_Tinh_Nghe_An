@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="/css/user-travel-history.css" />
   </head>
   <body class="journey-body">
-    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: '/bat-dau-hanh-trinh', templateNavigation: true, templateNavigationHome: false }) %>
+    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: '/bat-dau-hanh-trinh', templateNavigation: true, templateNavigationHome: false }) %>
     <main class="journey-page">
       <section class="journey-hero" aria-labelledby="journeyTitle">
         <div class="journey-hero-image" aria-hidden="true">

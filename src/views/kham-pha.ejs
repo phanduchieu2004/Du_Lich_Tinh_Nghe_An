@@ -34,7 +34,7 @@
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   </head>
   <body<% if (isFestivalPage) { %> data-initial-section="events" data-festival-page="true"<% } %>>
-    <%- include('./partials/site-navigation', { navigationVariant: isAdmin ? 'admin' : 'public', navigationActive: isFestivalPage ? '/le-hoi' : '/kham-pha', templateNavigation: true, templateNavigationHome: false }) %>
+    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: isFestivalPage ? '/le-hoi' : '/kham-pha', templateNavigation: true, templateNavigationHome: false }) %>
     <main class="page-shell">
       <section class="page-intro destination-panorama-intro">
         <div
