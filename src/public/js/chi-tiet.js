@@ -1428,9 +1428,10 @@
       return;
     }
 
-    const title =
-      displayTitle(item) ||
-      (IS_ENGLISH ? 'English version not available yet' : placeId);
+    const title = window.siteDataText(
+      displayTitle(item),
+      IS_ENGLISH ? 'English version not available yet' : placeId,
+    );
     configureRecordButtons(item);
     set360LinkTarget(item.diaDiem || item.address || item.tenXaPhuong || title);
     document.title = `${title} | Atlas Nghệ An`;
@@ -1439,9 +1440,10 @@
       '-',
       ' ',
     );
-    document.getElementById('detailAddress').textContent =
-      text(item.address || item.diaDiem || item.tenXaPhuong) ||
-      (IS_ENGLISH ? 'Location is not available' : 'Chưa có dữ liệu địa điểm');
+    document.getElementById('detailAddress').textContent = window.siteDataText(
+      text(item.address || item.diaDiem || item.tenXaPhuong),
+      IS_ENGLISH ? 'Location is not available' : 'Chưa có dữ liệu địa điểm',
+    );
 
     const imageUrl = safeUrl(
       item.imageUrl || item.image_big || item.image || item.thumbnail,
@@ -1457,10 +1459,12 @@
         item.description,
     );
     document.getElementById('detailDescription').textContent =
-      description ||
-      (IS_ENGLISH
-        ? 'English content is not available yet.'
-        : 'Chưa có dữ liệu để hiển thị');
+      window.siteDataText(
+        description,
+        IS_ENGLISH
+          ? 'English content is not available yet.'
+          : 'Chưa có dữ liệu để hiển thị',
+      );
     appendInlineEditButton(
       document.getElementById('detailDescription'),
       ['mo_ta_chung', 'mo_ta_chung_en'],
@@ -3317,21 +3321,25 @@
       configureRecordButtons(place);
       void setupPlaceAdminEditor(place);
 
-      const placeTitle =
-        text(place.name) ||
-        (IS_ENGLISH
+      const placeTitle = window.siteDataText(
+        text(place.name),
+        IS_ENGLISH
           ? 'English version not available yet'
-          : 'Chưa có tên địa điểm');
+          : 'Chưa có tên địa điểm',
+      );
       set360LinkTarget(placeTitle, place.id, 'destination');
       document.title = `${placeTitle} | Atlas Nghe An`;
       document.getElementById('detailTitle').textContent = placeTitle;
       document.getElementById('detailAddress').textContent =
-        place.address ||
-        (IS_ENGLISH ? 'Address is not available' : 'Chưa có dữ liệu địa chỉ');
-      document.getElementById('detailType').textContent =
-        place.type ||
+        window.siteDataText(
+          place.address,
+          IS_ENGLISH ? 'Address is not available' : 'Chưa có dữ liệu địa chỉ',
+        );
+      document.getElementById('detailType').textContent = window.siteDataText(
+        place.type,
         place.sourceLabel ||
-        (IS_ENGLISH ? 'Location information' : 'Thông tin địa điểm');
+          (IS_ENGLISH ? 'Location information' : 'Thông tin địa điểm'),
+      );
       const bestTimeSection = document.getElementById('detailBestTimeSection');
       const bestTime = text(place.bestTime);
       bestTimeSection.hidden = !bestTime;
@@ -3355,10 +3363,12 @@
 
       const description = text(place.description);
       document.getElementById('detailDescription').textContent =
-        description ||
-        (IS_ENGLISH
-          ? 'English content is not available yet.'
-          : 'Chưa có dữ liệu để hiển thị');
+        window.siteDataText(
+          description,
+          IS_ENGLISH
+            ? 'English content is not available yet.'
+            : 'Chưa có dữ liệu để hiển thị',
+        );
 
       const richParts = (place.details || [])
         .filter(

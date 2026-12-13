@@ -176,7 +176,10 @@
     header.className = 'travel-visit-dialog-place';
     title.id = 'travelVisitDialogTitle';
     title.textContent = place.name;
-    address.textContent = place.address || place.parentName || 'Nghệ An';
+    address.textContent = window.siteDataText(
+      place.address || place.parentName,
+      'Nghệ An',
+    );
     header.append(title, address);
     visitDialogContent.append(header);
 
@@ -310,13 +313,16 @@
       imageRegion.append(image);
     }
     type.className = 'journey-place-type';
-    type.textContent = place.type || 'Điểm đã tham quan';
+    type.textContent = window.siteDataText(place.type, 'Điểm đã tham quan');
     activityBadge.classList.add('journey-place-activity-badge');
     imageRegion.append(type, activityBadge);
     content.className = 'journey-place-content';
     title.textContent = place.name;
     address.className = 'journey-place-address';
-    address.textContent = place.address || place.parentName || 'Nghệ An';
+    address.textContent = window.siteDataText(
+      place.address || place.parentName,
+      'Nghệ An',
+    );
     summary.className = 'journey-visited-summary';
     summary.textContent = `${visits.length} lượt ghé · Lần gần nhất ${formatDate(latestVisit.visitedAt)}`;
     openButton.type = 'button';
@@ -386,9 +392,11 @@
       if (!result || !Array.isArray(result.visits)) {
         throw new Error('Dữ liệu lịch sử tham quan không đúng định dạng.');
       }
-      const catalogResponse = await fetch('/api/map/catalog', {
-        cache: 'no-store',
-      });
+      const catalogUrl =
+        typeof window.siteApiUrl === 'function'
+          ? window.siteApiUrl('/api/map/catalog')
+          : '/api/map/catalog';
+      const catalogResponse = await fetch(catalogUrl, { cache: 'no-store' });
       if (!catalogResponse.ok) {
         throw new Error(
           `Không tải được dữ liệu điểm đến (HTTP ${catalogResponse.status}).`,

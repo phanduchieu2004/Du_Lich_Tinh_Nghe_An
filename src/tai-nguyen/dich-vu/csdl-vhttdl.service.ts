@@ -34,7 +34,7 @@ export class CsdlVhttdlService {
          ORDER BY d.ten_diem`,
       );
       return result.rows.map((row) =>
-        this.withEnglishFields(
+        this.withLocalizedFields(
           {
             id: row.id,
             tenDiem: row.ten_diem,
@@ -45,7 +45,12 @@ export class CsdlVhttdlService {
             long: row.longitude,
             files: row.files,
             ...(row.image_url ? { imageUrl: row.image_url } : {}),
-            ...this.readRaw(row.raw_data, row.raw_data_en),
+            ...this.readRaw(
+              row.raw_data,
+              row.raw_data_en,
+              row.raw_data_lo,
+              row.raw_data_lao,
+            ),
           },
           row,
           {
@@ -93,7 +98,7 @@ export class CsdlVhttdlService {
          ORDER BY h.tu_ngay DESC NULLS LAST, h.ten_le_hoi`,
       );
       return result.rows.map((row) =>
-        this.withEnglishFields(
+        this.withLocalizedFields(
           {
             id: row.id,
             tenLeHoi: row.ten_le_hoi,
@@ -105,7 +110,12 @@ export class CsdlVhttdlService {
             noiDungChinh: row.noi_dung_chinh,
             files: row.files,
             ...(row.image_url ? { imageUrl: row.image_url } : {}),
-            ...this.readRaw(row.raw_data, row.raw_data_en),
+            ...this.readRaw(
+              row.raw_data,
+              row.raw_data_en,
+              row.raw_data_lo,
+              row.raw_data_lao,
+            ),
           },
           row,
           {
@@ -155,7 +165,7 @@ export class CsdlVhttdlService {
          ORDER BY e.tu_ngay DESC NULLS LAST, e.ten_su_kien`,
       );
       return result.rows.map((row) =>
-        this.withEnglishFields(
+        this.withLocalizedFields(
           {
             id: row.id,
             tenSuKien: row.ten_su_kien,
@@ -167,7 +177,12 @@ export class CsdlVhttdlService {
             files: row.files,
             donViQuanLy: row.don_vi_quan_ly,
             ...(row.image_url ? { imageUrl: row.image_url } : {}),
-            ...this.readRaw(row.raw_data, row.raw_data_en),
+            ...this.readRaw(
+              row.raw_data,
+              row.raw_data_en,
+              row.raw_data_lo,
+              row.raw_data_lao,
+            ),
           },
           row,
           {
@@ -204,7 +219,12 @@ export class CsdlVhttdlService {
         soHoGiaDinh2TheHe: row.so_ho_gia_dinh_2_the_he,
         soHoGiaDinh3TheHeTroLen: row.so_ho_gia_dinh_3_the_he_tro_len,
         soHoGiaDinhKhac: row.so_ho_gia_dinh_khac,
-        ...this.readRaw(row.raw_data, row.raw_data_en),
+        ...this.readRaw(
+          row.raw_data,
+          row.raw_data_en,
+          row.raw_data_lo,
+          row.raw_data_lao,
+        ),
       }),
       {
         namBaoCao: 'nam_bao_cao',
@@ -224,7 +244,12 @@ export class CsdlVhttdlService {
         nguonGoc: row.nguon_goc,
         soNguoi: row.so_nguoi,
         giaiTruyenThong: row.giai_truyen_thong,
-        ...this.readRaw(row.raw_data, row.raw_data_en),
+        ...this.readRaw(
+          row.raw_data,
+          row.raw_data_en,
+          row.raw_data_lo,
+          row.raw_data_lao,
+        ),
       }),
       {
         tenMonTheThao: 'ten_mon_the_thao',
@@ -249,7 +274,12 @@ export class CsdlVhttdlService {
         soNguoiThamGia: row.so_nguoi_tham_gia,
         nganSach: row.ngan_sach,
         xaHoiHoa: row.xa_hoi_hoa,
-        ...this.readRaw(row.raw_data, row.raw_data_en),
+        ...this.readRaw(
+          row.raw_data,
+          row.raw_data_en,
+          row.raw_data_lo,
+          row.raw_data_lao,
+        ),
       }),
       {
         tenGiai: 'ten_giai',
@@ -269,7 +299,12 @@ export class CsdlVhttdlService {
         soVanDongVien: row.so_van_dong_vien,
         soHuyChuongToanQuoc: row.so_huy_chuong_toan_quoc,
         soGiaiTheThaoQuanChung: row.so_giai_the_thao_quan_chung,
-        ...this.readRaw(row.raw_data, row.raw_data_en),
+        ...this.readRaw(
+          row.raw_data,
+          row.raw_data_en,
+          row.raw_data_lo,
+          row.raw_data_lao,
+        ),
       }),
       {
         namBaoCao: 'nam_bao_cao',
@@ -292,7 +327,12 @@ export class CsdlVhttdlService {
         tuNgay: row.tu_ngay,
         denNgay: row.den_ngay,
         files: row.files,
-        ...this.readRaw(row.raw_data, row.raw_data_en),
+        ...this.readRaw(
+          row.raw_data,
+          row.raw_data_en,
+          row.raw_data_lo,
+          row.raw_data_lao,
+        ),
       }),
       {
         phanLoai: 'phan_loai',
@@ -316,7 +356,7 @@ export class CsdlVhttdlService {
         `SELECT * FROM ${schema}.${this.quoteIdentifier(table)} LIMIT 1000`,
       );
       return result.rows.map((row) =>
-        this.withEnglishFields(mapRow(row), row, englishFields),
+        this.withLocalizedFields(mapRow(row), row, englishFields),
       );
     } catch (error) {
       if (
@@ -334,18 +374,28 @@ export class CsdlVhttdlService {
   private readRaw(
     value: unknown,
     englishValue: unknown,
+    laoValue: unknown,
+    alternateLaoValue: unknown,
   ): Record<string, unknown> {
     const raw = this.asRecord(value);
     const english = this.asRecord(englishValue);
+    const lao = this.asRecord(laoValue);
+    const alternateLao = this.asRecord(alternateLaoValue);
     return {
       ...raw,
       ...Object.fromEntries(
         Object.keys(raw).map((key) => [`${key}_en`, english[key]]),
       ),
+      ...Object.fromEntries(
+        Object.keys(raw).flatMap((key) => [
+          [`${key}_lo`, lao[key] ?? alternateLao[key]],
+          [`${key}_lao`, alternateLao[key] ?? lao[key]],
+        ]),
+      ),
     };
   }
 
-  private withEnglishFields(
+  private withLocalizedFields(
     record: ApiRecord,
     row: Record<string, unknown>,
     fields: Record<string, string>,
@@ -353,10 +403,29 @@ export class CsdlVhttdlService {
     return {
       ...record,
       ...Object.fromEntries(
-        Object.entries(fields).map(([field, column]) => [
-          `${field}_en`,
-          row[`${column}_en`],
-        ]),
+        Object.entries(fields).flatMap(([field, column]) => {
+          const laoColumns =
+            column === 'ten_tieng_viet'
+              ? [
+                  'ten_tieng_lao',
+                  'ten_tieng_viet_lo',
+                  'ten_tieng_viet_lao',
+                ]
+              : [
+                  `${column}_lo`,
+                  `${column}_lao`,
+                  `${column}_tieng_lao`,
+                ];
+          const laoValue = laoColumns
+            .map((laoColumn) => row[laoColumn])
+            .find(
+              (value) => typeof value === 'string' && value.trim() !== '',
+            );
+          return [
+            [`${field}_en`, row[`${column}_en`]],
+            [`${field}_lo`, laoValue],
+          ];
+        }),
       ),
     };
   }

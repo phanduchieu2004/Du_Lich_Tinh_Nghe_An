@@ -65,6 +65,10 @@ function safeText(value, fallback = '') {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
 
+function localizedContent(value, fallback = '') {
+  return window.siteDataText(value, fallback);
+}
+
 function safeImage(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
   try {
@@ -288,7 +292,7 @@ async function loadHeroPanoramas() {
     );
     if (!supportsWebGL) {
       heroPanoramaBackground.style.backgroundImage =
-        `linear-gradient(90deg, #0f172a99, #0f172a73 52%, #0f172a99), url(${JSON.stringify(activeImageUrl)})`;
+        `url(${JSON.stringify(activeImageUrl)})`;
     } else {
       let viewer;
       let autorotatePlugin;
@@ -302,7 +306,7 @@ async function loadHeroPanoramas() {
       } catch (error) {
         console.error('Không thể khởi tạo ảnh nền 360° trang chủ.', error);
         heroPanoramaBackground.style.backgroundImage =
-          `linear-gradient(90deg, #0f172a99, #0f172a73 52%, #0f172a99), url(${JSON.stringify(activeImageUrl)})`;
+          `url(${JSON.stringify(activeImageUrl)})`;
       }
 
       if (
@@ -395,6 +399,176 @@ async function loadHeroPanoramas() {
 
 }
 
+async function loadFeaturedHeroMedia() {
+  if (!heroPanoramaBackground) return;
+  const response = await fetch('/api/public/media/featured-background');
+  if (!response.ok) {
+    throw new Error(
+      `Tải media nền thất bại (HTTP ${response.status}).`,
+    );
+  }
+  const result = await response.json();
+  if (!Array.isArray(result?.items)) {
+    throw new Error('Dữ liệu media nền không hợp lệ.');
+  }
+  if (result.items.length === 0) {
+    await loadHeroPanoramas();
+    return;
+  }
+
+  const items = result.items.filter(
+    (item) =>
+      item &&
+      typeof item.url === 'string' &&
+      (item.type === 'image' || item.type === 'video'),
+  );
+  if (items.length === 0) {
+    await loadHeroPanoramas();
+    return;
+  }
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  let currentViewer = null;
+  let currentVideo = null;
+  let renderToken = 0;
+
+  const retireVideo = (video) => {
+    if (!video) return;
+    video.classList.remove('is-visible', 'is-loading');
+    video.classList.add('is-fading');
+    window.setTimeout(() => {
+      video.pause();
+      video.remove();
+    }, 500);
+  };
+
+  const renderItem = async (item) => {
+    const token = ++renderToken;
+    const previousVideo = currentVideo;
+
+    const url = safeImage(item.url);
+    if (!url) {
+      console.warn('Đã bỏ qua media nền có đường dẫn không hợp lệ.');
+      return;
+    }
+    if (item.type === 'video') {
+      const video = document.createElement('video');
+      video.autoplay = !reducedMotion;
+      video.loop = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = reducedMotion ? 'metadata' : 'auto';
+      video.src = url;
+      const hasVisibleBackground =
+        Boolean(previousVideo || currentViewer) ||
+        heroPanoramaBackground.style.backgroundImage !== 'none';
+      if (hasVisibleBackground) video.classList.add('is-loading');
+      if (typeof item.thumbnailUrl === 'string') {
+        video.poster = item.thumbnailUrl;
+      }
+      video.addEventListener('error', () => {
+        if (token === renderToken) {
+          console.warn(`Không thể tải video nền: ${safeText(item.title)}.`);
+        }
+      });
+      heroPanoramaBackground.append(video);
+
+      const activateVideo = () => {
+        if (token !== renderToken) {
+          video.remove();
+          return;
+        }
+        if (currentViewer) {
+          currentViewer.destroy();
+          currentViewer = null;
+        }
+        heroPanoramaBackground.style.backgroundImage = 'none';
+        video.classList.remove('is-loading');
+        video.classList.add('is-visible');
+        if (previousVideo && previousVideo !== video) {
+          retireVideo(previousVideo);
+        }
+        currentVideo = video;
+      };
+
+      if (reducedMotion) {
+        if (video.poster) activateVideo();
+        else video.remove();
+        return;
+      }
+      try {
+        await video.play();
+        activateVideo();
+      } catch (error) {
+        console.warn('Không thể tự phát video nền.', error);
+        if (video.poster) {
+          activateVideo();
+        } else {
+          video.remove();
+        }
+      }
+      return;
+    }
+
+    if (item.isPanorama) {
+      try {
+        if (!(await canDecodePanorama(url)) || token !== renderToken) return;
+        if (currentViewer) {
+          currentViewer.destroy();
+          currentViewer = null;
+        }
+        const initialized = await initializeHeroPanoramaViewer({
+          imageUrl: url,
+          title: safeText(item.title, 'Điểm đến Nghệ An'),
+        });
+        if (token !== renderToken) {
+          initialized.viewer.destroy();
+          return;
+        }
+        currentViewer = initialized.viewer;
+        heroPanoramaBackground.style.backgroundImage = 'none';
+        if (previousVideo) {
+          retireVideo(previousVideo);
+          currentVideo = null;
+        }
+      } catch (error) {
+        console.error('Không thể khởi tạo media nền 360°.', error);
+        if (token === renderToken && !previousVideo) {
+          heroPanoramaBackground.style.backgroundImage =
+            `url(${JSON.stringify(url)})`;
+        }
+      }
+      return;
+    }
+
+    if (!(await canDecodePanorama(url)) || token !== renderToken) {
+      console.warn(`Không thể tải ảnh nền: ${safeText(item.title)}.`);
+      return;
+    }
+    if (currentViewer) {
+      currentViewer.destroy();
+      currentViewer = null;
+    }
+    heroPanoramaBackground.style.backgroundImage =
+      `url(${JSON.stringify(url)})`;
+    if (previousVideo) {
+      retireVideo(previousVideo);
+      currentVideo = null;
+    }
+  };
+
+  let currentIndex = 0;
+  await renderItem(items[currentIndex]);
+  if (!reducedMotion && items.length > 1) {
+    window.setInterval(() => {
+      currentIndex = (currentIndex + 1) % items.length;
+      void renderItem(items[currentIndex]);
+    }, 20000);
+  }
+}
+
 document
   .querySelectorAll(
     '.about-photo-frame img, .destination-card > img, .event-card > img, .story-feature > img, .video-feature > img',
@@ -472,19 +646,19 @@ function renderDestinations(places) {
     card.dataset.destinationId = String(place.id);
     link.className = 'home-destination-main-link';
     link.href = detailUrl(place);
-    link.append(makeImage(safeImage(place.imageUrl), safeText(place.name)));
+    link.append(makeImage(safeImage(place.imageUrl), localizedContent(place.name)));
 
     const copy = document.createElement('span');
     const categoryRow = document.createElement('span');
     const type = document.createElement('small');
-    type.textContent = safeText(place.type, 'Điểm đến');
+    type.textContent = localizedContent(place.type, 'Điểm đến');
     categoryRow.className = 'destination-card-category-row';
     categoryRow.append(
       type,
       window.DestinationInteractionWidgets.createStatusBadge(place.status),
     );
     const title = document.createElement('strong');
-    title.textContent = safeText(place.name, 'Điểm du lịch');
+    title.textContent = localizedContent(place.name, 'Điểm du lịch');
     const linkText = document.createElement('em');
     linkText.textContent = 'Xem thông tin →';
     copy.append(categoryRow, title, linkText);
@@ -493,7 +667,7 @@ function renderDestinations(places) {
       link,
       window.DestinationInteractionWidgets.mount(
         { source: place.source || 'database', id: String(place.id) },
-        safeText(place.name, 'điểm đến'),
+        localizedContent(place.name, 'điểm đến'),
       ),
     );
     return card;
@@ -572,15 +746,15 @@ function renderEvents(places) {
     card.append(dateBlock);
 
     const imageUrl = safeImage(place.imageUrl);
-    if (imageUrl) card.append(makeImage(imageUrl, safeText(place.name)));
+    if (imageUrl) card.append(makeImage(imageUrl, localizedContent(place.name)));
 
     const copy = document.createElement('div');
     const location = document.createElement('span');
-    location.textContent = safeText(place.address, 'Nghệ An');
+    location.textContent = localizedContent(place.address, 'Nghệ An');
     const title = document.createElement('h3');
-    title.textContent = safeText(place.name, 'Sự kiện địa phương');
+    title.textContent = localizedContent(place.name, 'Sự kiện địa phương');
     const description = document.createElement('p');
-    description.textContent = safeText(
+    description.textContent = localizedContent(
       place.description,
       'Khám phá thêm thông tin và trải nghiệm tại Nghệ An.',
     );
@@ -610,14 +784,14 @@ function renderStories(places) {
     card.className = 'story-feature';
     card.href = detailUrl(featured);
     const imageUrl = safeImage(featured.imageUrl);
-    if (imageUrl) card.append(makeImage(imageUrl, safeText(featured.name)));
+    if (imageUrl) card.append(makeImage(imageUrl, localizedContent(featured.name)));
     const copy = document.createElement('div');
     const type = document.createElement('span');
-    type.textContent = safeText(featured.type, 'Câu chuyện địa phương');
+    type.textContent = localizedContent(featured.type, 'Câu chuyện địa phương');
     const title = document.createElement('h3');
-    title.textContent = safeText(featured.name, 'Khám phá Nghệ An');
+    title.textContent = localizedContent(featured.name, 'Khám phá Nghệ An');
     const description = document.createElement('p');
-    description.textContent = safeText(
+    description.textContent = localizedContent(
       featured.description,
       'Tìm hiểu thêm về điểm đến và văn hóa xứ Nghệ.',
     );
@@ -631,12 +805,12 @@ function renderStories(places) {
     const card = document.createElement('article');
     card.className = 'video-feature';
     const imageUrl = safeImage(mediaPlace.imageUrl);
-    if (imageUrl) card.append(makeImage(imageUrl, safeText(video?.title)));
+    if (imageUrl) card.append(makeImage(imageUrl, localizedContent(video?.title)));
     const link = document.createElement('a');
     link.href = '/kham-pha?section=media';
     link.setAttribute(
       'aria-label',
-      `Mở thư viện: ${safeText(video?.title, safeText(mediaPlace.name))}`,
+      `Mở thư viện: ${localizedContent(video?.title, localizedContent(mediaPlace.name))}`,
     );
     const play = document.createElement('span');
     play.textContent = '▶';
@@ -645,7 +819,7 @@ function renderStories(places) {
     const type = document.createElement('span');
     type.textContent = 'Thư viện media';
     const title = document.createElement('h3');
-    title.textContent = safeText(video?.title, safeText(mediaPlace.name));
+    title.textContent = localizedContent(video?.title, localizedContent(mediaPlace.name));
     copy.append(type, title);
     card.append(link, copy);
     cards.push(card);
@@ -686,10 +860,7 @@ async function loadHomepageData() {
   }
 }
 
-void loadHomepageData().finally(() => {
-  window.setTimeout(() => {
-    void loadHeroPanoramas().catch((error) => {
-      console.error('Không thể tải ảnh 360° cho trang chủ.', error);
-    });
-  }, 1000);
+void loadHomepageData();
+void loadFeaturedHeroMedia().catch((error) => {
+  console.error('Không thể tải media nền cho trang chủ.', error);
 });

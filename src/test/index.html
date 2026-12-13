@@ -137,7 +137,7 @@
       </nav>
       <div class="header-actions">
         <a class="header-map" href="/ban-do" aria-label="Mở bản đồ">Mở bản đồ</a>
-        <label class="site-language-switch"><select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ"><option value="vi">VI</option><option value="en">EL</option></select></label>
+        <label class="site-language-switch"><select id="siteLanguageSwitcher" aria-label="Chọn ngôn ngữ"><option value="vi">VI</option><option value="en">EN</option><option value="lo">LO</option></select></label>
         <button id="adminLogoutButton" class="header-logout" type="button" aria-label="Đăng xuất" title="Đăng xuất">Đăng xuất</button>
         <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Mở menu" aria-controls="mainNav" aria-expanded="false">
           <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -178,6 +178,7 @@
         <div id="tableLanguageTabs" class="table-language-tabs" role="tablist" aria-label="Ngôn ngữ cột">
           <button class="button small active" type="button" role="tab" data-table-language="vi" aria-selected="true">Tiếng Việt</button>
           <button class="button small" type="button" role="tab" data-table-language="en" aria-selected="false">English</button>
+          <button class="button small" type="button" role="tab" data-table-language="lo" aria-selected="false">ພາສາລາວ</button>
         </div>
         <section class="table-card" aria-label="Dữ liệu bảng">
           <div class="table-scroll">
@@ -217,7 +218,8 @@
       </div>
     </dialog>
     <script>
-      const state = { tables: [], currentTable: '', columns: [], primaryKey: [], rows: [], page: 1, total: 0, pageSize: 50, schema: '', search: '', mode: 'create', editingRow: null, tableLanguage: 'vi' };
+      const requestedTableLanguage = new URLSearchParams(window.location.search).get('lang');
+      const state = { tables: [], currentTable: '', columns: [], primaryKey: [], rows: [], page: 1, total: 0, pageSize: 50, schema: '', search: '', mode: 'create', editingRow: null, tableLanguage: ['vi', 'en', 'lo'].includes(requestedTableLanguage) ? requestedTableLanguage : 'vi' };
       const excelImport = { file: null, busy: false };
       const vietnameseTerms = {
         '3d': '3D', ai: 'AI', am: 'âm', amenity: 'tiện ích', an: 'an', anh: 'ảnh', attp: 'an toàn thực phẩm',
@@ -652,7 +654,7 @@
       }
 
       async function selectTable(table) {
-        state.currentTable = table; state.page = 1; state.search = ''; state.tableLanguage = 'vi'; state.columns = [];
+        state.currentTable = table; state.page = 1; state.search = ''; state.columns = [];
         el('tableTitle').textContent = formatName(table); el('tableTitle').title = table; el('rowSearch').value = ''; el('rowSearch').disabled = false; el('addButton').disabled = false;
         el('addButton').textContent = table === 'media' ? 'Mở quản lý media' : '＋ Thêm bản ghi';
         el('tableLanguageTabs').classList.remove('visible');
@@ -672,25 +674,38 @@
         try {
           const result = await api(`/api/tables/${encodeURIComponent(state.currentTable)}?${params}`);
           Object.assign(state, { columns: result.columns, primaryKey: result.primaryKey, rows: result.rows, total: result.total, pageSize: result.pageSize });
-          el('tableLanguageTabs').classList.toggle('visible', hasEnglishColumns(state.columns));
+          el('tableLanguageTabs').classList.toggle('visible', hasLocalizedColumns(state.columns));
           el('subtitle').textContent = `${result.columns.length} trường · ${result.primaryKey.length ? `Khóa chính: ${result.primaryKey.map(formatName).join(', ')}` : 'Bảng chưa khai báo khóa chính (chỉ xem)'}`;
           renderRows();
         } catch (error) { message(error.message); }
       }
 
       function getVisibleColumns() {
-        if (!hasEnglishColumns(state.columns)) return state.columns;
-        const englishBases = new Set(state.columns
-          .filter(({ columnName }) => columnName.endsWith('_en'))
-          .map(({ columnName }) => columnName.slice(0, -3)));
-        const legacyNamePair = state.columns.some(({ columnName }) => columnName === 'ten_tieng_anh') &&
-          state.columns.some(({ columnName }) => columnName === 'ten_tieng_viet');
-        return state.columns.filter(({ columnName }) => {
-          if (state.tableLanguage === 'vi') return !isEnglishColumn(columnName);
-          if (isEnglishColumn(columnName)) return true;
-          if (englishBases.has(columnName)) return false;
-          return !(legacyNamePair && columnName === 'ten_tieng_viet');
+        const columnNames = new Set(state.columns.map(({ columnName }) => columnName.toLocaleLowerCase('en-US')));
+        return state.columns.filter((column) => {
+          if (column.isPrimaryKey) return true;
+          const language = getColumnLanguage(column.columnName);
+          if (language) return language === state.tableLanguage;
+          const name = column.columnName.toLocaleLowerCase('en-US');
+          const counterparts = {
+            vi: [`${name}_vi`, `${name}_vn`, `${name}_vietnamese`, `${name}_tieng_viet`, `${name}vi`, `${name}vn`],
+            en: [`${name}_en`, `${name}_english`, `${name}_tieng_anh`, `${name}en`, `${name}english`],
+            lo: [`${name}_lo`, `${name}_lao`, `${name}_tieng_lao`, `${name}lo`, `${name}lao`],
+          };
+          return !counterparts[state.tableLanguage].some((candidate) => columnNames.has(candidate));
         });
+      }
+
+      function hasLocalizedColumns(columns) {
+        return columns.some(({ columnName }) => getColumnLanguage(columnName) !== null);
+      }
+
+      function getColumnLanguage(columnName) {
+        const name = columnName.toLocaleLowerCase('en-US');
+        if (/(?:_en(?:_|$)|_english(?:_|$)|english|tieng_anh)/u.test(name) || /[a-z]En$/u.test(columnName)) return 'en';
+        if (/(?:_lo(?:_|$)|_lao(?:_|$)|lao|tieng_lao)/u.test(name) || /[a-z](?:Lo|Lao)$/u.test(columnName)) return 'lo';
+        if (/(?:_vi(?:_|$)|_vn(?:_|$)|_vietnamese(?:_|$)|vietnamese|tieng_viet)/u.test(name) || /[a-z](?:Vi|Vn)$/u.test(columnName)) return 'vi';
+        return null;
       }
 
       function renderRows() {
@@ -773,7 +788,7 @@
 
       el('tableLanguageTabs').addEventListener('click', (event) => {
         const tab = event.target.closest('[data-table-language]');
-        if (!tab || !hasEnglishColumns(state.columns)) return;
+        if (!tab || !hasLocalizedColumns(state.columns)) return;
         state.tableLanguage = tab.dataset.tableLanguage;
         el('tableLanguageTabs').querySelectorAll('[data-table-language]').forEach((item) => {
           const selected = item === tab;

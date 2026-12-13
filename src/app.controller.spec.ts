@@ -240,6 +240,10 @@ describe('AppController access', () => {
     const adminHome = await request(app.getHttpServer()).get('/').expect(200);
     expect(adminHome.text).toContain('id="editDestinationPanorama"');
     expect(adminHome.text).toContain('id="destinationPanoramaAvailable"');
+    expect(adminHome.text).toContain('data-media-tab="image"');
+    expect(adminHome.text).toContain('data-media-tab="image360"');
+    expect(adminHome.text).toContain('data-media-tab="video"');
+    expect(adminHome.text).toContain('id="backgroundVideoPreviewPlayer"');
     expect(adminHome.text).toContain(
       '<script type="module" src="/js/kham-pha-panorama.js"></script>',
     );

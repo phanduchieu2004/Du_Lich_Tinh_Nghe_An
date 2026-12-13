@@ -51,7 +51,7 @@ export interface MediaRowsPage {
 
 const PAGE_SIZE = 24;
 const MAX_TARGET_MATCH_PATHS = 100;
-const FEATURED_PANORAMA_SETTING_KEY = 'destination-panorama';
+const FEATURED_BACKGROUND_SETTING_KEY = 'destination-panorama';
 const DESTINATION_COVER_SETTING_PREFIX = 'destination-cover:';
 const MEDIA_FIELDS = [
   'loai_media',
@@ -89,6 +89,11 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     await this.getPool().query(
       `ALTER TABLE ${this.schema}."media"
        ADD COLUMN IF NOT EXISTS duong_dan_local text`,
+    );
+    await this.getPool().query(
+      `CREATE INDEX IF NOT EXISTS "idx_media_catalog_lookup"
+       ON ${this.schema}."media"
+         (doi_tuong_loai, ma_thuc_the, loai_media, thu_tu_hien_thi, id)`,
     );
     await this.getPool().query(
       `CREATE TABLE IF NOT EXISTS ${this.schema}."media_feature_settings" (
@@ -322,9 +327,183 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
            OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
          )
        ORDER BY item.display_order, item.media_id`,
-      [FEATURED_PANORAMA_SETTING_KEY],
+      [FEATURED_BACKGROUND_SETTING_KEY],
     );
     return { mediaIds: result.rows.map(({ media_id }) => media_id) };
+  }
+
+  async getFeaturedBackgroundMedia(): Promise<{ mediaIds: string[] }> {
+    const result = await this.getPool().query<{ media_id: string }>(
+      `SELECT item.media_id::text AS media_id
+       FROM ${this.schema}."media_feature_items" item
+       JOIN ${this.schema}."media" media ON media.id = item.media_id
+       WHERE item.setting_key = $1
+         AND media.loai_media IN ('image', 'video')
+         AND COALESCE(media.trang_thai, TRUE)
+         AND COALESCE(media.doi_tuong_loai, 'thuc_the_diem_den') IN (
+           'thuc_the_diem_den', 'hien_vat', 'vhttdl_le_hoi',
+           'vhttdl_su_kien_van_hoa', 'tien_ich', 'danh_nhan'
+         )
+         AND (
+           media.duong_dan_file LIKE '/api/media/drive/%'
+           OR media.duong_dan_file LIKE '/media-files/%'
+           OR media.duong_dan_file ILIKE 'http://%'
+           OR media.duong_dan_file ILIKE 'https://%'
+         )
+         AND (
+           media.anh_360 IS NOT TRUE
+           OR media.duong_dan_file LIKE '/api/media/drive/%'
+           OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
+         )
+       ORDER BY item.display_order, item.media_id`,
+      [FEATURED_BACKGROUND_SETTING_KEY],
+    );
+    return { mediaIds: result.rows.map(({ media_id }) => media_id) };
+  }
+
+  async getPublicFeaturedBackgroundMedia(): Promise<{ items: JsonRecord[] }> {
+    const result = await this.getPool().query<{
+      id: string;
+      tieu_de: string | null;
+      loai_media: 'image' | 'video';
+      anh_360: boolean | null;
+      duong_dan_file: string;
+      thumbnail: string | null;
+    }>(
+      `SELECT media.id::text AS id, media.tieu_de, media.loai_media,
+              media.anh_360, media.duong_dan_file, media.thumbnail
+       FROM ${this.schema}."media_feature_items" item
+       JOIN ${this.schema}."media" media ON media.id = item.media_id
+       WHERE item.setting_key = $1
+         AND media.loai_media IN ('image', 'video')
+         AND COALESCE(media.trang_thai, TRUE)
+         AND COALESCE(media.doi_tuong_loai, 'thuc_the_diem_den') IN (
+           'thuc_the_diem_den', 'hien_vat', 'vhttdl_le_hoi',
+           'vhttdl_su_kien_van_hoa', 'tien_ich', 'danh_nhan'
+         )
+         AND (
+           media.duong_dan_file LIKE '/api/media/drive/%'
+           OR media.duong_dan_file LIKE '/media-files/%'
+           OR media.duong_dan_file ILIKE 'http://%'
+           OR media.duong_dan_file ILIKE 'https://%'
+         )
+         AND (
+           media.anh_360 IS NOT TRUE
+           OR media.duong_dan_file LIKE '/api/media/drive/%'
+           OR media.duong_dan_file ILIKE 'https://drive.google.com/%'
+         )
+       ORDER BY item.display_order, item.media_id`,
+      [FEATURED_BACKGROUND_SETTING_KEY],
+    );
+    return {
+      items: result.rows.flatMap((media) => {
+        const isPanorama =
+          media.loai_media === 'image' && media.anh_360 === true;
+        const url = this.publicBackgroundMediaUrl(
+          media.duong_dan_file,
+          media.id,
+          isPanorama,
+        );
+        if (!url) return [];
+        return [
+          {
+            id: media.id,
+            title: media.tieu_de?.trim() || `Media #${media.id}`,
+            type: media.loai_media,
+            isPanorama,
+            url,
+            thumbnailUrl: media.thumbnail
+              ? this.publicBackgroundMediaUrl(media.thumbnail, media.id, false)
+              : null,
+          },
+        ];
+      }),
+    };
+  }
+
+  async setFeaturedBackgroundMedia(
+    input: unknown,
+  ): Promise<{ mediaIds: string[] }> {
+    const body = this.readBody(input);
+    if (!Array.isArray(body.mediaIds) || body.mediaIds.length > 20) {
+      throw new BadRequestException('Chọn tối đa 20 media cho ảnh nền.');
+    }
+    const mediaIds = body.mediaIds.map((value, index) =>
+      this.readPositiveInteger(value, `Media nền thứ ${index + 1}`),
+    );
+    if (new Set(mediaIds).size !== mediaIds.length) {
+      throw new BadRequestException('Danh sách media nền bị trùng.');
+    }
+
+    if (mediaIds.length) {
+      const available = await this.getPool().query<{ id: number }>(
+        `SELECT id
+         FROM ${this.schema}."media"
+         WHERE id = ANY($1::bigint[])
+           AND loai_media IN ('image', 'video')
+           AND COALESCE(trang_thai, TRUE)
+           AND COALESCE(doi_tuong_loai, 'thuc_the_diem_den') IN (
+             'thuc_the_diem_den', 'hien_vat', 'vhttdl_le_hoi',
+             'vhttdl_su_kien_van_hoa', 'tien_ich', 'danh_nhan'
+           )
+           AND (
+             duong_dan_file LIKE '/api/media/drive/%'
+             OR duong_dan_file LIKE '/media-files/%'
+             OR duong_dan_file ILIKE 'http://%'
+             OR duong_dan_file ILIKE 'https://%'
+           )
+           AND (
+             anh_360 IS NOT TRUE
+             OR duong_dan_file LIKE '/api/media/drive/%'
+             OR duong_dan_file ILIKE 'https://drive.google.com/%'
+           )`,
+        [mediaIds],
+      );
+      if (available.rows.length !== mediaIds.length) {
+        throw new NotFoundException(
+          'Một hoặc nhiều media nền không còn khả dụng.',
+        );
+      }
+    }
+
+    await this.replaceFeaturedMediaItems(
+      FEATURED_BACKGROUND_SETTING_KEY,
+      mediaIds,
+    );
+    return { mediaIds: mediaIds.map(String) };
+  }
+
+  private publicBackgroundMediaUrl(
+    sourceValue: string,
+    mediaId: string,
+    isPanorama: boolean,
+  ): string | null {
+    const source = sourceValue.trim();
+    if (isPanorama) return `/api/public/panoramas/360/${mediaId}/image`;
+    const driveProxyMatch = /^\/api\/media\/drive\/([A-Za-z0-9_-]{10,200})$/u.exec(
+      source,
+    );
+    if (driveProxyMatch) {
+      return `/api/public/media/drive/${encodeURIComponent(driveProxyMatch[1])}`;
+    }
+    let url: URL;
+    try {
+      url = new URL(source);
+    } catch {
+      if (source.startsWith('/media-files/')) return source;
+      return null;
+    }
+    if (url.hostname === 'drive.google.com') {
+      const fileId =
+        url.pathname.match(/(?:^|\/)file\/d\/([A-Za-z0-9_-]{10,200})/u)?.[1] ??
+        url.searchParams.get('id');
+      return fileId && /^[A-Za-z0-9_-]{10,200}$/u.test(fileId)
+        ? `/api/public/media/drive/${encodeURIComponent(fileId)}`
+        : null;
+    }
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? url.href
+      : null;
   }
 
   async setFeaturedPanoramas(input: unknown): Promise<{ mediaIds: string[] }> {
@@ -365,6 +544,17 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
+    await this.replaceFeaturedMediaItems(
+      FEATURED_BACKGROUND_SETTING_KEY,
+      mediaIds,
+    );
+    return { mediaIds: mediaIds.map(String) };
+  }
+
+  private async replaceFeaturedMediaItems(
+    settingKey: string,
+    mediaIds: number[],
+  ): Promise<void> {
     const client = await this.getPool().connect();
     let transactionStarted = false;
     try {
@@ -373,14 +563,14 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       await client.query(
         `DELETE FROM ${this.schema}."media_feature_items"
          WHERE setting_key = $1`,
-        [FEATURED_PANORAMA_SETTING_KEY],
+        [settingKey],
       );
       for (const [displayOrder, mediaId] of mediaIds.entries()) {
         await client.query(
           `INSERT INTO ${this.schema}."media_feature_items"
              (setting_key, media_id, display_order, updated_at)
            VALUES ($1, $2, $3, now())`,
-          [FEATURED_PANORAMA_SETTING_KEY, mediaId, displayOrder],
+          [settingKey, mediaId, displayOrder],
         );
       }
       if (mediaIds.length) {
@@ -390,13 +580,13 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
            VALUES ($1, $2, now())
            ON CONFLICT (setting_key)
            DO UPDATE SET media_id = EXCLUDED.media_id, updated_at = now()`,
-          [FEATURED_PANORAMA_SETTING_KEY, mediaIds[0]],
+          [settingKey, mediaIds[0]],
         );
       } else {
         await client.query(
           `DELETE FROM ${this.schema}."media_feature_settings"
            WHERE setting_key = $1`,
-          [FEATURED_PANORAMA_SETTING_KEY],
+          [settingKey],
         );
       }
       await client.query('COMMIT');
@@ -407,7 +597,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     } finally {
       client.release();
     }
-    return { mediaIds: mediaIds.map(String) };
   }
 
   async getDestinationCoverImages(
@@ -660,7 +849,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
        FROM ${this.schema}."media" media
        WHERE COALESCE(media.trang_thai, TRUE)
          AND media.loai_media IN ('image', 'audio', 'video')
-         AND media.doi_tuong_loai IN (
+         AND COALESCE(media.doi_tuong_loai, 'thuc_the_diem_den') IN (
            'thuc_the_diem_den', 'hien_vat', 'vhttdl_le_hoi',
            'vhttdl_su_kien_van_hoa', 'tien_ich', 'danh_nhan'
          )
@@ -675,6 +864,14 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     const row = result.rows[0];
     if (!row) {
       throw new NotFoundException('Không tìm thấy media công khai.');
+    }
+    if (row.loai_media !== 'image') {
+      const localMedia = await this.localMediaStorage.localDownload(
+        row.duong_dan_local,
+        row.loai_media,
+        range,
+      );
+      if (localMedia) return localMedia;
     }
     try {
       return await this.googleDriveStorage.downloadMedia(fileId, range);

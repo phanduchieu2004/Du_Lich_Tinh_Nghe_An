@@ -290,44 +290,244 @@ if (panoramaManager) {
   const saveButton = document.getElementById(
     'saveDestinationPanoramas',
   );
+  const mediaTabs = panoramaManager.querySelectorAll('[data-media-tab]');
+  const videoPreviewDialog = document.getElementById(
+    'backgroundVideoPreview',
+  );
+  const videoPreviewPlayer = document.getElementById(
+    'backgroundVideoPreviewPlayer',
+  );
+  const videoPreviewTitle = document.getElementById(
+    'backgroundVideoPreviewTitle',
+  );
+  const closeVideoPreviewButton = document.getElementById(
+    'closeBackgroundVideoPreview',
+  );
+  const videoThumbnailObserver =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const video = entry.target;
+            video.src = video.dataset.previewUrl;
+            video.load();
+            observer.unobserve(video);
+          });
+        })
+      : null;
   let adminScenes = [];
   let selectedIds = [];
+  let activeMediaTab = 'image';
   let isSaving = false;
 
-  function getPanoramaTitle(scene) {
+  function getMediaTitle(scene) {
     return (
       (typeof scene.object_title === 'string' && scene.object_title.trim()) ||
       (typeof scene.tieu_de === 'string' && scene.tieu_de.trim()) ||
-      `Ảnh #${scene.id}`
+      `Media #${scene.id}`
     );
+  }
+
+  function getMediaType(scene) {
+    if (scene.loai_media === 'video') return 'video';
+    return scene.anh_360 === true ? 'image360' : 'image';
+  }
+
+  function getPublicMediaUrl(scene, sourceValue = scene.duong_dan_file) {
+    const source =
+      typeof sourceValue === 'string' ? sourceValue.trim() : '';
+    if (!source) return null;
+    if (
+      sourceValue === scene.duong_dan_file &&
+      getMediaType(scene) === 'image360'
+    ) {
+      if (
+        !/^\/api\/media\/drive\/[A-Za-z0-9_-]{10,200}$/u.test(source) &&
+        !/^https:\/\/drive\.google\.com\//iu.test(source)
+      ) {
+        return null;
+      }
+      const mediaId = Number(scene.id);
+      return Number.isSafeInteger(mediaId) && mediaId > 0
+        ? `/api/public/panoramas/360/${mediaId}/image`
+        : null;
+    }
+    const drivePath = source.match(
+      /^\/api\/media\/drive\/([A-Za-z0-9_-]{10,200})$/u,
+    );
+    if (drivePath) {
+      return `/api/public/media/drive/${encodeURIComponent(drivePath[1])}`;
+    }
+    if (source.startsWith('/media-files/')) return source;
+    try {
+      const url = new URL(source, window.location.origin);
+      if (url.hostname === 'drive.google.com') {
+        const fileId =
+          url.pathname.match(/(?:^|\/)file\/d\/([A-Za-z0-9_-]{10,200})/u)?.[1] ||
+          url.searchParams.get('id');
+        return fileId && /^[A-Za-z0-9_-]{10,200}$/u.test(fileId)
+          ? `/api/public/media/drive/${encodeURIComponent(fileId)}`
+          : null;
+      }
+      return url.protocol === 'https:' || url.protocol === 'http:'
+        ? url.href
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function showVideoPreview(scene) {
+    const url = getPublicMediaUrl(scene);
+    if (!url) {
+      setManagerStatus('Không tìm thấy đường dẫn phát video.');
+      return;
+    }
+    videoPreviewTitle.textContent = getMediaTitle(scene);
+    videoPreviewPlayer.src = url;
+    const poster = scene.thumbnail
+      ? getPublicMediaUrl(scene, scene.thumbnail)
+      : null;
+    if (poster) {
+      videoPreviewPlayer.poster = poster;
+    } else {
+      videoPreviewPlayer.removeAttribute('poster');
+    }
+    videoPreviewDialog.showModal();
+    videoPreviewPlayer.load();
+    void videoPreviewPlayer.play().catch((error) => {
+      console.warn('Không thể tự phát video xem trước.', error);
+    });
+  }
+
+  function createVideoPreview(scene) {
+    const preview = document.createElement('div');
+    preview.className = 'destination-panorama-video-preview';
+    preview.setAttribute('role', 'button');
+    preview.setAttribute('tabindex', '0');
+    preview.setAttribute('aria-label', `Xem trước video ${getMediaTitle(scene)}`);
+    const poster = scene.thumbnail
+      ? getPublicMediaUrl(scene, scene.thumbnail)
+      : null;
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.setAttribute('aria-hidden', 'true');
+    video.dataset.previewUrl = getPublicMediaUrl(scene) || '';
+    if (poster) video.poster = poster;
+    const fallback = poster
+      ? null
+      : document.createElement('span');
+    if (fallback) {
+      fallback.className =
+        'destination-panorama-media-placeholder destination-panorama-video-fallback';
+      fallback.textContent = 'VIDEO';
+    }
+    video.addEventListener('loadedmetadata', () => {
+      const seekTime =
+        Number.isFinite(video.duration) && video.duration > 0
+          ? Math.min(1, video.duration / 2)
+          : 0.1;
+      video.currentTime = seekTime;
+    });
+    video.addEventListener('loadeddata', () => {
+      preview.classList.add('has-frame');
+    });
+    video.addEventListener('seeked', () => {
+      video.pause();
+      preview.classList.add('has-frame');
+    });
+    video.addEventListener('error', () => {
+      if (fallback) fallback.textContent = 'Không tải được';
+    });
+    preview.append(video);
+    if (fallback) preview.append(fallback);
+    if (video.dataset.previewUrl) {
+      if (videoThumbnailObserver) {
+        videoThumbnailObserver.observe(video);
+      } else {
+        video.src = video.dataset.previewUrl;
+        video.load();
+      }
+    }
+    const playIcon = document.createElement('span');
+    playIcon.setAttribute('aria-hidden', 'true');
+    playIcon.textContent = '▶';
+    preview.append(playIcon);
+    const openPreview = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      showVideoPreview(scene);
+    };
+    preview.addEventListener('click', openPreview);
+    preview.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') openPreview(event);
+    });
+    return preview;
+  }
+
+  function createMediaThumbnail(scene) {
+    if (getMediaType(scene) === 'video') {
+      return createVideoPreview(scene);
+    }
+    const source =
+      scene.duong_dan_file;
+    const url = getPublicMediaUrl(scene, source);
+    const image = document.createElement('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.src = url || '';
+    image.addEventListener('error', () => {
+      image.hidden = true;
+    });
+    return image;
   }
 
   function setManagerStatus(message) {
     status.textContent = message;
   }
 
-  function createPanoramaThumbnail(scene) {
-    const image = document.createElement('img');
-    image.alt = '';
-    image.loading = 'lazy';
-    const candidates = panoramaImageCandidates(scene);
-    image.src = candidates[0] || '';
-    image.addEventListener(
-      'error',
-      () => {
-        image.hidden = true;
-      },
+  async function loadMediaRows(mediaType) {
+    const getPage = async (page) => {
+      const response = await fetch(
+        `/api/media?loai=${encodeURIComponent(mediaType)}&page=${page}`,
+        { credentials: 'same-origin' },
+      );
+      if (!response.ok) {
+        throw new Error(
+          `Tải danh sách ${mediaType === 'video' ? 'video' : 'ảnh'} thất bại (HTTP ${response.status}).`,
+        );
+      }
+      const result = await response.json();
+      if (
+        !Array.isArray(result?.rows) ||
+        !Number.isSafeInteger(result.total) ||
+        !Number.isSafeInteger(result.pageSize) ||
+        result.pageSize < 1
+      ) {
+        throw new Error('Dữ liệu thư viện media không hợp lệ.');
+      }
+      return result;
+    };
+
+    const firstPage = await getPage(1);
+    const pageCount = Math.ceil(firstPage.total / firstPage.pageSize);
+    const remainingPages = await Promise.all(
+      Array.from({ length: Math.max(0, pageCount - 1) }, (_value, index) =>
+        getPage(index + 2),
+      ),
     );
-    return image;
+    return [firstPage, ...remainingPages].flatMap((page) => page.rows);
   }
 
-  function renderSelectedPanoramas() {
+  function renderSelectedMedia() {
     selectedList.replaceChildren();
     if (selectedIds.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'destination-panorama-manager-hint';
       empty.textContent =
-        'Chưa giới hạn ảnh. Trang tự dùng các ảnh 360° khả dụng.';
+        'Chưa giới hạn media. Trang tự dùng các ảnh 360° khả dụng.';
       selectedList.append(empty);
       return;
     }
@@ -337,22 +537,27 @@ if (panoramaManager) {
       if (!scene) return;
       const item = document.createElement('div');
       item.className = 'destination-panorama-selected-item';
-      item.append(createPanoramaThumbnail(scene));
+      item.append(createMediaThumbnail(scene));
       const title = document.createElement('span');
-      title.textContent = getPanoramaTitle(scene);
+      const mediaTypeLabel = {
+        image: 'Ảnh',
+        image360: 'Ảnh 360°',
+        video: 'Video',
+      }[getMediaType(scene)];
+      title.textContent = `${mediaTypeLabel} · ${getMediaTitle(scene)}`;
       item.append(title);
 
       const moveUp = document.createElement('button');
       moveUp.type = 'button';
       moveUp.textContent = '↑';
-      moveUp.setAttribute('aria-label', `Đưa ${getPanoramaTitle(scene)} lên`);
+      moveUp.setAttribute('aria-label', `Đưa ${getMediaTitle(scene)} lên`);
       moveUp.disabled = index === 0;
       moveUp.addEventListener('click', () => {
         [selectedIds[index - 1], selectedIds[index]] = [
           selectedIds[index],
           selectedIds[index - 1],
         ];
-        renderSelectedPanoramas();
+        renderSelectedMedia();
       });
 
       const moveDown = document.createElement('button');
@@ -360,7 +565,7 @@ if (panoramaManager) {
       moveDown.textContent = '↓';
       moveDown.setAttribute(
         'aria-label',
-        `Đưa ${getPanoramaTitle(scene)} xuống`,
+        `Đưa ${getMediaTitle(scene)} xuống`,
       );
       moveDown.disabled = index === selectedIds.length - 1;
       moveDown.addEventListener('click', () => {
@@ -368,20 +573,20 @@ if (panoramaManager) {
           selectedIds[index + 1],
           selectedIds[index],
         ];
-        renderSelectedPanoramas();
+        renderSelectedMedia();
       });
 
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = 'Bỏ';
-      remove.setAttribute('aria-label', `Bỏ ${getPanoramaTitle(scene)}`);
+      remove.setAttribute('aria-label', `Bỏ ${getMediaTitle(scene)}`);
       remove.addEventListener('click', () => {
         selectedIds = selectedIds.filter((selectedId) => selectedId !== id);
         const checkbox = availableList.querySelector(
           `input[data-media-id="${id}"]`,
         );
         if (checkbox) checkbox.checked = false;
-        renderSelectedPanoramas();
+        renderSelectedMedia();
       });
 
       item.append(moveUp, moveDown, remove);
@@ -389,21 +594,27 @@ if (panoramaManager) {
     });
   }
 
-  function renderAvailablePanoramas() {
+  function renderAvailableMedia() {
     availableList.replaceChildren();
-    for (const scene of adminScenes) {
-      const label = document.createElement('label');
-      label.className = 'destination-panorama-option';
+    const visibleMedia = adminScenes.filter(
+      (scene) =>
+        getMediaType(scene) === activeMediaTab &&
+        getPublicMediaUrl(scene),
+    );
+    for (const scene of visibleMedia) {
+      const item = document.createElement('div');
+      item.className = 'destination-panorama-option';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.dataset.mediaId = String(scene.id);
+      checkbox.setAttribute('aria-label', `Chọn ${getMediaTitle(scene)}`);
       checkbox.checked = selectedIds.includes(String(scene.id));
       checkbox.addEventListener('change', () => {
         const id = String(scene.id);
         if (checkbox.checked) {
           if (selectedIds.length >= 20) {
             checkbox.checked = false;
-            setManagerStatus('Chỉ chọn tối đa 20 ảnh nền.');
+            setManagerStatus('Chỉ chọn tối đa 20 media nền.');
             return;
           }
           if (!selectedIds.includes(id)) selectedIds.push(id);
@@ -412,71 +623,75 @@ if (panoramaManager) {
             (selectedId) => selectedId !== id,
           );
         }
-        setManagerStatus(`${selectedIds.length} ảnh đang được chọn.`);
-        renderSelectedPanoramas();
+        setManagerStatus(`${selectedIds.length} media đang được chọn.`);
+        renderSelectedMedia();
       });
-      label.append(checkbox, createPanoramaThumbnail(scene));
+      item.append(checkbox, createMediaThumbnail(scene));
       const title = document.createElement('span');
-      title.textContent = `${getPanoramaTitle(scene)} · #${scene.id}`;
-      label.append(title);
-      availableList.append(label);
+      title.textContent = `${getMediaTitle(scene)} · #${scene.id}`;
+      item.append(title);
+      availableList.append(item);
     }
-    if (adminScenes.length === 0) {
+    if (visibleMedia.length === 0) {
       const empty = document.createElement('p');
-      empty.textContent = 'Chưa có ảnh 360° công khai để chọn.';
+      empty.textContent = 'Chưa có media phù hợp để chọn.';
       availableList.append(empty);
     }
   }
 
-  function renderPanoramaManager() {
-    renderAvailablePanoramas();
-    renderSelectedPanoramas();
+  function renderMediaManager() {
+    videoThumbnailObserver?.disconnect();
+    mediaTabs.forEach((tab) => {
+      tab.setAttribute(
+        'aria-selected',
+        String(tab.dataset.mediaTab === activeMediaTab),
+      );
+    });
+    renderAvailableMedia();
+    renderSelectedMedia();
   }
 
   async function openPanoramaManager() {
-    setManagerStatus('Đang tải danh sách ảnh 360°...');
+    setManagerStatus('Đang tải thư viện media...');
     saveButton.disabled = true;
     panoramaManager.showModal();
     try {
-      const [catalogResponse, selectedResponse] = await Promise.all([
-        fetch('/api/public/panoramas/360'),
-        fetch('/api/media/featured-panoramas', {
+      const [imageRows, videoRows, selectedResponse] = await Promise.all([
+        loadMediaRows('image'),
+        loadMediaRows('video'),
+        fetch('/api/media/featured-background', {
           credentials: 'same-origin',
         }),
       ]);
-      if (!catalogResponse.ok) {
-        throw new Error(`Tải danh sách ảnh thất bại (HTTP ${catalogResponse.status}).`);
-      }
       if (!selectedResponse.ok) {
         throw new Error(`Không thể tải cấu hình ảnh nền (HTTP ${selectedResponse.status}).`);
       }
-      const [catalog, selected] = await Promise.all([
-        catalogResponse.json(),
-        selectedResponse.json(),
-      ]);
-      if (!Array.isArray(catalog) || !Array.isArray(selected?.mediaIds)) {
-        throw new Error('Dữ liệu ảnh nền không hợp lệ.');
+      const selected = await selectedResponse.json();
+      if (!Array.isArray(selected?.mediaIds)) {
+        throw new Error('Dữ liệu cấu hình media nền không hợp lệ.');
       }
-      adminScenes = catalog.filter(
+      adminScenes = [...imageRows, ...videoRows].filter(
         (scene) =>
           scene &&
-          ['destination', 'festival', 'cultural-event'].includes(
-            scene.target_type,
-          ),
+          scene.trang_thai !== false &&
+          ['image', 'video'].includes(scene.loai_media) &&
+          getPublicMediaUrl(scene),
       );
       const validIds = new Set(adminScenes.map((scene) => String(scene.id)));
       selectedIds = selected.mediaIds
         .map(String)
         .filter((id) => validIds.has(id));
-      renderPanoramaManager();
+      renderMediaManager();
       setManagerStatus(
         selectedIds.length
-          ? `${selectedIds.length} ảnh đang được chọn. Bỏ chọn hoặc sắp xếp lại trước khi lưu.`
-          : 'Đang ở chế độ tự động: tất cả ảnh 360° khả dụng sẽ được luân phiên.',
+          ? `${selectedIds.length} media đang được chọn. Bỏ chọn hoặc sắp xếp lại trước khi lưu.`
+          : 'Đang ở chế độ tự động: các ảnh 360° khả dụng sẽ được luân phiên.',
       );
       saveButton.disabled = false;
     } catch (error) {
-      setManagerStatus(error.message || 'Không thể tải danh sách ảnh.');
+      setManagerStatus(
+        error instanceof Error ? error.message : 'Không thể tải thư viện media.',
+      );
     }
   }
 
@@ -484,9 +699,9 @@ if (panoramaManager) {
     if (isSaving) return;
     isSaving = true;
     saveButton.disabled = true;
-    setManagerStatus('Đang lưu danh sách và thứ tự ảnh...');
+    setManagerStatus('Đang lưu danh sách và thứ tự media...');
     try {
-      const response = await fetch('/api/media/featured-panoramas', {
+      const response = await fetch('/api/media/featured-background', {
         method: 'PUT',
         credentials: 'same-origin',
         headers: {
@@ -500,12 +715,14 @@ if (panoramaManager) {
         const message = Array.isArray(result.message)
           ? result.message.join(' ')
           : result.message;
-        throw new Error(message || 'Không thể lưu danh sách ảnh nền.');
+        throw new Error(message || 'Không thể lưu danh sách media nền.');
       }
-      setManagerStatus('Đã lưu ảnh nền. Đang cập nhật trang...');
+      setManagerStatus('Đã lưu media nền. Đang cập nhật trang...');
       window.location.reload();
     } catch (error) {
-      setManagerStatus(error.message || 'Không thể lưu danh sách ảnh nền.');
+      setManagerStatus(
+        error instanceof Error ? error.message : 'Không thể lưu media nền.',
+      );
       saveButton.disabled = false;
       isSaving = false;
     }
@@ -522,6 +739,23 @@ if (panoramaManager) {
   document
     .getElementById('cancelDestinationPanoramaChanges')
     .addEventListener('click', () => panoramaManager.close());
+  closeVideoPreviewButton.addEventListener('click', () => {
+    videoPreviewDialog.close();
+  });
+  videoPreviewDialog.addEventListener('close', () => {
+    videoPreviewPlayer.pause();
+    videoPreviewPlayer.removeAttribute('src');
+    videoPreviewPlayer.removeAttribute('poster');
+    videoPreviewPlayer.load();
+  });
+  mediaTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.mediaTab !== activeMediaTab) {
+        activeMediaTab = tab.dataset.mediaTab;
+        renderMediaManager();
+      }
+    });
+  });
   saveButton.addEventListener('click', () => {
     void savePanoramaManager();
   });

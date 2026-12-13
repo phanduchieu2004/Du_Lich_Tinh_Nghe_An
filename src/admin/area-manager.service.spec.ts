@@ -99,6 +99,49 @@ describe('AreaManagerService account password validation', () => {
   describe('AreaManagerService delegated permissions', () => {
     const request = { headers: {} } as Request;
 
+    it('selects localized area names from the requested language', async () => {
+      const service = new AreaManagerService(
+        new ConfigService({ DB_PASSWORD: 'test-password' }),
+      );
+      vi.spyOn(service, 'getManagerForRequest').mockResolvedValue(regionalHead);
+      const query = vi.fn().mockResolvedValue({ rows: [] });
+      Reflect.set(service, 'pool', { query });
+
+      await expect(service.listAreas(request, 'lo')).resolves.toEqual([]);
+      expect(query).toHaveBeenCalledWith(
+        expect.stringContaining("to_jsonb(area)->>'ten_tieng_lao'"),
+        [regionalHead.regionId],
+      );
+    });
+
+    it('searches and returns places in the requested language', async () => {
+      const service = new AreaManagerService(
+        new ConfigService({ DB_PASSWORD: 'test-password' }),
+      );
+      vi.spyOn(service, 'getManagerForRequest').mockResolvedValue(regionalHead);
+      const query = vi.fn().mockResolvedValue({
+        rows: [
+          {
+            id: 21,
+            name: 'ຈຸດໝາຍປາຍທາງ',
+            total: '1',
+          },
+        ],
+      });
+      Reflect.set(service, 'pool', { query });
+
+      await expect(
+        service.listPlaces(request, 'ຈຸດ', '1', undefined, 'lo'),
+      ).resolves.toMatchObject({
+        rows: [expect.objectContaining({ name: 'ຈຸດໝາຍປາຍທາງ' })],
+        total: 1,
+      });
+      expect(query).toHaveBeenCalledWith(
+        expect.stringContaining("to_jsonb(place)->>'ten_tieng_lao'"),
+        [regionalHead.regionId, regionalHead.regionId, '%ຈຸດ%', 50, 0],
+      );
+    });
+
     it('paginates central manager account listings ten rows at a time', async () => {
       const service = new AreaManagerService(
         new ConfigService({ DB_PASSWORD: 'test-password' }),

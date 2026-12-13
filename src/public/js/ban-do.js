@@ -1012,6 +1012,7 @@ async function initializeMap() {
   }
 
   function sourceLabel(place) {
+    if (window.siteLanguage === 'lo') return '';
     if (place.sourceLabel) return place.sourceLabel;
     if (place.source === 'database') return 'CSDL dự án';
     if (place.source === 'featured') return 'Điểm đến nổi bật';
@@ -1049,8 +1050,10 @@ async function initializeMap() {
     heading.className = 'popup-title';
     heading.textContent = place.name;
     description.className = 'popup-description';
-    description.textContent =
-      place.description || place.address || sourceLabel(place);
+    description.textContent = window.siteDataText(
+      place.description || place.address,
+      sourceLabel(place),
+    );
     actions.className = 'popup-actions';
     itineraryButton.className = 'popup-action-button';
     itineraryButton.type = 'button';
@@ -1244,7 +1247,7 @@ async function initializeMap() {
     sourceKeyItems.replaceChildren();
     const countsByType = new Map();
     places.forEach((place) => {
-      const type = place.type?.trim() || 'Chưa phân loại';
+      const type = window.siteDataText(place.type, 'Chưa phân loại');
       countsByType.set(type, (countsByType.get(type) || 0) + 1);
     });
     [...countsByType.entries()]

@@ -208,6 +208,16 @@ export class MediaController {
     return this.mediaService.setFeaturedPanoramas(body);
   }
 
+  @Get('featured-background')
+  getFeaturedBackgroundMedia() {
+    return this.mediaService.getFeaturedBackgroundMedia();
+  }
+
+  @Put('featured-background')
+  setFeaturedBackgroundMedia(@Body() body: unknown) {
+    return this.mediaService.setFeaturedBackgroundMedia(body);
+  }
+
   @Get('destinations/:id/cover-images')
   getDestinationCoverImages(@Param('id') id: string) {
     return this.mediaService.getDestinationCoverImages(id);
@@ -547,6 +557,11 @@ export class PublicEventImageController {
 @Controller('api/public/media')
 export class PublicMediaController {
   constructor(private readonly mediaService: MediaService) {}
+
+  @Get('featured-background')
+  getFeaturedBackgroundMedia() {
+    return this.mediaService.getPublicFeaturedBackgroundMedia();
+  }
 
   @Get('drive/:fileId')
   async getPublicDriveMedia(

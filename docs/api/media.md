@@ -14,12 +14,15 @@ Tên tệp có thể trùng; mỗi bản ghi được phân biệt bằng ID và
 | `GET` | `/api/media/panoramas?exclude={id}` | Danh sách ảnh đã đánh dấu là panorama 360° |
 | `GET` | `/api/media/featured-panoramas` | Đọc danh sách ảnh nền 360° theo thứ tự |
 | `PUT` | `/api/media/featured-panoramas` | Chọn, bỏ hoặc sắp xếp ảnh nền 360° |
+| `GET` | `/api/media/featured-background` | Đọc danh sách ảnh, ảnh 360° và video nền theo thứ tự |
+| `PUT` | `/api/media/featured-background` | Chọn, bỏ hoặc sắp xếp media nền |
 | `GET` | `/api/media/{id}/hotspots` | Lấy điểm bấm chuyển panorama của ảnh nguồn |
 | `PUT` | `/api/media/{id}/hotspots` | Thay toàn bộ điểm bấm chuyển panorama của ảnh nguồn |
 | `GET` | `/api/public/destinations/{id}/image` | Ảnh thường của điểm đến công khai |
 | `GET` | `/api/public/events/image?source={source}&id={id}` | Ảnh lễ hội/sự kiện công khai; `source` là `festivals` hoặc `cultural-events` |
 | `GET` | `/api/public/panoramas/360` | Danh mục panorama đang hiển thị và hotspot cho tour |
 | `GET` | `/api/public/panoramas/360/featured` | Danh sách ảnh nền 360° theo thứ tự; không cần đăng nhập |
+| `GET` | `/api/public/media/featured-background` | Media nền đã chọn, kèm URL và loại media; không cần đăng nhập |
 | `GET` | `/api/public/panoramas/360/{id}/image` | Ảnh panorama công khai |
 | `GET` | `/api/public/media/drive/{fileId}` | Phát Drive; chỉ audio/video có thể dùng bản sao local khi Drive lỗi |
 | `POST` | `/api/media/match-targets` | Ghép 1–100 đường dẫn với đối tượng |
@@ -42,11 +45,12 @@ và tệp Drive không bị xóa, nên có thể chọn thêm lại sau.
 audio/video; không có tab ảnh local, tự nhập ảnh local hoặc sao chép ảnh Drive
 vào kho cục bộ. Các tệp và bản ghi ảnh cũ không bị xóa.
 
-`PUT /api/media/featured-panoramas` nhận JSON
-`{ "mediaIds": ["123", "456"] }` để chọn và sắp thứ tự các ảnh nền công khai
-(tối đa 20 ảnh). Gửi mảng rỗng để trang tự dùng tất cả ảnh khả dụng. Quản trị
-viên có thể chọn/bỏ nhiều ảnh và đổi thứ tự ngay trên trang chủ, `/kham-pha`
-hoặc `/le-hoi`. Nếu Drive lỗi, ảnh sẽ không phát được cho đến khi Drive khả dụng.
+`PUT /api/media/featured-background` nhận JSON
+`{ "mediaIds": ["123", "456"] }` để chọn và sắp thứ tự ảnh, ảnh 360° hoặc video
+nền (tối đa 20 mục). Gửi mảng rỗng để trang tự dùng tất cả ảnh 360° khả dụng.
+Quản trị viên có thể chọn media theo tab và đổi thứ tự trên trang chủ hoặc
+`/kham-pha`; media được phát luân phiên trên trang chủ. API cũ
+`/api/media/featured-panoramas` vẫn hỗ trợ cấu hình ảnh 360° tương thích ngược.
 
 `loai` nhận `image`, `image360`, `audio` hoặc `video`; `image360` chỉ trả về
 ảnh có `anh_360 = true`. Upload dùng `multipart/form-data`,

@@ -2,27 +2,40 @@
   <div class="destination-panorama-manager-header">
     <div>
       <p class="eyebrow">CỔNG QUẢN TRỊ</p>
-      <h2 id="destinationPanoramaManagerTitle">Quản lý ảnh 360° nền</h2>
+      <h2 id="destinationPanoramaManagerTitle">Quản lý media nền</h2>
     </div>
     <button id="closeDestinationPanoramaManager" type="button" aria-label="Đóng">×</button>
   </div>
   <p class="destination-panorama-manager-hint">
-    Chọn nhiều ảnh để chạy luân phiên. Bỏ chọn ảnh để gỡ; dùng nút lên/xuống để đổi thứ tự hiển thị.
-    Nếu không chọn ảnh nào, trang tự dùng toàn bộ ảnh 360° khả dụng.
+    Chọn ảnh, ảnh 360° hoặc video để hiển thị luân phiên trên trang chủ. Bỏ chọn để gỡ;
+    dùng nút lên/xuống để đổi thứ tự. Nếu không chọn media nào, trang tự dùng ảnh 360° khả dụng.
   </p>
   <p id="destinationPanoramaManagerStatus" class="destination-panorama-manager-status" role="status"></p>
   <div class="destination-panorama-manager-columns">
     <section aria-labelledby="availablePanoramasTitle">
-      <h3 id="availablePanoramasTitle">Ảnh có thể chọn</h3>
+      <h3 id="availablePanoramasTitle">Media có thể chọn</h3>
+      <div class="destination-panorama-tabs" role="tablist" aria-label="Loại media nền">
+        <button type="button" role="tab" aria-selected="true" data-media-tab="image">Ảnh</button>
+        <button type="button" role="tab" aria-selected="false" data-media-tab="image360">Ảnh 360°</button>
+        <button type="button" role="tab" aria-selected="false" data-media-tab="video">Video</button>
+      </div>
       <div class="destination-panorama-available" id="destinationPanoramaAvailable"></div>
     </section>
     <section aria-labelledby="selectedPanoramasTitle">
-      <h3 id="selectedPanoramasTitle">Ảnh đang hiển thị</h3>
+      <h3 id="selectedPanoramasTitle">Đang hiển thị</h3>
       <div class="destination-panorama-selected" id="destinationPanoramaSelected"></div>
     </section>
   </div>
   <div class="destination-panorama-manager-actions">
     <button id="cancelDestinationPanoramaChanges" type="button">Đóng</button>
-    <button id="saveDestinationPanoramas" type="button">Lưu thứ tự ảnh</button>
+    <button id="saveDestinationPanoramas" type="button">Lưu media nền</button>
   </div>
+</dialog>
+
+<dialog class="destination-video-preview" id="backgroundVideoPreview" aria-labelledby="backgroundVideoPreviewTitle">
+  <div class="destination-video-preview-header">
+    <h2 id="backgroundVideoPreviewTitle">Xem trước video</h2>
+    <button id="closeBackgroundVideoPreview" type="button" aria-label="Đóng">×</button>
+  </div>
+  <video id="backgroundVideoPreviewPlayer" controls playsinline preload="metadata"></video>
 </dialog>

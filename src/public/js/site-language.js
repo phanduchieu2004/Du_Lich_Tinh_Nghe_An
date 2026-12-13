@@ -12,6 +12,10 @@
     value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
   window.siteLanguage = language;
+  window.siteDataText = (value, fallback = '') => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return text || (language === 'lo' ? '' : fallback);
+  };
   window.siteApiUrl = (path) => {
     const url = new URL(path, window.location.origin);
     if (
@@ -20,7 +24,7 @@
     ) {
       return path;
     }
-    url.searchParams.set('lang', language === 'lo' ? 'vi' : language);
+    url.searchParams.set('lang', language);
     return `${url.pathname}${url.search}${url.hash}`;
   };
   document.documentElement.lang = language;

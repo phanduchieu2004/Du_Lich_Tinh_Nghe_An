@@ -296,7 +296,10 @@ describe('MapCatalogService', () => {
 
     expect(query).toHaveBeenCalledOnce();
     expect(query.mock.calls[0]?.[0]).toContain(
-      'FROM "public"."thuc_the_diem_den" e',
+      'WITH destination_rows AS MATERIALIZED',
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      'FROM destination_rows e',
     );
     expect(query.mock.calls[0]?.[0]).toContain('FROM "public"."media" m');
     expect(query.mock.calls[0]?.[0]).toContain('detail-section');
@@ -305,11 +308,11 @@ describe('MapCatalogService', () => {
     );
     const catalogSql = query.mock.calls[0]?.[0] ?? '';
     expect(catalogSql).toContain(
-      "to_jsonb(e)->>'mo_ta_thoi_diem_tham_quan'",
+      "e.localized_json->>'mo_ta_thoi_diem_tham_quan'",
     );
-    expect(catalogSql).toContain("to_jsonb(e)->>'diem_chup_anh_dep'");
-    expect(catalogSql).toContain("to_jsonb(e)->>'hoat_dong_theo_mua'");
-    expect(catalogSql).toContain("to_jsonb(e)->>'luu_y_thoi_tiet'");
+    expect(catalogSql).toContain("e.localized_json->>'diem_chup_anh_dep'");
+    expect(catalogSql).toContain("e.localized_json->>'hoat_dong_theo_mua'");
+    expect(catalogSql).toContain("e.localized_json->>'luu_y_thoi_tiet'");
     expect(catalogSql).not.toMatch(
       /\be\.(?:mo_ta_thoi_diem_tham_quan|diem_chup_anh_dep|hoat_dong_theo_mua|luu_y_thoi_tiet)\b/,
     );
@@ -661,7 +664,7 @@ describe('MapCatalogService', () => {
     };
     const { service, query } = createService([{ placeFound: true, ...records }]);
 
-    await expect(service.getPlaceRecords('42', 'en')).resolves.toEqual(records);
+    await expect(service.getPlaceRecords('42', 'lo')).resolves.toEqual(records);
 
     expect(query).toHaveBeenCalledOnce();
     expect(query.mock.calls[0]?.[0]).toContain('WITH RECURSIVE');
@@ -690,10 +693,31 @@ describe('MapCatalogService', () => {
     expect(query.mock.calls[0]?.[0]).toContain(
       "m.doi_tuong_loai = 'danh_nhan'",
     );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "to_jsonb(figure)->>'ten_chinh_thuc_lo'",
+    );
+    expect(query.mock.calls[0]?.[0]).not.toContain(
+      "NULLIF(to_jsonb(figure)->>'ten_chinh_thuc', '')",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "to_jsonb(figure_detail)->>'tom_tat_tieu_su_lo'",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "to_jsonb(artifact)->>'ten_hien_vat_lo'",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "to_jsonb(detail)->>'vi_tri_cu_the_lo'",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "to_jsonb(mi)->>'tieu_de_lo'",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "to_jsonb(figure_media)->>'tieu_de_lo'",
+    );
     expect(query.mock.calls[0]?.[0]).toContain('SELECT DISTINCT ON');
     expect(query.mock.calls[0]?.[0]).toContain('artifact_area.ma_thuc_the');
     expect(query.mock.calls[0]?.[0]).toContain('LIMIT 1');
-    expect(query.mock.calls[0]?.[1]).toEqual(['42', 'en']);
+    expect(query.mock.calls[0]?.[1]).toEqual(['42', 'lo']);
   });
 
   it('rejects blank and unknown place IDs when loading related records', async () => {
@@ -764,5 +788,61 @@ describe('MapCatalogService', () => {
       ],
     });
     expect(query.mock.calls[0]?.[1]).toEqual(['en']);
+  });
+
+  it('queries and returns Lao destination content when Lao is selected', async () => {
+    const laoName = 'ພິພິທະພັນແຂວງງະແອນ';
+    const laoDescription = 'ຄຳອະທິບາຍສະຖານທີ່';
+    const { service, query } = createService([
+      {
+        id: '4282',
+        source: 'database',
+        group: 'destinations',
+        sourceLabel: 'CSDL dự án',
+        code: 'LOCAL-4282',
+        name: laoName,
+        parentName: null,
+        category: null,
+        level: null,
+        address: null,
+        latitude: null,
+        longitude: null,
+        summary: laoDescription,
+        history: null,
+        highlight: null,
+        bestTime: null,
+        active: true,
+        imageUrl: null,
+        entityContent: { mo_ta_chung: laoDescription },
+      },
+    ]);
+
+    await expect(service.getCatalog('lo')).resolves.toMatchObject({
+      places: [
+        {
+          name: laoName,
+          description: laoDescription,
+          contentSections: [
+            {
+              key: 'mo_ta_chung',
+              value: laoDescription,
+            },
+          ],
+        },
+      ],
+    });
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "e.localized_json->>'ten_tieng_lao'",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain(
+      "e.localized_json->>'mo_ta_chung_lo'",
+    );
+    expect(query.mock.calls[0]?.[0]).not.toContain(
+      "NULLIF(e.localized_json->>'ten_tieng_viet', '')",
+    );
+    expect(query.mock.calls[0]?.[0]).toContain("to_jsonb(d)->>'noi_dung_lo'");
+    expect(query.mock.calls[0]?.[0]).toContain("to_jsonb(h)->>'ten_le_hoi_lo'");
+    expect(query.mock.calls[0]?.[0]).toContain("to_jsonb(e)->>'ten_su_kien_lo'");
+    expect(query.mock.calls[0]?.[1]).toEqual(['lo']);
   });
 });

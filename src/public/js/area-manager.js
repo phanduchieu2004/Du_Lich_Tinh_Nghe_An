@@ -45,6 +45,13 @@
   const canManageSubordinates =
     document.body.dataset.managerCanManageSubordinates === 'true';
   const managerRegionId = document.body.dataset.managerRegionId;
+  const siteLocale =
+    window.siteLanguage === 'en'
+      ? 'en-US'
+      : window.siteLanguage === 'lo'
+        ? 'lo-LA'
+        : 'vi-VN';
+  const numberFormatter = new Intl.NumberFormat(siteLocale);
   const canManageSubareas = canManagePlaces;
   const subordinateForm = document.querySelector('#manager-subordinate-form');
   const subordinateRows = document.querySelector('#manager-subordinate-rows');
@@ -129,7 +136,12 @@
       ...options.headers,
     };
     if (options.body) headers['Content-Type'] = 'application/json';
-    const response = await fetch(`/api/area-manager${path}`, {
+    const url = new URL(`/api/area-manager${path}`, window.location.origin);
+    url.searchParams.set(
+      'lang',
+      ['en', 'lo'].includes(window.siteLanguage) ? window.siteLanguage : 'vi',
+    );
+    const response = await fetch(`${url.pathname}${url.search}`, {
       ...options,
       headers,
     });
@@ -150,7 +162,7 @@
 
   function renderAreas() {
     document.querySelector('#manager-area-count').textContent =
-      new Intl.NumberFormat('vi-VN').format(areas.length);
+      numberFormatter.format(areas.length);
     const assignedArea =
       areas.find((area) => String(area.id) === managerRegionId) || areas[0];
     const assignedAreaUrl = assignedArea
@@ -232,7 +244,7 @@
 
   function renderPlaces() {
     document.querySelector('#manager-place-count').textContent =
-      new Intl.NumberFormat('vi-VN').format(totalPlaces);
+      numberFormatter.format(totalPlaces);
     placeRows.innerHTML = places
       .map(
         (place) => `
@@ -413,10 +425,10 @@
           rejected: 'Đã từ chối',
         };
         const requestedAt = proposal.submittedAt
-          ? new Date(proposal.submittedAt).toLocaleString('vi-VN')
+          ? new Date(proposal.submittedAt).toLocaleString(siteLocale)
           : '—';
         const reviewedAt = proposal.reviewedAt
-          ? new Date(proposal.reviewedAt).toLocaleString('vi-VN')
+          ? new Date(proposal.reviewedAt).toLocaleString(siteLocale)
           : '—';
         return `
           <tr data-row-url="${safeAttribute(detailUrl)}" tabindex="0" aria-label="Mở đề xuất ${safeAttribute(proposal.placeName)}">

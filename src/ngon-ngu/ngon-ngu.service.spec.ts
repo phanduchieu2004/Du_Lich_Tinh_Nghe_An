@@ -75,9 +75,65 @@ describe('BilingualContentService', () => {
     ]);
   });
 
-  it('accepts only Vietnamese and English language codes', () => {
+  it('uses Lao sibling columns without exposing language-specific fields', async () => {
+    const service = new BilingualContentService();
+
+    await expect(
+      service.localizeRecords(
+        'destinations',
+        [
+          {
+            name: 'Tên tiếng Việt',
+            name_en: 'English name',
+            name_lo: 'ຊື່ພາສາລາວ',
+            summary: 'Mô tả tiếng Việt',
+            summary_en: 'English summary',
+            rawData: { note: 'Ghi chú tiếng Việt' },
+            rawData_lo: { note: 'ໝາຍເຫດພາສາລາວ' },
+          },
+        ],
+        'lo',
+        ['name', 'summary'],
+      ),
+    ).resolves.toEqual([
+      {
+        name: 'ຊື່ພາສາລາວ',
+        summary: null,
+        rawData: { note: 'ໝາຍເຫດພາສາລາວ' },
+        translationLanguage: 'lo',
+        untranslatedFields: ['summary'],
+      },
+    ]);
+  });
+
+  it('supports legacy _tieng_lao columns without returning them as separate fields', async () => {
+    const service = new BilingualContentService();
+
+    await expect(
+      service.localizeRecords(
+        'destinations',
+        [
+          {
+            description: 'Mô tả tiếng Việt',
+            description_tieng_lao: 'ຄຳອະທິບາຍ',
+          },
+        ],
+        'lo',
+        ['description'],
+      ),
+    ).resolves.toEqual([
+      {
+        description: 'ຄຳອະທິບາຍ',
+        translationLanguage: 'lo',
+        untranslatedFields: [],
+      },
+    ]);
+  });
+
+  it('accepts Vietnamese, English, and Lao language codes', () => {
     expect(parseSiteLanguage(undefined)).toBe('vi');
     expect(parseSiteLanguage('en')).toBe('en');
+    expect(parseSiteLanguage('lo')).toBe('lo');
     expect(() => parseSiteLanguage('fr')).toThrow(BadRequestException);
   });
 });

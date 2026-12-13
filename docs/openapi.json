@@ -593,6 +593,44 @@
         "responses": { "200": { "description": "Danh sách ảnh nền theo thứ tự", "content": { "application/json": { "schema": { "type": "object", "required": ["mediaIds"], "properties": { "mediaIds": { "type": "array", "items": { "type": "string" } } } } } } }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
       }
     },
+    "/api/public/media/featured-background": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Danh sách media nền trang chủ",
+        "description": "Không yêu cầu đăng nhập; trả về ảnh thường, ảnh 360° và video theo thứ tự đã chọn.",
+        "responses": {
+          "200": {
+            "description": "Các media nền đang công khai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "title", "type", "isPanorama", "url"],
+                        "properties": {
+                          "id": { "type": "string" },
+                          "title": { "type": "string" },
+                          "type": { "type": "string", "enum": ["image", "video"] },
+                          "isPanorama": { "type": "boolean" },
+                          "url": { "type": "string" },
+                          "thumbnailUrl": { "type": ["string", "null"] }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      }
+    },
     "/api/public/panoramas/360/{id}/image": {
       "get": {
         "tags": ["Media"],
@@ -663,6 +701,80 @@
           "content": { "application/json": { "schema": { "type": "object", "required": ["mediaIds"], "properties": { "mediaIds": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "pattern": "^[0-9]+$" } } } } } }
         },
         "responses": { "200": { "description": "Danh sách đã lưu theo thứ tự", "content": { "application/json": { "schema": { "type": "object", "required": ["mediaIds"], "properties": { "mediaIds": { "type": "array", "items": { "type": "string" } } } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "503": { "$ref": "#/components/responses/ServiceUnavailable" } }
+      }
+    },
+    "/api/media/featured-background": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Đọc danh sách ảnh và video nền theo thứ tự",
+        "security": [{ "adminSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Danh sách media ID theo thứ tự hiển thị",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["mediaIds"],
+                  "properties": {
+                    "mediaIds": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
+      },
+      "put": {
+        "tags": ["Media"],
+        "summary": "Chọn và sắp thứ tự media nền",
+        "description": "Cần phiên quản trị và header x-admin-request: 1. Cho phép tối đa 20 ảnh, ảnh 360° hoặc video; mảng rỗng dùng chế độ tự động.",
+        "security": [{ "adminSession": [] }],
+        "parameters": [
+          { "name": "x-admin-request", "in": "header", "required": true, "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["mediaIds"],
+                "properties": {
+                  "mediaIds": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "uniqueItems": true,
+                    "items": { "type": "string", "pattern": "^[0-9]+$" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Danh sách media đã lưu theo thứ tự",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["mediaIds"],
+                  "properties": {
+                    "mediaIds": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailable" }
+        }
       }
     },
     "/api/media/{id}/hotspots": {

@@ -5924,8 +5924,8 @@
   {
     "translation_key": "text:Khu vực phụ trách",
     "vi": "Khu vực phụ trách",
-    "en": null,
-    "lo": null,
+    "en": "Assigned Area",
+    "lo": "ເຂດທີ່ຮັບຜິດຊອບ",
     "element_type": "button"
   },
   {
@@ -6218,8 +6218,8 @@
   {
     "translation_key": "text:Thống kê khu vực",
     "vi": "Thống kê khu vực",
-    "en": null,
-    "lo": null,
+    "en": "Area Statistics",
+    "lo": "ສະຖິຕິເຂດ",
     "element_type": "text"
   },
   {
@@ -6715,36 +6715,36 @@
   {
     "translation_key": "text:Quản trị hệ thống khu vực | Du lịch Nghệ An",
     "vi": "Quản trị hệ thống khu vực | Du lịch Nghệ An",
-    "en": null,
-    "lo": null,
+    "en": "Area Management | Nghe An Tourism",
+    "lo": "ການຈັດການເຂດ | ທ່ອງທ່ຽວເງະອານ",
     "element_type": "text"
   },
   {
     "translation_key": "text:CỔNG QUẢN LÝ KHU VỰC",
     "vi": "CỔNG QUẢN LÝ KHU VỰC",
-    "en": null,
-    "lo": null,
+    "en": "AREA MANAGEMENT PORTAL",
+    "lo": "ປະຕູການຈັດການເຂດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Quản lý thông tin khu vực, các cấp dưới và nội dung du lịch trong phạm vi được phân quyền.",
     "vi": "Quản lý thông tin khu vực, các cấp dưới và nội dung du lịch trong phạm vi được phân quyền.",
-    "en": null,
-    "lo": null,
+    "en": "Manage area information, subordinate staff, and tourism content within your assigned permissions.",
+    "lo": "ຈັດການຂໍ້ມູນເຂດ, ພະນັກງານຂັ້ນລຸ່ມ ແລະ ເນື້ອຫາການທ່ອງທ່ຽວ ພາຍໃນສິດທີ່ໄດ້ຮັບມອບໝາຍ.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Điểm đến, khu vực con và nội dung",
     "vi": "Điểm đến, khu vực con và nội dung",
-    "en": null,
-    "lo": null,
+    "en": "Destinations, Subareas & Content",
+    "lo": "ຈຸດໝາຍປາຍທາງ, ເຂດຍ່ອຍ ແລະ ເນື້ອຫາ",
     "element_type": "button"
   },
   {
     "translation_key": "text:Cán bộ cấp dưới",
     "vi": "Cán bộ cấp dưới",
-    "en": null,
-    "lo": null,
+    "en": "Subordinate Staff",
+    "lo": "ພະນັກງານຂັ້ນລຸ່ມ",
     "element_type": "button"
   },
   {
@@ -6757,302 +6757,302 @@
   {
     "translation_key": "text:Phạm vi được giao",
     "vi": "Phạm vi được giao",
-    "en": null,
-    "lo": null,
+    "en": "Assigned Scope",
+    "lo": "ຂອບເຂດທີ່ໄດ້ຮັບມອບໝາຍ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Khu vực và các cấp trực thuộc",
     "vi": "Khu vực và các cấp trực thuộc",
-    "en": null,
-    "lo": null,
+    "en": "Area and Its Subordinate Levels",
+    "lo": "ເຂດ ແລະ ຂັ້ນຍ່ອຍພາຍໃຕ້",
     "element_type": "text"
   },
   {
     "translation_key": "text:Được giao và các cấp dưới",
     "vi": "Được giao và các cấp dưới",
-    "en": null,
-    "lo": null,
+    "en": "Assigned Area and Subordinate Levels",
+    "lo": "ເຂດທີ່ໄດ້ຮັບມອບໝາຍ ແລະ ຂັ້ນລຸ່ມ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Điểm đến trong phạm vi",
     "vi": "Điểm đến trong phạm vi",
-    "en": null,
-    "lo": null,
+    "en": "Destinations in Your Area",
+    "lo": "ຈຸດໝາຍປາຍທາງໃນເຂດຂອງທ່ານ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Điểm đến có thể quản lý",
     "vi": "Điểm đến có thể quản lý",
-    "en": null,
-    "lo": null,
+    "en": "Manageable Destinations",
+    "lo": "ຈຸດໝາຍປາຍທາງທີ່ຈັດການໄດ້",
     "element_type": "text"
   },
   {
     "translation_key": "text:Tài khoản cán bộ",
     "vi": "Tài khoản cán bộ",
-    "en": null,
-    "lo": null,
+    "en": "Staff Account",
+    "lo": "ບັນຊີພະນັກງານ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Đang đăng nhập",
     "vi": "Đang đăng nhập",
-    "en": null,
-    "lo": null,
+    "en": "Currently Signed In",
+    "lo": "ກຳລັງເຂົ້າລະບົບ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Quản lý dữ liệu khu vực",
     "vi": "Quản lý dữ liệu khu vực",
-    "en": null,
-    "lo": null,
+    "en": "Area Data Management",
+    "lo": "ການຈັດການຂໍ້ມູນເຂດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:QUẢN LÝ DỮ LIỆU",
     "vi": "QUẢN LÝ DỮ LIỆU",
-    "en": null,
-    "lo": null,
+    "en": "DATA MANAGEMENT",
+    "lo": "ການຈັດການຂໍ້ມູນ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Công việc khu vực",
     "vi": "Công việc khu vực",
-    "en": null,
-    "lo": null,
+    "en": "Area Workspace",
+    "lo": "ວຽກງານເຂດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Chọn một tab để quản lý khu vực hoặc nội dung điểm đến.",
     "vi": "Chọn một tab để quản lý khu vực hoặc nội dung điểm đến.",
-    "en": null,
-    "lo": null,
+    "en": "Choose a tab to manage your area or destination content.",
+    "lo": "ເລືອກແຖບເພື່ອຈັດການເຂດ ຫຼື ເນື້ອຫາຈຸດໝາຍປາຍທາງ.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Danh mục quản lý khu vực",
     "vi": "Danh mục quản lý khu vực",
-    "en": null,
-    "lo": null,
+    "en": "Area Management Sections",
+    "lo": "ໝວດການຈັດການເຂດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Khu vực lớn được giao cho bạn. Khu vực con và điểm du lịch nằm trong tab “Điểm đến, khu vực con và nội dung”.",
     "vi": "Khu vực lớn được giao cho bạn. Khu vực con và điểm du lịch nằm trong tab “Điểm đến, khu vực con và nội dung”.",
-    "en": null,
-    "lo": null,
+    "en": "Your assigned primary area is shown here. Subareas and tourist destinations are in the “Destinations, Subareas & Content” tab.",
+    "lo": "ເຂດຫຼັກທີ່ມອບໝາຍໃຫ້ທ່ານສະແດງຢູ່ນີ້. ເຂດຍ່ອຍ ແລະ ຈຸດໝາຍປາຍທາງທ່ອງທ່ຽວຢູ່ໃນແຖບ “ຈຸດໝາຍປາຍທາງ, ເຂດຍ່ອຍ ແລະ ເນື້ອຫາ”.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Thông tin khu vực và lịch sử đề xuất",
     "vi": "Thông tin khu vực và lịch sử đề xuất",
-    "en": null,
-    "lo": null,
+    "en": "Area Information and Proposal History",
+    "lo": "ຂໍ້ມູນເຂດ ແລະ ປະຫວັດຂໍ້ສະເໜີ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Thông tin khu vực",
     "vi": "Thông tin khu vực",
-    "en": null,
-    "lo": null,
+    "en": "Area Information",
+    "lo": "ຂໍ້ມູນເຂດ",
     "element_type": "button"
   },
   {
     "translation_key": "text:Lịch sử đề xuất",
     "vi": "Lịch sử đề xuất",
-    "en": null,
-    "lo": null,
+    "en": "Proposal History",
+    "lo": "ປະຫວັດຂໍ້ສະເໜີ",
     "element_type": "button"
   },
   {
     "translation_key": "text:Tên khu vực",
     "vi": "Tên khu vực",
-    "en": null,
-    "lo": null,
+    "en": "Area Name",
+    "lo": "ຊື່ເຂດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Thời gian yêu cầu",
     "vi": "Thời gian yêu cầu",
-    "en": null,
-    "lo": null,
+    "en": "Request Time",
+    "lo": "ເວລາສົ່ງຄຳຮ້ອງ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Người duyệt",
     "vi": "Người duyệt",
-    "en": null,
-    "lo": null,
+    "en": "Reviewer",
+    "lo": "ຜູ້ອະນຸມັດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Thời gian duyệt",
     "vi": "Thời gian duyệt",
-    "en": null,
-    "lo": null,
+    "en": "Review Time",
+    "lo": "ເວລາອະນຸມັດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Ghi chú",
     "vi": "Ghi chú",
-    "en": null,
-    "lo": null,
+    "en": "Notes",
+    "lo": "ໝາຍເຫດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Chọn tab để xem khu vực con hoặc điểm du lịch trong phạm vi được giao.",
     "vi": "Chọn tab để xem khu vực con hoặc điểm du lịch trong phạm vi được giao.",
-    "en": null,
-    "lo": null,
+    "en": "Choose a tab to view subareas or tourist destinations within your assigned area.",
+    "lo": "ເລືອກແຖບເພື່ອເບິ່ງເຂດຍ່ອຍ ຫຼື ຈຸດໝາຍປາຍທາງທ່ອງທ່ຽວໃນເຂດທີ່ໄດ້ຮັບມອບໝາຍ.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Danh mục điểm đến và khu vực con",
     "vi": "Danh mục điểm đến và khu vực con",
-    "en": null,
-    "lo": null,
+    "en": "Destinations and Subareas",
+    "lo": "ຈຸດໝາຍປາຍທາງ ແລະ ເຂດຍ່ອຍ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Khu vực con",
     "vi": "Khu vực con",
-    "en": null,
-    "lo": null,
+    "en": "Subareas",
+    "lo": "ເຂດຍ່ອຍ",
     "element_type": "button"
   },
   {
     "translation_key": "text:Khu vực con trong phạm vi được giao",
     "vi": "Khu vực con trong phạm vi được giao",
-    "en": null,
-    "lo": null,
+    "en": "Subareas in Your Assigned Scope",
+    "lo": "ເຂດຍ່ອຍໃນຂອບເຂດທີ່ໄດ້ຮັບມອບໝາຍ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Chọn “Xem điểm đến” để chuyển sang danh sách điểm thuộc khu vực đó.",
     "vi": "Chọn “Xem điểm đến” để chuyển sang danh sách điểm thuộc khu vực đó.",
-    "en": null,
-    "lo": null,
+    "en": "Choose “View destinations” to open the list of places in that area.",
+    "lo": "ເລືອກ “ເບິ່ງຈຸດໝາຍປາຍທາງ” ເພື່ອເປີດລາຍການສະຖານທີ່ໃນເຂດນັ້ນ.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Khu vực cha",
     "vi": "Khu vực cha",
-    "en": null,
-    "lo": null,
+    "en": "Parent Area",
+    "lo": "ເຂດແມ່",
     "element_type": "text"
   },
   {
     "translation_key": "text:Điểm đến trong phạm vi được giao",
     "vi": "Điểm đến trong phạm vi được giao",
-    "en": null,
-    "lo": null,
+    "en": "Destinations in Your Assigned Scope",
+    "lo": "ຈຸດໝາຍປາຍທາງໃນຂອບເຂດທີ່ໄດ້ຮັບມອບໝາຍ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Đang hiển thị tất cả điểm đến trong khu vực được giao.",
     "vi": "Đang hiển thị tất cả điểm đến trong khu vực được giao.",
-    "en": null,
-    "lo": null,
+    "en": "Showing all destinations in your assigned area.",
+    "lo": "ກຳລັງສະແດງຈຸດໝາຍປາຍທາງທັງໝົດໃນເຂດທີ່ມອບໝາຍ.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Hiện tất cả điểm đến",
     "vi": "Hiện tất cả điểm đến",
-    "en": null,
-    "lo": null,
+    "en": "Show All Destinations",
+    "lo": "ສະແດງຈຸດໝາຍປາຍທາງທັງໝົດ",
     "element_type": "button"
   },
   {
     "translation_key": "text:Tên, mã hoặc loại hình",
     "vi": "Tên, mã hoặc loại hình",
-    "en": null,
-    "lo": null,
+    "en": "Name, code, or category",
+    "lo": "ຊື່, ລະຫັດ ຫຼື ປະເພດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Phân trang điểm đến",
     "vi": "Phân trang điểm đến",
-    "en": null,
-    "lo": null,
+    "en": "Destination Pagination",
+    "lo": "ການແບ່ງໜ້າຈຸດໝາຍປາຍທາງ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Tài khoản cấp dưới",
     "vi": "Tài khoản cấp dưới",
-    "en": null,
-    "lo": null,
+    "en": "Subordinate Accounts",
+    "lo": "ບັນຊີຂັ້ນລຸ່ມ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Tạo Phó khu vực hoặc Cán bộ chuyên môn và giao quyền trong phạm vi khu vực này.",
     "vi": "Tạo Phó khu vực hoặc Cán bộ chuyên môn và giao quyền trong phạm vi khu vực này.",
-    "en": null,
-    "lo": null,
+    "en": "Create a deputy or specialist and assign permissions within this area.",
+    "lo": "ສ້າງບັນຊີຮອງຫົວໜ້າເຂດ ຫຼື ຜູ້ຊ່ຽວຊານ ແລະ ມອບສິດພາຍໃນເຂດນີ້.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Phó khu vực",
     "vi": "Phó khu vực",
-    "en": null,
-    "lo": null,
+    "en": "Area Deputy",
+    "lo": "ຮອງຫົວໜ້າເຂດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Cán bộ chuyên môn",
     "vi": "Cán bộ chuyên môn",
-    "en": null,
-    "lo": null,
+    "en": "Specialist",
+    "lo": "ຜູ້ຊ່ຽວຊານ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Quyền quản lý được giao",
     "vi": "Quyền quản lý được giao",
-    "en": null,
-    "lo": null,
+    "en": "Assigned Management Permissions",
+    "lo": "ສິດການຈັດການທີ່ມອບໝາຍ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Thông tin điểm đến",
     "vi": "Thông tin điểm đến",
-    "en": null,
-    "lo": null,
+    "en": "Destination Information",
+    "lo": "ຂໍ້ມູນຈຸດໝາຍປາຍທາງ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Nội dung chi tiết",
     "vi": "Nội dung chi tiết",
-    "en": null,
-    "lo": null,
+    "en": "Detailed Content",
+    "lo": "ເນື້ອຫາລະອຽດ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Ảnh, âm thanh và video",
     "vi": "Ảnh, âm thanh và video",
-    "en": null,
-    "lo": null,
+    "en": "Images, Audio & Video",
+    "lo": "ຮູບພາບ, ສຽງ ແລະ ວິດີໂອ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Tạo tài khoản cấp dưới",
     "vi": "Tạo tài khoản cấp dưới",
-    "en": null,
-    "lo": null,
+    "en": "Create Subordinate Account",
+    "lo": "ສ້າງບັນຊີຂັ້ນລຸ່ມ",
     "element_type": "button"
   },
   {
     "translation_key": "text:Quyền được giao",
     "vi": "Quyền được giao",
-    "en": null,
-    "lo": null,
+    "en": "Assigned Permissions",
+    "lo": "ສິດທີ່ໄດ້ຮັບມອບໝາຍ",
     "element_type": "text"
   },
   {
     "translation_key": "text:Phân trang tài khoản cấp dưới",
     "vi": "Phân trang tài khoản cấp dưới",
-    "en": null,
-    "lo": null,
+    "en": "Subordinate Account Pagination",
+    "lo": "ການແບ່ງໜ້າບັນຊີຂັ້ນລຸ່ມ",
     "element_type": "text"
   },
   {
@@ -7241,14 +7241,14 @@
     "translation_key": "text:Chưa tham quan",
     "vi": "Chưa tham quan",
     "en": null,
-    "lo": null,
+    "lo": "ຍັງບໍ່ທັນໄປຢ້ຽມຊົມ",
     "element_type": "button"
   },
   {
     "translation_key": "text:Đã tham quan",
     "vi": "Đã tham quan",
     "en": null,
-    "lo": null,
+    "lo": "ໄປຢ້ຽມຊົມແລ້ວ",
     "element_type": "button"
   },
   {
@@ -10698,15 +10698,15 @@
   {
     "translation_key": "text:Chưa có đề xuất chỉnh sửa.",
     "vi": "Chưa có đề xuất chỉnh sửa.",
-    "en": null,
-    "lo": null,
+    "en": "No edit proposals yet.",
+    "lo": "ຍັງບໍ່ມີຂໍ້ສະເໜີແກ້ໄຂ.",
     "element_type": "text"
   },
   {
     "translation_key": "text:Đang tải lịch sử đề xuất...",
     "vi": "Đang tải lịch sử đề xuất...",
-    "en": null,
-    "lo": null,
+    "en": "Loading proposal history...",
+    "lo": "ກຳລັງໂຫຼດປະຫວັດຂໍ້ສະເໜີ...",
     "element_type": "text"
   },
   {
@@ -10719,8 +10719,8 @@
   {
     "translation_key": "text:Không thể tải lịch sử đề xuất.",
     "vi": "Không thể tải lịch sử đề xuất.",
-    "en": null,
-    "lo": null,
+    "en": "Could not load proposal history.",
+    "lo": "ບໍ່ສາມາດໂຫຼດປະຫວັດຂໍ້ສະເໜີໄດ້.",
     "element_type": "text"
   },
   {
@@ -15773,8 +15773,8 @@
   {
     "translation_key": "pattern-source:Trang {{value1}} / {{value2}} · {{value3}} tài khoản",
     "vi": "Trang {{value1}} / {{value2}} · {{value3}} tài khoản",
-    "en": null,
-    "lo": null,
+    "en": "Page {{value1}} / {{value2}} · {{value3}} accounts",
+    "lo": "ໜ້າ {{value1}} / {{value2}} · {{value3}} ບັນຊີ",
     "element_type": "text"
   },
   {
@@ -15794,8 +15794,8 @@
   {
     "translation_key": "pattern-source:Mở chi tiết khu vực {{value1}}",
     "vi": "Mở chi tiết khu vực {{value1}}",
-    "en": null,
-    "lo": null,
+    "en": "Open area details for {{value1}}",
+    "lo": "ເປີດລາຍລະອຽດເຂດ {{value1}}",
     "element_type": "text"
   },
   {
@@ -15808,8 +15808,8 @@
   {
     "translation_key": "pattern-source:Trang {{value1}} / {{value2}} · {{value3}} điểm đến",
     "vi": "Trang {{value1}} / {{value2}} · {{value3}} điểm đến",
-    "en": null,
-    "lo": null,
+    "en": "Page {{value1}} / {{value2}} · {{value3}} destinations",
+    "lo": "ໜ້າ {{value1}} / {{value2}} · {{value3}} ຈຸດໝາຍປາຍທາງ",
     "element_type": "text"
   },
   {
@@ -17000,6 +17000,76 @@
     "vi": "Quan hệ khóa ngoại tạo vòng lặp giữa các sheet: {{value1}}. Không thể xác định thứ tự nhập an toàn.",
     "en": null,
     "lo": null,
+    "element_type": "text"
+  },
+  {
+    "translation_key": "text:Xin chào,",
+    "vi": "Xin chào,",
+    "en": "Hello,",
+    "lo": "ສະບາຍດີ,",
+    "element_type": "text"
+  },
+  {
+    "translation_key": "text:Trưởng khu vực",
+    "vi": "Trưởng khu vực",
+    "en": "Area Manager",
+    "lo": "ຫົວໜ້າເຂດ",
+    "element_type": "text"
+  },
+  {
+    "translation_key": "text:Chưa có khu vực được giao.",
+    "vi": "Chưa có khu vực được giao.",
+    "en": "No area has been assigned.",
+    "lo": "ຍັງບໍ່ມີເຂດທີ່ຖືກມອບໝາຍ.",
+    "element_type": "text"
+  },
+  {
+    "translation_key": "text:Chưa có khu vực con trong phạm vi được giao.",
+    "vi": "Chưa có khu vực con trong phạm vi được giao.",
+    "en": "There are no subareas in your assigned scope.",
+    "lo": "ບໍ່ມີເຂດຍ່ອຍໃນຂອບເຂດທີ່ມອບໝາຍ.",
+    "element_type": "text"
+  },
+  {
+    "translation_key": "pattern-source:Đang lọc theo khu vực: {{value0}}",
+    "vi": "Đang lọc theo khu vực: {{value0}}",
+    "en": "Filtered by area: {{value0}}",
+    "lo": "ກຳລັງກັ່ນຕອງຕາມເຂດ: {{value0}}",
+    "element_type": "text"
+  },
+  {
+    "translation_key": "pattern-source:Mở chi tiết điểm đến {{value0}}",
+    "vi": "Mở chi tiết điểm đến {{value0}}",
+    "en": "Open destination details for {{value0}}",
+    "lo": "ເປີດລາຍລະອຽດຈຸດໝາຍປາຍທາງ {{value0}}",
+    "element_type": "text"
+  },
+  {
+    "translation_key": "pattern-source:Xem điểm đến thuộc {{value0}}",
+    "vi": "Xem điểm đến thuộc {{value0}}",
+    "en": "View destinations in {{value0}}",
+    "lo": "ເບິ່ງຈຸດໝາຍປາຍທາງໃນ {{value0}}",
+    "element_type": "text"
+  },
+  {
+    "translation_key": "text:Xem điểm đến",
+    "vi": "Xem điểm đến",
+    "en": "View Destinations",
+    "lo": "ເບິ່ງຈຸດໝາຍປາຍທາງ",
+    "element_type": "button"
+  },
+  {
+    "translation_key": "text:Khóa",
+    "vi": "Khóa",
+    "en": "Deactivate",
+    "lo": "ປິດໃຊ້ງານ",
+    "element_type": "button"
+  },
+  {
+    "translation_key": "text:Đã ngừng",
+    "vi": "Đã ngừng",
+    "en": "Inactive",
+    "lo": "ບໍ່ໄດ້ໃຊ້ງານ",
     "element_type": "text"
   }
 ]

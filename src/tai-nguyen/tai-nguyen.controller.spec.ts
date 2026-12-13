@@ -38,4 +38,17 @@ describe('TaiNguyenController public data', () => {
       .expect(records);
     expect(csdlService.getTourismPlaces).toHaveBeenCalledOnce();
   });
+
+  it('passes the Lao locale to database-backed tourism content', async () => {
+    await request(app.getHttpServer())
+      .get('/api/tai-nguyen/diem-du-lich?lang=lo')
+      .expect(200);
+
+    expect(bilingualContent.localizeRecords).toHaveBeenCalledWith(
+      'diem-du-lich',
+      records,
+      'lo',
+      ['tenDiem', 'tenXaPhuong', 'moTa'],
+    );
+  });
 });

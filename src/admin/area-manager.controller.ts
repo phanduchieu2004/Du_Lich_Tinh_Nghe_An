@@ -26,6 +26,7 @@ import { AdminSessionGuard } from './admin.controller.js';
 import { AreaManagerService } from './area-manager.service.js';
 import { AreaManagerContentProposalService } from './area-manager-content-proposal.service.js';
 import { UserAuthService } from '../user-auth/user-auth.service.js';
+import { parseSiteLanguage } from '../ngon-ngu/ngon-ngu.service.js';
 
 const AREA_MANAGER_COOKIE = 'area_manager_session';
 const ADMIN_COOKIE = AdminAuthService.cookieName;
@@ -64,8 +65,12 @@ export class AreaManagerPageController {
   async dashboard(
     @Req() request: Request,
     @Res() response: Response,
+    @Query('lang') languageValue?: string,
   ): Promise<void> {
-    const manager = await this.areaManagerService.getManagerForRequest(request);
+    const manager = await this.areaManagerService.getManagerForRequest(
+      request,
+      parseSiteLanguage(languageValue),
+    );
     if (!manager) {
       response.redirect('/khu-vuc/dang-nhap');
       return;
@@ -95,8 +100,12 @@ export class AreaManagerPageController {
   async statisticsPage(
     @Req() request: Request,
     @Res() response: Response,
+    @Query('lang') languageValue?: string,
   ): Promise<void> {
-    const manager = await this.areaManagerService.getManagerForRequest(request);
+    const manager = await this.areaManagerService.getManagerForRequest(
+      request,
+      parseSiteLanguage(languageValue),
+    );
     if (!manager) {
       response.redirect('/khu-vuc/dang-nhap');
       return;
@@ -252,13 +261,25 @@ export class AreaManagerManagementController {
   ) {}
 
   @Get('areas')
-  listAreas(@Req() request: Request) {
-    return this.areaManagerService.listAreas(request);
+  listAreas(
+    @Req() request: Request,
+    @Query('lang') languageValue?: string,
+  ) {
+    return this.areaManagerService.listAreas(
+      request,
+      parseSiteLanguage(languageValue),
+    );
   }
 
   @Get('proposals')
-  listProposalHistory(@Req() request: Request) {
-    return this.contentProposalService.listHistoryForManager(request);
+  listProposalHistory(
+    @Req() request: Request,
+    @Query('lang') languageValue?: string,
+  ) {
+    return this.contentProposalService.listHistoryForManager(
+      request,
+      parseSiteLanguage(languageValue),
+    );
   }
 
   @Get('statistics')
@@ -320,8 +341,15 @@ export class AreaManagerManagementController {
     @Query('q') search = '',
     @Query('page') page = '1',
     @Query('areaId') areaId?: string,
+    @Query('lang') languageValue?: string,
   ) {
-    return this.areaManagerService.listPlaces(request, search, page, areaId);
+    return this.areaManagerService.listPlaces(
+      request,
+      search,
+      page,
+      areaId,
+      parseSiteLanguage(languageValue),
+    );
   }
 
   @Get('places/:id/editor')

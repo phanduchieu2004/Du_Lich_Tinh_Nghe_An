@@ -15,8 +15,48 @@ import { Pool } from 'pg';
 import { hashPassword, verifyPassword } from './password-hasher.js';
 import { AdminAuthService } from './admin-auth.service.js';
 import { UserAuthService } from '../user-auth/user-auth.service.js';
+import type { SiteLanguage } from '../ngon-ngu/ngon-ngu.service.js';
 
 const SESSION_COOKIE = 'area_manager_session';
+type LocalizedAreaField = 'name' | 'category' | 'description';
+
+function localizedAreaField(
+  alias: string,
+  field: LocalizedAreaField,
+  language: SiteLanguage,
+): string {
+  const fields = {
+    name: {
+      vi: 'ten_tieng_viet',
+      en: 'ten_tieng_anh',
+      lo: 'ten_tieng_lao',
+    },
+    category: {
+      vi: 'loai_thuc_the',
+      en: 'loai_thuc_the_en',
+      lo: 'loai_thuc_the_lo',
+    },
+    description: {
+      vi: 'mo_ta_chung',
+      en: 'mo_ta_chung_en',
+      lo: 'mo_ta_chung_lo',
+    },
+  } satisfies Record<LocalizedAreaField, Record<SiteLanguage, string>>;
+  const baseColumn = fields[field].vi;
+  const localizedColumn = fields[field][language];
+  if (language === 'vi') return `${alias}.${baseColumn}`;
+  if (language === 'en') {
+    return `COALESCE(NULLIF(${alias}.${localizedColumn}, ''), ${alias}.${baseColumn})`;
+  }
+  const laoColumns =
+    field === 'name'
+      ? ['ten_tieng_lao', 'ten_tieng_viet_lo', 'ten_tieng_viet_lao']
+      : [localizedColumn, localizedColumn.replace(/_lo$/u, '_lao')];
+  const localizedValues = laoColumns.map(
+    (column) => `NULLIF(to_jsonb(${alias})->>'${column}', '')`,
+  );
+  return `COALESCE(${localizedValues.join(', ')}, ${alias}.${baseColumn})`;
+}
 
 export const AREA_MANAGER_PERMISSION_KEYS = [
   'areas',
@@ -424,7 +464,10 @@ export class AreaManagerService implements OnModuleDestroy {
     return { token };
   }
 
-  async getManagerForRequest(request: Request): Promise<AreaManager | null> {
+  async getManagerForRequest(
+    request: Request,
+    language: SiteLanguage = 'vi',
+  ): Promise<AreaManager | null> {
     if (
       this.getCookie(request, AdminAuthService.cookieName) ||
       this.getCookie(request, UserAuthService.cookieName)
@@ -437,7 +480,7 @@ export class AreaManagerService implements OnModuleDestroy {
       `SELECT manager.id, manager.email,
               manager.display_name AS "displayName",
               manager.region_id AS "regionId",
-              region.ten_tieng_viet AS "regionName",
+              ${localizedAreaField('region', 'name', language)} AS "regionName",
               region.ma_thuc_the AS "regionCode",
               manager.is_active AS "isActive",
               manager.position,
@@ -473,7 +516,7 @@ export class AreaManagerService implements OnModuleDestroy {
     );
   }
 
-  async listAreas(request: Request) {
+  async listAreas(request: Request, language: SiteLanguage = 'vi') {
     const manager = await this.requireAnyPermission(request, [
       'areas',
       ...PLACE_PERMISSION_KEYS,
@@ -483,18 +526,22 @@ export class AreaManagerService implements OnModuleDestroy {
                                 category_en, name, name_en, description,
                                 description_en, is_active, depth, path) AS (
          SELECT area.id, area.ma_thuc_the, area.ma_cha, area.cap_do,
-                area.loai_thuc_the, area.loai_thuc_the_en,
-                area.ten_tieng_viet,
-                area.ten_tieng_anh, area.mo_ta_chung,
+                ${localizedAreaField('area', 'category', language)},
+                area.loai_thuc_the_en,
+                ${localizedAreaField('area', 'name', language)},
+                area.ten_tieng_anh,
+                ${localizedAreaField('area', 'description', language)},
                 area.mo_ta_chung_en, COALESCE(area.trang_thai, TRUE), 0,
                 ARRAY[area.id]
          FROM public.thuc_the_diem_den AS area
          WHERE area.id = $1
          UNION ALL
          SELECT child.id, child.ma_thuc_the, child.ma_cha, child.cap_do,
-                child.loai_thuc_the, child.loai_thuc_the_en,
-                child.ten_tieng_viet,
-                child.ten_tieng_anh, child.mo_ta_chung,
+                ${localizedAreaField('child', 'category', language)},
+                child.loai_thuc_the_en,
+                ${localizedAreaField('child', 'name', language)},
+                child.ten_tieng_anh,
+                ${localizedAreaField('child', 'description', language)},
                 child.mo_ta_chung_en, COALESCE(child.trang_thai, TRUE),
                 parent.depth + 1, parent.path || child.id
          FROM public.thuc_the_diem_den AS child
@@ -504,7 +551,8 @@ export class AreaManagerService implements OnModuleDestroy {
        )
        SELECT area_tree.id, code, parent_code AS "parentCode", level,
               category, category_en AS "categoryEn", name,
-              name_en AS "nameEn", parent_region.ten_tieng_viet AS "parentName",
+              name_en AS "nameEn",
+              ${localizedAreaField('parent_region', 'name', language)} AS "parentName",
               description,
               description_en AS "descriptionEn",
               is_active AS "isActive", depth
@@ -522,6 +570,7 @@ export class AreaManagerService implements OnModuleDestroy {
     searchInput = '',
     pageInput = '1',
     areaIdInput?: string,
+    language: SiteLanguage = 'vi',
   ) {
     const manager = await this.requireAnyPermission(
       request,
@@ -551,9 +600,9 @@ export class AreaManagerService implements OnModuleDestroy {
       values.push(`%${search}%`);
       const searchPlaceholder = values.length;
       searchCondition =
-        `AND (place.ten_tieng_viet ILIKE $${searchPlaceholder} ` +
+        `AND (${localizedAreaField('place', 'name', language)} ILIKE $${searchPlaceholder} ` +
         `OR place.ma_thuc_the ILIKE $${searchPlaceholder} ` +
-        `OR place.loai_thuc_the ILIKE $${searchPlaceholder})`;
+        `OR ${localizedAreaField('place', 'category', language)} ILIKE $${searchPlaceholder})`;
     }
     const offsetPlaceholder = values.length + 2;
     const result = await this.getPool().query(
@@ -576,13 +625,14 @@ export class AreaManagerService implements OnModuleDestroy {
          WHERE child.cap_do IN ('zone', 'sub-zone', 'point')
        )
        SELECT place.id, place.ma_thuc_the AS code,
-              place.ten_tieng_viet AS name,
-              place.loai_thuc_the AS category, place.cap_do AS level,
+              ${localizedAreaField('place', 'name', language)} AS name,
+              ${localizedAreaField('place', 'category', language)} AS category,
+              place.cap_do AS level,
               place.cap_xep_hang AS rank,
               place.dia_chi_hien_hanh AS address,
               COALESCE(place.trang_thai, TRUE) AS "isActive",
               place.ma_cha AS "parentCode",
-              area.ten_tieng_viet AS "areaName",
+              ${localizedAreaField('area', 'name', language)} AS "areaName",
               COUNT(*) OVER()::text AS total
        FROM public.thuc_the_diem_den AS place
        LEFT JOIN public.thuc_the_diem_den AS area
@@ -590,7 +640,7 @@ export class AreaManagerService implements OnModuleDestroy {
        WHERE place.ma_cha IN (SELECT code FROM selected_area_tree)
          AND place.cap_do NOT IN ('zone', 'sub-zone', 'point')
          ${searchCondition}
-       ORDER BY place.ten_tieng_viet, place.id
+       ORDER BY ${localizedAreaField('place', 'name', language)}, place.id
        LIMIT $${values.length + 1} OFFSET $${offsetPlaceholder}`,
       [...values, pageSize, (page - 1) * pageSize],
     );

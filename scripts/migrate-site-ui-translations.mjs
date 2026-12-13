@@ -171,9 +171,21 @@ try {
          (translation_key, element_type, vi, en, lo)
        VALUES ${placeholders.join(', ')}
        ON CONFLICT (translation_key) DO UPDATE
-       SET element_type = EXCLUDED.element_type
+       SET element_type = EXCLUDED.element_type,
+           vi = CASE
+             WHEN BTRIM(COALESCE(site_ui_translations.vi, '')) = ''
+             THEN EXCLUDED.vi ELSE site_ui_translations.vi END,
+           en = CASE
+             WHEN BTRIM(COALESCE(site_ui_translations.en, '')) = ''
+             THEN EXCLUDED.en ELSE site_ui_translations.en END,
+           lo = CASE
+             WHEN BTRIM(COALESCE(site_ui_translations.lo, '')) = ''
+             THEN EXCLUDED.lo ELSE site_ui_translations.lo END
        WHERE site_ui_translations.element_type
-         IS DISTINCT FROM EXCLUDED.element_type`,
+              IS DISTINCT FROM EXCLUDED.element_type
+          OR (BTRIM(COALESCE(site_ui_translations.vi, '')) = '' AND EXCLUDED.vi IS NOT NULL)
+          OR (BTRIM(COALESCE(site_ui_translations.en, '')) = '' AND EXCLUDED.en IS NOT NULL)
+          OR (BTRIM(COALESCE(site_ui_translations.lo, '')) = '' AND EXCLUDED.lo IS NOT NULL)`,
       values,
     );
     changed += result.rowCount ?? 0;
@@ -233,7 +245,7 @@ try {
   );
   await client.query('COMMIT');
   console.log(
-    `Danh mục bản dịch sẵn sàng: ${total.rows[0]?.count ?? '0'} mục; cập nhật ${changed} loại, ${pageCountChanged} trang; thêm ${pageLinksInserted} liên kết trang (tổng ${pageLinkTotal.rows[0]?.count ?? '0'}).`,
+    `Danh mục bản dịch sẵn sàng: ${total.rows[0]?.count ?? '0'} mục; cập nhật ${changed} bản dịch, ${pageCountChanged} trang; thêm ${pageLinksInserted} liên kết trang (tổng ${pageLinkTotal.rows[0]?.count ?? '0'}).`,
   );
 } catch (error) {
   await client.query('ROLLBACK');

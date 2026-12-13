@@ -62,6 +62,15 @@ describe('BanDoController user access', () => {
     expect(mapCatalogService.getCatalog).toHaveBeenCalledTimes(2);
   });
 
+  it('passes the requested Lao locale to the map catalog', async () => {
+    await request(app.getHttpServer())
+      .get('/api/map/catalog?lang=lo')
+      .expect(200)
+      .expect({ places: [] });
+
+    expect(mapCatalogService.getCatalog).toHaveBeenCalledWith('lo');
+  });
+
   it('allows anonymous visitors to read canonical destination image URLs', async () => {
     await request(app.getHttpServer())
       .get('/api/map/destination-images')

@@ -49,6 +49,11 @@ describe('MediaService', () => {
     );
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining(
+        'CREATE INDEX IF NOT EXISTS "idx_media_catalog_lookup"',
+      ),
+    );
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining(
         'CREATE TABLE IF NOT EXISTS "public"."media_feature_settings"',
       ),
     );
@@ -707,6 +712,85 @@ describe('MediaService', () => {
     expect(query.mock.calls[0]?.[0]).toContain('ORDER BY item.display_order');
   });
 
+  it('returns public background media URLs with type and order intact', async () => {
+    const query = vi.fn(async () => ({
+      rows: [
+        {
+          id: '8',
+          tieu_de: 'Ảnh 360',
+          loai_media: 'image',
+          anh_360: true,
+          duong_dan_file: '/api/media/drive/AbCdEf1234567890',
+          thumbnail: null,
+        },
+        {
+          id: '9',
+          tieu_de: 'Video biển',
+          loai_media: 'video',
+          anh_360: false,
+          duong_dan_file: '/api/media/drive/QwErTy1234567890',
+          thumbnail: '/api/media/drive/ZxCvBn1234567890',
+        },
+      ],
+      rowCount: 2,
+    }));
+    const service = createService(query);
+
+    await expect(service.getPublicFeaturedBackgroundMedia()).resolves.toEqual({
+      items: [
+        {
+          id: '8',
+          title: 'Ảnh 360',
+          type: 'image',
+          isPanorama: true,
+          url: '/api/public/panoramas/360/8/image',
+          thumbnailUrl: null,
+        },
+        {
+          id: '9',
+          title: 'Video biển',
+          type: 'video',
+          isPanorama: false,
+          url: '/api/public/media/drive/QwErTy1234567890',
+          thumbnailUrl: '/api/public/media/drive/ZxCvBn1234567890',
+        },
+      ],
+    });
+    expect(query.mock.calls[0]?.[0]).toContain('ORDER BY item.display_order');
+  });
+
+  it('saves mixed background media IDs in the selected order', async () => {
+    const clientQuery = vi.fn(async () => ({ rows: [], rowCount: 0 }));
+    const release = vi.fn();
+    const service = createService(async () => ({
+      rows: [{ id: 8 }, { id: 9 }],
+      rowCount: 2,
+    }));
+    Reflect.set(service, 'pool', {
+      query: vi.fn(async () => ({
+        rows: [{ id: 8 }, { id: 9 }],
+        rowCount: 2,
+      })),
+      connect: vi.fn(async () => ({ query: clientQuery, release })),
+      end: vi.fn(),
+    });
+
+    await expect(
+      service.setFeaturedBackgroundMedia({ mediaIds: ['9', '8'] }),
+    ).resolves.toEqual({ mediaIds: ['9', '8'] });
+    expect(clientQuery.mock.calls[2]?.[1]).toEqual([
+      'destination-panorama',
+      9,
+      0,
+    ]);
+    expect(clientQuery.mock.calls[3]?.[1]).toEqual([
+      'destination-panorama',
+      8,
+      1,
+    ]);
+    expect(release).toHaveBeenCalledOnce();
+  });
+
   it('replaces featured panoramas in the selected order', async () => {
     const clientQuery = vi.fn(async () => ({ rows: [], rowCount: 0 }));
     const release = vi.fn();
@@ -961,10 +1045,51 @@ describe('MediaService', () => {
       await expect(
         service.getPublicDriveMedia('AbCdEf1234567890'),
       ).resolves.toBe(driveDownload);
+      expect(query.mock.calls[0]?.[0]).toContain(
+        "COALESCE(media.doi_tuong_loai, 'thuc_the_diem_den') IN",
+      );
       expect(downloadMedia).toHaveBeenCalledWith(
         'AbCdEf1234567890',
         undefined,
       );
+  });
+
+  it('serves cached public videos locally before trying Google Drive', async () => {
+    const localDownload = {
+      stream: Readable.from([Buffer.from('local video')]),
+      mimeType: 'video/mp4',
+      size: 11,
+      statusCode: 200,
+      contentRange: null,
+      contentLength: 11,
+    };
+    const localStorage = new LocalMediaStorageService(new ConfigService({}));
+    const downloadLocal = vi
+      .spyOn(localStorage, 'localDownload')
+      .mockResolvedValue(localDownload);
+    const driveStorage = new GoogleDriveStorageService();
+    const downloadDrive = vi.spyOn(driveStorage, 'downloadMedia');
+    const query = vi.fn(async () => ({
+      rows: [
+        {
+          duong_dan_file: '/api/media/drive/AbCdEf1234567890',
+          duong_dan_local: '/media-files/video/AbCdEf1234567890.mp4',
+          loai_media: 'video',
+        },
+      ],
+      rowCount: 1,
+    }));
+    const service = createService(query, driveStorage, localStorage);
+
+    await expect(
+      service.getPublicDriveMedia('AbCdEf1234567890'),
+    ).resolves.toBe(localDownload);
+    expect(downloadLocal).toHaveBeenCalledWith(
+      '/media-files/video/AbCdEf1234567890.mp4',
+      'video',
+      undefined,
+    );
+    expect(downloadDrive).not.toHaveBeenCalled();
   });
 
   it('copies existing Drive media once and records its local path', async () => {

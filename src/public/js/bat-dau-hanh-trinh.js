@@ -434,7 +434,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     }
 
     type.className = 'journey-place-type';
-    type.textContent = place.type || 'Điểm du lịch';
+    type.textContent = window.siteDataText(place.type, 'Điểm du lịch');
     activityBadge.classList.add('journey-place-activity-badge');
     visitedBadge.className = 'journey-place-visited-badge';
     visitedBadge.textContent = '✓ Đã đi';
@@ -443,8 +443,10 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     content.className = 'journey-place-content';
     title.textContent = place.name;
     address.className = 'journey-place-address';
-    address.textContent =
-      place.address || place.parentName || 'Nghệ An';
+    address.textContent = window.siteDataText(
+      place.address || place.parentName,
+      'Nghệ An',
+    );
     const detailsId = `journey-place-details-${places.indexOf(place)}`;
     detailsToggle.className = 'journey-place-details-toggle';
     detailsToggle.type = 'button';
@@ -906,7 +908,10 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     document.getElementById('journeyFeatureName').textContent =
       featuredPlace.name;
     document.getElementById('journeyFeatureAddress').textContent =
-      featuredPlace.address || featuredPlace.parentName || 'Nghệ An';
+      window.siteDataText(
+        featuredPlace.address || featuredPlace.parentName,
+        'Nghệ An',
+      );
     feature.hidden = false;
   }
 

@@ -44,9 +44,12 @@ function renderHandbooks(handbooks) {
     item.className = 'handbook-item';
     const details = document.createElement('div');
     const title = document.createElement('h3');
-    title.textContent = handbook.title;
+    title.textContent = window.siteDataText(handbook.title);
     const description = document.createElement('p');
-    description.textContent = handbook.description || handbook.file_name;
+    description.textContent = window.siteDataText(
+      handbook.description,
+      handbook.file_name,
+    );
     const status = document.createElement('span');
     status.className = `status${handbook.is_published ? '' : ' draft'}`;
     status.textContent = handbook.is_published ? 'Đang hiển thị' : 'Bản nháp';

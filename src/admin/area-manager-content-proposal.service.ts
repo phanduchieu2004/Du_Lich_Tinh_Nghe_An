@@ -18,6 +18,7 @@ import {
   AreaManagerService,
   type AreaManager,
 } from './area-manager.service.js';
+import type { SiteLanguage } from '../ngon-ngu/ngon-ngu.service.js';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -343,6 +344,7 @@ export class AreaManagerContentProposalService implements OnModuleDestroy {
 
   async listHistoryForManager(
     request: Request,
+    language: SiteLanguage = 'vi',
   ): Promise<AreaManagerContentProposal[]> {
     const manager = await this.areaManagerService.requireManager(request);
     const result = await this.getPool().query<AreaManagerContentProposal>(
@@ -354,9 +356,9 @@ export class AreaManagerContentProposalService implements OnModuleDestroy {
               COALESCE(NULLIF(BTRIM(reviewer.display_name), ''),
                        NULLIF(SPLIT_PART(proposal.reviewed_by, '@', 1), ''),
                        proposal.reviewed_by) AS "reviewerName",
-              region.ten_tieng_viet AS "regionName",
+              ${this.localizedPlaceName('region', language)} AS "regionName",
               proposal.place_id::text AS "placeId",
-              place.ten_tieng_viet AS "placeName",
+              ${this.localizedPlaceName('place', language)} AS "placeName",
               proposal.payload,
               proposal.status,
               proposal.submitted_at AS "submittedAt",
@@ -380,6 +382,15 @@ export class AreaManagerContentProposalService implements OnModuleDestroy {
       [manager.id],
     );
     return result.rows;
+  }
+
+  private localizedPlaceName(alias: string, language: SiteLanguage): string {
+    if (language === 'vi') return `${alias}.ten_tieng_viet`;
+    const localizedName =
+      language === 'en'
+        ? `${alias}.ten_tieng_anh`
+        : `to_jsonb(${alias})->>'ten_tieng_lao'`;
+    return `COALESCE(NULLIF(${localizedName}, ''), ${alias}.ten_tieng_viet)`;
   }
 
   async listForAdmin(

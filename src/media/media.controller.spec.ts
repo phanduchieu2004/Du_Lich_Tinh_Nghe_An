@@ -13,6 +13,7 @@ import {
   MediaPageController,
   PublicDestinationImageController,
   PublicEventImageController,
+  PublicMediaController,
   PublicPanoramaController,
 } from './media.controller.js';
 import { AdminSessionGuard } from '../admin/admin.controller.js';
@@ -53,6 +54,15 @@ describe('MediaController', () => {
     setFeaturedPanoramas: vi
       .fn()
       .mockResolvedValue({ mediaIds: ['9', '8'] }),
+    getFeaturedBackgroundMedia: vi
+      .fn()
+      .mockResolvedValue({ mediaIds: ['9', '8'] }),
+    setFeaturedBackgroundMedia: vi
+      .fn()
+      .mockResolvedValue({ mediaIds: ['8', '9'] }),
+    getPublicFeaturedBackgroundMedia: vi
+      .fn()
+      .mockResolvedValue({ items: [{ id: '9', type: 'video' }] }),
     getDestinationCoverImages: vi
       .fn()
       .mockResolvedValue({ mediaIds: ['8', '9'] }),
@@ -157,6 +167,7 @@ describe('MediaController', () => {
         MediaController,
         AreaManagerProposalMediaUploadController,
         PublicPanoramaController,
+        PublicMediaController,
         PublicDestinationImageController,
         PublicEventImageController,
         DriveMediaController,
@@ -373,6 +384,21 @@ describe('MediaController', () => {
     expect(mediaService.setFeaturedPanoramas).toHaveBeenCalledWith(featuredBody);
 
     await request(app.getHttpServer())
+      .get('/api/media/featured-background')
+      .expect(200)
+      .expect({ mediaIds: ['9', '8'] });
+    const backgroundBody = { mediaIds: ['8', '9'] };
+    await request(app.getHttpServer())
+      .put('/api/media/featured-background')
+      .set('x-admin-request', '1')
+      .send(backgroundBody)
+      .expect(200)
+      .expect({ mediaIds: ['8', '9'] });
+    expect(mediaService.setFeaturedBackgroundMedia).toHaveBeenCalledWith(
+      backgroundBody,
+    );
+
+    await request(app.getHttpServer())
       .get('/api/media/destinations/12/cover-images')
       .set('x-admin-request', '1')
       .expect(200)
@@ -439,6 +465,17 @@ describe('MediaController', () => {
       .expect(200)
       .expect({ mediaIds: ['8', '9'] });
     expect(mediaService.getFeaturedPanoramas).toHaveBeenCalledOnce();
+  });
+
+  it('serves selected background media without requiring a session', async () => {
+    userAuthService.getUserForRequest.mockResolvedValue(null);
+    adminAuthService.getAdminForRequest.mockResolvedValue(null);
+
+    await request(app.getHttpServer())
+      .get('/api/public/media/featured-background')
+      .expect(200)
+      .expect({ items: [{ id: '9', type: 'video' }] });
+    expect(mediaService.getPublicFeaturedBackgroundMedia).toHaveBeenCalledOnce();
   });
 
   it('serves published panorama images without requiring a session', async () => {

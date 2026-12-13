@@ -259,7 +259,7 @@ describe('Area manager portal', () => {
       pageSize: 50,
     });
     await request(app.getHttpServer())
-      .get('/api/area-manager/places?page=2&areaId=12')
+      .get('/api/area-manager/places?page=2&areaId=12&lang=lo')
       .expect(200, { rows: [], total: 0, page: 2, pageSize: 50 });
 
     expect(areaManagerService.listPlaces).toHaveBeenCalledWith(
@@ -267,6 +267,7 @@ describe('Area manager portal', () => {
       '',
       '2',
       '12',
+      'lo',
     );
   });
 
@@ -284,6 +285,7 @@ describe('Area manager portal', () => {
       .expect(200, []);
     expect(contentProposalService.listHistoryForManager).toHaveBeenCalledWith(
       expect.any(Object),
+      'vi',
     );
 
     await request(app.getHttpServer())

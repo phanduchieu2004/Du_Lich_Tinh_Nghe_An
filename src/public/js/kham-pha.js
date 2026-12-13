@@ -191,8 +191,10 @@ function makeCard({
     content.append(tag);
   }
   const heading = document.createElement('h4');
-  heading.textContent =
-    title || localizedText('Chưa có tên', 'English version not available yet');
+  heading.textContent = window.siteDataText(
+    title,
+    localizedText('Chưa có tên', 'English version not available yet'),
+  );
   content.append(heading);
   if (summary) {
     const description = document.createElement('p');
@@ -441,9 +443,10 @@ function createDestinationActions(item) {
 }
 
 function createDestinationCard(item, compact = false, pinned = false) {
-  const title =
-    text(item.name) ||
-    localizedText('Chưa có tên điểm đến', 'Destination name unavailable');
+  const title = window.siteDataText(
+    text(item.name),
+    localizedText('Chưa có tên điểm đến', 'Destination name unavailable'),
+  );
   const recordId = item.id ?? item.code ?? item.slug ?? item.maDiem ?? title;
   const identity = destinationIdentity(item);
   const detailHref = `/chi-tiet/${encodeURIComponent(title)}?${new URLSearchParams({
@@ -492,8 +495,10 @@ function createDestinationCard(item, compact = false, pinned = false) {
   const categoryRow = document.createElement('span');
   categoryRow.className = 'destination-card-category-row';
   const category = document.createElement('small');
-  category.textContent =
-    text(item.type) || localizedText('Điểm đến', 'Destination');
+  category.textContent = window.siteDataText(
+    text(item.type),
+    localizedText('Điểm đến', 'Destination'),
+  );
   const isActive = isDestinationActive(item);
   const status = document.createElement('span');
   status.className = `destination-card-status${isActive ? '' : ' is-inactive'}`;
@@ -794,7 +799,10 @@ function renderDatabaseDestinations(data) {
 
   const groups = new Map();
   items.forEach((item) => {
-    const label = text(item.type) || localizedText('Khác', 'Other');
+    const label = window.siteDataText(
+      text(item.type),
+      localizedText('Khác', 'Other'),
+    );
     const key = label.toLocaleLowerCase('vi');
     if (!groups.has(key)) groups.set(key, { label, items: [] });
     groups.get(key).items.push(item);
@@ -1669,7 +1677,10 @@ function renderDatabaseMedia(data) {
         ? localizedText('VIDEO', 'VIDEO')
         : localizedText('ÂM THANH', 'AUDIO');
     const heading = document.createElement('h4');
-    heading.textContent = item.title || item.placeName || 'Tư liệu';
+    heading.textContent = window.siteDataText(
+      item.title || item.placeName,
+      'Tư liệu',
+    );
     content.append(meta, heading);
 
     const player = document.createElement(

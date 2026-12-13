@@ -7,6 +7,44 @@ describe('TestService Excel import', () => {
     vi.unstubAllEnvs();
   });
 
+  it('selects Lao translations for published handbook records', async () => {
+    vi.stubEnv('DB_PASSWORD', 'test-password');
+    const pool = {
+      query: vi.fn().mockResolvedValue({
+        rows: [
+          {
+            id: 2,
+            title: 'Cẩm nang',
+            title_en: null,
+            title_lo: 'ປຶ້ມຄູ່ມື',
+            description: 'Mô tả',
+            description_en: null,
+            description_lo: 'ລາຍລະອຽດ',
+            category: 'Du lịch',
+            category_en: null,
+            category_lo: 'ການທ່ອງທ່ຽວ',
+            file_name: 'guide.pdf',
+            file_size: 10,
+            is_published: true,
+            display_order: 1,
+            created_at: new Date('2026-01-01T00:00:00.000Z'),
+          },
+        ],
+      }),
+    };
+    const service = new TestService();
+    Reflect.set(service, 'pool', pool);
+
+    await expect(service.getHandbooks(true)).resolves.toMatchObject([
+      {
+        title_lo: 'ປຶ້ມຄູ່ມື',
+        description_lo: 'ລາຍລະອຽດ',
+        category_lo: 'ການທ່ອງທ່ຽວ',
+      },
+    ]);
+    expect(pool.query.mock.calls[0]?.[0]).toContain("->>'title_lo'");
+  });
+
   it('loads all permitted Excel columns and rows without paginated count queries', async () => {
     vi.stubEnv('DB_PASSWORD', 'test-password');
     const columns = [

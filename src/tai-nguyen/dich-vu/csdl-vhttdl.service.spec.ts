@@ -71,6 +71,41 @@ describe('CsdlVhttdlService', () => {
     });
   });
 
+  it('passes sibling Lao columns and raw Lao content through the public mapping', async () => {
+    const pool = Reflect.get(service, 'pool') as {
+      query: (sql: string) => Promise<{ rows: Record<string, unknown>[] }>;
+    };
+    pool.query = vi.fn(async () => ({
+      rows: [
+        {
+          id: 25,
+          ten_le_hoi: 'Lễ hội tiếng Việt',
+          ten_le_hoi_lo: 'ບຸນປະເພນີ',
+          noi_dung_chinh: 'Mô tả tiếng Việt',
+          noi_dung_chinh_lao: 'ຄຳອະທິບາຍບຸນ',
+          raw_data: { note: 'Ghi chú' },
+          raw_data_lo: { note: 'ໝາຍເຫດ' },
+        },
+      ],
+    }));
+
+    const records = await service.getTraditionalFestivals();
+    const localized = await new BilingualContentService().localizeRecords(
+      'le-hoi',
+      records,
+      'lo',
+      ['tenLeHoi', 'noiDungChinh'],
+    );
+
+    expect(localized[0]).toMatchObject({
+      tenLeHoi: 'ບຸນປະເພນີ',
+      noiDungChinh: 'ຄຳອະທິບາຍບຸນ',
+      note: 'ໝາຍເຫດ',
+      translationLanguage: 'lo',
+      untranslatedFields: [],
+    });
+  });
+
   it('uses the public panorama image route for tourism and event covers', async () => {
     const queries: string[] = [];
     const pool = Reflect.get(service, 'pool') as {

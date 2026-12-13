@@ -14154,5 +14154,45 @@
   {
     "translation_key": "pattern-source:Quan hệ khóa ngoại tạo vòng lặp giữa các sheet: {{value1}}. Không thể xác định thứ tự nhập an toàn.",
     "page_key": "handbook"
+  },
+  {
+    "translation_key": "text:Xin chào,",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "text:Trưởng khu vực",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "text:Chưa có khu vực được giao.",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "text:Chưa có khu vực con trong phạm vi được giao.",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "pattern-source:Đang lọc theo khu vực: {{value0}}",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "pattern-source:Mở chi tiết điểm đến {{value0}}",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "pattern-source:Xem điểm đến thuộc {{value0}}",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "text:Xem điểm đến",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "text:Khóa",
+    "page_key": "area-manager"
+  },
+  {
+    "translation_key": "text:Đã ngừng",
+    "page_key": "area-manager"
   }
 ]

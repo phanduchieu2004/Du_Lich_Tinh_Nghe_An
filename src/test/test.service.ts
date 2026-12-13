@@ -113,10 +113,13 @@ export interface Handbook {
   id: number;
   title: string;
   title_en: string | null;
+  title_lo?: string | null;
   description: string | null;
   description_en: string | null;
+  description_lo?: string | null;
   category: string;
   category_en: string | null;
+  category_lo?: string | null;
   file_name: string;
   file_size: number;
   is_published: boolean;
@@ -363,10 +366,16 @@ export class TestService {
     const result = await this.getPool(true).query<Handbook>(
       `SELECT handbook.id, handbook.title,
               to_jsonb(handbook)->>'title_en' AS title_en,
+              COALESCE(NULLIF(to_jsonb(handbook)->>'title_lo', ''),
+                       to_jsonb(handbook)->>'title_lao') AS title_lo,
               handbook.description,
               to_jsonb(handbook)->>'description_en' AS description_en,
+              COALESCE(NULLIF(to_jsonb(handbook)->>'description_lo', ''),
+                       to_jsonb(handbook)->>'description_lao') AS description_lo,
               handbook.category,
               to_jsonb(handbook)->>'category_en' AS category_en,
+              COALESCE(NULLIF(to_jsonb(handbook)->>'category_lo', ''),
+                       to_jsonb(handbook)->>'category_lao') AS category_lo,
               handbook.file_name, handbook.file_size, handbook.is_published,
               handbook.display_order, handbook.created_at
        FROM ${this.qualifiedTable('cam_nang_dien_tu')} handbook
