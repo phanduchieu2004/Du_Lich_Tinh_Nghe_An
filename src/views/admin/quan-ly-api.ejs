@@ -1,0 +1,25 @@
+<section id="api-management" class="panel api-management-panel" aria-labelledby="apiManagementTitle">
+  <div class="section-heading">
+    <div>
+      <span class="admin-section-kicker">QUẢN LÝ HỆ THỐNG</span>
+      <h2 id="apiManagementTitle">Quản lý API</h2>
+      <p>Bật hoặc tắt từng API được khai báo trong tài liệu OpenAPI. Khi tắt API tài liệu, trang /docs cũng sẽ tạm thời không truy cập được.</p>
+    </div>
+  </div>
+  <div class="api-management-toolbar">
+    <p id="api-management-summary" role="status" aria-live="polite">Đang tải trạng thái API…</p>
+    <div class="api-management-actions">
+      <button id="api-management-close-all" class="button-secondary api-management-close-all" type="button">Đóng toàn bộ API</button>
+      <button id="api-management-open-all" class="database-primary-button" type="button">Mở lại toàn bộ API</button>
+    </div>
+  </div>
+  <p id="api-management-error" class="api-management-error" role="alert" hidden></p>
+  <div class="table-wrap admin-table-wrap">
+    <table class="api-management-table">
+      <thead>
+        <tr><th>API</th><th>Phương thức</th><th>Mô tả</th><th>Trạng thái</th><th>Thao tác</th></tr>
+      </thead>
+      <tbody id="api-management-list"></tbody>
+    </table>
+  </div>
+</section>

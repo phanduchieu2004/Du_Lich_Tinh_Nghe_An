@@ -1,4 +1,7 @@
-import { sortByDestinationPopularity } from './destination-ranking.js';
+import {
+  computeDestinationCompleteness,
+  sortByDestinationPopularity,
+} from './diem-den-xep-hang.js';
 
 const API_ROOT = '/api/tai-nguyen';
 const FEEDS_BY_SECTION = {
@@ -15,8 +18,7 @@ const FEEDS_BY_SECTION = {
 };
 const FEED_DATA = new Map();
 const FEED_REQUESTS = new Map();
-const DESTINATIONS_PER_PAGE = 6;
-const MAX_VISIBLE_DESTINATIONS = 15;
+const DESTINATIONS_PER_PAGE = 12;
 const destinationCarouselIntervals = [];
 const destinationInteractionStates = new Map();
 let destinationItems = [];
@@ -459,6 +461,9 @@ function createDestinationCard(item, compact = false, pinned = false) {
     : `destination-card resource-card destination-main-card${pinned ? ' destination-pinned-card' : ''}`;
   card.dataset.searchHidden = 'false';
   card.dataset.viewHidden = 'false';
+  card.dataset.completenessScore = String(
+    computeDestinationCompleteness(item),
+  );
   if (!compact) {
     card.dataset.destinationSource = identity.source;
     card.dataset.destinationId = identity.id;
@@ -551,14 +556,18 @@ function refreshDestinationCategory(category) {
   });
   category.hidden = matchingCards.length === 0;
 
-  const loadedCount = Math.max(
-    Number(category.dataset.loadedCount) || DESTINATIONS_PER_PAGE,
-    DESTINATIONS_PER_PAGE,
+  const totalPages = Math.max(
+    1,
+    Math.ceil(matchingCards.length / DESTINATIONS_PER_PAGE),
   );
-  const visibleEnd = Math.min(loadedCount, matchingCards.length);
-  const visibleStart = Math.max(
-    visibleEnd - MAX_VISIBLE_DESTINATIONS,
-    0,
+  const rawPage = Number(category.dataset.pageIndex) || 0;
+  const pageIndex = Math.min(Math.max(0, rawPage), totalPages - 1);
+  category.dataset.pageIndex = String(pageIndex);
+
+  const visibleStart = pageIndex * DESTINATIONS_PER_PAGE;
+  const visibleEnd = Math.min(
+    visibleStart + DESTINATIONS_PER_PAGE,
+    matchingCards.length,
   );
   let visibleIndex = 0;
   mainCards.forEach((card) => {
@@ -572,17 +581,35 @@ function refreshDestinationCategory(category) {
     if (matches) visibleIndex += 1;
   });
 
+  const countLabel = category.querySelector('.destination-category-count');
+  if (countLabel) {
+    countLabel.textContent =
+      matchingCards.length > DESTINATIONS_PER_PAGE
+        ? localizedText(
+            `Hiển thị ${visibleStart + 1}–${visibleEnd} / ${matchingCards.length} điểm đến`,
+            `Showing ${visibleStart + 1}–${visibleEnd} of ${matchingCards.length} destinations`,
+          )
+        : localizedText(
+            `${matchingCards.length} điểm đến`,
+            `${matchingCards.length} destinations`,
+          );
+  }
+
   const loadMore = category.querySelector('[data-category-load-more]');
   const loadPrevious = category.querySelector(
     '[data-category-load-previous]',
   );
   const loadNext = category.querySelector('[data-category-load-next]');
-  const hasMore = visibleEnd < matchingCards.length;
-  const canGoBack =
-    loadedCount > DESTINATIONS_PER_PAGE &&
-    visibleEnd > DESTINATIONS_PER_PAGE;
+  const hasMore = pageIndex < totalPages - 1;
+  const canGoBack = pageIndex > 0;
   const hasLoadControls = matchingCards.length > DESTINATIONS_PER_PAGE;
-  loadMore.disabled = !hasMore;
+  if (loadMore) {
+    loadMore.textContent = localizedText('Xem thêm', 'Load more');
+    loadMore.disabled = !hasMore;
+    loadMore.title = hasMore
+      ? localizedText('Mở 12 điểm tiếp theo', 'Show next 12 destinations')
+      : localizedText('Đã hiển thị hết hạng mục này', 'End of category');
+  }
   loadPrevious.disabled = !canGoBack;
   loadNext.disabled = !hasMore;
   category.querySelector('.destination-load-controls').hidden =
@@ -652,7 +679,7 @@ function bindDestinationMiniCarousel(category, track) {
 function createDestinationCategory(label, items) {
   const category = document.createElement('section');
   category.className = 'destination-category';
-  category.dataset.loadedCount = String(DESTINATIONS_PER_PAGE);
+  category.dataset.pageIndex = '0';
 
   const header = document.createElement('div');
   header.className = 'destination-category-heading';
@@ -717,9 +744,9 @@ function createDestinationCategory(label, items) {
   loadPrevious.dataset.categoryLoadPrevious = '';
   loadPrevious.setAttribute(
     'aria-label',
-    localizedText('Quay lại 6 điểm đến trước', 'Show previous 6 destinations'),
+    localizedText('Quay lại 12 điểm đến trước', 'Show previous 12 destinations'),
   );
-  loadPrevious.title = localizedText('Quay lại 6 điểm', 'Previous 6');
+  loadPrevious.title = localizedText('Quay lại 12 điểm trước', 'Previous 12');
   loadPrevious.textContent = '‹';
   const loadMore = document.createElement('button');
   loadMore.type = 'button';
@@ -732,9 +759,9 @@ function createDestinationCategory(label, items) {
   loadNext.dataset.categoryLoadNext = '';
   loadNext.setAttribute(
     'aria-label',
-    localizedText('Xem thêm 6 điểm đến', 'Load 6 more destinations'),
+    localizedText('Xem thêm 12 điểm đến tiếp theo', 'Show next 12 destinations'),
   );
-  loadNext.title = localizedText('Xem thêm 6 điểm', 'Next 6');
+  loadNext.title = localizedText('Xem 12 điểm tiếp theo', 'Next 12');
   loadNext.textContent = '›';
   loadControls.append(loadPrevious, loadMore, loadNext);
   category.append(header, miniTrack, grid, loadControls);
@@ -758,24 +785,19 @@ function createDestinationCategory(label, items) {
     { passive: true },
   );
   loadPrevious.addEventListener('click', () => {
-    category.dataset.loadedCount = String(
-      Math.max(
-        (Number(category.dataset.loadedCount) || DESTINATIONS_PER_PAGE) -
-          DESTINATIONS_PER_PAGE,
-        DESTINATIONS_PER_PAGE,
-      ),
-    );
+    const current = Number(category.dataset.pageIndex) || 0;
+    category.dataset.pageIndex = String(Math.max(0, current - 1));
     refreshDestinationCategory(category);
+    category.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  const showMoreDestinations = () => {
-    category.dataset.loadedCount = String(
-      (Number(category.dataset.loadedCount) || DESTINATIONS_PER_PAGE) +
-        DESTINATIONS_PER_PAGE,
-    );
+  const showNextPage = () => {
+    const current = Number(category.dataset.pageIndex) || 0;
+    category.dataset.pageIndex = String(current + 1);
     refreshDestinationCategory(category);
+    category.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  loadMore.addEventListener('click', showMoreDestinations);
-  loadNext.addEventListener('click', showMoreDestinations);
+  loadMore.addEventListener('click', showNextPage);
+  loadNext.addEventListener('click', showNextPage);
 
   bindDestinationMiniCarousel(category, miniTrack);
   refreshDestinationCategory(category);
@@ -942,6 +964,7 @@ function updateDestinationInteractionCards() {
         visitCount.textContent = String(state.visitCount);
       }
       card.dataset.visited = String(state.visited);
+      card.dataset.pinned = String(Boolean(state.pinned));
 
       if (!card.classList.contains('destination-main-card')) return;
 
@@ -1004,13 +1027,16 @@ function applyDestinationViewFilter() {
     .querySelectorAll('.destination-main-card, .destination-mini-card')
     .forEach((card) => {
       const isVisited = card.dataset.visited === 'true';
-      card.dataset.viewHidden = String(
+      const isPinned = card.dataset.pinned === 'true';
+      const isPinnedCard = card.classList.contains('destination-pinned-card');
+      const hiddenByPin = isPinned && !isPinnedCard;
+      const hiddenByVisit =
         destinationViewTab === 'visited'
           ? !isVisited
           : destinationViewTab === 'unvisited'
             ? isVisited
-            : false,
-      );
+            : false;
+      card.dataset.viewHidden = String(hiddenByPin || hiddenByVisit);
     });
   document
     .querySelectorAll('.destination-category')
@@ -1925,6 +1951,32 @@ function showSection(section) {
 document
   .getElementById('resourceSearch')
   .addEventListener('input', applySearch);
+
+document.addEventListener('ai-search-filter-change', (event) => {
+  const theme = event.detail?.theme || 'all';
+  const themeTerms = {
+    heritage: ['di tích', 'đền', 'chùa', 'tâm linh', 'lăng mộ'],
+    nature: ['thiên nhiên', 'sinh thái', 'vườn quốc gia', 'thác', 'rừng'],
+    sea: ['biển', 'đảo', 'cửa lò', 'bãi tắm'],
+    culture: ['văn hóa', 'làng nghề', 'di sản'],
+    festival: ['lễ hội', 'sự kiện', 'festival'],
+    service: ['tour', 'lưu trú', 'khách sạn', 'nhà nghỉ', 'dịch vụ'],
+    vinh: ['vinh'],
+  };
+  const terms = themeTerms[theme] || [];
+  document
+    .querySelectorAll(
+      '[data-panel] .resource-card, [data-panel] .destination-main-card, [data-panel] .destination-mini-card',
+    )
+    .forEach((card) => {
+      if (!terms.length) {
+        card.hidden = false;
+        return;
+      }
+      const text = card.textContent.toLocaleLowerCase('vi');
+      card.hidden = !terms.some((term) => text.includes(term));
+    });
+});
 
 bindDestinationInteractions();
 

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3d34">
+  <title>Tạo tài khoản | Du lịch Nghệ An</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/quan-tri.css">
+  <link rel="stylesheet" href="/css/atlas-dieu-huong.css">
+  <link rel="stylesheet" href="/css/atlas-kieu-chu.css">
+  <link rel="stylesheet" href="/css/vietiso-cam-hung.css">
+  <link rel="stylesheet" href="/css/bo-chon-quoc-tich.css">
+  <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css">
+  <link rel="stylesheet" href="/css/xac-thuc-cong.css">
+</head>
+<body class="login-page user-portal-page">
+  <%- include('./partials/trang-dieu-huong') %>
+  <div class="auth-viewport">
+    <div class="auth-split-shell">
+      <aside class="auth-showcase" aria-label="Đăng ký thành viên Du lịch Nghệ An">
+        <img class="auth-showcase-bg" src="/api/public/destinations/4316/image" alt="" aria-hidden="true" onerror="this.remove()">
+        <div class="auth-showcase-scrim" aria-hidden="true"></div>
+        <div class="auth-showcase-top">
+          <a class="auth-brand-pill" href="/">
+            <img src="/images/logo-nghe-an.png" alt="" aria-hidden="true">
+            <span>DU LỊCH <small>NGHỆ AN</small></span>
+          </a>
+          <span class="auth-portal-badge">✦ Thành viên mới</span>
+        </div>
+        <div class="auth-showcase-body">
+          <p class="auth-showcase-kicker">BẮT ĐẦU HÀNH TRÌNH CỦA RIÊNG BẠN</p>
+          <h2>Tạo tài khoản du lịch Nghệ An chỉ trong 30 giây</h2>
+          <p>Lưu lại lịch trình cá nhân, đánh dấu các điểm đến đã ghé thăm và nhận gợi ý địa điểm phù hợp nhất với sở thích của bạn.</p>
+          <ul class="auth-highlights">
+            <li><span class="auth-hl-icon" aria-hidden="true">🧭</span><span>Lập lộ trình tối đa 10 điểm dừng &amp; dẫn đường trực tiếp</span></li>
+            <li><span class="auth-hl-icon" aria-hidden="true">📸</span><span>Lưu ảnh kỷ niệm và nhật ký các chuyến đi qua xứ Nghệ</span></li>
+            <li><span class="auth-hl-icon" aria-hidden="true">💬</span><span>Bình luận, đánh giá sao và ghim điểm đến yêu thích</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="login-card">
+        <nav class="auth-portal-switcher" aria-label="Chọn cổng đăng nhập">
+          <a href="/dang-nhap" aria-current="page">Du khách</a>
+          <a href="/khu-vuc/dang-nhap">Khu vực</a>
+          <a href="/admin/login">Quản trị</a>
+        </nav>
+        <span class="eyebrow auth-card-eyebrow">CỔNG NGƯỜI DÙNG</span>
+        <h1>Tạo tài khoản</h1>
+        <p class="auth-lead">Đăng ký miễn phí để sử dụng bản đồ, lưu lịch trình và các tiện ích dành cho du khách.</p>
+        <form id="user-register-form" data-auth-endpoint="/api/user/register" data-redirect="/" data-confirm-password="true">
+          <label>Họ và tên
+            <input name="fullName" type="text" autocomplete="name" required minlength="1" maxlength="200" placeholder="Nguyễn Văn A">
+          </label>
+          <label>Email
+            <input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="ten@vidu.vn">
+          </label>
+          <div class="nationality-picker" data-nationality-picker>
+            <label for="register-nationality-search">Quốc tịch</label>
+            <input id="register-nationality-search" class="nationality-picker-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-nationality-options" autocomplete="off" required placeholder="Tìm và chọn quốc tịch">
+            <input type="hidden" name="nationalityCode">
+            <div class="nationality-picker-list" id="register-nationality-options" role="listbox" hidden></div>
+          </div>
+          <div class="auth-field-row">
+            <label>Mật khẩu
+              <span class="auth-password-wrap">
+                <input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Ít nhất 8 ký tự">
+                <button class="auth-password-toggle" type="button" data-toggle-password="registerPassword" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                  <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+                </button>
+              </span>
+            </label>
+            <label>Nhập lại mật khẩu
+              <span class="auth-password-wrap">
+                <input id="registerConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Nhập lại mật khẩu">
+                <button class="auth-password-toggle" type="button" data-toggle-password="registerConfirmPassword" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                  <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+                </button>
+              </span>
+            </label>
+          </div>
+          <p class="form-error" id="user-register-error" role="alert"></p>
+          <button type="submit">Tạo tài khoản →</button>
+        </form>
+        <p class="portal-link">Đã có tài khoản? <a href="/dang-nhap">Đăng nhập ngay</a></p>
+        <nav class="portal-links" aria-label="Liên kết cổng">
+          <a href="/khu-vuc/dang-nhap">Cổng khu vực</a>
+          <a href="/admin/login">Cổng quản trị</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.togglePassword);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu');
+      });
+    });
+  </script>
+  <script type="application/json" id="nationality-options-data"><%- JSON.stringify(nationalityOptions).replace(/</g, '\\u003c') %></script>
+  <script src="/js/bo-chon-quoc-tich.js" defer></script>
+  <script src="/js/nguoi-dung-xac-thuc.js" defer></script>
+</body>
+</html>

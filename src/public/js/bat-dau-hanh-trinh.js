@@ -1,4 +1,4 @@
-import { sortByDestinationPopularity } from './destination-ranking.js';
+import { sortByDestinationPopularity } from './diem-den-xep-hang.js';
 
 (() => {
   const MAX_STOPS = 10;
@@ -20,12 +20,34 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
   const loadMoreButton = document.getElementById('journeyLoadMore');
   const stopsContainer = document.getElementById('journeyStops');
   const stopCount = document.getElementById('journeyStopCount');
+  const accountScopeLabel = document.getElementById('journeyAccountScope');
+  const newRouteButton = document.getElementById('journeyNewRouteButton');
   const emptyState = document.getElementById('journeyEmpty');
   const openMapButton = document.getElementById('journeyOpenMap');
   const transportSelect = document.getElementById('journeyTransport');
   const status = document.getElementById('journeyStatus');
   const pinStatus = document.getElementById('journeyPinStatus');
   const historyPanel = document.getElementById('journeyHistoryPanel');
+  const checkinDialog = document.getElementById('journeyCheckinDialog');
+  const checkinTitle = document.getElementById('journeyCheckinTitle');
+  const checkinAddress = document.getElementById('journeyCheckinAddress');
+  const checkinGpsCard = document.getElementById('journeyCheckinGpsCard');
+  const checkinGpsStatus = document.getElementById('journeyCheckinGpsStatus');
+  const checkinGpsMeta = document.getElementById('journeyCheckinGpsMeta');
+  const checkinRecheckBtn = document.getElementById('journeyCheckinRecheck');
+  const checkinOverrideWrap = document.getElementById(
+    'journeyCheckinOverrideWrap',
+  );
+  const checkinOverride = document.getElementById('journeyCheckinOverride');
+  const checkinPhotoCount = document.getElementById('journeyCheckinPhotoCount');
+  const checkinCameraInput = document.getElementById(
+    'journeyCheckinCameraInput',
+  );
+  const checkinFileInput = document.getElementById('journeyCheckinFileInput');
+  const checkinPreviews = document.getElementById('journeyCheckinPreviews');
+  const checkinFeedback = document.getElementById('journeyCheckinFeedback');
+  const checkinCancelBtn = document.getElementById('journeyCheckinCancel');
+  const checkinSubmitBtn = document.getElementById('journeyCheckinSubmit');
   const areaSurveyDialog = document.getElementById('journeyAreaSurveyDialog');
   const areaSurveyTitle = document.getElementById('journeyAreaSurveyTitle');
   const areaSurveyQuestion = document.getElementById(
@@ -35,6 +57,18 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     'journeyAreaSurveyProgress',
   );
   const areaSurveyPlaces = document.getElementById('journeyAreaSurveyPlaces');
+  const aiSubtitle = document.getElementById('journeyAiSubtitle');
+  const aiThemeSelect = document.getElementById('journeyAiTheme');
+  const aiRadiusSelect = document.getElementById('journeyAiRadius');
+  const aiSuggestBtn = document.getElementById('journeyAiSuggestBtn');
+  const aiStatus = document.getElementById('journeyAiStatus');
+  const aiOptimizeBox = document.getElementById('journeyAiOptimize');
+  const aiOptimizeText = document.getElementById('journeyAiOptimizeText');
+  const aiOptimizeBtn = document.getElementById('journeyAiOptimizeBtn');
+  const aiList = document.getElementById('journeyAiList');
+  const aiFooter = document.getElementById('journeyAiFooter');
+  const aiAddAllBtn = document.getElementById('journeyAiAddAllBtn');
+  const aiAskChatBtn = document.getElementById('journeyAiAskChatBtn');
   const placesById = new Map();
   const interactionStates = new Map();
   const pinnedPlaceKeys = new Set();
@@ -42,6 +76,18 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
   const savedForLaterPlaceKeys = new Set();
   let places = [];
   let selectedIds = [];
+  let aiSuggestions = [];
+  let aiRouteOptimization = null;
+  let aiHasRequested = false;
+  let aiLoading = false;
+  let cachedUserLocation = null;
+  let activeAccountScope = {
+    scopeKey: 'guest',
+    role: 'guest',
+    email: null,
+    displayName: null,
+    authenticated: false,
+  };
   const requestedGroup = new URLSearchParams(window.location.search).get('group');
   let activeGroup = GROUPS.some(({ key }) => key === requestedGroup)
     ? requestedGroup
@@ -199,14 +245,39 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     if (!areaSurveyDialog.open) areaSurveyDialog.showModal();
   }
 
+  function updateAccountScopeUi() {
+    if (!accountScopeLabel) return;
+    if (activeAccountScope?.authenticated) {
+      const label =
+        activeAccountScope.displayName ||
+        activeAccountScope.email ||
+        'Tài khoản hiện tại';
+      accountScopeLabel.textContent = `Tài khoản: ${label}`;
+      accountScopeLabel.title = activeAccountScope.email || label;
+      accountScopeLabel.classList.add('is-authenticated');
+    } else {
+      accountScopeLabel.textContent = 'Chế độ khách · Lưu riêng thiết bị';
+      accountScopeLabel.title = 'Đăng nhập để lưu lộ trình riêng theo tài khoản của bạn';
+      accountScopeLabel.classList.remove('is-authenticated');
+    }
+  }
+
   function restoreSavedItinerary() {
     try {
-      const saved = window.localStorage.getItem(SAVED_ITINERARY_KEY);
-      if (!saved) return;
+      const store = window.AccountItineraryStore;
+      let parsed = null;
+      if (store && typeof store.readItinerary === 'function') {
+        parsed = store.readItinerary(activeAccountScope.scopeKey);
+      } else {
+        const saved = window.localStorage.getItem(SAVED_ITINERARY_KEY);
+        parsed = saved ? JSON.parse(saved) : null;
+      }
+      if (!parsed) {
+        selectedIds = [];
+        return;
+      }
 
-      const parsed = JSON.parse(saved);
       if (
-        !parsed ||
         !Array.isArray(parsed.placeIds) ||
         !['driving', 'walking'].includes(parsed.profile)
       ) {
@@ -224,6 +295,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       transportSelect.value = parsed.profile;
     } catch (error) {
       console.error('Không thể khôi phục hành trình đã lưu:', error);
+      selectedIds = [];
       showStatus(
         'Không đọc được hành trình đã lưu. Hãy tạo một hành trình mới.',
         true,
@@ -233,25 +305,70 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
 
   function persistItinerary() {
     try {
-      window.localStorage.setItem(
-        SAVED_ITINERARY_KEY,
-        JSON.stringify({
-          placeIds: selectedIds,
-          profile: transportSelect.value,
-        }),
-      );
+      const payload = {
+        placeIds: selectedIds,
+        profile: transportSelect.value,
+      };
+      const store = window.AccountItineraryStore;
+      if (store && typeof store.writeItinerary === 'function') {
+        return store.writeItinerary(payload, activeAccountScope.scopeKey);
+      }
+      window.localStorage.setItem(SAVED_ITINERARY_KEY, JSON.stringify(payload));
       return true;
     } catch (error) {
-      console.error('Không thể lưu hành trình trên thiết bị:', error);
+      console.error('Không thể lưu hành trình theo tài khoản:', error);
       return false;
     }
   }
 
+  function startNewItinerary() {
+    const hadPreviousStops = selectedIds.length > 0;
+    const store = window.AccountItineraryStore;
+    if (store && typeof store.clearItinerary === 'function') {
+      store.clearItinerary(activeAccountScope.scopeKey);
+    } else {
+      try {
+        window.localStorage.removeItem(SAVED_ITINERARY_KEY);
+      } catch {
+        // Ignore storage errors when clearing.
+      }
+    }
+    selectedIds = [];
+    aiSuggestions = [];
+    aiRouteOptimization = null;
+    aiHasRequested = false;
+    if (aiOptimizeBox) aiOptimizeBox.hidden = true;
+    if (aiOptimizeBtn) aiOptimizeBtn.hidden = true;
+    if (aiList) {
+      aiList.hidden = true;
+      aiList.replaceChildren();
+    }
+    if (aiFooter) aiFooter.hidden = true;
+    if (aiStatus) {
+      aiStatus.hidden = true;
+      aiStatus.textContent = '';
+      aiStatus.classList.remove('is-error');
+    }
+    renderStops();
+    renderPlaces();
+    showStatus(
+      hadPreviousStops
+        ? 'Đã xóa lộ trình cũ và tạo lộ trình mới. Hãy chọn các điểm dừng mới cho hành trình của bạn.'
+        : 'Đã sẵn sàng cho lộ trình mới. Hãy chọn các điểm dừng từ danh sách bên trái.',
+    );
+  }
+
   function restoreSavedForLater() {
+    savedForLaterPlaceKeys.clear();
     try {
-      const saved = window.localStorage.getItem(SAVED_FOR_LATER_KEY);
-      if (!saved) return;
-      const parsed = JSON.parse(saved);
+      const store = window.AccountItineraryStore;
+      let parsed = null;
+      if (store && typeof store.readLaterPlaces === 'function') {
+        parsed = store.readLaterPlaces(activeAccountScope.scopeKey);
+      } else {
+        const saved = window.localStorage.getItem(SAVED_FOR_LATER_KEY);
+        parsed = saved ? JSON.parse(saved) : [];
+      }
       if (
         !Array.isArray(parsed) ||
         parsed.some((key) => !isDestinationIdentityKey(key))
@@ -270,6 +387,13 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
 
   function persistSavedForLater() {
     try {
+      const store = window.AccountItineraryStore;
+      if (store && typeof store.writeLaterPlaces === 'function') {
+        return store.writeLaterPlaces(
+          [...savedForLaterPlaceKeys],
+          activeAccountScope.scopeKey,
+        );
+      }
       window.localStorage.setItem(
         SAVED_FOR_LATER_KEY,
         JSON.stringify([...savedForLaterPlaceKeys]),
@@ -360,10 +484,10 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       const visited = visitedPlaceKeys.has(destinationIdentityKey(place));
       if (activeJourneyView === 'visited' && !visited) return false;
       if (activeJourneyView === 'unvisited' && visited) return false;
-      if (
-        activeGroup === 'pinned' &&
-        !pinnedPlaceKeys.has(destinationIdentityKey(place))
-      ) {
+      const isPinned = pinnedPlaceKeys.has(destinationIdentityKey(place));
+      if (activeGroup === 'pinned') {
+        if (!isPinned) return false;
+      } else if (isPinned) {
         return false;
       }
       if (
@@ -509,6 +633,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       } else if (selectedIds.length < MAX_STOPS) {
         selectedIds.push(place.id);
       }
+      persistItinerary();
       renderStops();
       renderPlaces();
     });
@@ -551,6 +676,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       return false;
     }
     selectedIds.push(place.id);
+    persistItinerary();
     renderStops();
     renderPlaces();
     showStatus(`Đã thêm ${place.name} vào điểm dừng.`);
@@ -674,7 +800,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
         `${hasVisited ? 'Ghi thêm lượt ghé' : 'Đánh dấu đã đi'}: ${place.name}`,
       );
       visitButton.addEventListener('click', () => {
-        void markPlaceVisited(place, visitButton);
+        openCheckinDialog(place, visitButton);
       });
       details.append(visitButton);
       controls.className = 'journey-stop-controls';
@@ -698,6 +824,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
           disabled: false,
           action: () => {
             selectedIds.splice(index, 1);
+            persistItinerary();
             renderStops();
             renderPlaces();
           },
@@ -720,10 +847,667 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     stopCount.textContent = `${selectedIds.length} / ${MAX_STOPS}`;
     emptyState.hidden = selectedIds.length > 0;
     openMapButton.disabled = selectedIds.length === 0;
+    updateAiPromptState();
+    renderAiSuggestions();
   }
 
-  async function markPlaceVisited(place, button) {
-    button.disabled = true;
+  function updateAiPromptState() {
+    if (!aiSubtitle || !aiSuggestBtn) return;
+    if (selectedIds.length === 0) {
+      aiSubtitle.textContent =
+        'Chưa chọn địa điểm nào — AI sẽ định vị và gợi ý các điểm du lịch đẹp gần vị trí hiện tại của bạn.';
+    } else if (selectedIds.length === 1) {
+      const stop = placesById.get(selectedIds[0]);
+      aiSubtitle.textContent = stop
+        ? `AI sẽ gợi ý các điểm du lịch đẹp gần ${stop.name} để kết nối thành lộ trình thuận đường.`
+        : 'AI sẽ gợi ý các điểm du lịch đẹp gần địa điểm bạn đã chọn.';
+    } else {
+      aiSubtitle.textContent = `AI sẽ gợi ý điểm du lịch đẹp gần ${selectedIds.length} điểm dừng của bạn và tối ưu thứ tự tuyến đi.`;
+    }
+    const labelSpan = aiSuggestBtn.querySelector('span:last-child');
+    if (labelSpan && !aiLoading) {
+      if (selectedIds.length === 0) {
+        labelSpan.textContent = aiHasRequested
+          ? 'Cập nhật gợi ý AI gần vị trí của tôi'
+          : 'Gợi ý điểm du lịch gần tôi bằng AI';
+      } else {
+        labelSpan.textContent = aiHasRequested
+          ? 'Cập nhật gợi ý AI theo điểm đã chọn'
+          : 'Gợi ý điểm gần điểm đã chọn bằng AI';
+      }
+    }
+  }
+
+  async function resolveUserLocation({ interactive = true } = {}) {
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+    if (
+      cachedUserLocation &&
+      Date.now() - cachedUserLocation.fetchedAt < CACHE_TTL_MS
+    ) {
+      return {
+        location: { lat: cachedUserLocation.lat, lng: cachedUserLocation.lng },
+        reason: null,
+      };
+    }
+
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.geolocation ||
+      typeof navigator.geolocation.getCurrentPosition !== 'function'
+    ) {
+      return { location: null, reason: 'unavailable' };
+    }
+
+    if (!interactive) {
+      try {
+        if (navigator.permissions?.query) {
+          const perm = await navigator.permissions.query({
+            name: 'geolocation',
+          });
+          if (perm.state !== 'granted') {
+            return { location: null, reason: 'prompt' };
+          }
+        } else {
+          return { location: null, reason: 'prompt' };
+        }
+      } catch {
+        return { location: null, reason: 'prompt' };
+      }
+    }
+
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position?.coords?.latitude;
+          const lng = position?.coords?.longitude;
+          if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            cachedUserLocation = { lat, lng, fetchedAt: Date.now() };
+            resolve({ location: { lat, lng }, reason: null });
+          } else {
+            resolve({ location: null, reason: 'invalid' });
+          }
+        },
+        (error) => {
+          const reason =
+            error && error.code === 1
+              ? 'denied'
+              : error && error.code === 3
+                ? 'timeout'
+                : 'unavailable';
+          resolve({ location: null, reason });
+        },
+        {
+          enableHighAccuracy: false,
+          timeout: 7000,
+          maximumAge: 180000,
+        },
+      );
+    });
+  }
+
+  function renderAiOptimization() {
+    if (!aiOptimizeBox || !aiOptimizeText || !aiOptimizeBtn) return;
+    if (
+      !aiRouteOptimization ||
+      selectedIds.length < 2 ||
+      aiRouteOptimization.orderedPlaceIds.length !== selectedIds.length
+    ) {
+      aiOptimizeBox.hidden = true;
+      aiOptimizeBtn.hidden = true;
+      return;
+    }
+
+    const sameSet = selectedIds.every((id) =>
+      aiRouteOptimization.orderedPlaceIds.includes(id),
+    );
+    if (!sameSet) {
+      aiOptimizeBox.hidden = true;
+      aiOptimizeBtn.hidden = true;
+      return;
+    }
+
+    const sameOrder = selectedIds.every(
+      (id, index) => aiRouteOptimization.orderedPlaceIds[index] === id,
+    );
+    const modeLabel =
+      transportSelect.value === 'walking' ? 'đi bộ' : 'ô tô / xe máy';
+
+    if (aiRouteOptimization.isAlreadyOptimal || sameOrder) {
+      aiOptimizeText.textContent = `✓ Thứ tự hiện tại đã hợp lý (~${aiRouteOptimization.optimizedDistanceKm} km · ước tính ${aiRouteOptimization.estimatedMinutes} phút ${modeLabel}).`;
+      aiOptimizeBtn.hidden = true;
+    } else {
+      aiOptimizeText.textContent = `Tuyến đề xuất giúp rút ngắn ~${aiRouteOptimization.savedDistanceKm} km (còn ~${aiRouteOptimization.optimizedDistanceKm} km · ${aiRouteOptimization.estimatedMinutes} phút ${modeLabel}).`;
+      aiOptimizeBtn.hidden = false;
+    }
+    aiOptimizeBox.hidden = false;
+  }
+
+  function renderAiSuggestions() {
+    if (!aiList || !aiFooter) return;
+    renderAiOptimization();
+
+    if (!aiSuggestions.length) {
+      aiList.hidden = true;
+      aiFooter.hidden = !aiHasRequested;
+      if (aiAddAllBtn) aiAddAllBtn.hidden = true;
+      return;
+    }
+
+    aiList.replaceChildren();
+    let addableCount = 0;
+
+    aiSuggestions.forEach((item) => {
+      const place = placesById.get(item.id) || {
+        id: item.id,
+        source: item.source || 'database',
+        name: item.name,
+        lat: item.lat,
+        lng: item.lng,
+      };
+      const isAdded = selectedIds.includes(item.id);
+      const canAdd =
+        !isAdded &&
+        hasCoordinates(place) &&
+        selectedIds.length < MAX_STOPS;
+      if (canAdd) addableCount += 1;
+
+      const li = document.createElement('li');
+      li.className = 'journey-ai-item';
+
+      const thumb = document.createElement('div');
+      thumb.className = 'journey-ai-thumb';
+      thumb.textContent = String(item.name || '?')
+        .trim()
+        .charAt(0)
+        .toLocaleUpperCase('vi');
+      if (item.imageUrl) {
+        const img = document.createElement('img');
+        img.src = item.imageUrl;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.onerror = () => img.remove();
+        thumb.append(img);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'journey-ai-item-body';
+
+      const name = document.createElement('p');
+      name.className = 'journey-ai-item-name';
+      name.textContent = item.name;
+
+      const meta = document.createElement('div');
+      meta.className = 'journey-ai-item-meta';
+      if (item.nearestStopName) {
+        const distBadge = document.createElement('span');
+        distBadge.className = `journey-ai-badge${item.onRouteCorridor ? ' is-corridor' : ''}`;
+        distBadge.textContent = item.onRouteCorridor
+          ? `Trên tuyến · ~${item.distanceKm} km`
+          : `Cách ${item.nearestStopName} ~${item.distanceKm} km`;
+        meta.append(distBadge);
+      } else if (item.type) {
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'journey-ai-badge';
+        typeBadge.textContent = item.type;
+        meta.append(typeBadge);
+      }
+
+      const reason = document.createElement('p');
+      reason.className = 'journey-ai-item-reason';
+      reason.textContent = item.reason;
+
+      const actions = document.createElement('div');
+      actions.className = 'journey-ai-item-actions';
+
+      const addButton = document.createElement('button');
+      addButton.type = 'button';
+      addButton.className = 'journey-ai-add-btn';
+      addButton.disabled = !canAdd;
+      addButton.textContent = isAdded
+        ? '✓ Đã trong lộ trình'
+        : selectedIds.length >= MAX_STOPS
+          ? 'Đã đủ 10 điểm'
+          : '+ Thêm điểm dừng';
+      addButton.addEventListener('click', () => {
+        if (addPlaceToItinerary(place)) {
+          persistItinerary();
+        }
+      });
+
+      const detailLink = document.createElement('a');
+      detailLink.className = 'journey-ai-detail-link';
+      detailLink.href = item.url || detailUrl(place);
+      detailLink.textContent = 'Xem chi tiết';
+
+      actions.append(addButton, detailLink);
+      body.append(name, meta, reason, actions);
+      li.append(thumb, body);
+      aiList.append(li);
+    });
+
+    aiList.hidden = false;
+    aiFooter.hidden = false;
+    if (aiAddAllBtn) {
+      aiAddAllBtn.hidden = false;
+      aiAddAllBtn.disabled =
+        addableCount === 0 || selectedIds.length >= MAX_STOPS;
+      aiAddAllBtn.textContent =
+        addableCount > 0
+          ? `+ Thêm ${Math.min(addableCount, MAX_STOPS - selectedIds.length)} điểm gợi ý vào lộ trình`
+          : 'Đã thêm tất cả điểm gợi ý';
+    }
+  }
+
+  async function requestAiRouteSuggestions({ silent = false } = {}) {
+    if (!aiSuggestBtn || !aiStatus || aiLoading) return;
+    aiLoading = true;
+    aiHasRequested = true;
+    aiSuggestBtn.disabled = true;
+    const isNearMeMode = selectedIds.length === 0;
+    const labelSpan = aiSuggestBtn.querySelector('span:last-child');
+    if (labelSpan) {
+      labelSpan.textContent = isNearMeMode
+        ? 'Đang định vị & tìm điểm gần bạn...'
+        : 'AI đang phân tích lộ trình...';
+    }
+    if (!silent) {
+      aiStatus.hidden = false;
+      aiStatus.classList.remove('is-error');
+      aiStatus.textContent = isNearMeMode
+        ? 'Đang xác định vị trí của bạn để tìm điểm du lịch đẹp gần đây...'
+        : 'Đang tìm các điểm du lịch đẹp gần địa điểm bạn đã chọn...';
+    }
+
+    try {
+      let userLocation = null;
+      let locationFallbackNote = '';
+      if (isNearMeMode) {
+        const geo = await resolveUserLocation({ interactive: !silent });
+        userLocation = geo.location;
+        if (!userLocation && !silent) {
+          locationFallbackNote =
+            geo.reason === 'denied'
+              ? ' (Trình duyệt chưa cấp quyền vị trí nên đang gợi ý cụm điểm nổi bật tại Nghệ An.)'
+              : ' (Chưa lấy được vị trí thiết bị nên đang gợi ý cụm điểm nổi bật tại Nghệ An.)';
+        }
+      }
+
+      const radiusValue = aiRadiusSelect?.value || '25';
+      const maxRadiusKm =
+        radiusValue === 'all' ? null : Number(radiusValue) || 25;
+      const excludePlaceIds =
+        activeJourneyView === 'unvisited'
+          ? places
+              .filter((place) =>
+                visitedPlaceKeys.has(destinationIdentityKey(place)),
+              )
+              .map((place) => place.id)
+          : [];
+      const apiUrl =
+        typeof window.siteApiUrl === 'function'
+          ? window.siteApiUrl('/api/tro-ly-du-lich/goi-y-lo-trinh')
+          : '/api/tro-ly-du-lich/goi-y-lo-trinh';
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          selectedPlaceIds: selectedIds,
+          excludePlaceIds,
+          userLocation,
+          profile: transportSelect.value,
+          theme: aiThemeSelect?.value || 'all',
+          maxRadiusKm,
+          limit: 5,
+          language: window.siteLanguage || 'vi',
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        const message = Array.isArray(result?.message)
+          ? result.message.join(' ')
+          : result?.message;
+        throw new Error(
+          message || `Không thể lấy gợi ý AI (HTTP ${response.status}).`,
+        );
+      }
+
+      aiSuggestions = Array.isArray(result?.suggestions)
+        ? result.suggestions
+        : [];
+      aiRouteOptimization = result?.routeOptimization || null;
+      aiStatus.hidden = false;
+      aiStatus.classList.remove('is-error');
+      const baseSummary =
+        result?.summary ||
+        (isNearMeMode
+          ? 'Đã cập nhật gợi ý điểm du lịch gần bạn.'
+          : 'Đã cập nhật gợi ý điểm du lịch gần lộ trình.');
+      aiStatus.textContent = `${baseSummary}${locationFallbackNote}`;
+      renderAiSuggestions();
+    } catch (error) {
+      console.error('Không thể tải gợi ý lộ trình AI:', error);
+      aiStatus.hidden = false;
+      aiStatus.classList.add('is-error');
+      aiStatus.textContent =
+        error instanceof Error
+          ? error.message
+          : 'Không thể kết nối tới trợ lý AI lúc này.';
+    } finally {
+      aiLoading = false;
+      aiSuggestBtn.disabled = false;
+      updateAiPromptState();
+    }
+  }
+
+  const CHECKIN_RADIUS_METERS = 1000;
+  const MAX_CHECKIN_PHOTOS = 10;
+  const ALLOWED_CHECKIN_MIME_TYPES = new Set([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ]);
+  const checkinState = {
+    place: null,
+    triggerButton: null,
+    gps: {
+      status: 'idle',
+      lat: null,
+      lng: null,
+      accuracy: null,
+      distanceMeters: null,
+    },
+    files: [],
+    submitting: false,
+  };
+
+  function haversineMeters(lat1, lng1, lat2, lng2) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function formatCheckinDistance(meters) {
+    if (!Number.isFinite(meters)) return '—';
+    if (meters < 1000) return `${Math.round(meters)} m`;
+    return `${(meters / 1000).toFixed(2).replace('.', ',')} km`;
+  }
+
+  function setCheckinFeedback(message, isError = false) {
+    if (!checkinFeedback) return;
+    if (!message) {
+      checkinFeedback.textContent = '';
+      checkinFeedback.hidden = true;
+      checkinFeedback.classList.remove('is-error');
+      return;
+    }
+    checkinFeedback.textContent = message;
+    checkinFeedback.hidden = false;
+    checkinFeedback.classList.toggle('is-error', isError);
+  }
+
+  function clearCheckinFiles() {
+    checkinState.files.forEach((entry) => {
+      if (entry.previewUrl) URL.revokeObjectURL(entry.previewUrl);
+    });
+    checkinState.files = [];
+    if (checkinCameraInput) checkinCameraInput.value = '';
+    if (checkinFileInput) checkinFileInput.value = '';
+    renderCheckinPreviews();
+  }
+
+  function updateCheckinSubmitState() {
+    if (!checkinSubmitBtn) return;
+    const gpsOk =
+      checkinState.gps.status === 'verified' ||
+      Boolean(checkinOverride?.checked);
+    checkinSubmitBtn.disabled = checkinState.submitting || !gpsOk;
+    if (checkinState.submitting) return;
+    const count = checkinState.files.length;
+    checkinSubmitBtn.textContent =
+      count > 0
+        ? `Xác nhận đã đi & lưu ${count} ảnh check-in`
+        : 'Xác nhận đã đi & lưu check-in';
+  }
+
+  function renderCheckinPreviews() {
+    if (!checkinPreviews || !checkinPhotoCount) return;
+    checkinPhotoCount.textContent = `${checkinState.files.length} / ${MAX_CHECKIN_PHOTOS} ảnh`;
+    checkinPreviews.replaceChildren();
+    checkinPreviews.hidden = checkinState.files.length === 0;
+    checkinState.files.forEach((entry, index) => {
+      const figure = document.createElement('figure');
+      const img = document.createElement('img');
+      const removeBtn = document.createElement('button');
+      figure.className = 'journey-checkin-preview-item';
+      img.src = entry.previewUrl;
+      img.alt = `Ảnh check-in ${index + 1}`;
+      removeBtn.type = 'button';
+      removeBtn.className = 'journey-checkin-preview-remove';
+      removeBtn.textContent = '×';
+      removeBtn.setAttribute('aria-label', `Xóa ảnh ${index + 1}`);
+      removeBtn.addEventListener('click', () => {
+        if (entry.previewUrl) URL.revokeObjectURL(entry.previewUrl);
+        checkinState.files.splice(index, 1);
+        renderCheckinPreviews();
+        updateCheckinSubmitState();
+      });
+      figure.append(img, removeBtn);
+      checkinPreviews.append(figure);
+    });
+    updateCheckinSubmitState();
+  }
+
+  function addCheckinFiles(fileList) {
+    const incoming = [...(fileList || [])].filter(
+      (file) => file && typeof file.type === 'string' && file.type.startsWith('image/'),
+    );
+    if (!incoming.length) return;
+    const available = MAX_CHECKIN_PHOTOS - checkinState.files.length;
+    if (available <= 0) {
+      setCheckinFeedback(
+        `Mỗi lượt check-in lưu tối đa ${MAX_CHECKIN_PHOTOS} ảnh.`,
+        true,
+      );
+      return;
+    }
+    const accepted = incoming.slice(0, available);
+    accepted.forEach((file) => {
+      checkinState.files.push({
+        file,
+        previewUrl: URL.createObjectURL(file),
+      });
+    });
+    if (incoming.length > available) {
+      setCheckinFeedback(
+        `Chỉ thêm ${available} ảnh đầu tiên (tối đa ${MAX_CHECKIN_PHOTOS} ảnh/lượt).`,
+      );
+    } else {
+      setCheckinFeedback('');
+    }
+    renderCheckinPreviews();
+  }
+
+  async function normalizeImageForUpload(file) {
+    if (
+      ALLOWED_CHECKIN_MIME_TYPES.has((file.type || '').toLowerCase()) &&
+      file.size <= 9.5 * 1024 * 1024
+    ) {
+      return file;
+    }
+    const imageUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolveImg, rejectImg) => {
+        const el = new Image();
+        el.onload = () => resolveImg(el);
+        el.onerror = () =>
+          rejectImg(new Error('Không thể đọc định dạng ảnh đã chọn.'));
+        el.src = imageUrl;
+      });
+      const maxEdge = 2048;
+      const scale = Math.min(
+        1,
+        maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1),
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+      canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolveBlob) =>
+        canvas.toBlob(resolveBlob, 'image/jpeg', 0.88),
+      );
+      if (!blob) return file;
+      const baseName = (file.name || 'checkin').replace(/\.[^.]+$/, '');
+      return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' });
+    } finally {
+      URL.revokeObjectURL(imageUrl);
+    }
+  }
+
+  function checkDeviceLocationForPlace(place) {
+    if (!checkinGpsCard || !checkinGpsStatus || !checkinGpsMeta) return;
+    checkinState.gps = {
+      status: 'checking',
+      lat: null,
+      lng: null,
+      accuracy: null,
+      distanceMeters: null,
+    };
+    checkinGpsCard.dataset.state = 'checking';
+    checkinGpsStatus.textContent =
+      'Đang xác định vị trí GPS hiện tại của thiết bị…';
+    checkinGpsMeta.textContent = '';
+    checkinGpsMeta.hidden = true;
+    if (checkinOverrideWrap) checkinOverrideWrap.hidden = true;
+    if (checkinOverride) checkinOverride.checked = false;
+    updateCheckinSubmitState();
+
+    if (
+      !navigator.geolocation ||
+      typeof navigator.geolocation.getCurrentPosition !== 'function'
+    ) {
+      checkinState.gps.status = 'error';
+      checkinGpsCard.dataset.state = 'error';
+      checkinGpsStatus.textContent =
+        'Trình duyệt trên thiết bị này không hỗ trợ định vị GPS.';
+      if (checkinOverrideWrap) checkinOverrideWrap.hidden = false;
+      updateCheckinSubmitState();
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (checkinState.place !== place) return;
+        const lat = Number(position.coords.latitude);
+        const lng = Number(position.coords.longitude);
+        const accuracy = Number(position.coords.accuracy);
+        cachedUserLocation = { lat, lng };
+        checkinState.gps.lat = lat;
+        checkinState.gps.lng = lng;
+        checkinState.gps.accuracy = Number.isFinite(accuracy) ? accuracy : null;
+
+        if (hasCoordinates(place)) {
+          const distanceMeters = haversineMeters(
+            lat,
+            lng,
+            place.lat,
+            place.lng,
+          );
+          checkinState.gps.distanceMeters = distanceMeters;
+          const accText = Number.isFinite(accuracy)
+            ? ` · sai số ±${Math.round(accuracy)} m`
+            : '';
+          checkinGpsMeta.textContent = `Vị trí của bạn: ${lat.toFixed(5)}, ${lng.toFixed(5)}${accText}`;
+          checkinGpsMeta.hidden = false;
+
+          if (distanceMeters <= CHECKIN_RADIUS_METERS) {
+            checkinState.gps.status = 'verified';
+            checkinGpsCard.dataset.state = 'verified';
+            checkinGpsStatus.textContent = `✓ Đã xác thực tại địa điểm — Cách ${formatCheckinDistance(distanceMeters)} (trong phạm vi 1 km).`;
+            if (checkinOverrideWrap) checkinOverrideWrap.hidden = true;
+          } else {
+            checkinState.gps.status = 'far';
+            checkinGpsCard.dataset.state = 'far';
+            checkinGpsStatus.textContent = `⚠ Thiết bị đang cách địa điểm ${formatCheckinDistance(distanceMeters)} (ngoài phạm vi check-in 1 km).`;
+            if (checkinOverrideWrap) checkinOverrideWrap.hidden = false;
+          }
+        } else {
+          checkinState.gps.status = 'verified';
+          checkinGpsCard.dataset.state = 'verified';
+          checkinGpsStatus.textContent =
+            '✓ Đã ghi nhận vị trí GPS hiện tại của thiết bị.';
+          checkinGpsMeta.textContent = `Vị trí của bạn: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          checkinGpsMeta.hidden = false;
+          if (checkinOverrideWrap) checkinOverrideWrap.hidden = true;
+        }
+        updateCheckinSubmitState();
+      },
+      (error) => {
+        if (checkinState.place !== place) return;
+        checkinState.gps.status = 'error';
+        checkinGpsCard.dataset.state = 'error';
+        if (error && error.code === 1) {
+          checkinGpsStatus.textContent =
+            'Bạn chưa cấp quyền truy cập vị trí cho trình duyệt. Hãy bật quyền GPS rồi bấm “Kiểm tra lại GPS”.';
+        } else if (error && error.code === 3) {
+          checkinGpsStatus.textContent =
+            'Quá thời gian lấy tọa độ GPS. Hãy kiểm tra kết nối rồi bấm “Kiểm tra lại GPS”.';
+        } else {
+          checkinGpsStatus.textContent =
+            'Không lấy được tọa độ GPS hiện tại của thiết bị.';
+        }
+        if (checkinOverrideWrap) checkinOverrideWrap.hidden = false;
+        updateCheckinSubmitState();
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 10000,
+      },
+    );
+  }
+
+  function openCheckinDialog(place, button) {
+    if (!checkinDialog) {
+      void markPlaceVisited(place, button);
+      return;
+    }
+    checkinState.place = place;
+    checkinState.triggerButton = button;
+    checkinState.submitting = false;
+    clearCheckinFiles();
+    setCheckinFeedback('');
+    if (checkinTitle) checkinTitle.textContent = place.name;
+    if (checkinAddress) {
+      checkinAddress.textContent = window.siteDataText(
+        place.address || place.parentName,
+        'Nghệ An',
+      );
+    }
+    if (!checkinDialog.open) checkinDialog.showModal();
+    checkDeviceLocationForPlace(place);
+  }
+
+  async function markPlaceVisited(
+    place,
+    button,
+    options = { latitude: null, longitude: null, files: [] },
+  ) {
+    if (button) button.disabled = true;
+    const visitLat = Number.isFinite(options?.latitude)
+      ? options.latitude
+      : place.lat;
+    const visitLng = Number.isFinite(options?.longitude)
+      ? options.longitude
+      : place.lng;
+    const photoFiles = Array.isArray(options?.files) ? options.files : [];
     try {
       const response = await fetch(
         window.siteApiUrl('/api/user/travel-history'),
@@ -734,17 +1518,18 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
           body: JSON.stringify({
             ...destinationIdentity(place),
             name: place.name,
-            latitude: place.lat,
-            longitude: place.lng,
+            latitude: visitLat,
+            longitude: visitLng,
           }),
         },
       );
       if (response.status === 401) {
+        if (checkinDialog?.open) checkinDialog.close();
         const returnTo = `${window.location.pathname}${window.location.search}`;
         window.location.assign(
           `/dang-nhap?returnTo=${encodeURIComponent(returnTo)}`,
         );
-        return;
+        return false;
       }
       if (!response.ok) {
         const result = await response.json();
@@ -754,6 +1539,51 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
         );
       }
       const result = await response.json();
+      let uploadedPhotos = 0;
+      const photoErrors = [];
+      if (photoFiles.length > 0 && result?.visit?.id) {
+        for (let i = 0; i < photoFiles.length; i += 1) {
+          setCheckinFeedback(
+            `Đang lưu ảnh check-in ${i + 1}/${photoFiles.length} vào kho tài khoản…`,
+          );
+          try {
+            const normalizedFile = await normalizeImageForUpload(photoFiles[i]);
+            const formData = new FormData();
+            formData.append('photo', normalizedFile);
+            const uploadResponse = await fetch(
+              window.siteApiUrl(
+                `/api/user/travel-history/${encodeURIComponent(result.visit.id)}/photos`,
+              ),
+              {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: formData,
+              },
+            );
+            if (!uploadResponse.ok) {
+              let errText = `HTTP ${uploadResponse.status}`;
+              try {
+                const payload = await uploadResponse.json();
+                errText = Array.isArray(payload.message)
+                  ? payload.message.join(', ')
+                  : payload.message || errText;
+              } catch {
+                // ignore parse error
+              }
+              photoErrors.push(errText);
+            } else {
+              uploadedPhotos += 1;
+            }
+          } catch (uploadError) {
+            photoErrors.push(
+              uploadError instanceof Error
+                ? uploadError.message
+                : 'Lỗi tải ảnh',
+            );
+          }
+        }
+      }
+
       const scrollPosition = {
         left: window.scrollX,
         top: window.scrollY,
@@ -761,20 +1591,29 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       visitedPlaceKeys.add(destinationIdentityKey(place));
       const removedFromItinerary = selectedIds.includes(place.id);
       selectedIds = selectedIds.filter((id) => id !== place.id);
-      const itinerarySaved =
-        !removedFromItinerary || persistItinerary();
+      const itinerarySaved = !removedFromItinerary || persistItinerary();
       renderGroupCounts();
       renderStops();
       renderPlaces();
+      document.dispatchEvent(new CustomEvent('journey-history-tab-open'));
+
+      const photoSummary =
+        uploadedPhotos > 0
+          ? ` và đã lưu ${uploadedPhotos} ảnh check-in vào mục “Đã tham quan” của tài khoản`
+          : '';
+      const photoWarn =
+        photoErrors.length > 0
+          ? ` (${photoErrors.length} ảnh tải chưa thành công)`
+          : '';
       if (itinerarySaved) {
         showStatus(
           result.created
-            ? `Đã lưu điểm tham quan thứ ${result.visit.visitOrder}: ${place.name}.`
-            : `${place.name} đã có trong lịch sử tham quan.`,
+            ? `Đã check-in điểm thứ ${result.visit.visitOrder}: ${place.name}${photoSummary}${photoWarn}.`
+            : `${place.name} đã có trong lịch sử tham quan${photoSummary}.`,
         );
       } else {
         showStatus(
-          `Đã ghi nhận ${place.name} là đã đi nhưng không thể cập nhật lộ trình đã lưu trên thiết bị.`,
+          `Đã ghi nhận ${place.name} là đã đi${photoSummary} nhưng không thể cập nhật lộ trình đã lưu trên thiết bị.`,
           true,
         );
       }
@@ -782,15 +1621,17 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       window.requestAnimationFrame(() => {
         window.scrollTo(scrollPosition.left, scrollPosition.top);
       });
+      return true;
     } catch (error) {
       console.error('Không thể ghi nhận điểm tham quan:', error);
-      showStatus(
+      const message =
         error instanceof Error
           ? error.message
-          : 'Không thể lưu điểm tham quan.',
-        true,
-      );
-      button.disabled = false;
+          : 'Không thể lưu điểm tham quan.';
+      setCheckinFeedback(message, true);
+      showStatus(message, true);
+      if (button) button.disabled = false;
+      return false;
     }
   }
 
@@ -843,37 +1684,77 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     }
   }
 
-  async function loadJourneyInteractions() {
+  async function loadJourneyInteractionsAndPins() {
+    pinnedPlaceKeys.clear();
     const identities = places.map(destinationIdentity);
     const batches = [];
     for (let offset = 0; offset < identities.length; offset += 100) {
       batches.push(identities.slice(offset, offset + 100));
     }
-    for (const batch of batches) {
-      const response = await fetch(
-        window.siteApiUrl(
-          `/api/destination-interactions?${new URLSearchParams({
-            destinations: JSON.stringify(batch),
-          })}`,
-        ),
-        { cache: 'no-store', credentials: 'same-origin' },
+    try {
+      const results = await Promise.all(
+        batches.map(async (batch) => {
+          const response = await fetch(
+            window.siteApiUrl(
+              `/api/destination-interactions?${new URLSearchParams({
+                destinations: JSON.stringify(batch),
+              })}`,
+            ),
+            { cache: 'no-store', credentials: 'same-origin' },
+          );
+          if (!response.ok) {
+            throw new Error(
+              `Không tải được mức tương tác (HTTP ${response.status}).`,
+            );
+          }
+          const result = await response.json();
+          if (
+            typeof result?.authenticated !== 'boolean' ||
+            !Array.isArray(result.interactions)
+          ) {
+            throw new Error('Dữ liệu tương tác không đúng định dạng.');
+          }
+          return result;
+        }),
       );
-      if (!response.ok) {
-        throw new Error(
-          `Không tải được mức tương tác (HTTP ${response.status}).`,
-        );
+      for (const result of results) {
+        if (
+          pinnedSessionAuthenticated !== null &&
+          pinnedSessionAuthenticated !== result.authenticated
+        ) {
+          throw new Error('Trạng thái đăng nhập thay đổi khi tải điểm đã ghim.');
+        }
+        pinnedSessionAuthenticated = result.authenticated;
+        result.interactions.forEach((state) => {
+          if (
+            typeof state?.source !== 'string' ||
+            typeof state?.id !== 'string'
+          ) {
+            return;
+          }
+          interactionStates.set(
+            destinationIdentityKeyFrom(state.source, state.id),
+            state,
+          );
+          if (state.pinned === true) {
+            pinnedPlaceKeys.add(JSON.stringify([state.source, state.id]));
+          }
+        });
       }
-      const result = await response.json();
-      if (!Array.isArray(result?.interactions)) {
-        throw new Error('Dữ liệu tương tác không hợp lệ.');
-      }
-      result.interactions.forEach((state) =>
-        interactionStates.set(
-          destinationIdentityKeyFrom(state.source, state.id),
-          state,
-        ),
-      );
+      pinnedPlacesLoaded = true;
+      pinnedPlacesError = false;
+      pinStatus.hidden = true;
+    } catch (error) {
+      console.error('Không thể tải dữ liệu tương tác & điểm đã ghim:', error);
+      pinnedPlaceKeys.clear();
+      pinnedPlacesLoaded = true;
+      pinnedPlacesError = true;
+      pinStatus.textContent =
+        'Không thể tải danh sách điểm đã ghim. Vui lòng thử lại sau.';
+      pinStatus.classList.add('error');
+      pinStatus.hidden = false;
     }
+    renderGroupCounts();
     renderPlaces();
   }
 
@@ -884,6 +1765,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       selectedIds[targetIndex],
       selectedIds[index],
     ];
+    persistItinerary();
     renderStops();
   }
 
@@ -947,17 +1829,31 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
       document.getElementById('journeyLocatedCount').textContent = String(
         places.filter(hasCoordinates).length,
       );
+      if (
+        window.AccountItineraryStore &&
+        typeof window.AccountItineraryStore.resolveAccountScope === 'function'
+      ) {
+        activeAccountScope =
+          await window.AccountItineraryStore.resolveAccountScope();
+      }
+      updateAccountScopeUi();
       renderFeature();
       restoreSavedForLater();
       renderGroupCounts();
       restoreSavedItinerary();
       renderStops();
       renderPlaces();
-      void loadPinnedPlaces();
+      if (selectedIds.length > 0) {
+        void requestAiRouteSuggestions({ silent: true });
+      } else {
+        void resolveUserLocation({ interactive: false }).then(({ location }) => {
+          if (location && selectedIds.length === 0 && !aiHasRequested) {
+            void requestAiRouteSuggestions({ silent: true });
+          }
+        });
+      }
+      void loadJourneyInteractionsAndPins();
       void loadVisitedPlaces();
-      void loadJourneyInteractions().catch((error) => {
-        console.error('Không thể tải mức tương tác hành trình.', error);
-      });
     } catch (error) {
       console.error('Không thể tải dữ liệu hành trình:', error);
       resultCount.textContent = 'Dữ liệu chưa tải được';
@@ -973,63 +1869,7 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     }
   }
 
-  async function loadPinnedPlaces() {
-    pinnedPlaceKeys.clear();
-    try {
-      for (let offset = 0; offset < places.length; offset += 100) {
-        const batch = places.slice(offset, offset + 100);
-        const query = new URLSearchParams({
-          destinations: JSON.stringify(batch.map(destinationIdentity)),
-        });
-        const response = await fetch(
-          window.siteApiUrl(`/api/destination-interactions?${query}`),
-        );
-        if (!response.ok) {
-          throw new Error(
-            `Tải danh sách điểm đã ghim thất bại (HTTP ${response.status}).`,
-          );
-        }
-        const result = await response.json();
-        if (
-          typeof result?.authenticated !== 'boolean' ||
-          !Array.isArray(result.interactions)
-        ) {
-          throw new Error('Dữ liệu điểm đã ghim không đúng định dạng.');
-        }
-        if (
-          pinnedSessionAuthenticated !== null &&
-          pinnedSessionAuthenticated !== result.authenticated
-        ) {
-          throw new Error('Trạng thái đăng nhập thay đổi khi tải điểm đã ghim.');
-        }
-        pinnedSessionAuthenticated = result.authenticated;
-        result.interactions.forEach((interaction) => {
-          if (
-            interaction?.pinned === true &&
-            typeof interaction.source === 'string' &&
-            typeof interaction.id === 'string'
-          ) {
-            pinnedPlaceKeys.add(
-              JSON.stringify([interaction.source, interaction.id]),
-            );
-          }
-        });
-      }
-      pinnedPlacesLoaded = true;
-      pinStatus.hidden = true;
-    } catch (error) {
-      console.error('Không thể tải danh sách điểm đã ghim:', error);
-      pinnedPlaceKeys.clear();
-      pinnedPlacesLoaded = true;
-      pinnedPlacesError = true;
-      pinStatus.textContent =
-        'Không thể tải danh sách điểm đã ghim. Vui lòng thử lại sau.';
-      pinStatus.classList.add('error');
-      pinStatus.hidden = false;
-    }
-    renderGroupCounts();
-    renderPlaces();
-  }
+  // Merged into loadJourneyInteractionsAndPins() above to avoid duplicate sequential fetches.
 
   journeyViewTabs.addEventListener('click', (event) => {
     const viewButton = event.target.closest('button[data-journey-view-tab]');
@@ -1079,6 +1919,27 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     visibleLimit = PAGE_SIZE;
     renderPlaces();
   });
+  document.addEventListener('ai-search-filter-change', (event) => {
+    const theme = event.detail?.theme || 'all';
+    const groupMap = {
+      heritage: 'destinations',
+      nature: 'destinations',
+      sea: 'destinations',
+      culture: 'culture',
+      festival: 'events',
+      service: 'services',
+      vinh: 'destinations',
+    };
+    activeGroup = groupMap[theme] || 'all';
+    groupFilters.querySelectorAll('button[data-group]').forEach((button) => {
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.group === activeGroup),
+      );
+    });
+    visibleLimit = PAGE_SIZE;
+    renderPlaces();
+  });
 
   loadMoreButton.addEventListener('click', () => {
     visibleLimit += PAGE_SIZE;
@@ -1100,23 +1961,158 @@ import { sortByDestinationPopularity } from './destination-ranking.js';
     window.location.href = '/ban-do?itinerary=1';
   });
 
+  aiSuggestBtn?.addEventListener('click', () => {
+    void requestAiRouteSuggestions();
+  });
+
+  aiThemeSelect?.addEventListener('change', () => {
+    if (aiHasRequested) void requestAiRouteSuggestions();
+  });
+
+  aiRadiusSelect?.addEventListener('change', () => {
+    if (aiHasRequested) void requestAiRouteSuggestions();
+  });
+
+  newRouteButton?.addEventListener('click', () => {
+    startNewItinerary();
+  });
+
+  transportSelect.addEventListener('change', () => {
+    persistItinerary();
+    if (aiHasRequested && selectedIds.length >= 2) {
+      void requestAiRouteSuggestions({ silent: true });
+    }
+  });
+
+  aiOptimizeBtn?.addEventListener('click', () => {
+    if (
+      !aiRouteOptimization ||
+      !Array.isArray(aiRouteOptimization.orderedPlaceIds)
+    ) {
+      return;
+    }
+    const validIds = aiRouteOptimization.orderedPlaceIds.filter((id) =>
+      selectedIds.includes(id),
+    );
+    const remainingIds = selectedIds.filter((id) => !validIds.includes(id));
+    selectedIds = [...validIds, ...remainingIds].slice(0, MAX_STOPS);
+    persistItinerary();
+    renderStops();
+    renderPlaces();
+    showStatus('Đã sắp xếp lại các điểm dừng theo tuyến tối ưu từ AI.');
+  });
+
+  aiAddAllBtn?.addEventListener('click', () => {
+    let added = 0;
+    for (const item of aiSuggestions) {
+      if (selectedIds.length >= MAX_STOPS) break;
+      if (selectedIds.includes(item.id)) continue;
+      const place = placesById.get(item.id) || {
+        id: item.id,
+        source: item.source || 'database',
+        name: item.name,
+        lat: item.lat,
+        lng: item.lng,
+      };
+      if (!hasCoordinates(place)) continue;
+      selectedIds.push(place.id);
+      added += 1;
+    }
+    if (added > 0) {
+      persistItinerary();
+      renderStops();
+      renderPlaces();
+      showStatus(`Đã thêm ${added} điểm gợi ý từ AI vào hành trình.`);
+    }
+  });
+
+  aiAskChatBtn?.addEventListener('click', () => {
+    const names = selectedIds
+      .map((id) => placesById.get(id)?.name)
+      .filter(Boolean);
+    const prefill = names.length
+      ? `Gợi ý các điểm du lịch đẹp gần ${names.join(', ')} để kết hợp vào lộ trình tham quan`
+      : 'Gợi ý tuyến điểm du lịch đẹp nổi bật ở Nghệ An';
+    document.dispatchEvent(
+      new CustomEvent('tourism-assistant-open', {
+        detail: { prefill },
+      }),
+    );
+  });
+
   document
     .querySelector('.journey-hero-actions a[href="#journeyBuilder"]')
     .addEventListener('click', () => {
       document.getElementById('journeySearch').focus({ preventScroll: true });
     });
 
+  checkinRecheckBtn?.addEventListener('click', () => {
+    if (checkinState.place) {
+      checkDeviceLocationForPlace(checkinState.place);
+    }
+  });
+
+  checkinOverride?.addEventListener('change', () => {
+    updateCheckinSubmitState();
+  });
+
+  checkinCameraInput?.addEventListener('change', (event) => {
+    addCheckinFiles(event.target.files);
+    checkinCameraInput.value = '';
+  });
+
+  checkinFileInput?.addEventListener('change', (event) => {
+    addCheckinFiles(event.target.files);
+    checkinFileInput.value = '';
+  });
+
+  checkinCancelBtn?.addEventListener('click', () => {
+    checkinDialog?.close();
+  });
+
+  checkinDialog?.addEventListener('close', () => {
+    clearCheckinFiles();
+    setCheckinFeedback('');
+    checkinState.place = null;
+    checkinState.triggerButton = null;
+    checkinState.submitting = false;
+  });
+
+  checkinSubmitBtn?.addEventListener('click', async () => {
+    if (!checkinState.place || checkinState.submitting) return;
+    checkinState.submitting = true;
+    checkinSubmitBtn.disabled = true;
+    checkinSubmitBtn.textContent = 'Đang lưu check-in…';
+    setCheckinFeedback('Đang ghi nhận lượt tham quan của tài khoản…');
+    const filesToUpload = checkinState.files.map((entry) => entry.file);
+    const saved = await markPlaceVisited(
+      checkinState.place,
+      checkinState.triggerButton,
+      {
+        latitude: checkinState.gps.lat,
+        longitude: checkinState.gps.lng,
+        files: filesToUpload,
+      },
+    );
+    checkinState.submitting = false;
+    if (saved) {
+      checkinDialog?.close();
+    } else {
+      updateCheckinSubmitState();
+    }
+  });
+
   renderStops();
   const initialTab = new URLSearchParams(window.location.search).get('tab');
   if (initialTab === 'history') {
-    groupFilters
-      .querySelector('button[data-journey-view-tab="visited"]')
-      .click();
+    journeyViewTabs
+      ?.querySelector('button[data-journey-view-tab="visited"]')
+      ?.click();
   } else if (initialTab === 'later') {
     const initialTabButton = groupFilters.querySelector(
       'button[data-group="later"]',
     );
-    initialTabButton.click();
+    initialTabButton?.click();
   }
   void loadCatalog();
 })();

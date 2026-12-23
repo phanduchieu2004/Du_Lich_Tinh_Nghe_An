@@ -8,18 +8,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/atlas-navigation.css" />
-    <link rel="stylesheet" href="/css/tourism-assistant.css" />
-    <link rel="stylesheet" href="/css/atlas-typography.css" />
-    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
-    <link rel="stylesheet" href="/css/trangchu-template.css" />
+    <link rel="stylesheet" href="/css/atlas-dieu-huong.css" />
+    <link rel="stylesheet" href="/css/du-lich-tro-ly.css" />
+    <link rel="stylesheet" href="/css/atlas-kieu-chu.css" />
+    <link rel="stylesheet" href="/css/vietiso-cam-hung.css" />
+    <link rel="stylesheet" href="/css/trang-chu-mau.css" />
     <link rel="stylesheet" href="/css/mua-tham-quan.css" />
+    <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css" />
   </head>
   <body class="best-time-public-page">
-    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
+    <%- include('./partials/trang-dieu-huong', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: '/mua-tham-quan', templateNavigation: true, templateNavigationHome: false }) %>
     <main class="best-time-shell">
       <nav class="best-time-breadcrumb" aria-label="Điều hướng">
         <a href="/">Trang chủ</a>
@@ -149,7 +150,6 @@
         <a href="/kham-pha?section=destinations">Khám phá tất cả điểm đến</a>
       </footer>
     </main>
-    <%- include('./partials/tourism-assistant') %>
     <script src="/js/mua-tham-quan.js"></script>
   </body>
 </html>

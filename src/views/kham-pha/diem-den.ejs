@@ -1,20 +1,54 @@
 <% if (!festivalPage) { %>
 <section class="resource-panel" data-panel="destinations">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">ĐIỂM ĐẾN NỔI BẬT</p>
-      <h2>Khám phá theo cách của bạn</h2>
-      <p>Các điểm đến được tải trực tiếp từ dữ liệu của nền tảng.</p>
+  <div class="destination-discover-shell">
+    <div class="section-heading destination-discover-header">
+      <div class="destination-discover-copy">
+        <p class="eyebrow"><span class="discover-eyebrow-dot" aria-hidden="true"></span> ĐIỂM ĐẾN NỔI BẬT</p>
+        <h2>Khám phá theo cách của bạn</h2>
+        <p>Các điểm đến, di tích, danh thắng và trải nghiệm đặc sắc được tải trực tiếp từ cơ sở dữ liệu Du lịch Nghệ An.</p>
+      </div>
+      <div class="feed-state destination-discover-stat" data-state-for="destinations" role="status">Chờ tải dữ liệu</div>
+    </div>
+
+    <div class="destination-toolbar-row">
+      <nav class="destination-view-tabs" aria-label="Lọc điểm đến theo lịch sử tham quan">
+        <button type="button" class="active" data-destination-view-tab="unvisited" aria-pressed="true">Chưa tham quan</button>
+        <button type="button" data-destination-view-tab="visited" aria-pressed="false">Đã tham quan</button>
+        <button type="button" data-destination-view-tab="all" aria-pressed="false">Tất cả</button>
+      </nav>
+      <div class="destination-ai-filters" aria-label="Bộ lọc AI điểm đến">
+        <label class="destination-filter-field">
+          <span>Tham quan theo</span>
+          <select id="destinationThemeFilter">
+            <option value="all">Tất cả</option>
+            <option value="heritage">Di tích &amp; tâm linh</option>
+            <option value="nature">Thiên nhiên &amp; sinh thái</option>
+            <option value="sea">Biển &amp; nghỉ dưỡng</option>
+            <option value="culture">Văn hóa Xứ Nghệ</option>
+            <option value="festival">Lễ hội &amp; sự kiện</option>
+            <option value="service">Tour &amp; dịch vụ</option>
+            <option value="vinh">Thành phố Vinh</option>
+          </select>
+        </label>
+        <label class="destination-filter-field">
+          <span>Khoảng cách</span>
+          <select id="destinationRadiusFilter">
+            <option value="all">Không giới hạn</option>
+            <option value="10">Trong 10 km</option>
+            <option value="25">Trong 25 km</option>
+            <option value="50">Trong 50 km</option>
+            <option value="100">Trong 100 km</option>
+          </select>
+        </label>
+        <span id="destinationAutoLocationStatus" class="destination-auto-location-status" role="status">
+          Đang lấy vị trí...
+        </span>
+      </div>
     </div>
   </div>
+
   <section class="feed-block" id="destination-catalog">
-    <div class="feed-state" data-state-for="destinations" role="status">Chờ tải dữ liệu</div>
     <p class="destination-interaction-status" id="destinationInteractionStatus" role="status"></p>
-    <nav class="destination-view-tabs" aria-label="Lọc điểm đến theo lịch sử tham quan">
-      <button type="button" class="active" data-destination-view-tab="unvisited" aria-pressed="true">Chưa tham quan</button>
-      <button type="button" data-destination-view-tab="visited" aria-pressed="false">Đã tham quan</button>
-      <button type="button" data-destination-view-tab="all" aria-pressed="false">Tất cả</button>
-    </nav>
     <section class="destination-pinned-section" id="destinationPinnedSection" hidden>
       <div class="destination-category-heading">
         <div>

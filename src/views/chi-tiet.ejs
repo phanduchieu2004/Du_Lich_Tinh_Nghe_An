@@ -7,22 +7,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/cardiocare/assets/style.css" />
-    <link rel="stylesheet" href="/cardiocare/assets/output.css" />
+    <link rel="stylesheet" href="/cardiocare/assets/giao-dien.css" />
+    <link rel="stylesheet" href="/cardiocare/assets/ket-qua.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
     <link rel="stylesheet" href="/css/chi-tiet.css" />
-    <link rel="stylesheet" href="/css/atlas-navigation.css" />
-    <link rel="stylesheet" href="/css/tourism-assistant.css" />
-    <link rel="stylesheet" href="/css/atlas-typography.css" />
-    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
-    <link rel="stylesheet" href="/css/trangchu-template.css" />
+    <link rel="stylesheet" href="/css/atlas-dieu-huong.css" />
+    <link rel="stylesheet" href="/css/du-lich-tro-ly.css" />
+    <link rel="stylesheet" href="/css/atlas-kieu-chu.css" />
+    <link rel="stylesheet" href="/css/vietiso-cam-hung.css" />
+    <link rel="stylesheet" href="/css/trang-chu-mau.css" />
+    <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css" />
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   </head>
-  <body class="font-body detail-page" data-place-id="<%= placeId %>" data-area-manager="<%= isAreaManager === true %>">
-    <%- include('./partials/site-navigation', { navigationActive: '/chi-tiet', navigationVariant: navigationVariant, templateNavigation: true, templateNavigationHome: false, templateNavigationScrolled: true }) %>
+  <body class="font-body detail-page" data-place-id="<%= placeId %>" data-area-manager="<%= isAreaManager === true %>" data-admin="<%= navigationVariant === 'admin' %>">
+    <%- include('./partials/trang-dieu-huong', { navigationActive: '/chi-tiet', navigationVariant: navigationVariant, templateNavigation: true, templateNavigationHome: false, templateNavigationScrolled: true }) %>
 
     <main class="detail-template-main">
       <div class="back-row">
@@ -73,14 +74,24 @@
               <p id="relatedRecordsLabel" class="section-label">NỘI DUNG LIÊN QUAN</p>
               <h2 id="relatedRecordsTitle"></h2>
             </div>
-            <button
-              id="relatedRecordsClose"
-              class="detail-action-button detail-collections-close"
-              type="button"
-              aria-label="Đóng danh sách"
-            >
-              Đóng
-            </button>
+            <div class="detail-collections-actions">
+              <button
+                id="relatedRecordsAddButton"
+                class="detail-action-button related-crud-add-btn"
+                type="button"
+                hidden
+              >
+                ＋ Thêm mới
+              </button>
+              <button
+                id="relatedRecordsClose"
+                class="detail-action-button detail-collections-close"
+                type="button"
+                aria-label="Đóng danh sách"
+              >
+                Đóng
+              </button>
+            </div>
           </div>
           <p id="relatedRecordsStatus" class="missing-data" role="status"></p>
           <div id="relatedRecordsList" class="related-record-list"></div>
@@ -173,14 +184,22 @@
             </section>
 
             <section class="detail-section">
-              <p class="section-label"><i data-lucide="film" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.video">VIDEO</span></p>
+              <div class="detail-section-heading">
+                <p class="section-label"><i data-lucide="film" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.video">VIDEO</span></p>
+                <button id="detailVideosAddMedia" class="detail-media-add-button" type="button" aria-controls="detailVideosDrivePicker" aria-expanded="false" hidden>＋ Thêm video từ Drive</button>
+              </div>
+              <div id="detailVideosDrivePicker" class="detail-drive-media-picker" hidden></div>
               <div id="detailVideos" class="detail-videos">
                 Chưa có dữ liệu để hiển thị
               </div>
             </section>
 
             <section class="detail-section">
-              <p class="section-label"><i data-lucide="headphones" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.audio">ÂM THANH THUYẾT MINH</span></p>
+              <div class="detail-section-heading">
+                <p class="section-label"><i data-lucide="headphones" class="w-4 h-4" aria-hidden="true"></i><span data-site-i18n="detail.audio">ÂM THANH THUYẾT MINH</span></p>
+                <button id="detailAudiosAddMedia" class="detail-media-add-button" type="button" aria-controls="detailAudiosDrivePicker" aria-expanded="false" hidden>＋ Thêm audio từ Drive</button>
+              </div>
+              <div id="detailAudiosDrivePicker" class="detail-drive-media-picker" hidden></div>
               <div id="detailAudios" class="detail-audios">
                 Chưa có dữ liệu để hiển thị
               </div>
@@ -190,12 +209,29 @@
       </article>
     </main>
 
+    <dialog id="relatedRecordCrudDialog" class="related-crud-dialog" aria-labelledby="relatedCrudTitle">
+      <form id="relatedCrudForm" class="related-crud-form" method="dialog">
+        <header class="related-crud-header">
+          <div>
+            <p class="related-crud-kicker" id="relatedCrudKicker">QUẢN LÝ NỘI DUNG</p>
+            <h3 id="relatedCrudTitle">Thêm mới</h3>
+          </div>
+          <button type="button" id="relatedCrudClose" class="related-crud-close" aria-label="Đóng hộp thoại">×</button>
+        </header>
+        <div id="relatedCrudFields" class="related-crud-fields"></div>
+        <p id="relatedCrudStatus" class="related-crud-status" role="status" aria-live="polite" hidden></p>
+        <footer class="related-crud-footer">
+          <button type="button" id="relatedCrudCancel" class="related-crud-btn-cancel">Hủy</button>
+          <button type="submit" id="relatedCrudSubmit" class="related-crud-btn-submit">Lưu thay đổi</button>
+        </footer>
+      </form>
+    </dialog>
+
     <button id="floatingAudio" class="floating-audio" type="button" hidden aria-label="Phát âm thanh thuyết minh">
       <span id="floatingAudioIcon">▶</span>
-      <small id="floatingAudioLabel">Nghe thuyết minh</small>
+      <small id="floatingAudioLabel">Audio</small>
     </button>
     <audio id="detailAudio" preload="none"></audio>
-    <%- include('./partials/tourism-assistant') %>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
     <script src="/js/chi-tiet.js"></script>
   </body>

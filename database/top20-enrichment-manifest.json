@@ -1,0 +1,963 @@
+{
+  "uploaded": {
+    "amenity-wc-01": {
+      "id": "1nbtHAYKa_vld-Zu_yT4XjBHa5qZ6MvcK",
+      "url": "/api/media/drive/1nbtHAYKa_vld-Zu_yT4XjBHa5qZ6MvcK",
+      "mimeType": "image/jpeg",
+      "size": 100650,
+      "localPath": "database/images/amenities/wc/amenity-wc-01.jpg"
+    },
+    "amenity-wc-02": {
+      "id": "1oz0wAUUFz5265i4k8BWAJ_QF_ml-y1Wt",
+      "url": "/api/media/drive/1oz0wAUUFz5265i4k8BWAJ_QF_ml-y1Wt",
+      "mimeType": "image/jpeg",
+      "size": 551158,
+      "localPath": "database/images/amenities/wc/amenity-wc-02.jpg"
+    },
+    "amenity-wc-03": {
+      "id": "1zvBKUYlV4rhT8ECsE8YhoZhzFwbUD4s7",
+      "url": "/api/media/drive/1zvBKUYlV4rhT8ECsE8YhoZhzFwbUD4s7",
+      "mimeType": "image/jpeg",
+      "size": 499363,
+      "localPath": "database/images/amenities/wc/amenity-wc-03.jpg"
+    },
+    "amenity-atm-01": {
+      "id": "1ETLhIft7mWzja1sgCl-tHHaves8zjpl2",
+      "url": "/api/media/drive/1ETLhIft7mWzja1sgCl-tHHaves8zjpl2",
+      "mimeType": "image/jpeg",
+      "size": 438487,
+      "localPath": "database/images/amenities/atm/amenity-atm-01.jpg"
+    },
+    "amenity-atm-02": {
+      "id": "1fZKYyJhUXJ1yeoBoO01AWtAmHrCJsTIG",
+      "url": "/api/media/drive/1fZKYyJhUXJ1yeoBoO01AWtAmHrCJsTIG",
+      "mimeType": "image/jpeg",
+      "size": 186942,
+      "localPath": "database/images/amenities/atm/amenity-atm-02.jpg"
+    },
+    "amenity-atm-03": {
+      "id": "1KJyKhgsW7YXKfPL7oml_ijKZ1X6KOjbR",
+      "url": "/api/media/drive/1KJyKhgsW7YXKfPL7oml_ijKZ1X6KOjbR",
+      "mimeType": "image/jpeg",
+      "size": 407879,
+      "localPath": "database/images/amenities/atm/amenity-atm-03.jpg"
+    },
+    "amenity-oto-01": {
+      "id": "1s8YWc80inasCR0MnaQgVAE4bq5_d9WeI",
+      "url": "/api/media/drive/1s8YWc80inasCR0MnaQgVAE4bq5_d9WeI",
+      "mimeType": "image/jpeg",
+      "size": 347827,
+      "localPath": "database/images/amenities/oto/amenity-oto-01.jpg"
+    },
+    "amenity-oto-02": {
+      "id": "1-LUYOysUQEd0hooVfbfHfPe4GVKEgDJS",
+      "url": "/api/media/drive/1-LUYOysUQEd0hooVfbfHfPe4GVKEgDJS",
+      "mimeType": "image/jpeg",
+      "size": 370348,
+      "localPath": "database/images/amenities/oto/amenity-oto-02.jpg"
+    },
+    "amenity-oto-03": {
+      "id": "1vIAodiE3NjhcIUDSZRcCz913RFOJEzoU",
+      "url": "/api/media/drive/1vIAodiE3NjhcIUDSZRcCz913RFOJEzoU",
+      "mimeType": "image/jpeg",
+      "size": 354934,
+      "localPath": "database/images/amenities/oto/amenity-oto-03.jpg"
+    },
+    "amenity-xm-01": {
+      "id": "1zHS-SNMxHRafGaNtYCJYRgND5zMlzxQo",
+      "url": "/api/media/drive/1zHS-SNMxHRafGaNtYCJYRgND5zMlzxQo",
+      "mimeType": "image/jpeg",
+      "size": 181087,
+      "localPath": "database/images/amenities/xm/amenity-xm-01.jpg"
+    },
+    "amenity-xm-02": {
+      "id": "1S4U__pEJyEirWOG-tByVZQ-0SvU7u8jx",
+      "url": "/api/media/drive/1S4U__pEJyEirWOG-tByVZQ-0SvU7u8jx",
+      "mimeType": "image/jpeg",
+      "size": 347436,
+      "localPath": "database/images/amenities/xm/amenity-xm-02.jpg"
+    },
+    "amenity-xm-03": {
+      "id": "1Acg6aNeCaK2n6u3Q7987qIJhITVh4e6k",
+      "url": "/api/media/drive/1Acg6aNeCaK2n6u3Q7987qIJhITVh4e6k",
+      "mimeType": "image/jpeg",
+      "size": 458089,
+      "localPath": "database/images/amenities/xm/amenity-xm-03.jpg"
+    },
+    "amenity-wifi-01": {
+      "id": "1p2LYerQzNapUIW0WwhEKbvSU5LiHUFno",
+      "url": "/api/media/drive/1p2LYerQzNapUIW0WwhEKbvSU5LiHUFno",
+      "mimeType": "image/jpeg",
+      "size": 387782,
+      "localPath": "database/images/amenities/wifi/amenity-wifi-01.jpg"
+    },
+    "amenity-wifi-02": {
+      "id": "1rjjiGjQ9chXxlZJHw4vvv2095qmEb4d6",
+      "url": "/api/media/drive/1rjjiGjQ9chXxlZJHw4vvv2095qmEb4d6",
+      "mimeType": "image/jpeg",
+      "size": 170021,
+      "localPath": "database/images/amenities/wifi/amenity-wifi-02.jpg"
+    },
+    "amenity-wifi-03": {
+      "id": "1CItrBNiSiRRtZ4Qz5rYRfxL9Y7GKU5aa",
+      "url": "/api/media/drive/1CItrBNiSiRRtZ4Qz5rYRfxL9Y7GKU5aa",
+      "mimeType": "image/jpeg",
+      "size": 302459,
+      "localPath": "database/images/amenities/wifi/amenity-wifi-03.jpg"
+    },
+    "amenity-info-01": {
+      "id": "1659iKRwbqx1L28Bui9ixBXOD5bZLT26e",
+      "url": "/api/media/drive/1659iKRwbqx1L28Bui9ixBXOD5bZLT26e",
+      "mimeType": "image/jpeg",
+      "size": 337558,
+      "localPath": "database/images/amenities/info/amenity-info-01.jpg"
+    },
+    "amenity-info-02": {
+      "id": "17mQb847BHhGrAtcNadYuvIzDYdM90XTE",
+      "url": "/api/media/drive/17mQb847BHhGrAtcNadYuvIzDYdM90XTE",
+      "mimeType": "image/jpeg",
+      "size": 412067,
+      "localPath": "database/images/amenities/info/amenity-info-02.jpg"
+    },
+    "amenity-info-03": {
+      "id": "1eewjMFaFkn4uUL_9hChiHO_GYzfwsN8C",
+      "url": "/api/media/drive/1eewjMFaFkn4uUL_9hChiHO_GYzfwsN8C",
+      "mimeType": "image/jpeg",
+      "size": 370666,
+      "localPath": "database/images/amenities/info/amenity-info-03.jpg"
+    },
+    "dest-4652-01": {
+      "id": "11h7vc1mPFj3ZWrzxFgKVaabSLZ3tGVbw",
+      "url": "/api/media/drive/11h7vc1mPFj3ZWrzxFgKVaabSLZ3tGVbw",
+      "mimeType": "image/jpeg",
+      "size": 363020,
+      "localPath": "database/images/dest-4652/dest-4652-01.jpg"
+    },
+    "dest-4652-02": {
+      "id": "1W0ZjbI7SCLGfSh6Ba7LGp8s4pm4xeMCj",
+      "url": "/api/media/drive/1W0ZjbI7SCLGfSh6Ba7LGp8s4pm4xeMCj",
+      "mimeType": "image/jpeg",
+      "size": 40294,
+      "localPath": "database/images/dest-4652/dest-4652-02.jpg"
+    },
+    "dest-4652-03": {
+      "id": "1qHq_NssQkGqeXmiIkE-gFo3Ow0xlBhTr",
+      "url": "/api/media/drive/1qHq_NssQkGqeXmiIkE-gFo3Ow0xlBhTr",
+      "mimeType": "image/jpeg",
+      "size": 28420,
+      "localPath": "database/images/dest-4652/dest-4652-03.jpg"
+    },
+    "dest-4651-01": {
+      "id": "1IJ4n9gdVZL7s-WO5MNtIFlXUeR1WVW9w",
+      "url": "/api/media/drive/1IJ4n9gdVZL7s-WO5MNtIFlXUeR1WVW9w",
+      "mimeType": "image/jpeg",
+      "size": 433643,
+      "localPath": "database/images/dest-4651/dest-4651-01.jpg"
+    },
+    "dest-4651-02": {
+      "id": "1T9ZbCbcPuUzCGDcR5QjNuFs9YKjhzElL",
+      "url": "/api/media/drive/1T9ZbCbcPuUzCGDcR5QjNuFs9YKjhzElL",
+      "mimeType": "image/jpeg",
+      "size": 418459,
+      "localPath": "database/images/dest-4651/dest-4651-02.jpg"
+    },
+    "dest-4651-03": {
+      "id": "1n3d0LAij5LLvUy5gdLYyx8fpXA1VawpV",
+      "url": "/api/media/drive/1n3d0LAij5LLvUy5gdLYyx8fpXA1VawpV",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4651/dest-4651-03.jpg"
+    },
+    "dest-4650-01": {
+      "id": "132FSfdDjf-mSX54CTZyEBhD-hwY5ZjVr",
+      "url": "/api/media/drive/132FSfdDjf-mSX54CTZyEBhD-hwY5ZjVr",
+      "mimeType": "image/jpeg",
+      "size": 122931,
+      "localPath": "database/images/dest-4650/dest-4650-01.jpg"
+    },
+    "dest-4650-02": {
+      "id": "1XUkQ9yuAvXLIc-tiHBJnLnM4aU6eqTy1",
+      "url": "/api/media/drive/1XUkQ9yuAvXLIc-tiHBJnLnM4aU6eqTy1",
+      "mimeType": "image/jpeg",
+      "size": 286231,
+      "localPath": "database/images/dest-4650/dest-4650-02.jpg"
+    },
+    "dest-4650-03": {
+      "id": "1_KzwL__bbTb9v8iD-nGHOj39FwhTvkCw",
+      "url": "/api/media/drive/1_KzwL__bbTb9v8iD-nGHOj39FwhTvkCw",
+      "mimeType": "image/jpeg",
+      "size": 229571,
+      "localPath": "database/images/dest-4650/dest-4650-03.jpg"
+    },
+    "dest-4649-01": {
+      "id": "1zJKl7tTng4VC6x1C-spaodejcRqiUd4e",
+      "url": "/api/media/drive/1zJKl7tTng4VC6x1C-spaodejcRqiUd4e",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4649/dest-4649-01.jpg"
+    },
+    "dest-4649-02": {
+      "id": "1pkIB-0M-z_33QFieXu0LS8dFQNWsq18A",
+      "url": "/api/media/drive/1pkIB-0M-z_33QFieXu0LS8dFQNWsq18A",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4649/dest-4649-02.jpg"
+    },
+    "dest-4649-03": {
+      "id": "1teze652L92e3wA95qg6UDs1LA4K7TAuq",
+      "url": "/api/media/drive/1teze652L92e3wA95qg6UDs1LA4K7TAuq",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4649/dest-4649-03.jpg"
+    },
+    "dest-4648-01": {
+      "id": "19Po94OSgAwJdnTDALuuvYQs4uekeons1",
+      "url": "/api/media/drive/19Po94OSgAwJdnTDALuuvYQs4uekeons1",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4648/dest-4648-01.jpg"
+    },
+    "dest-4648-02": {
+      "id": "1P7tMOs-7NGqmelZYFZ1Rlxbf41tSmb3V",
+      "url": "/api/media/drive/1P7tMOs-7NGqmelZYFZ1Rlxbf41tSmb3V",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4648/dest-4648-02.jpg"
+    },
+    "dest-4648-03": {
+      "id": "1pWiicegw3iDXJ-qCmC0sVUwZcq0SNhSB",
+      "url": "/api/media/drive/1pWiicegw3iDXJ-qCmC0sVUwZcq0SNhSB",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4648/dest-4648-03.jpg"
+    },
+    "dest-4647-01": {
+      "id": "1zOOKS7UZmircHR6GA5v7Vp8_PKtYVZN8",
+      "url": "/api/media/drive/1zOOKS7UZmircHR6GA5v7Vp8_PKtYVZN8",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4647/dest-4647-01.jpg"
+    },
+    "dest-4647-02": {
+      "id": "1UC5yWGPVx_mzxMWU6H8j1N0Jl2MC5996",
+      "url": "/api/media/drive/1UC5yWGPVx_mzxMWU6H8j1N0Jl2MC5996",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4647/dest-4647-02.jpg"
+    },
+    "dest-4647-03": {
+      "id": "143iPvEc-2HLPR75IYXsx59BqScEH5o60",
+      "url": "/api/media/drive/143iPvEc-2HLPR75IYXsx59BqScEH5o60",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4647/dest-4647-03.jpg"
+    },
+    "dest-4646-01": {
+      "id": "1IMQvR2R8sX9P8wBh-xlVNelq9EwgH1So",
+      "url": "/api/media/drive/1IMQvR2R8sX9P8wBh-xlVNelq9EwgH1So",
+      "mimeType": "image/jpeg",
+      "size": 257478,
+      "localPath": "database/images/dest-4646/dest-4646-01.jpg"
+    },
+    "dest-4646-02": {
+      "id": "1NDg-7VCr9JYA3VM_6p3fnVeCp3L7niH5",
+      "url": "/api/media/drive/1NDg-7VCr9JYA3VM_6p3fnVeCp3L7niH5",
+      "mimeType": "image/jpeg",
+      "size": 170308,
+      "localPath": "database/images/dest-4646/dest-4646-02.jpg"
+    },
+    "dest-4646-03": {
+      "id": "1xObuEzhcwW_hd_rlU_h3eQ_s8ViqZC50",
+      "url": "/api/media/drive/1xObuEzhcwW_hd_rlU_h3eQ_s8ViqZC50",
+      "mimeType": "image/jpeg",
+      "size": 362951,
+      "localPath": "database/images/dest-4646/dest-4646-03.jpg"
+    },
+    "dest-4645-01": {
+      "id": "1X3xATngGQHcvfSw-z4FawHnGpKo4xCmR",
+      "url": "/api/media/drive/1X3xATngGQHcvfSw-z4FawHnGpKo4xCmR",
+      "mimeType": "image/jpeg",
+      "size": 468547,
+      "localPath": "database/images/dest-4645/dest-4645-01.jpg"
+    },
+    "dest-4645-02": {
+      "id": "1FTIL05NBSl-mdiwmfabiUG_mK7rQ9OAV",
+      "url": "/api/media/drive/1FTIL05NBSl-mdiwmfabiUG_mK7rQ9OAV",
+      "mimeType": "image/jpeg",
+      "size": 508155,
+      "localPath": "database/images/dest-4645/dest-4645-02.jpg"
+    },
+    "dest-4645-03": {
+      "id": "1Ja1S-SQ24h0FA9qmyqn5w3mtICWyCklc",
+      "url": "/api/media/drive/1Ja1S-SQ24h0FA9qmyqn5w3mtICWyCklc",
+      "mimeType": "image/jpeg",
+      "size": 546138,
+      "localPath": "database/images/dest-4645/dest-4645-03.jpg"
+    },
+    "dest-4644-01": {
+      "id": "1IBkOg_zoLel_x_F6XRM3qP9mtmUvnNey",
+      "url": "/api/media/drive/1IBkOg_zoLel_x_F6XRM3qP9mtmUvnNey",
+      "mimeType": "image/jpeg",
+      "size": 224234,
+      "localPath": "database/images/dest-4644/dest-4644-01.jpg"
+    },
+    "dest-4644-02": {
+      "id": "1x2N7pLUbQFQpUTXjVF8x0bQG_zIB2GAR",
+      "url": "/api/media/drive/1x2N7pLUbQFQpUTXjVF8x0bQG_zIB2GAR",
+      "mimeType": "image/jpeg",
+      "size": 322306,
+      "localPath": "database/images/dest-4644/dest-4644-02.jpg"
+    },
+    "dest-4644-03": {
+      "id": "14dyAQCwbbjDDDkhfx8YQUSns30PQfknm",
+      "url": "/api/media/drive/14dyAQCwbbjDDDkhfx8YQUSns30PQfknm",
+      "mimeType": "image/jpeg",
+      "size": 571071,
+      "localPath": "database/images/dest-4644/dest-4644-03.jpg"
+    },
+    "dest-4643-01": {
+      "id": "1GWUgf7tsikGp2c7O4IzcP1KNmGVn5q_R",
+      "url": "/api/media/drive/1GWUgf7tsikGp2c7O4IzcP1KNmGVn5q_R",
+      "mimeType": "image/jpeg",
+      "size": 144290,
+      "localPath": "database/images/dest-4643/dest-4643-01.jpg"
+    },
+    "dest-4643-02": {
+      "id": "1IDvoB6Edn9c9HhGE3Bayg8FBuQQHJ7K7",
+      "url": "/api/media/drive/1IDvoB6Edn9c9HhGE3Bayg8FBuQQHJ7K7",
+      "mimeType": "image/jpeg",
+      "size": 165177,
+      "localPath": "database/images/dest-4643/dest-4643-02.jpg"
+    },
+    "dest-4643-03": {
+      "id": "1Pomhp8aSBF8zp7p6MLe4wITUxCpcHokX",
+      "url": "/api/media/drive/1Pomhp8aSBF8zp7p6MLe4wITUxCpcHokX",
+      "mimeType": "image/jpeg",
+      "size": 299992,
+      "localPath": "database/images/dest-4643/dest-4643-03.jpg"
+    },
+    "dest-4642-01": {
+      "id": "18MmkpG8xpzM4CKTl9mWwDXYnaAckHX79",
+      "url": "/api/media/drive/18MmkpG8xpzM4CKTl9mWwDXYnaAckHX79",
+      "mimeType": "image/jpeg",
+      "size": 342672,
+      "localPath": "database/images/dest-4642/dest-4642-01.jpg"
+    },
+    "dest-4642-02": {
+      "id": "1S00vIgxdBefBG6t45QCdc9BBPxm4mrgC",
+      "url": "/api/media/drive/1S00vIgxdBefBG6t45QCdc9BBPxm4mrgC",
+      "mimeType": "image/jpeg",
+      "size": 306721,
+      "localPath": "database/images/dest-4642/dest-4642-02.jpg"
+    },
+    "dest-4642-03": {
+      "id": "1sgqOEhef24RFdZ_4GXRY59cNcrcDcpOr",
+      "url": "/api/media/drive/1sgqOEhef24RFdZ_4GXRY59cNcrcDcpOr",
+      "mimeType": "image/jpeg",
+      "size": 214260,
+      "localPath": "database/images/dest-4642/dest-4642-03.jpg"
+    },
+    "dest-4641-01": {
+      "id": "1yEKswmJezlemMEP2uuWh5c5plGpF8ZLM",
+      "url": "/api/media/drive/1yEKswmJezlemMEP2uuWh5c5plGpF8ZLM",
+      "mimeType": "image/jpeg",
+      "size": 382100,
+      "localPath": "database/images/dest-4641/dest-4641-01.jpg"
+    },
+    "dest-4641-02": {
+      "id": "1R5MPiB44uwnjOI27YIFaW3IduMsL71Ai",
+      "url": "/api/media/drive/1R5MPiB44uwnjOI27YIFaW3IduMsL71Ai",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4641/dest-4641-02.jpg"
+    },
+    "dest-4641-03": {
+      "id": "1_I6LAK823ubo8IUr7EJBzrhb9QNbob4N",
+      "url": "/api/media/drive/1_I6LAK823ubo8IUr7EJBzrhb9QNbob4N",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4641/dest-4641-03.jpg"
+    },
+    "dest-4640-01": {
+      "id": "1yYz7mb_fy099mKpe6qD1DGfMdlV7ABjC",
+      "url": "/api/media/drive/1yYz7mb_fy099mKpe6qD1DGfMdlV7ABjC",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4640/dest-4640-01.jpg"
+    },
+    "dest-4640-02": {
+      "id": "1uWx-hTN0qpmK71whLRHrwbs7wTfvXVXe",
+      "url": "/api/media/drive/1uWx-hTN0qpmK71whLRHrwbs7wTfvXVXe",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4640/dest-4640-02.jpg"
+    },
+    "dest-4640-03": {
+      "id": "1iYDg7KkkZrIBSFfC0b1TBxIZggX4gq7m",
+      "url": "/api/media/drive/1iYDg7KkkZrIBSFfC0b1TBxIZggX4gq7m",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/dest-4640/dest-4640-03.jpg"
+    },
+    "festival-9026-01": {
+      "id": "1G8MzwdCu09_paTOOHEO9iLuTSSXz5D7n",
+      "url": "/api/media/drive/1G8MzwdCu09_paTOOHEO9iLuTSSXz5D7n",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9026/festival-9026-01.jpg"
+    },
+    "festival-9026-02": {
+      "id": "1lcqRezlUwJ3iOTHS5Sw_YuSFB6sQLw-a",
+      "url": "/api/media/drive/1lcqRezlUwJ3iOTHS5Sw_YuSFB6sQLw-a",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9026/festival-9026-02.jpg"
+    },
+    "festival-9025-01": {
+      "id": "1w3IRZVrJs2wJSskahxr_saDJe3B-rqUp",
+      "url": "/api/media/drive/1w3IRZVrJs2wJSskahxr_saDJe3B-rqUp",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9025/festival-9025-01.jpg"
+    },
+    "festival-9025-02": {
+      "id": "1cWJrmRYMgk5NlPPemIntMWiI2L2lh6Im",
+      "url": "/api/media/drive/1cWJrmRYMgk5NlPPemIntMWiI2L2lh6Im",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9025/festival-9025-02.jpg"
+    },
+    "festival-9024-01": {
+      "id": "1C0ufUUCN2PAYSU9AJDCIYDqDPTexa-F9",
+      "url": "/api/media/drive/1C0ufUUCN2PAYSU9AJDCIYDqDPTexa-F9",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9024/festival-9024-01.jpg"
+    },
+    "festival-9024-02": {
+      "id": "142jt0lCRzZkkYZsHTJQm39Hb462OtclG",
+      "url": "/api/media/drive/142jt0lCRzZkkYZsHTJQm39Hb462OtclG",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9024/festival-9024-02.jpg"
+    },
+    "festival-9023-01": {
+      "id": "1WkzH0LCQhH9GDFPT5BohmfLTUMtuSf2K",
+      "url": "/api/media/drive/1WkzH0LCQhH9GDFPT5BohmfLTUMtuSf2K",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9023/festival-9023-01.jpg"
+    },
+    "festival-9023-02": {
+      "id": "1uL9lajId33QvfO8FVCNuVOkRTK1GVTcC",
+      "url": "/api/media/drive/1uL9lajId33QvfO8FVCNuVOkRTK1GVTcC",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9023/festival-9023-02.jpg"
+    },
+    "festival-9022-01": {
+      "id": "1D_ROv3nW9cF75LkBgy52FA4eTSlAlUJp",
+      "url": "/api/media/drive/1D_ROv3nW9cF75LkBgy52FA4eTSlAlUJp",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9022/festival-9022-01.jpg"
+    },
+    "festival-9022-02": {
+      "id": "1WtlCXRjE9_-Xz2WOm2Yy8-EEqkFfzCVy",
+      "url": "/api/media/drive/1WtlCXRjE9_-Xz2WOm2Yy8-EEqkFfzCVy",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9022/festival-9022-02.jpg"
+    },
+    "festival-9021-01": {
+      "id": "16fKik7tG2cSXO-ZzRyetGqtMfr2Gpyvu",
+      "url": "/api/media/drive/16fKik7tG2cSXO-ZzRyetGqtMfr2Gpyvu",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9021/festival-9021-01.jpg"
+    },
+    "festival-9021-02": {
+      "id": "189ufwYwG3BOB67RsESQDKftpXd5rrcpX",
+      "url": "/api/media/drive/189ufwYwG3BOB67RsESQDKftpXd5rrcpX",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9021/festival-9021-02.jpg"
+    },
+    "festival-9020-01": {
+      "id": "1RYyKfrr8Wy4WdR5suXYDR5UVfvZJK1LV",
+      "url": "/api/media/drive/1RYyKfrr8Wy4WdR5suXYDR5UVfvZJK1LV",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9020/festival-9020-01.jpg"
+    },
+    "festival-9020-02": {
+      "id": "1YeAwpnt1xHqkBNKCNGPZOaV2xUbUqopi",
+      "url": "/api/media/drive/1YeAwpnt1xHqkBNKCNGPZOaV2xUbUqopi",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9020/festival-9020-02.jpg"
+    },
+    "festival-9019-01": {
+      "id": "1DOGovEUogGJVh_PmcQBJggRyD_PDdscz",
+      "url": "/api/media/drive/1DOGovEUogGJVh_PmcQBJggRyD_PDdscz",
+      "mimeType": "image/jpeg",
+      "size": 374072,
+      "localPath": "database/images/festivals/fest-9019/festival-9019-01.jpg"
+    },
+    "festival-9019-02": {
+      "id": "1MHhejJXK00ncwtaNtKnfgcIyOvD24Dqe",
+      "url": "/api/media/drive/1MHhejJXK00ncwtaNtKnfgcIyOvD24Dqe",
+      "mimeType": "image/jpeg",
+      "size": 233411,
+      "localPath": "database/images/festivals/fest-9019/festival-9019-02.jpg"
+    },
+    "festival-9018-01": {
+      "id": "10u9LvjUn9MXGVTNIX0D6N8P-Gm_G564A",
+      "url": "/api/media/drive/10u9LvjUn9MXGVTNIX0D6N8P-Gm_G564A",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9018/festival-9018-01.jpg"
+    },
+    "festival-9018-02": {
+      "id": "16B8EAohZ4DiRP0btZaXAcgIKKasuLY0J",
+      "url": "/api/media/drive/16B8EAohZ4DiRP0btZaXAcgIKKasuLY0J",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9018/festival-9018-02.jpg"
+    },
+    "festival-9017-01": {
+      "id": "19ydWBx22EZOhL8aOpYz6ZO869s9klnva",
+      "url": "/api/media/drive/19ydWBx22EZOhL8aOpYz6ZO869s9klnva",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9017/festival-9017-01.jpg"
+    },
+    "festival-9017-02": {
+      "id": "1u3nX6nDj1J7QshBMaTe50DPegPRnLlfm",
+      "url": "/api/media/drive/1u3nX6nDj1J7QshBMaTe50DPegPRnLlfm",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9017/festival-9017-02.jpg"
+    },
+    "festival-9016-01": {
+      "id": "1v6iD7mISSB3_CL8K7Qd3ciJ5KW8DeUo3",
+      "url": "/api/media/drive/1v6iD7mISSB3_CL8K7Qd3ciJ5KW8DeUo3",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9016/festival-9016-01.jpg"
+    },
+    "festival-9016-02": {
+      "id": "1uRNKfmkyRbUOBz-iiHv8sXtZTutFXQRl",
+      "url": "/api/media/drive/1uRNKfmkyRbUOBz-iiHv8sXtZTutFXQRl",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9016/festival-9016-02.jpg"
+    },
+    "festival-9015-01": {
+      "id": "1vFJKp2mcDC8GFx_jN6v1sO6GOt4NOGR6",
+      "url": "/api/media/drive/1vFJKp2mcDC8GFx_jN6v1sO6GOt4NOGR6",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9015/festival-9015-01.jpg"
+    },
+    "festival-9015-02": {
+      "id": "1HId2mAALTTtd1AbK4SXLdT8VU1y1Wx9K",
+      "url": "/api/media/drive/1HId2mAALTTtd1AbK4SXLdT8VU1y1Wx9K",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9015/festival-9015-02.jpg"
+    },
+    "festival-9014-01": {
+      "id": "1_SM_mcxjbZyyRbshfdtu_yqiqNNyVwzw",
+      "url": "/api/media/drive/1_SM_mcxjbZyyRbshfdtu_yqiqNNyVwzw",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9014/festival-9014-01.jpg"
+    },
+    "festival-9014-02": {
+      "id": "1CAAXTNAHWew_nXcwUrwIRCDGAOTDg3Ok",
+      "url": "/api/media/drive/1CAAXTNAHWew_nXcwUrwIRCDGAOTDg3Ok",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9014/festival-9014-02.jpg"
+    },
+    "festival-9013-01": {
+      "id": "1LxFaXDDRFwswmjqpy9jhSKannoB3Zi91",
+      "url": "/api/media/drive/1LxFaXDDRFwswmjqpy9jhSKannoB3Zi91",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9013/festival-9013-01.jpg"
+    },
+    "festival-9013-02": {
+      "id": "1nJWQ_8GRnAF2vuYpKFCmjMsM9Ku7Caie",
+      "url": "/api/media/drive/1nJWQ_8GRnAF2vuYpKFCmjMsM9Ku7Caie",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9013/festival-9013-02.jpg"
+    },
+    "festival-9012-01": {
+      "id": "10RKtPRIniJpnpZbD8NR3OMiGaaww1tF2",
+      "url": "/api/media/drive/10RKtPRIniJpnpZbD8NR3OMiGaaww1tF2",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9012/festival-9012-01.jpg"
+    },
+    "festival-9012-02": {
+      "id": "1-O4gxqkqGm3qzcJL9GhsGIHPnlazhbC6",
+      "url": "/api/media/drive/1-O4gxqkqGm3qzcJL9GhsGIHPnlazhbC6",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9012/festival-9012-02.jpg"
+    },
+    "festival-9011-01": {
+      "id": "1vZh_IVK2BZp42RVLl-AhDheZgQMY1sCf",
+      "url": "/api/media/drive/1vZh_IVK2BZp42RVLl-AhDheZgQMY1sCf",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9011/festival-9011-01.jpg"
+    },
+    "festival-9011-02": {
+      "id": "1GFk-d_CPnRyj8u2zL_3EbBizfWdccQxp",
+      "url": "/api/media/drive/1GFk-d_CPnRyj8u2zL_3EbBizfWdccQxp",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9011/festival-9011-02.jpg"
+    },
+    "festival-9010-01": {
+      "id": "1n3cfU8pq1N3wpPoa5BssoY_pQ7vR7Cy6",
+      "url": "/api/media/drive/1n3cfU8pq1N3wpPoa5BssoY_pQ7vR7Cy6",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9010/festival-9010-01.jpg"
+    },
+    "festival-9010-02": {
+      "id": "1ZuCfjrvOyv-3X2Kb0PO48rZr7yVVfA7i",
+      "url": "/api/media/drive/1ZuCfjrvOyv-3X2Kb0PO48rZr7yVVfA7i",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9010/festival-9010-02.jpg"
+    },
+    "festival-9009-01": {
+      "id": "1ktHvx_KqwUpoFpRnaiv3WqqRbUO7T5l5",
+      "url": "/api/media/drive/1ktHvx_KqwUpoFpRnaiv3WqqRbUO7T5l5",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9009/festival-9009-01.jpg"
+    },
+    "festival-9009-02": {
+      "id": "1IbhfVvQcVcvRtatHSGWysXuIyAesYVY6",
+      "url": "/api/media/drive/1IbhfVvQcVcvRtatHSGWysXuIyAesYVY6",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9009/festival-9009-02.jpg"
+    },
+    "festival-9008-01": {
+      "id": "1F_Ikzi0y-A71q28_nZcZOr9jwCH1SVp6",
+      "url": "/api/media/drive/1F_Ikzi0y-A71q28_nZcZOr9jwCH1SVp6",
+      "mimeType": "image/jpeg",
+      "size": 268319,
+      "localPath": "database/images/festivals/fest-9008/festival-9008-01.jpg"
+    },
+    "festival-9008-02": {
+      "id": "15GP8WuiGFNPSInZS6ISIKPPEEqEDhnJd",
+      "url": "/api/media/drive/15GP8WuiGFNPSInZS6ISIKPPEEqEDhnJd",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9008/festival-9008-02.jpg"
+    },
+    "festival-9007-01": {
+      "id": "19pfkYQJi6M_7WgN9SY9oOShjywf__eRu",
+      "url": "/api/media/drive/19pfkYQJi6M_7WgN9SY9oOShjywf__eRu",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9007/festival-9007-01.jpg"
+    },
+    "festival-9007-02": {
+      "id": "1D4uWVpu_BYd4TaisSURzes5YlzZl5Sje",
+      "url": "/api/media/drive/1D4uWVpu_BYd4TaisSURzes5YlzZl5Sje",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/festivals/fest-9007/festival-9007-02.jpg"
+    },
+    "artifact-4659-1-01": {
+      "id": "13QrNn4ZngsaNqpsZpkdcM_8loJ6bMZPj",
+      "url": "/api/media/drive/13QrNn4ZngsaNqpsZpkdcM_8loJ6bMZPj",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4659/artifact-4659-1-01.jpg"
+    },
+    "artifact-4659-2-01": {
+      "id": "1nY5DNydORKT57H1H_HdXPpzRcOob1ROT",
+      "url": "/api/media/drive/1nY5DNydORKT57H1H_HdXPpzRcOob1ROT",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4659/artifact-4659-2-01.jpg"
+    },
+    "artifact-4658-1-01": {
+      "id": "1X4w7qczOwMLri65aHEY8vqvitGUGMVKv",
+      "url": "/api/media/drive/1X4w7qczOwMLri65aHEY8vqvitGUGMVKv",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4658/artifact-4658-1-01.jpg"
+    },
+    "artifact-4658-2-01": {
+      "id": "1MjIV-X7o7L8Y36SFFu6QmSl2vFM1naBD",
+      "url": "/api/media/drive/1MjIV-X7o7L8Y36SFFu6QmSl2vFM1naBD",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4658/artifact-4658-2-01.jpg"
+    },
+    "artifact-4657-1-01": {
+      "id": "1cPsIlZUdsFhTGhPJ_wV8uQWq8_q2fh3g",
+      "url": "/api/media/drive/1cPsIlZUdsFhTGhPJ_wV8uQWq8_q2fh3g",
+      "mimeType": "image/jpeg",
+      "size": 81680,
+      "localPath": "database/images/artifacts/dest-4657/artifact-4657-1-01.jpg"
+    },
+    "artifact-4657-2-01": {
+      "id": "1gwBTxS1eNyv4JyX0V-xlG-xD0LuFRN3k",
+      "url": "/api/media/drive/1gwBTxS1eNyv4JyX0V-xlG-xD0LuFRN3k",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4657/artifact-4657-2-01.jpg"
+    },
+    "artifact-4656-1-01": {
+      "id": "1_CdP_9PBcSkxMCuCFVDFjemm1DD0N9O-",
+      "url": "/api/media/drive/1_CdP_9PBcSkxMCuCFVDFjemm1DD0N9O-",
+      "mimeType": "image/jpeg",
+      "size": 376930,
+      "localPath": "database/images/artifacts/dest-4656/artifact-4656-1-01.jpg"
+    },
+    "artifact-4656-2-01": {
+      "id": "1sQ6DFNao9Jmef0318Dp7TY_8KUdZTdBq",
+      "url": "/api/media/drive/1sQ6DFNao9Jmef0318Dp7TY_8KUdZTdBq",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4656/artifact-4656-2-01.jpg"
+    },
+    "artifact-4655-1-01": {
+      "id": "1PW2NQP83ivWu0AQXt87doRs3ZfsI4ixb",
+      "url": "/api/media/drive/1PW2NQP83ivWu0AQXt87doRs3ZfsI4ixb",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4655/artifact-4655-1-01.jpg"
+    },
+    "artifact-4655-2-01": {
+      "id": "195z_fN8qVC1PnreK7Ex1wMYbNSmMCkLE",
+      "url": "/api/media/drive/195z_fN8qVC1PnreK7Ex1wMYbNSmMCkLE",
+      "mimeType": "image/jpeg",
+      "size": 438520,
+      "localPath": "database/images/artifacts/dest-4655/artifact-4655-2-01.jpg"
+    },
+    "artifact-4654-1-01": {
+      "id": "1XETIQK-HpPPXUQzNkhAYRBnfszgzJeGk",
+      "url": "/api/media/drive/1XETIQK-HpPPXUQzNkhAYRBnfszgzJeGk",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4654/artifact-4654-1-01.jpg"
+    },
+    "artifact-4654-2-01": {
+      "id": "1Dc9oeRP_PNAyrsfCBwlVYjmW1AUDFlEa",
+      "url": "/api/media/drive/1Dc9oeRP_PNAyrsfCBwlVYjmW1AUDFlEa",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4654/artifact-4654-2-01.jpg"
+    },
+    "artifact-4653-1-01": {
+      "id": "1s-MPwlYs0dbieiWNRUzmXML_BGpdXEfF",
+      "url": "/api/media/drive/1s-MPwlYs0dbieiWNRUzmXML_BGpdXEfF",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4653/artifact-4653-1-01.jpg"
+    },
+    "artifact-4653-2-01": {
+      "id": "1lsA4NCzm492DBn2RkJZUxeA1bcrQ943X",
+      "url": "/api/media/drive/1lsA4NCzm492DBn2RkJZUxeA1bcrQ943X",
+      "mimeType": "image/jpeg",
+      "size": 179743,
+      "localPath": "database/images/artifacts/dest-4653/artifact-4653-2-01.jpg"
+    },
+    "artifact-4652-1-01": {
+      "id": "1kaiuc8kXQhZeOtE4Y88NUDHLakuL3wTV",
+      "url": "/api/media/drive/1kaiuc8kXQhZeOtE4Y88NUDHLakuL3wTV",
+      "mimeType": "image/jpeg",
+      "size": 161499,
+      "localPath": "database/images/artifacts/dest-4652/artifact-4652-1-01.jpg"
+    },
+    "artifact-4652-2-01": {
+      "id": "1xInu5QgoEt-jw1H-L-hCNkJlfdJtAIaQ",
+      "url": "/api/media/drive/1xInu5QgoEt-jw1H-L-hCNkJlfdJtAIaQ",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4652/artifact-4652-2-01.jpg"
+    },
+    "artifact-4651-1-01": {
+      "id": "1tz3ored7d5HZv_r7USR6C2n014zHtwLH",
+      "url": "/api/media/drive/1tz3ored7d5HZv_r7USR6C2n014zHtwLH",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4651/artifact-4651-1-01.jpg"
+    },
+    "artifact-4651-2-01": {
+      "id": "1TB6q4OBmkpaNfhC0O91wTTmRktrbs3eQ",
+      "url": "/api/media/drive/1TB6q4OBmkpaNfhC0O91wTTmRktrbs3eQ",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4651/artifact-4651-2-01.jpg"
+    },
+    "artifact-4650-1-01": {
+      "id": "1l0dJQh5PBEXiGnVU7cRc9CRSEl6avMbx",
+      "url": "/api/media/drive/1l0dJQh5PBEXiGnVU7cRc9CRSEl6avMbx",
+      "mimeType": "image/jpeg",
+      "size": 127439,
+      "localPath": "database/images/artifacts/dest-4650/artifact-4650-1-01.jpg"
+    },
+    "artifact-4650-2-01": {
+      "id": "1Ehy9D9LVN8VtoZoB0I1q5VSexoIF0lPb",
+      "url": "/api/media/drive/1Ehy9D9LVN8VtoZoB0I1q5VSexoIF0lPb",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4650/artifact-4650-2-01.jpg"
+    },
+    "artifact-4649-1-01": {
+      "id": "1tXJeyQTR2QYSEt2_o8beuEUSivorgPEt",
+      "url": "/api/media/drive/1tXJeyQTR2QYSEt2_o8beuEUSivorgPEt",
+      "mimeType": "image/jpeg",
+      "size": 571071,
+      "localPath": "database/images/artifacts/dest-4649/artifact-4649-1-01.jpg"
+    },
+    "artifact-4649-2-01": {
+      "id": "1_mGfr2YRD7CTGrJ0WnJs77jYfUhzS3_O",
+      "url": "/api/media/drive/1_mGfr2YRD7CTGrJ0WnJs77jYfUhzS3_O",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4649/artifact-4649-2-01.jpg"
+    },
+    "artifact-4648-1-01": {
+      "id": "1mfvcRtTQryZWQrWMOROramio445jcYST",
+      "url": "/api/media/drive/1mfvcRtTQryZWQrWMOROramio445jcYST",
+      "mimeType": "image/jpeg",
+      "size": 236463,
+      "localPath": "database/images/artifacts/dest-4648/artifact-4648-1-01.jpg"
+    },
+    "artifact-4648-2-01": {
+      "id": "1AsnAcJ51RshqZXHnavA8YcGD1FN_9OgP",
+      "url": "/api/media/drive/1AsnAcJ51RshqZXHnavA8YcGD1FN_9OgP",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4648/artifact-4648-2-01.jpg"
+    },
+    "artifact-4647-1-01": {
+      "id": "1yieMeLyMYm8i02WqF_Gj7dL2NrEINVkf",
+      "url": "/api/media/drive/1yieMeLyMYm8i02WqF_Gj7dL2NrEINVkf",
+      "mimeType": "image/jpeg",
+      "size": 954417,
+      "localPath": "database/images/artifacts/dest-4647/artifact-4647-1-01.jpg"
+    },
+    "artifact-4647-2-01": {
+      "id": "1veFaDerZyETh02K6jYwFrwyqSN28aNfP",
+      "url": "/api/media/drive/1veFaDerZyETh02K6jYwFrwyqSN28aNfP",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4647/artifact-4647-2-01.jpg"
+    },
+    "artifact-4646-1-01": {
+      "id": "1RB7gi6l-k8MC0VkdHjVg_J589G2mNQk5",
+      "url": "/api/media/drive/1RB7gi6l-k8MC0VkdHjVg_J589G2mNQk5",
+      "mimeType": "image/jpeg",
+      "size": 266396,
+      "localPath": "database/images/artifacts/dest-4646/artifact-4646-1-01.jpg"
+    },
+    "artifact-4646-2-01": {
+      "id": "1xVLgFiEyG8gK9MZ7tTJ-pQ3bZyQtkaPk",
+      "url": "/api/media/drive/1xVLgFiEyG8gK9MZ7tTJ-pQ3bZyQtkaPk",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4646/artifact-4646-2-01.jpg"
+    },
+    "artifact-4645-1-01": {
+      "id": "1fPHI6nofVm7sl6S5N3Odd4AIVhfv2xp3",
+      "url": "/api/media/drive/1fPHI6nofVm7sl6S5N3Odd4AIVhfv2xp3",
+      "mimeType": "image/jpeg",
+      "size": 331015,
+      "localPath": "database/images/artifacts/dest-4645/artifact-4645-1-01.jpg"
+    },
+    "artifact-4645-2-01": {
+      "id": "1Qu-TXi08a_w2wSVqzYUlW6iH40hpoPUX",
+      "url": "/api/media/drive/1Qu-TXi08a_w2wSVqzYUlW6iH40hpoPUX",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4645/artifact-4645-2-01.jpg"
+    },
+    "artifact-4644-1-01": {
+      "id": "1v4tFV1wchhD4NMomLPm2CTIypSJWRh84",
+      "url": "/api/media/drive/1v4tFV1wchhD4NMomLPm2CTIypSJWRh84",
+      "mimeType": "image/jpeg",
+      "size": 152918,
+      "localPath": "database/images/artifacts/dest-4644/artifact-4644-1-01.jpg"
+    },
+    "artifact-4644-2-01": {
+      "id": "1Wxz9UBP7W5XQ2tztuFgnLZBjZ2oK8NTc",
+      "url": "/api/media/drive/1Wxz9UBP7W5XQ2tztuFgnLZBjZ2oK8NTc",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4644/artifact-4644-2-01.jpg"
+    },
+    "artifact-4643-1-01": {
+      "id": "1e6DZPMxqLulSpyVymWisphwtM4E9jFhX",
+      "url": "/api/media/drive/1e6DZPMxqLulSpyVymWisphwtM4E9jFhX",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4643/artifact-4643-1-01.jpg"
+    },
+    "artifact-4643-2-01": {
+      "id": "1PIljbRr5hfaXhKJKhkzvYIBG3nP5VmQM",
+      "url": "/api/media/drive/1PIljbRr5hfaXhKJKhkzvYIBG3nP5VmQM",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4643/artifact-4643-2-01.jpg"
+    },
+    "artifact-4642-1-01": {
+      "id": "19g7HsHzYoBXsKPKvq16QGDuyDxb6aY-I",
+      "url": "/api/media/drive/19g7HsHzYoBXsKPKvq16QGDuyDxb6aY-I",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4642/artifact-4642-1-01.jpg"
+    },
+    "artifact-4642-2-01": {
+      "id": "1vN6niSnIQ6Vr5Z9n2BLz1cEr5I9eJsQf",
+      "url": "/api/media/drive/1vN6niSnIQ6Vr5Z9n2BLz1cEr5I9eJsQf",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4642/artifact-4642-2-01.jpg"
+    },
+    "artifact-4641-1-01": {
+      "id": "1VCIAqEFE4SduEN6Q4B7EgiT37K1dajho",
+      "url": "/api/media/drive/1VCIAqEFE4SduEN6Q4B7EgiT37K1dajho",
+      "mimeType": "image/jpeg",
+      "size": 571071,
+      "localPath": "database/images/artifacts/dest-4641/artifact-4641-1-01.jpg"
+    },
+    "artifact-4641-2-01": {
+      "id": "1WAmzaCkFYzDnvmL3ON7iRFeu_JdkT1pc",
+      "url": "/api/media/drive/1WAmzaCkFYzDnvmL3ON7iRFeu_JdkT1pc",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4641/artifact-4641-2-01.jpg"
+    },
+    "artifact-4640-1-01": {
+      "id": "19gDyAW-s8Q2MiFkK2TpQMxp0cQIwp8Uh",
+      "url": "/api/media/drive/19gDyAW-s8Q2MiFkK2TpQMxp0cQIwp8Uh",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4640/artifact-4640-1-01.jpg"
+    },
+    "artifact-4640-2-01": {
+      "id": "1mTH1ILoqC_T5yuB2d_nnXbxLcWFqa6ZN",
+      "url": "/api/media/drive/1mTH1ILoqC_T5yuB2d_nnXbxLcWFqa6ZN",
+      "mimeType": "image/jpeg",
+      "size": 33217,
+      "localPath": "database/images/artifacts/dest-4640/artifact-4640-2-01.jpg"
+    }
+  }
+}

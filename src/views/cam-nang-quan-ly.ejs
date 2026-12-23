@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#f4f7f5" />
     <title>Quản lý cẩm nang | Du lịch Nghệ An</title>
     <link rel="stylesheet" href="/css/cam-nang-quan-ly.css" />
-    <link rel="stylesheet" href="/css/atlas-navigation.css" />
-    <link rel="stylesheet" href="/css/atlas-typography.css" />
-    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/atlas-dieu-huong.css" />
+    <link rel="stylesheet" href="/css/atlas-kieu-chu.css" />
+    <link rel="stylesheet" href="/css/vietiso-cam-hung.css" />
     <% if (typeof embedded !== 'undefined' && embedded) { %>
       <style>
         body.embedded-manager { min-width: 0; background: #fff; color: #172033; }
@@ -19,21 +19,22 @@
         body.embedded-manager .handbook-item h3 { color: #172033; }
         body.embedded-manager .handbook-item p { color: #64748b; }
         body.embedded-manager .button { border-radius: 8px; }
-        body.embedded-manager .button:not(.primary):hover { border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
-        body.embedded-manager .button.primary { border-color: #dc2626; background: #dc2626; }
-        body.embedded-manager .button.primary:hover { border-color: #b91c1c; background: #b91c1c; }
-        body.embedded-manager .language-tab[aria-selected="true"] { border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
-        body.embedded-manager button:focus-visible { outline-color: #dc2626; }
+        body.embedded-manager .button:not(.primary):hover { border-color: #bce4d6; background: #eaf7f2; color: #0b5848; }
+        body.embedded-manager .button.primary { border-color: #0f826c; background: #0f826c; }
+        body.embedded-manager .button.primary:hover { border-color: #0b5848; background: #0b5848; }
+        body.embedded-manager .language-tab[aria-selected="true"] { border-color: #bce4d6; background: #eaf7f2; color: #0b5848; }
+        body.embedded-manager button:focus-visible { outline-color: #0f826c; }
         @media (max-width: 600px) {
           body.embedded-manager main { padding: 0 0 8px; }
           body.embedded-manager .panel { padding: 14px; }
         }
       </style>
     <% } %>
+    <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css" />
   </head>
   <body<% if (typeof embedded !== 'undefined' && embedded) { %> class="embedded-manager"<% } %>>
     <% if (typeof embedded === 'undefined' || !embedded) { %>
-      <%- include('./partials/site-navigation', { navigationVariant: 'admin', navigationActive: '/cam-nang/quan-ly' }) %>
+      <%- include('./partials/trang-dieu-huong', { navigationVariant: 'admin', navigationActive: '/cam-nang/quan-ly' }) %>
     <% } %>
     <main>
       <% if (typeof embedded === 'undefined' || !embedded) { %>

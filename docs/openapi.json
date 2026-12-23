@@ -1514,7 +1514,7 @@
                       "properties": {
                         "locations": { "type": "integer" },
                         "activeLocations": { "type": "integer" },
-                        "media": { "type": "integer" },
+                        "phuong-tien": { "type": "integer" },
                         "activeMedia": { "type": "integer" },
                         "users": { "type": "integer" },
                         "activeUsers": { "type": "integer" }
@@ -2091,7 +2091,7 @@
         "properties": {
           "id": { "type": "string" },
           "source": { "type": "string", "enum": ["database", "featured", "heritage", "tourism", "festivals", "cultural-events", "family-culture", "traditional-sports", "public-sports", "elite-sports", "industry", "tours", "travel-companies", "accommodation", "visit-events", "articles", "videos", "handbooks", "faqs"] },
-          "group": { "type": "string", "enum": ["destinations", "events", "services", "culture", "media", "faq"] },
+          "group": { "type": "string", "enum": ["destinations", "events", "services", "culture", "phuong-tien", "faq"] },
           "sourceLabel": { "type": "string" },
           "name": { "type": "string" },
           "description": { "type": ["string", "null"] },
@@ -2100,7 +2100,7 @@
           "lng": { "type": ["number", "null"] },
           "imageUrl": { "type": ["string", "null"] },
           "images": { "type": "array", "items": { "type": "string" } },
-          "media": { "type": "array", "items": { "type": "object", "properties": { "type": { "type": "string", "enum": ["audio", "video"] }, "title": { "type": ["string", "null"] }, "url": { "type": "string" }, "thumbnail": { "type": ["string", "null"] } } } },
+          "phuong-tien": { "type": "array", "items": { "type": "object", "properties": { "type": { "type": "string", "enum": ["audio", "video"] }, "title": { "type": ["string", "null"] }, "url": { "type": "string" }, "thumbnail": { "type": ["string", "null"] } } } },
           "type": { "type": ["string", "null"] },
           "status": { "type": ["string", "null"] },
           "details": { "type": "array", "items": { "type": "object", "properties": { "label": { "type": "string" }, "value": { "type": "string" } } } },
@@ -2113,7 +2113,7 @@
         "required": ["places", "failures"],
         "properties": {
           "places": { "type": "array", "items": { "$ref": "#/components/schemas/MapPlace" } },
-          "failures": { "type": "array", "items": { "type": "object", "properties": { "source": { "type": "string", "enum": ["database", "featured", "heritage", "tourism", "festivals", "cultural-events", "family-culture", "traditional-sports", "public-sports", "elite-sports", "industry", "tours", "travel-companies", "accommodation", "visit-events", "articles", "videos", "handbooks", "faqs"] }, "label": { "type": "string" }, "group": { "type": "string", "enum": ["destinations", "events", "services", "culture", "media", "faq"] }, "message": { "type": "string" } } } }
+          "failures": { "type": "array", "items": { "type": "object", "properties": { "source": { "type": "string", "enum": ["database", "featured", "heritage", "tourism", "festivals", "cultural-events", "family-culture", "traditional-sports", "public-sports", "elite-sports", "industry", "tours", "travel-companies", "accommodation", "visit-events", "articles", "videos", "handbooks", "faqs"] }, "label": { "type": "string" }, "group": { "type": "string", "enum": ["destinations", "events", "services", "culture", "phuong-tien", "faq"] }, "message": { "type": "string" } } } }
         }
       },
       "MapCoordinates": {
@@ -2451,7 +2451,7 @@
         "type": "object",
         "required": ["tableName", "title", "key", "fields"],
         "properties": {
-          "tableName": { "type": "string", "enum": ["thuc_the_diem_den", "noi_dung_chi_tiet", "hien_vat", "tien_ich", "chi_tiet_tien_ich", "danh_nhan", "chi_tiet_danh_nhan", "media"] },
+          "tableName": { "type": "string", "enum": ["thuc_the_diem_den", "noi_dung_chi_tiet", "hien_vat", "tien_ich", "chi_tiet_tien_ich", "danh_nhan", "chi_tiet_danh_nhan", "phuong-tien"] },
           "title": { "type": "string" },
           "key": { "type": "object", "additionalProperties": true },
           "fields": {
@@ -2484,7 +2484,7 @@
               "type": "object",
               "required": ["tableName", "key", "values"],
               "properties": {
-                "tableName": { "type": "string", "enum": ["thuc_the_diem_den", "noi_dung_chi_tiet", "hien_vat", "tien_ich", "chi_tiet_tien_ich", "danh_nhan", "chi_tiet_danh_nhan", "media"] },
+                "tableName": { "type": "string", "enum": ["thuc_the_diem_den", "noi_dung_chi_tiet", "hien_vat", "tien_ich", "chi_tiet_tien_ich", "danh_nhan", "chi_tiet_danh_nhan", "phuong-tien"] },
                 "key": { "type": "object", "minProperties": 1, "additionalProperties": true },
                 "values": { "type": "object", "minProperties": 1, "additionalProperties": true }
               }

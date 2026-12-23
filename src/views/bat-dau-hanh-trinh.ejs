@@ -11,15 +11,16 @@
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/atlas-navigation.css" />
-    <link rel="stylesheet" href="/css/atlas-typography.css" />
-    <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+    <link rel="stylesheet" href="/css/atlas-dieu-huong.css" />
+    <link rel="stylesheet" href="/css/atlas-kieu-chu.css" />
+    <link rel="stylesheet" href="/css/vietiso-cam-hung.css" />
     <link rel="stylesheet" href="/css/bat-dau-hanh-trinh.css" />
-    <link rel="stylesheet" href="/css/destination-interactions-widget.css" />
-    <link rel="stylesheet" href="/css/user-travel-history.css" />
+    <link rel="stylesheet" href="/css/diem-den-tuong-tac-tien-ich.css" />
+    <link rel="stylesheet" href="/css/nguoi-dung-du-lich-lich-su.css" />
+    <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css" />
   </head>
   <body class="journey-body">
-    <%- include('./partials/site-navigation', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: '/bat-dau-hanh-trinh', templateNavigation: true, templateNavigationHome: false }) %>
+    <%- include('./partials/trang-dieu-huong', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: '/bat-dau-hanh-trinh', templateNavigation: true, templateNavigationHome: false }) %>
     <main class="journey-page">
       <section class="journey-hero" aria-labelledby="journeyTitle">
         <div class="journey-hero-image" aria-hidden="true">
@@ -115,9 +116,72 @@
               </div>
               <span class="journey-stop-count" id="journeyStopCount">0 / 10</span>
             </div>
+            <div class="journey-itinerary-toolbar">
+              <span class="journey-account-scope" id="journeyAccountScope">Lưu theo tài khoản</span>
+              <button class="journey-new-route-btn" id="journeyNewRouteButton" type="button">
+                <span aria-hidden="true">＋</span>
+                <span>Tạo lộ trình mới</span>
+              </button>
+            </div>
             <p class="journey-itinerary-hint">Thêm điểm đến rồi sắp xếp thứ tự phù hợp với bạn.</p>
             <p class="journey-empty" id="journeyEmpty">Chưa có điểm dừng nào. Hãy chọn một địa điểm từ danh sách.</p>
             <ol class="journey-stop-list" id="journeyStops"></ol>
+
+            <section class="journey-ai-box" id="journeyAiBox" aria-labelledby="journeyAiTitle">
+              <div class="journey-ai-header">
+                <div>
+                  <p class="journey-ai-kicker"><span aria-hidden="true">✦</span> Trợ lý lộ trình AI</p>
+                  <h3 id="journeyAiTitle">Gợi ý điểm đẹp gần tuyến đi</h3>
+                </div>
+              </div>
+              <p class="journey-ai-subtitle" id="journeyAiSubtitle">
+                Chưa chọn điểm nào: AI gợi ý các điểm đẹp gần vị trí hiện tại của bạn. Đã chọn điểm: AI gợi ý điểm gần tuyến đi và tối ưu thứ tự.
+              </p>
+              <div class="journey-ai-controls">
+                <label class="journey-ai-field" for="journeyAiTheme">
+                  <span>Ưu tiên</span>
+                  <select id="journeyAiTheme">
+                    <option value="all" selected>Tất cả</option>
+                    <option value="scenic">Cảnh đẹp &amp; check-in</option>
+                    <option value="heritage">Di tích &amp; văn hóa</option>
+                    <option value="nature">Thiên nhiên &amp; biển</option>
+                    <option value="balanced">Gần nhất &amp; thuận đường</option>
+                  </select>
+                </label>
+                <label class="journey-ai-field" for="journeyAiRadius">
+                  <span>Bán kính</span>
+                  <select id="journeyAiRadius">
+                    <option value="10">Trong 10 km</option>
+                    <option value="25" selected>Trong 25 km</option>
+                    <option value="50">Trong 50 km</option>
+                    <option value="all">Toàn tỉnh</option>
+                  </select>
+                </label>
+              </div>
+              <div class="journey-ai-actions">
+                <button class="journey-ai-suggest-btn" id="journeyAiSuggestBtn" type="button">
+                  <span aria-hidden="true">✦</span>
+                  <span>Gợi ý điểm &amp; tuyến đi bằng AI</span>
+                </button>
+              </div>
+              <p class="journey-ai-status" id="journeyAiStatus" role="status" aria-live="polite" hidden></p>
+              <div class="journey-ai-optimize" id="journeyAiOptimize" hidden>
+                <p id="journeyAiOptimizeText"></p>
+                <button class="journey-ai-optimize-btn" id="journeyAiOptimizeBtn" type="button" hidden>
+                  Sắp xếp tuyến tối ưu
+                </button>
+              </div>
+              <ul class="journey-ai-list" id="journeyAiList" hidden></ul>
+              <div class="journey-ai-footer" id="journeyAiFooter" hidden>
+                <button class="journey-ai-add-all" id="journeyAiAddAllBtn" type="button">
+                  + Thêm gợi ý vào lộ trình
+                </button>
+                <button class="journey-ai-ask-chat" id="journeyAiAskChatBtn" type="button">
+                  Hỏi trợ lý ảo AI chi tiết →
+                </button>
+              </div>
+            </section>
+
             <label class="journey-transport" for="journeyTransport">
               Phương tiện di chuyển
               <select id="journeyTransport">
@@ -130,12 +194,91 @@
             </button>
             <p class="journey-status" id="journeyStatus" role="status" aria-live="polite"></p>
             <p class="journey-private-note">
-              Lịch trình được lưu trên thiết bị này. Sau khi ghé điểm, hãy đánh dấu để lưu thứ tự và thời gian tham quan.
+              Lộ trình được lưu riêng theo tài khoản đang đăng nhập. Bấm “Tạo lộ trình mới” để xóa lộ trình cũ và lập tuyến mới.
             </p>
           </aside>
         </div>
       </section>
     </main>
+    <dialog
+      class="travel-visit-dialog journey-checkin-dialog"
+      id="journeyCheckinDialog"
+      aria-labelledby="journeyCheckinTitle"
+    >
+      <form method="dialog" class="travel-visit-dialog-dismiss">
+        <button type="submit" aria-label="Đóng hộp thoại check-in">×</button>
+      </form>
+      <header class="journey-checkin-header">
+        <p class="journey-checkin-kicker">Check-in vị trí &amp; lưu ảnh theo tài khoản</p>
+        <h2 id="journeyCheckinTitle"></h2>
+        <p class="journey-checkin-address" id="journeyCheckinAddress"></p>
+      </header>
+
+      <section class="journey-checkin-section" aria-label="Kiểm tra vị trí thiết bị">
+        <div class="journey-checkin-section-head">
+          <strong>1. Vị trí hiện tại của thiết bị</strong>
+          <button type="button" class="journey-checkin-recheck" id="journeyCheckinRecheck">
+            ↻ Kiểm tra lại GPS
+          </button>
+        </div>
+        <div class="journey-checkin-gps-card" id="journeyCheckinGpsCard" data-state="checking">
+          <p class="journey-checkin-gps-status" id="journeyCheckinGpsStatus">
+            Đang lấy tọa độ GPS hiện tại của thiết bị…
+          </p>
+          <p class="journey-checkin-gps-meta" id="journeyCheckinGpsMeta" hidden></p>
+          <label class="journey-checkin-override" id="journeyCheckinOverrideWrap" hidden>
+            <input type="checkbox" id="journeyCheckinOverride" />
+            <span>Vẫn xác nhận check-in (lưu kèm vị trí thiết bị hiện tại)</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="journey-checkin-section" aria-label="Chụp hoặc tải ảnh check-in">
+        <div class="journey-checkin-section-head">
+          <strong>2. Ảnh check-in tại địa điểm</strong>
+          <span class="journey-checkin-photo-count" id="journeyCheckinPhotoCount">0 / 10 ảnh</span>
+        </div>
+        <div class="journey-checkin-photo-actions">
+          <label class="journey-checkin-photo-btn journey-checkin-camera-btn">
+            <span aria-hidden="true">📷</span>
+            <span>Chụp ảnh ngay</span>
+            <input
+              type="file"
+              id="journeyCheckinCameraInput"
+              accept="image/*"
+              capture="environment"
+              hidden
+            />
+          </label>
+          <label class="journey-checkin-photo-btn">
+            <span aria-hidden="true">🖼</span>
+            <span>Chọn ảnh từ máy</span>
+            <input
+              type="file"
+              id="journeyCheckinFileInput"
+              accept="image/jpeg,image/png,image/webp,image/*"
+              multiple
+              hidden
+            />
+          </label>
+        </div>
+        <p class="journey-checkin-photo-hint">
+          Ảnh sẽ được lưu riêng vào kho lịch sử tham quan của tài khoản đang đăng nhập (tối đa 10 ảnh/lượt, JPEG/PNG/WebP).
+        </p>
+        <div class="journey-checkin-previews" id="journeyCheckinPreviews" hidden></div>
+      </section>
+
+      <p class="journey-checkin-feedback" id="journeyCheckinFeedback" role="status" aria-live="polite" hidden></p>
+
+      <div class="journey-checkin-footer">
+        <button type="button" class="journey-checkin-cancel" id="journeyCheckinCancel">
+          Hủy
+        </button>
+        <button type="button" class="journey-checkin-submit" id="journeyCheckinSubmit" disabled>
+          Xác nhận đã đi &amp; lưu check-in
+        </button>
+      </div>
+    </dialog>
     <dialog
       class="travel-visit-dialog journey-area-survey-dialog"
       id="journeyAreaSurveyDialog"
@@ -155,10 +298,9 @@
         <button type="submit">Hoàn tất</button>
       </form>
     </dialog>
-    <%- include('./partials/destination-comments-dialog') %>
-    <%- include('./partials/tourism-assistant') %>
-    <script src="/js/destination-interactions-widget.js"></script>
-    <script src="/js/user-travel-history.js"></script>
+    <%- include('./partials/diem-den-binh-luan-hop-thoai') %>
+    <script src="/js/diem-den-tuong-tac-tien-ich.js"></script>
+    <script src="/js/nguoi-dung-du-lich-lich-su.js"></script>
     <script type="module" src="/js/bat-dau-hanh-trinh.js"></script>
   </body>
 </html>

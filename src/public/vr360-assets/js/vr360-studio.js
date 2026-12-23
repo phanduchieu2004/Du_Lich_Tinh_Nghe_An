@@ -857,7 +857,7 @@
                 <textarea id="vrShareSnippetArea" class="vr-creator-textarea" rows="4" readonly style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#fde68a"></textarea>
               </div>
               <div class="vr-creator-actions" style="justify-content:space-between;flex-wrap:wrap">
-                <a href="vr360-api-docs.html" target="_blank" rel="noopener" class="vr-tool-btn add-spot">
+                <a href="vr360-api-tai-lieu.html" target="_blank" rel="noopener" class="vr-tool-btn add-spot">
                   <i class="ph-fill ph-book-open-text"></i>
                   <span>Mở Tài liệu API đầy đủ</span>
                 </a>
@@ -3165,17 +3165,17 @@
     const sceneName = studioState.activeSceneName || "";
 
     let apiUrl = `${origin}/api/v1/vr360/tours`;
-    let embedUrl = `${origin}/vr360-embed.html`;
+    let embedUrl = `${origin}/vr360-nhung.html`;
 
     if (tour && tour.id && !String(tour.id).startsWith("LOCAL-")) {
       apiUrl = `${origin}/api/v1/vr360/tours/${encodeURIComponent(tour.id)}`;
-      embedUrl = `${origin}/vr360-embed.html?id=${encodeURIComponent(tour.id)}${sceneName ? `&scene=${encodeURIComponent(sceneName)}` : ""}`;
+      embedUrl = `${origin}/vr360-nhung.html?id=${encodeURIComponent(tour.id)}${sceneName ? `&scene=${encodeURIComponent(sceneName)}` : ""}`;
     } else if (tour && tour.tourPath) {
       apiUrl = `${origin}/api/v1/vr360/tours/detail?tour=${encodeURIComponent(tour.tourPath)}`;
-      embedUrl = `${origin}/vr360-embed.html?tour=${encodeURIComponent(tour.tourPath)}${sceneName ? `&scene=${encodeURIComponent(sceneName)}` : ""}`;
+      embedUrl = `${origin}/vr360-nhung.html?tour=${encodeURIComponent(tour.tourPath)}${sceneName ? `&scene=${encodeURIComponent(sceneName)}` : ""}`;
     } else if (item && item.uid) {
       apiUrl = `${origin}/api/v1/vr360/places/${encodeURIComponent(item.uid)}`;
-      embedUrl = `${origin}/vr360-embed.html?uid=${encodeURIComponent(item.uid)}`;
+      embedUrl = `${origin}/vr360-nhung.html?uid=${encodeURIComponent(item.uid)}`;
     }
 
     document.getElementById("vrShareJsonApiInput").value = apiUrl;

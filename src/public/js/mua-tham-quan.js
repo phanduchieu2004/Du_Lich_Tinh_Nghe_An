@@ -640,6 +640,33 @@
     pageNumber = 1;
     renderPlaces();
   });
+  document.addEventListener('ai-search-filter-change', (event) => {
+    const theme = event.detail?.theme || 'all';
+    const themeKeywords = {
+      heritage: ['di tích', 'đền', 'chùa', 'tâm linh'],
+      nature: ['thiên nhiên', 'sinh thái', 'vườn quốc gia', 'thác'],
+      sea: ['biển', 'cửa lò', 'bãi tắm'],
+      culture: ['văn hóa', 'làng nghề', 'di sản'],
+      festival: ['lễ hội', 'sự kiện'],
+      service: ['tour', 'lưu trú', 'khách sạn'],
+      vinh: ['vinh'],
+    };
+    const terms = themeKeywords[theme] || [];
+    if (!terms.length) {
+      typeSelect.value = '';
+    } else {
+      const matchingType = [...typeSelect.options]
+        .map((option) => option.value)
+        .find((value) =>
+          terms.some((term) =>
+            value.toLocaleLowerCase('vi').includes(term),
+          ),
+        );
+      if (matchingType) typeSelect.value = matchingType;
+    }
+    pageNumber = 1;
+    renderPlaces();
+  });
   typeSelect.addEventListener('change', () => {
     pageNumber = 1;
     renderPlaces();

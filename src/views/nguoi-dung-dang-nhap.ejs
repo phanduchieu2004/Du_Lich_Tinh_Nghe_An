@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3d34">
+  <title>Đăng nhập | Du lịch Nghệ An</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/quan-tri.css">
+  <link rel="stylesheet" href="/css/atlas-dieu-huong.css">
+  <link rel="stylesheet" href="/css/atlas-kieu-chu.css">
+  <link rel="stylesheet" href="/css/vietiso-cam-hung.css">
+  <link rel="stylesheet" href="/css/nguoi-dung-dang-nhap.css">
+  <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css">
+  <link rel="stylesheet" href="/css/xac-thuc-cong.css">
+</head>
+<body class="login-page user-portal-page">
+  <%- include('./partials/trang-dieu-huong') %>
+  <div class="auth-viewport">
+    <div class="auth-split-shell">
+      <aside class="auth-showcase" aria-label="Giới thiệu Du lịch Nghệ An">
+        <img class="auth-showcase-bg" src="/api/public/destinations/4316/image" alt="" aria-hidden="true" onerror="this.remove()">
+        <div class="auth-showcase-scrim" aria-hidden="true"></div>
+        <div class="auth-showcase-top">
+          <a class="auth-brand-pill" href="/">
+            <img src="/images/logo-nghe-an.png" alt="" aria-hidden="true">
+            <span>DU LỊCH <small>NGHỆ AN</small></span>
+          </a>
+          <span class="auth-portal-badge">✦ Cổng Du khách</span>
+        </div>
+        <div class="auth-showcase-body">
+          <p class="auth-showcase-kicker">TRẢI NGHIỆM DU LỊCH SỐ XỨ NGHỆ</p>
+          <h2>Chạm từng bước chân số, khám phá trọn vẹn Nghệ An</h2>
+          <p>Đăng nhập để đồng bộ lịch trình cá nhân, lưu điểm yêu thích, đánh dấu hành trình đã đi và trò chuyện cùng trợ lý AI 24/7.</p>
+          <ul class="auth-highlights">
+            <li><span class="auth-hl-icon" aria-hidden="true">✦</span><span>Gợi ý điểm đẹp &amp; tối ưu tuyến đi bằng Trợ lý AI</span></li>
+            <li><span class="auth-hl-icon" aria-hidden="true">🗺</span><span>Bản đồ số tương tác &amp; không gian thực tế ảo VR 360°</span></li>
+            <li><span class="auth-hl-icon" aria-hidden="true">★</span><span>Lưu nhật ký tham quan, ghim điểm và đánh giá trải nghiệm</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="login-card">
+        <nav class="auth-portal-switcher" aria-label="Chọn cổng đăng nhập">
+          <a href="/dang-nhap" aria-current="page">Du khách</a>
+          <a href="/khu-vuc/dang-nhap">Khu vực</a>
+          <a href="/admin/login">Quản trị</a>
+        </nav>
+        <span class="eyebrow auth-card-eyebrow">CỔNG NGƯỜI DÙNG</span>
+        <h1>Chào mừng trở lại</h1>
+        <p class="auth-lead">Đăng nhập tài khoản du khách để tiếp tục hành trình khám phá Nghệ An.</p>
+        <form id="user-login-form" data-auth-endpoint="/api/user/login" data-redirect="<%= redirectTo %>">
+          <label>Email
+            <input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="ten@vidu.vn">
+          </label>
+          <label>Mật khẩu
+            <span class="auth-password-wrap">
+              <input id="userLoginPassword" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Nhập mật khẩu">
+              <button class="auth-password-toggle" type="button" data-toggle-password="userLoginPassword" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+              </button>
+            </span>
+          </label>
+          <label class="checkbox"><input name="rememberMe" type="checkbox" value="true"> Ghi nhớ đăng nhập trong 30 ngày trên thiết bị này</label>
+          <p class="remember-hint">Không chọn tùy chọn này trên thiết bị công cộng. Mật khẩu không được lưu dưới dạng văn bản trong trình duyệt.</p>
+          <p class="form-error" id="user-login-error" role="alert"></p>
+          <button type="submit">Đăng nhập →</button>
+        </form>
+        <p class="portal-link">Chưa có tài khoản? <a href="/dang-ky">Tạo tài khoản mới</a></p>
+        <nav class="portal-links" aria-label="Liên kết cổng">
+          <a href="/khu-vuc/dang-nhap">Cổng khu vực</a>
+          <a href="/admin/login">Cổng quản trị</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.togglePassword);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu');
+      });
+    });
+  </script>
+  <script src="/js/nguoi-dung-xac-thuc.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="vi" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="description"
+      content="Khám phá điểm đến, di sản, lễ hội và trải nghiệm du lịch Nghệ An."
+    />
+    <title>Du lịch Nghệ An | Khám phá xứ Nghệ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500&family=Dancing+Script:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/cardiocare/assets/giao-dien.css" />
+    <link rel="stylesheet" href="/cardiocare/assets/ket-qua.css" />
+    <link rel="stylesheet" href="/css/atlas-dieu-huong.css" />
+    <link rel="stylesheet" href="/css/atlas-kieu-chu.css" />
+    <link rel="stylesheet" href="/css/du-lich-tro-ly.css" />
+    <link rel="stylesheet" href="/css/trang-chu-mau.css" />
+    <link rel="stylesheet" href="/css/diem-den-tuong-tac-tien-ich.css" />
+    <% if (isAdmin) { %>
+      <link rel="stylesheet" href="/css/panorama-quan-tri.css" />
+    <% } %>
+    <link rel="icon" href="/images/logo-nghe-an.png" type="image/png" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+          "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js"
+        }
+      }
+    </script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body class="font-body">
+    <div id="preloader" aria-label="Đang tải trang">
+      <div class="flex flex-col items-center gap-5">
+        <img src="/images/logo-nghe-an.png" alt="" class="preloader-logo" />
+        <div class="text-white font-heading text-xl font-semibold">Du lịch Nghệ An</div>
+        <div class="text-slate-400 text-sm">Đang mở hành trình khám phá...</div>
+      </div>
+    </div>
+
+    <%
+      const activePortalVariant =
+        typeof navigationVariant === 'string'
+          ? navigationVariant
+          : isAdmin
+            ? 'admin'
+            : 'public';
+      const isAreaManagerPortal =
+        activePortalVariant === 'area-manager' ||
+        (typeof isAreaManager !== 'undefined' && isAreaManager === true);
+      const isAdminPortal = !isAreaManagerPortal && (activePortalVariant === 'admin' || isAdmin === true);
+      const portalBadgeText = isAreaManagerPortal
+        ? 'Cổng Cán bộ khu vực'
+        : isAdminPortal
+          ? 'Cổng Quản trị hệ thống'
+          : 'Cổng Du lịch Nghệ An';
+      const portalQuickHref = isAreaManagerPortal
+        ? '/khu-vuc'
+        : isAdminPortal
+          ? '/admin'
+          : '/ban-do';
+      const portalQuickLabel = isAreaManagerPortal
+        ? 'Bảng điều khiển khu vực'
+        : isAdminPortal
+          ? 'Bảng quản trị'
+          : 'Mở bản đồ';
+    %>
+    <div class="topbar home-topbar py-2.5 text-sm" data-portal-theme="<%= activePortalVariant %>">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <span class="flex items-center gap-2.5 min-w-0">
+          <span class="home-topbar-badge">
+            <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+            <span><%= portalBadgeText %></span>
+          </span>
+          <strong class="home-topbar-accent hidden md:inline">Xứ Nghệ đang chờ bạn</strong>
+          <span class="hidden lg:inline home-topbar-muted truncate">— kết nối di sản, thiên nhiên và con người</span>
+        </span>
+        <a href="<%= portalQuickHref %>" class="home-topbar-link"><span><%= portalQuickLabel %></span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <%- include('./partials/trang-dieu-huong', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', templateNavigation: true, templateNavigationHome: true }) %>
+
+    <main class="home-main-bright">
+      <!-- 1. HERO VIDEO / 360° TOÀN MÀN HÌNH — Không chữ che cảnh đẹp -->
+      <section id="home" class="hero-section hero-cinema-stage relative">
+        <div class="hero-panorama-background" id="heroPanoramaBackground" aria-hidden="true"></div>
+        <div class="hero-cinema-vignette" aria-hidden="true"></div>
+        <% if (isAdmin) { %>
+          <div class="hero-cinema-admin-bar">
+            <button
+              class="home-panorama-edit-button"
+              id="editDestinationPanorama"
+              type="button"
+              aria-haspopup="dialog"
+            >Quản lý media nền</button>
+          </div>
+        <% } %>
+        <a class="hero-cinema-scroll" href="#appointments" aria-label="Cuộn xuống để khám phá Nghệ An">
+          <span>Khám phá xứ Nghệ</span>
+          <i data-lucide="chevron-down" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <!-- 2. TRUNG TÂM CHÀO MỪNG & TÌM KIẾM HỢP NHẤT — Tràn ngang đồng bộ 2 mép với ảnh Hero -->
+      <section id="appointments" class="home-editorial-hub home-section-white">
+        <div class="home-editorial-dock" data-aos="fade-up">
+          <div class="home-editorial-pattern" aria-hidden="true"></div>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="home-editorial-grid">
+              <div class="home-editorial-left">
+                <div class="home-hero-badges flex flex-wrap gap-2 mb-5">
+                  <span class="hero-badge" data-badge-tone="emerald"><i data-lucide="scan" class="w-4 h-4"></i> Không gian 360°</span>
+                  <span class="hero-badge" data-badge-tone="amber"><i data-lucide="archive" class="w-4 h-4"></i> Tư liệu &amp; Hiện vật</span>
+                  <span class="hero-badge" data-badge-tone="coral"><i data-lucide="headphones" class="w-4 h-4"></i> Thuyết minh số</span>
+                </div>
+                <h1 class="home-editorial-title font-heading">
+                  Đánh thức di sản xứ Nghệ<br />
+                  <span class="home-hero-script">Chạm từng bước chân số</span>
+                </h1>
+                <p class="home-editorial-lead">
+                  Từ đại ngàn Pù Mát đến sóng biếc Cửa Lò, từ câu ví giặm quê hương đến không gian văn hóa Kim Liên — khám phá trọn vẹn Nghệ An qua bản đồ tương tác, không gian 360° và trợ lý lộ trình AI.
+                </p>
+                <div class="flex flex-wrap gap-3.5 home-editorial-actions">
+                  <a href="/ban-do" class="btn-primary text-base py-3.5 px-7"><i data-lucide="map" class="w-5 h-5"></i> Khám phá bản đồ số</a>
+                  <a href="/vr360" class="home-outline-emerald text-base py-3.5 px-7"><i data-lucide="globe-2" class="w-5 h-5"></i> Thư viện số 360°</a>
+                </div>
+              </div>
+
+              <div class="home-editorial-right">
+                <div class="home-stats-bento grid grid-cols-2 gap-3.5">
+                  <div class="stat-item home-stat-tile" data-stat-accent="emerald">
+                    <span class="home-stat-icon" aria-hidden="true"><i data-lucide="map-pinned" class="w-4 h-4"></i></span>
+                    <div class="home-stat-number font-heading font-extrabold text-2xl lg:text-3xl" data-home-count="destinations">—</div>
+                    <div class="home-stat-label text-xs mt-0.5">Điểm đến trong dữ liệu</div>
+                  </div>
+                  <div class="stat-item home-stat-tile" data-stat-accent="coral">
+                    <span class="home-stat-icon" aria-hidden="true"><i data-lucide="calendar-heart" class="w-4 h-4"></i></span>
+                    <div class="home-stat-number font-heading font-extrabold text-2xl lg:text-3xl" data-home-count="events">—</div>
+                    <div class="home-stat-label text-xs mt-0.5">Lễ hội &amp; sự kiện</div>
+                  </div>
+                  <div class="stat-item home-stat-tile" data-stat-accent="sky">
+                    <span class="home-stat-icon" aria-hidden="true"><i data-lucide="orbit" class="w-4 h-4"></i></span>
+                    <div class="home-stat-number font-heading font-extrabold text-2xl lg:text-3xl">360°</div>
+                    <div class="home-stat-label text-xs mt-0.5">Góc nhìn toàn cảnh</div>
+                  </div>
+                  <div class="stat-item home-stat-tile" data-stat-accent="amber">
+                    <span class="home-stat-icon" aria-hidden="true"><i data-lucide="bot" class="w-4 h-4"></i></span>
+                    <div class="home-stat-number font-heading font-extrabold text-2xl lg:text-3xl">24/7</div>
+                    <div class="home-stat-label text-xs mt-0.5">Trợ lý AI &amp; lộ trình</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thanh tìm kiếm & chọn chủ đề hợp nhất ngay trong khung chào mừng -->
+            <div class="home-unified-search-wrap">
+              <div class="home-unified-search-head">
+                <h2 class="font-heading font-bold text-lg sm:text-xl home-heading" data-site-i18n="home.search.title">Bạn muốn khám phá điều gì?</h2>
+                <p class="home-lead text-sm" data-site-i18n="home.search.description">Tìm kiếm trong kho dữ liệu du lịch Nghệ An và chọn hành trình phù hợp.</p>
+              </div>
+              <form id="tripSearchForm" class="trip-search" action="/kham-pha" method="get">
+                <input id="tripSearchSection" type="hidden" name="section" value="destinations" />
+                <label class="sr-only home-search-label" for="tripSearch" data-site-i18n="home.search.keyword-label">Từ khóa tìm kiếm</label>
+                <div class="trip-search-field">
+                  <svg class="trip-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                    <path d="m16 16 4 4"></path>
+                  </svg>
+                  <input id="tripSearch" name="q" type="search" placeholder="Khám phá xứ Nghệ: Quê Bác, Cửa Lò, Đảo Chè, Pù Mát, súp lươn..." data-site-i18n-placeholder="home.search.placeholder" autocomplete="off" />
+                  <button type="submit" class="trip-search-submit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="m10 8 6 4-6 4z"></path>
+                    </svg>
+                    <span data-site-i18n="home.search.submit">Khám Phá</span>
+                  </button>
+                </div>
+                <div class="trip-search-topics">
+                  <div class="trip-search-chip-row" role="group" aria-label="Chủ đề khám phá" data-site-i18n-aria-label="home.search.topic-group">
+                    <span class="trip-search-row-label"><span aria-hidden="true">▦</span> <span data-site-i18n="home.search.topics">Chủ đề:</span></span>
+                    <button class="trip-search-chip" data-chip-tone="coral" type="button" data-trip-search data-query="di tích" data-section="destinations" aria-pressed="false"><span aria-hidden="true">🏛 </span><span data-site-i18n="home.search.theme.heritage">Cội Nguồn &amp; Di Tích</span></button>
+                    <button class="trip-search-chip" data-chip-tone="sky" type="button" data-trip-search data-query="Cửa Lò" data-section="destinations" aria-pressed="false"><span aria-hidden="true">🌊 </span><span data-site-i18n="home.search.theme.coast">Biển Đảo Cửa Lò</span></button>
+                    <button class="trip-search-chip" data-chip-tone="emerald" type="button" data-trip-search data-query="Pù Mát" data-section="destinations" aria-pressed="false"><span aria-hidden="true">🌿 </span><span data-site-i18n="home.search.theme.nature">Non Xanh &amp; Đại Ngàn</span></button>
+                    <button class="trip-search-chip" data-chip-tone="amber" type="button" data-trip-search data-query="ẩm thực" data-section="media" aria-pressed="false"><span aria-hidden="true">🍜 </span><span data-site-i18n="home.search.theme.food">Mỹ Vị &amp; Làng Nghề</span></button>
+                  </div>
+                  <div class="trip-search-chip-row" role="group" aria-label="Gợi ý tìm kiếm" data-site-i18n-aria-label="home.search.suggestions-group">
+                    <span class="trip-search-row-label"><span aria-hidden="true">✦</span> <span data-site-i18n="home.search.suggestions">Gợi ý:</span></span>
+                    <button class="trip-search-suggestion" type="button" data-trip-search data-query="Quê Bác" data-section="destinations" data-site-i18n="home.search.suggestion.que-bac">Quê Bác</button>
+                    <button class="trip-search-suggestion" type="button" data-trip-search data-query="Cửa Lò" data-section="destinations" data-site-i18n="home.search.suggestion.cua-lo">Biển Cửa Lò</button>
+                    <button class="trip-search-suggestion" type="button" data-trip-search data-query="Đảo Chè" data-section="destinations" data-site-i18n="home.search.suggestion.tea-island">Đảo Chè</button>
+                    <button class="trip-search-suggestion" type="button" data-trip-search data-query="Pù Mát" data-section="destinations" data-site-i18n="home.search.suggestion.pu-mat">Pù Mát</button>
+                    <button class="trip-search-suggestion" type="button" data-trip-search data-query="Súp Lươn" data-section="media" data-site-i18n="home.search.suggestion.eel-soup">Súp Lươn</button>
+                    <button class="trip-search-suggestion" type="button" data-trip-search data-query="Làng Sen" data-section="events" data-site-i18n="home.search.suggestion.sen-village">Lễ Hội Làng Sen</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ĐIỂM ĐẾN NỔI BẬT -->
+      <section id="services" class="section-padding home-section-mist">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="home-section-head flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10" data-aos="fade-up">
+            <div>
+              <span class="section-tag home-tag-emerald mb-3"><i data-lucide="map" class="w-3.5 h-3.5"></i> Điểm đến nổi bật</span>
+              <h2 class="font-heading font-bold text-3xl lg:text-4xl home-heading mt-2">Khám phá theo cách của bạn</h2>
+              <p class="home-lead mt-2.5 max-w-xl">Các điểm đến tiêu biểu được tải trực tiếp từ cơ sở dữ liệu du lịch Nghệ An.</p>
+            </div>
+            <div class="home-section-actions">
+              <div class="home-carousel-controls" data-carousel-target="featuredDestinations" role="group" aria-label="Điều hướng điểm đến" hidden>
+                <button type="button" data-carousel-prev aria-label="Xem điểm đến trước" disabled><i data-lucide="chevron-left" class="w-5 h-5" aria-hidden="true"></i></button>
+                <button type="button" data-carousel-next aria-label="Xem thêm điểm đến" disabled><i data-lucide="chevron-right" class="w-5 h-5" aria-hidden="true"></i></button>
+              </div>
+              <a href="/kham-pha?section=destinations" class="btn-outline-dark home-section-link">Xem tất cả <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+            </div>
+          </div>
+          <div class="home-data-grid home-carousel-track" id="featuredDestinations" aria-label="Các điểm đến nổi bật" aria-live="polite" tabindex="0">
+            <a class="destination-card" href="/kham-pha?section=destinations"><img src="/images/tourism/pu-mat-landscape.svg" alt="Minh họa phong cảnh Pù Mát" loading="lazy" /><span><small>Thiên nhiên</small><strong>Thác Kèm — Pù Mát</strong><em>Khám phá điểm đến →</em></span></a>
+            <a class="destination-card" href="/kham-pha?section=destinations"><img src="/images/tourism/kim-lien-village.svg" alt="Minh họa khu di tích Kim Liên" loading="lazy" /><span><small>Di sản</small><strong>Khu di tích Kim Liên</strong><em>Tìm hiểu di sản →</em></span></a>
+            <a class="destination-card" href="/kham-pha?section=destinations"><img src="/images/tourism/cua-lo-beach.svg" alt="Minh họa bãi biển Cửa Lò" loading="lazy" /><span><small>Biển &amp; lễ hội</small><strong>Cửa Lò</strong><em>Khám phá trải nghiệm →</em></span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TỪ CẢM HỨNG ĐẾN ĐIỂM DỪNG — Đồng bộ thực tế từ trang Bắt đầu hành trình -->
+      <section id="journey-steps" class="section-padding home-section-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="home-journey-showcase" data-aos="fade-up">
+            <div class="home-journey-showcase-head">
+              <div>
+                <span class="section-tag home-tag-amber mb-3"><i data-lucide="route" class="w-3.5 h-3.5"></i> Bắt đầu hành trình · Dữ liệu thực</span>
+                <h2 class="font-heading font-bold text-3xl lg:text-4xl home-heading mt-2">Từ cảm hứng đến điểm dừng</h2>
+                <p class="home-lead mt-2.5 max-w-2xl">Xây dựng lộ trình du lịch Nghệ An trọn gói: lọc điểm chưa đi, nhờ AI gợi ý điểm đẹp gần tuyến đi, sắp xếp thứ tự và mở thẳng trên bản đồ dẫn đường.</p>
+              </div>
+              <div class="home-journey-head-stats" aria-live="polite">
+                <div><strong data-home-count="destinations">—</strong><span>điểm đến CSDL</span></div>
+                <div><strong data-home-located-count>—</strong><span>có tọa độ lộ trình</span></div>
+              </div>
+            </div>
+
+            <div class="home-journey-showcase-body">
+              <div class="grid md:grid-cols-3 gap-5 journey-steps-track">
+                <article class="card-medical journey-step-card text-center" data-step="01">
+                  <div class="step-icon"><i data-lucide="list-filter" class="w-7 h-7"></i></div>
+                  <h3 class="font-heading font-bold text-lg mb-2">1. Lọc &amp; chọn điểm dừng</h3>
+                  <p class="text-sm">Tìm trong kho điểm đến, lễ hội, tour dịch vụ, điểm đã ghim và lọc riêng <strong>Chưa tham quan / Đã tham quan</strong> (tối đa 10 điểm dừng).</p>
+                  <div class="journey-step-tags">
+                    <span>Điểm đến &amp; lễ hội</span>
+                    <span>Lọc chưa đi</span>
+                  </div>
+                </article>
+                <article class="card-medical journey-step-card text-center" data-step="02">
+                  <div class="step-icon"><i data-lucide="sparkles" class="w-7 h-7"></i></div>
+                  <h3 class="font-heading font-bold text-lg mb-2">2. AI gợi ý &amp; tối ưu tuyến</h3>
+                  <p class="text-sm"><strong>Trợ lý lộ trình AI</strong> tự động gợi ý các điểm du lịch đẹp gần địa điểm bạn đã chọn (10–50 km) và sắp xếp lại thứ tự ngắn nhất.</p>
+                  <div class="journey-step-tags">
+                    <span>✦ Gợi ý AI gần đây</span>
+                    <span>Tối ưu km &amp; thời gian</span>
+                  </div>
+                </article>
+                <article class="card-medical journey-step-card text-center" data-step="03">
+                  <div class="step-icon"><i data-lucide="map-pinned" class="w-7 h-7"></i></div>
+                  <h3 class="font-heading font-bold text-lg mb-2">3. Dẫn đường &amp; lưu nhật ký</h3>
+                  <p class="text-sm">Chọn phương tiện <strong>Ô tô / xe máy</strong> hoặc <strong>Đi bộ</strong>, mở lộ trình trên bản đồ, đánh dấu đã ghé và lưu lại ảnh kỷ niệm hành trình.</p>
+                  <div class="journey-step-tags">
+                    <span>Bản đồ dẫn đường</span>
+                    <span>Đánh dấu đã đi</span>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Bộ chọn điểm đến theo từng tài khoản (hiển thị 3 điểm / trang) -->
+              <div class="home-journey-live-panel" id="homeJourneyLivePanel">
+                <div class="home-journey-live-meta">
+                  <div>
+                    <p class="home-journey-live-kicker" id="homeJourneyAccountKicker"><span aria-hidden="true">●</span> Điểm đến theo tài khoản của bạn</p>
+                    <h3 id="homeJourneyLiveTitle">Khám phá điểm đến theo tài khoản của bạn</h3>
+                  </div>
+                  <span class="home-journey-live-count" id="homeJourneyLiveCount">0 / 10 điểm đã chọn</span>
+                </div>
+
+                <div class="home-journey-picker-filters">
+                  <div class="home-journey-group-filters" id="homeJourneyGroupFilters" role="group" aria-label="Lọc theo danh mục điểm đến">
+                    <button type="button" data-home-journey-group="destinations" aria-pressed="true">Điểm đến <small>—</small></button>
+                    <button type="button" data-home-journey-group="events" aria-pressed="false">Lễ hội &amp; sự kiện <small>—</small></button>
+                    <button type="button" data-home-journey-group="pinned" aria-pressed="false">Đã ghim <small>0</small></button>
+                    <button type="button" data-home-journey-group="later" aria-pressed="false">Hành trình <small>0</small></button>
+                  </div>
+                  <div class="home-journey-filter-bar-row">
+                    <div class="home-journey-view-tabs" id="homeJourneyViewTabs" role="group" aria-label="Lọc theo lịch sử tham quan">
+                      <button type="button" class="active" data-home-journey-view="unvisited" aria-pressed="true">Chưa tham quan <small>—</small></button>
+                      <button type="button" data-home-journey-view="visited" aria-pressed="false">Đã tham quan <small>0</small></button>
+                      <button type="button" data-home-journey-view="all" aria-pressed="false">Tất cả <small>—</small></button>
+                    </div>
+                    <div class="home-journey-pager" id="homeJourneyPager" aria-label="Chuyển trang danh sách điểm đến">
+                      <span class="home-journey-page-info" id="homeJourneyPageInfo">1–3 / 0</span>
+                      <button type="button" class="home-journey-pager-btn" id="homeJourneyPrevBtn" aria-label="Xem 3 điểm trước" title="Xem 3 điểm trước" disabled>
+                        <span aria-hidden="true">‹</span>
+                      </button>
+                      <button type="button" class="home-journey-pager-btn" id="homeJourneyNextBtn" aria-label="Xem 3 điểm tiếp theo" title="Xem 3 điểm tiếp theo" disabled>
+                        <span aria-hidden="true">›</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="home-journey-card-grid" id="homeJourneyCards" aria-live="polite"></div>
+                <p class="home-journey-picker-status" id="homeJourneyStatus" role="status" aria-live="polite" hidden></p>
+
+                <div class="home-journey-live-actions">
+                  <a href="/bat-dau-hanh-trinh" class="btn-primary text-base py-3.5 px-8"><i data-lucide="compass" class="w-5 h-5"></i> Bắt đầu hành trình</a>
+                  <a href="/ban-do?itinerary=1" class="home-outline-emerald py-3.5 px-6 text-sm" id="homeJourneyOpenMapLink" hidden><i data-lucide="map" class="w-4 h-4"></i> Tiếp tục trên bản đồ →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. VỀ MIỀN XỨ NGHỆ -->
+      <section id="about" class="section-padding home-section-sand">
+        <div class="about-grid max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="relative about-photo-stage" data-aos="fade-right">
+            <div class="about-photo-frame">
+              <img src="/api/public/destinations/4316/image" alt="Ảnh khu di tích Kim Liên, Nghệ An" loading="lazy" />
+            </div>
+            <div class="about-float-card"><span class="about-float-icon" aria-hidden="true"><i data-lucide="map-pin" class="w-5 h-5"></i></span><span><strong data-site-i18n="home.about.province">Nghệ An</strong><small data-site-i18n="home.about.tagline">Miền di sản và trải nghiệm</small></span></div>
+          </div>
+          <div data-aos="fade-left" data-aos-delay="100">
+            <span class="section-tag home-tag-coral mb-3"><i data-lucide="compass" class="w-3.5 h-3.5"></i> Về miền xứ Nghệ</span>
+            <h2 class="font-heading font-bold text-3xl lg:text-4xl home-heading mt-2 mb-5">Mỗi điểm đến mở ra một câu chuyện</h2>
+            <p class="home-lead leading-relaxed mb-6">Nền tảng kết nối dữ liệu điểm đến, di sản, lễ hội và tư liệu số để bạn khám phá Nghệ An dễ dàng hơn — từ cảm hứng đầu tiên đến từng điểm dừng trên bản đồ.</p>
+            <div class="grid grid-cols-2 gap-4 mb-8">
+              <div class="about-stat" data-stat="nature"><strong>Thiên nhiên</strong><span>Rừng Pù Mát, thác Kèm và miền Tây</span></div>
+              <div class="about-stat" data-stat="heritage"><strong>Di sản</strong><span>Di tích Kim Liên, làng nghề, văn hóa</span></div>
+              <div class="about-stat" data-stat="experience"><strong>Trải nghiệm</strong><span>Biển Cửa Lò, ẩm thực và cộng đồng</span></div>
+              <div class="about-stat" data-stat="library"><strong>Thư viện số</strong><span>Ảnh 360°, phim và thuyết minh AI</span></div>
+            </div>
+            <a href="/kham-pha?section=destinations" class="home-emerald-cta inline-flex"><i data-lucide="arrow-right" class="w-5 h-5"></i> Khám phá dữ liệu</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SỰ KIỆN & LỄ HỘI NỔI BẬT -->
+      <section id="departments" class="section-padding home-section-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="home-section-head flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10" data-aos="fade-up">
+            <div>
+              <span class="section-tag home-tag-coral mb-3"><i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Lịch trải nghiệm</span>
+              <h2 class="font-heading font-bold text-3xl lg:text-4xl home-heading mt-2">Sự kiện nổi bật</h2>
+              <p class="home-lead mt-2.5">Lịch lễ hội truyền thống và sự kiện văn hóa đặc sắc trên khắp Nghệ An.</p>
+            </div>
+            <div class="home-section-actions">
+              <div class="home-carousel-controls" data-carousel-target="homeEvents" role="group" aria-label="Điều hướng sự kiện" hidden>
+                <button type="button" data-carousel-prev aria-label="Xem sự kiện trước" disabled><i data-lucide="chevron-left" class="w-5 h-5" aria-hidden="true"></i></button>
+                <button type="button" data-carousel-next aria-label="Xem thêm sự kiện" disabled><i data-lucide="chevron-right" class="w-5 h-5" aria-hidden="true"></i></button>
+              </div>
+              <a href="/le-hoi" class="btn-outline-dark home-section-link">Xem lịch sự kiện <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+            </div>
+          </div>
+          <div class="home-events-grid home-carousel-track" id="homeEvents" aria-label="Các sự kiện nổi bật" aria-live="polite" tabindex="0">
+            <article class="event-card"><img src="/images/tourism/kim-lien-village.svg" alt="Minh họa lễ hội Làng Sen" loading="lazy" /><div><span>Kim Liên</span><h3>Lễ hội Làng Sen</h3><p>Khám phá lịch sự kiện văn hóa tại Nghệ An.</p></div></article>
+            <article class="event-card"><img src="/images/tourism/cua-lo-beach.svg" alt="Minh họa Festival Du lịch Cửa Lò" loading="lazy" /><div><span>Cửa Lò</span><h3>Festival Du lịch Cửa Lò</h3><p>Tra cứu sự kiện và trải nghiệm biển.</p></div></article>
+            <article class="event-card"><img src="/images/tourism/pu-mat-landscape.svg" alt="Minh họa thiên nhiên Pù Mát" loading="lazy" /><div><span>Miền Tây Nghệ An</span><h3>Trải nghiệm Pù Mát</h3><p>Khám phá thiên nhiên và văn hóa bản địa.</p></div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. TƯ LIỆU SỐ — CÂU CHUYỆN & HÌNH ẢNH -->
+      <section id="blog" class="section-padding home-section-mist">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="home-section-head flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10" data-aos="fade-up">
+            <div>
+              <span class="section-tag home-tag-sky mb-3"><i data-lucide="library" class="w-3.5 h-3.5"></i> Tư liệu số</span>
+              <h2 class="font-heading font-bold text-3xl lg:text-4xl home-heading mt-2">Câu chuyện và hình ảnh Nghệ An</h2>
+              <p class="home-lead mt-2.5">Bài viết, phim ngắn và kho ảnh đẹp được kết nối trực tiếp từ thư viện nền tảng.</p>
+            </div>
+            <a href="/kham-pha?section=media" class="btn-outline-dark home-section-link">Mở thư viện <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+          </div>
+          <div class="home-media-grid" id="homeMedia" aria-live="polite">
+            <article class="story-feature"><img src="/images/tourism/kim-lien-village.svg" alt="Minh họa di sản Kim Liên" loading="lazy" /><div><span>Di sản xứ Nghệ</span><h3>Khu di tích Kim Liên</h3><p>Khám phá câu chuyện, hình ảnh và tư liệu về vùng đất Nghệ An.</p></div></article>
+            <article class="video-feature"><img src="/images/tourism/pu-mat-landscape.svg" alt="Minh họa thiên nhiên Pù Mát" loading="lazy" /><a href="/kham-pha?section=media" aria-label="Mở thư viện media"><span>▶</span></a><div><span>Thư viện số</span><h3>Vẻ đẹp miền Tây</h3></div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. NỀN TẢNG TRẢI NGHIỆM SỐ & BẢN ĐỒ TƯƠNG TÁC (Gộp gọn thống nhất) -->
+      <section id="journey" class="section-padding home-section-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="home-map-showcase" data-aos="fade-up">
+            <div class="home-map-showcase-head">
+              <div>
+                <span class="section-tag home-tag-emerald mb-3"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Một nền tảng — nhiều trải nghiệm</span>
+                <h2 class="font-heading font-bold text-3xl lg:text-4xl home-heading mt-2">Một bản đồ. Nhiều câu chuyện.</h2>
+                <p class="home-lead mt-2.5 max-w-2xl">Bản đồ tương tác, trợ lý ảo AI, tour dịch vụ và không gian 360° liên kết đồng bộ trên cùng một nền tảng du lịch số.</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <a href="/ban-do" class="btn-primary text-base py-3.5 px-7"><i data-lucide="map" class="w-5 h-5"></i> Mở bản đồ</a>
+                <a href="/vr360" class="home-outline-emerald text-base py-3.5 px-7"><i data-lucide="view" class="w-5 h-5"></i> Trải nghiệm VR 360°</a>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+              <a class="value-card" href="/ban-do" data-accent="crimson"><span class="value-card-icon"><i data-lucide="map" class="w-6 h-6"></i></span><h3>Bản đồ tương tác</h3><p>Tìm địa điểm, xem thông tin và lên lộ trình khám phá Nghệ An.</p><span class="value-card-link">Mở bản đồ <b aria-hidden="true">→</b></span></a>
+              <a class="value-card" href="#tourismAssistantLauncher" data-open-tourism-assistant data-accent="emerald"><span class="value-card-icon"><i data-lucide="message-circle" class="w-6 h-6"></i></span><h3>Trợ lý du lịch AI</h3><p>Hỏi đáp thông minh và nhận gợi ý lộ trình trực tiếp từ CSDL du lịch.</p><span class="value-card-link">Trò chuyện ngay <b aria-hidden="true">→</b></span></a>
+              <a class="value-card" href="/bat-dau-hanh-trinh?group=services#journeyBuilder" data-accent="amber"><span class="value-card-icon"><i data-lucide="ticket" class="w-6 h-6"></i></span><h3>Tour &amp; dịch vụ</h3><p>Khám phá tour, lưu trú và dịch vụ du lịch địa phương.</p><span class="value-card-link">Khám phá ngay <b aria-hidden="true">→</b></span></a>
+              <a class="value-card" href="/vr360" data-accent="teal"><span class="value-card-icon"><i data-lucide="view" class="w-6 h-6"></i></span><h3>VR 360°</h3><p>Tham quan điểm đến qua không gian ảnh toàn cảnh 360° sống động.</p><span class="value-card-link">Trải nghiệm 360° <b aria-hidden="true">→</b></span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. CÔNG CỤ NHANH & HỆ SINH THÁI 3 CỔNG DU LỊCH NGHỆ AN -->
+      <section id="contact" class="section-padding home-portals-section home-section-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="home-section-head text-center mb-10" data-aos="fade-up">
+            <span class="section-tag home-tag-emerald mb-3"><i data-lucide="compass" class="w-3.5 h-3.5"></i> <span data-site-i18n="home.tools.eyebrow">Khám phá nền tảng</span></span>
+            <h2 class="font-heading font-bold text-3xl lg:text-4xl home-heading mt-2" data-site-i18n="home.tools.title">Hệ sinh thái 3 cổng &amp; công cụ du lịch</h2>
+            <p class="home-lead mt-2.5 max-w-2xl mx-auto" data-site-i18n="home.tools.description">Chuyển nhanh giữa cổng trải nghiệm du khách, cổng quản trị trung tâm, cổng cán bộ khu vực và các công cụ tra cứu chính.</p>
+          </div>
+
+          <div class="home-portals-strip" aria-label="Các cổng truy cập hệ thống Du lịch Nghệ An">
+            <div class="home-portals-grid">
+              <a class="home-portal-gateway<% if (!isAdminPortal && !isAreaManagerPortal) { %> is-current<% } %>" data-gateway="public" href="/bat-dau-hanh-trinh">
+                <div class="home-portal-gateway-top">
+                  <span class="home-portal-gateway-icon"><i data-lucide="compass" class="w-5 h-5"></i></span>
+                  <span class="home-portal-gateway-tag"><%= !isAdminPortal && !isAreaManagerPortal ? 'Đang truy cập' : 'Cổng công khai' %></span>
+                </div>
+                <strong>Cổng Du khách</strong>
+                <p>Lên lịch trình với AI, khám phá điểm đến, lễ hội, bản đồ số và lưu nhật ký tham quan.</p>
+                <span class="home-portal-gateway-cta">Vào hành trình <b>→</b></span>
+              </a>
+
+              <a class="home-portal-gateway<% if (isAdminPortal) { %> is-current<% } %>" data-gateway="admin" href="<%= isAdminPortal ? '/admin' : '/admin/login' %>">
+                <div class="home-portal-gateway-top">
+                  <span class="home-portal-gateway-icon"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+                  <span class="home-portal-gateway-tag"><%= isAdminPortal ? 'Đang đăng nhập' : 'Quản trị trung tâm' %></span>
+                </div>
+                <strong>Cổng Quản trị viên</strong>
+                <p>Quản lý toàn bộ dữ liệu du lịch, thống kê, đa ngôn ngữ, kiểm duyệt nội dung và tài khoản.</p>
+                <span class="home-portal-gateway-cta"><%= isAdminPortal ? 'Mở trung tâm quản trị' : 'Đăng nhập quản trị' %> <b>→</b></span>
+              </a>
+
+              <a class="home-portal-gateway<% if (isAreaManagerPortal) { %> is-current<% } %>" data-gateway="area-manager" href="<%= isAreaManagerPortal ? '/khu-vuc' : '/khu-vuc/dang-nhap' %>">
+                <div class="home-portal-gateway-top">
+                  <span class="home-portal-gateway-icon"><i data-lucide="building-2" class="w-5 h-5"></i></span>
+                  <span class="home-portal-gateway-tag"><%= isAreaManagerPortal ? 'Đang đăng nhập' : 'Quản lý địa phương' %></span>
+                </div>
+                <strong>Cổng Cán bộ khu vực</strong>
+                <p>Cập nhật điểm đến, di tích, sự kiện, media và theo dõi thống kê theo địa bàn phụ trách.</p>
+                <span class="home-portal-gateway-cta"><%= isAreaManagerPortal ? 'Mở bảng khu vực' : 'Đăng nhập cán bộ' %> <b>→</b></span>
+              </a>
+            </div>
+
+            <div class="home-quick-tools-row">
+              <a class="portal-card" data-portal-accent="crimson" href="/mua-tham-quan">
+                <span class="portal-card-icon"><i data-lucide="sun-medium" class="w-5 h-5"></i></span>
+                <div>
+                  <strong>Mùa tham quan</strong>
+                  <span>Gợi ý thời điểm đẹp nhất trong năm.</span>
+                </div>
+                <b>→</b>
+              </a>
+              <a class="portal-card" data-portal-accent="amber" href="/bat-dau-hanh-trinh?group=services#journeyBuilder">
+                <span class="portal-card-icon"><i data-lucide="ticket" class="w-5 h-5"></i></span>
+                <div>
+                  <strong data-site-i18n="home.tools.services.title">Tour &amp; dịch vụ</strong>
+                  <span data-site-i18n="home.tools.services.description">Tra cứu dịch vụ, lưu trú và trải nghiệm.</span>
+                </div>
+                <b>→</b>
+              </a>
+              <a class="portal-card" data-portal-accent="teal" href="/vr360">
+                <span class="portal-card-icon"><i data-lucide="view" class="w-5 h-5"></i></span>
+                <div>
+                  <strong data-site-i18n="home.tools.vr.title">Tour ảo 360°</strong>
+                  <span data-site-i18n="home.tools.vr.description">Ngắm nhìn các điểm đến từ xa.</span>
+                </div>
+                <b>→</b>
+              </a>
+              <a class="portal-card" data-portal-accent="emerald" href="/chuc-nang">
+                <span class="portal-card-icon"><i data-lucide="settings-2" class="w-5 h-5"></i></span>
+                <div>
+                  <strong data-site-i18n="home.tools.functions.title">Chức năng hệ thống</strong>
+                  <span data-site-i18n="home.tools.functions.description">Mở các công cụ theo quyền tài khoản.</span>
+                </div>
+                <b>→</b>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <% if (isAdmin) { %>
+      <%- include('./partials/toan-canh-quan-tri-quan-ly') %>
+    <% } %>
+    <%- include('./partials/diem-den-binh-luan-hop-thoai') %>
+
+    <footer class="home-footer text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid md:grid-cols-2 gap-8 items-center">
+        <a class="flex items-center gap-3" href="/" aria-label="Du lịch Nghệ An - Trang chủ"><img src="/images/logo-nghe-an.png" alt="" class="home-footer-logo" /><span class="font-heading font-extrabold text-2xl">DU LỊCH NGHỆ AN<small class="block text-xs text-red-300 font-semibold tracking-widest">KHÁM PHÁ XỨ NGHỆ</small></span></a>
+        <div class="flex flex-wrap md:justify-end gap-x-6 gap-y-3 text-sm text-slate-300"><a href="/kham-pha?section=destinations">Điểm đến</a><a href="/le-hoi">Sự kiện</a><a href="/kham-pha?section=media">Thư viện</a><a href="/ban-do">Bản đồ</a><a href="/vr360">VR 360°</a></div>
+        <p class="text-slate-400 text-sm md:col-span-2 border-t border-white/10 pt-6">Nền tảng số kết nối dữ liệu, di sản và trải nghiệm du lịch Nghệ An.<span class="block mt-2 text-xs">Giao diện CardioCare © <a href="https://www.templatemonster.com/authors/k29solutions/" target="_blank" rel="noopener noreferrer" class="underline">K29Solutions</a>, phân phối bởi <a href="https://themewagon.com/" target="_blank" rel="noopener noreferrer" class="underline">ThemeWagon</a>.</span></p>
+      </div>
+    </footer>
+
+    <a class="mobile-map-cta" href="/ban-do"><i data-lucide="map" class="w-5 h-5"></i> Mở bản đồ du lịch</a>
+    <script src="/js/diem-den-tuong-tac-tien-ich.js"></script>
+    <script type="module" src="/js/trang-chu.js"></script>
+    <% if (isAdmin) { %>
+      <script type="module" src="/js/kham-pha-toan-canh.js"></script>
+    <% } %>
+  </body>
+</html>

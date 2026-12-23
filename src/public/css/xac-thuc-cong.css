@@ -1,0 +1,645 @@
+/* ==========================================================================
+   NGHỆ AN TOURISM — LUXURY AUTH PORTALS (USER / AREA MANAGER / ADMIN)
+   ========================================================================== */
+
+body.user-portal-page,
+body.area-manager-login-page,
+body.admin-login-page {
+  display: flex !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(15, 130, 108, 0.14) 0%, transparent 44%),
+    radial-gradient(ellipse at 92% 88%, rgba(245, 158, 11, 0.14) 0%, transparent 42%),
+    radial-gradient(ellipse at 84% 12%, rgba(2, 132, 199, 0.1) 0%, transparent 34%),
+    #fbfaf6 !important;
+}
+
+body.area-manager-login-page {
+  background:
+    radial-gradient(ellipse at 10% 14%, rgba(2, 132, 199, 0.16) 0%, transparent 44%),
+    radial-gradient(ellipse at 90% 86%, rgba(15, 130, 108, 0.14) 0%, transparent 42%),
+    #f6fafc !important;
+}
+
+body.admin-login-page {
+  background:
+    radial-gradient(ellipse at 12% 14%, rgba(217, 119, 6, 0.14) 0%, transparent 44%),
+    radial-gradient(ellipse at 88% 86%, rgba(15, 130, 108, 0.16) 0%, transparent 44%),
+    #fbfaf6 !important;
+}
+
+body.user-portal-page > .site-header,
+body.area-manager-login-page > .site-header,
+body.admin-login-page > .site-header {
+  position: relative !important;
+  z-index: 20;
+  width: 100%;
+  flex: none;
+}
+
+/* Main Split-Screen Container */
+.auth-viewport {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 48px) clamp(14px, 3vw, 28px) clamp(40px, 5vw, 64px);
+}
+
+.auth-split-shell {
+  display: grid;
+  width: min(1040px, 100%);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  overflow: hidden;
+  border: 1.5px solid #cde3da;
+  border-radius: 30px;
+  background: #ffffff;
+  box-shadow:
+    0 32px 84px rgba(11, 56, 48, 0.15),
+    0 4px 16px rgba(11, 56, 48, 0.05);
+}
+
+.area-manager-login-page .auth-split-shell {
+  border-color: #c3dfee;
+  box-shadow:
+    0 32px 84px rgba(10, 54, 74, 0.16),
+    0 4px 16px rgba(10, 54, 74, 0.05);
+}
+
+/* Left Visual Tourism Showcase Column */
+.auth-showcase {
+  position: relative;
+  display: flex;
+  min-height: 580px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 3.6vw, 42px);
+  overflow: hidden;
+  background: linear-gradient(140deg, #093c33 0%, #0f6b58 55%, #178d76 100%);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.area-manager-login-page .auth-showcase {
+  background: linear-gradient(140deg, #082f42 0%, #0d5470 55%, #0f7696 100%);
+}
+
+.auth-showcase-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.05) saturate(1.08);
+}
+
+.auth-showcase-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 36, 31, 0.62) 0%,
+    rgba(9, 46, 39, 0.36) 44%,
+    rgba(7, 34, 29, 0.88) 100%
+  );
+}
+
+.area-manager-login-page .auth-showcase-scrim {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.28), transparent 40%),
+    linear-gradient(
+      180deg,
+      rgba(8, 42, 59, 0.56) 0%,
+      rgba(10, 62, 84, 0.42) 45%,
+      rgba(7, 36, 51, 0.9) 100%
+    );
+}
+
+.auth-showcase-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(8, 34, 29, 0.46);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  text-decoration: none;
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.auth-brand-pill img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+}
+
+.auth-brand-pill small {
+  color: #a7f3d0;
+  font-weight: 700;
+}
+
+.area-manager-login-page .auth-brand-pill small {
+  color: #bae6fd;
+}
+
+.auth-portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  backdrop-filter: blur(8px);
+  color: #fef3c7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.area-manager-login-page .auth-portal-badge {
+  border-color: rgba(186, 230, 253, 0.45);
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+}
+
+.auth-showcase-body {
+  display: grid;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.auth-showcase-kicker {
+  margin: 0;
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.area-manager-login-page .auth-showcase-kicker {
+  color: #bae6fd;
+}
+
+.auth-showcase-body h2 {
+  margin: 0;
+  color: #ffffff;
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: clamp(26px, 2.8vw, 35px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.34);
+}
+
+.auth-showcase-body > p {
+  margin: 0;
+  color: rgba(240, 253, 248, 0.92);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.auth-highlights {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  background: rgba(8, 32, 27, 0.44);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.auth-highlights li span.auth-hl-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fde68a;
+  font-size: 15px;
+}
+
+.area-manager-login-page .auth-highlights li span.auth-hl-icon {
+  color: #bae6fd;
+}
+
+/* Right Form Column inside Split Shell */
+.auth-split-shell > .login-card {
+  position: relative;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: clamp(28px, 3.8vw, 44px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-split-shell > .login-card::before {
+  height: 5px;
+}
+
+/* 3-Portal Switcher Pill Bar (Shared across all 4 auth pages) */
+.auth-portal-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 0 22px;
+  padding: 5px;
+  border: 1.5px solid #dcebe4;
+  border-radius: 999px;
+  background: #f4faf7;
+}
+
+.auth-portal-switcher a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: #49635b;
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.auth-portal-switcher a:hover {
+  color: #0b5848;
+  background: rgba(15, 130, 108, 0.08);
+}
+
+.auth-portal-switcher a[aria-current="page"] {
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%);
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px rgba(15, 130, 108, 0.24);
+}
+
+.area-manager-login-page .auth-portal-switcher a[aria-current="page"] {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.26);
+}
+
+.admin-login-page .auth-portal-switcher a[aria-current="page"] {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  box-shadow: 0 6px 14px rgba(217, 119, 6, 0.28);
+}
+
+/* Form Typography & Polished Input Controls */
+.auth-card-eyebrow {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px !important;
+  padding: 5px 12px;
+  border: 1px solid #bce4d6;
+  border-radius: 999px;
+  background: #eaf7f2;
+  color: #0b5848 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+
+.area-manager-login-page .auth-card-eyebrow {
+  border-color: #bae6fd;
+  background: #eef8ff;
+  color: #0369a1 !important;
+}
+
+.admin-login-page .auth-card-eyebrow {
+  border-color: #f6db9f;
+  background: #fef7e6;
+  color: #b45309 !important;
+}
+
+.auth-split-shell .login-card h1,
+.admin-login-card h1 {
+  margin: 0 0 8px !important;
+  color: #103229 !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: clamp(26px, 3vw, 32px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.15 !important;
+}
+
+.auth-lead {
+  margin: 0 0 22px !important;
+  color: #546c65 !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+
+.auth-split-shell .login-card form,
+.admin-login-card form {
+  margin-top: 0 !important;
+}
+
+.auth-split-shell .login-card form label,
+.admin-login-card form label {
+  gap: 7px;
+  margin-bottom: 15px;
+  color: #183a31 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.auth-split-shell .login-card input:not([type="checkbox"]),
+.admin-login-card input:not([type="checkbox"]) {
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  border: 1.5px solid #cfe3da !important;
+  border-radius: 13px !important;
+  background: #f9fcfb !important;
+  color: #103229 !important;
+  font-size: 14px !important;
+}
+
+.auth-split-shell .login-card input:not([type="checkbox"]):focus,
+.admin-login-card input:not([type="checkbox"]):focus {
+  border-color: #0f826c !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(15, 130, 108, 0.14) !important;
+  outline: none !important;
+}
+
+.area-manager-login-page .auth-split-shell .login-card input:not([type="checkbox"]):focus {
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14) !important;
+}
+
+/* Password Eye Toggle Wrapper */
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-wrap input {
+  width: 100%;
+  padding-right: 46px !important;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: #546c65 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.auth-password-toggle:hover {
+  background: #eaf7f2 !important;
+  color: #0b5848 !important;
+}
+
+.auth-password-toggle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.auth-password-toggle .eye-hide,
+.auth-password-toggle[aria-pressed="true"] .eye-show {
+  display: none;
+}
+
+.auth-password-toggle[aria-pressed="true"] .eye-hide {
+  display: block;
+}
+
+/* Submit CTA Buttons per Portal */
+.auth-split-shell .login-card form > button[type="submit"],
+.admin-login-card form > button[type="submit"] {
+  display: inline-flex;
+  width: 100%;
+  min-height: 50px !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 750 !important;
+  box-shadow: 0 12px 28px rgba(15, 130, 108, 0.28) !important;
+}
+
+.auth-split-shell .login-card form > button[type="submit"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, #12997f 0%, #0d7461 100%) !important;
+  transform: translateY(-2px);
+}
+
+.area-manager-login-page .auth-split-shell .login-card form > button[type="submit"] {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.3) !important;
+}
+
+.area-manager-login-page .auth-split-shell .login-card form > button[type="submit"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+}
+
+.admin-login-card form > button[type="submit"] {
+  background: linear-gradient(135deg, #0f7662 0%, #0b4a3e 65%, #d97706 165%) !important;
+  box-shadow: 0 12px 28px rgba(11, 74, 62, 0.32) !important;
+}
+
+/* Admin Login Split-Screen — Live 360° Panorama contained inside left showcase */
+body.admin-login-page > .admin-login-layout {
+  display: flex !important;
+  flex: 1 0 auto;
+  min-height: 0 !important;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 48px) clamp(14px, 3vw, 28px) clamp(40px, 5vw, 64px) !important;
+}
+
+.admin-login-page .auth-split-shell {
+  border-color: #e4d9be;
+  box-shadow:
+    0 32px 84px rgba(11, 56, 48, 0.16),
+    0 4px 16px rgba(11, 56, 48, 0.05);
+}
+
+.admin-login-page .auth-showcase {
+  background: linear-gradient(140deg, #09342c 0%, #0d4f42 54%, #136857 100%);
+}
+
+.admin-login-page .auth-showcase-panorama {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.admin-login-page .auth-showcase-panorama::after {
+  display: none !important;
+}
+
+.admin-login-page .auth-split-shell > .admin-login-card {
+  max-width: none !important;
+  width: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.admin-login-heading-icon {
+  border-color: #f6db9f !important;
+  background: linear-gradient(145deg, #fef7e6, #fde68a) !important;
+  color: #b45309 !important;
+}
+
+.admin-login-page .admin-password-control input {
+  padding-right: 46px !important;
+}
+
+.admin-login-page .admin-password-toggle {
+  color: #546c65 !important;
+  background: transparent !important;
+}
+
+.admin-login-page .admin-password-toggle:hover {
+  background: #fef7e6 !important;
+  color: #b45309 !important;
+}
+
+/* Register Page 2-Column Compact Row for Passwords */
+.auth-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Footer Links & Portal Switcher Footer */
+.auth-split-shell .portal-link,
+.admin-login-card .portal-link {
+  margin: 16px 0 0 !important;
+  color: #546c65 !important;
+  font-size: 13.5px !important;
+}
+
+.auth-split-shell .portal-link a,
+.admin-login-card .portal-link a,
+.auth-split-shell .portal-links a,
+.admin-login-card .portal-links a {
+  color: #0f826c !important;
+  font-weight: 750 !important;
+}
+
+.area-manager-login-page .portal-link a,
+.area-manager-login-page .portal-links a {
+  color: #0284c7 !important;
+}
+
+.auth-split-shell .portal-links,
+.admin-login-card .portal-links {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e3efe9;
+  font-size: 12.5px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .auth-split-shell {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    border-radius: 24px;
+  }
+
+  .auth-showcase {
+    min-height: 240px;
+    padding: 24px;
+  }
+
+  .auth-highlights {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .auth-viewport {
+    padding: 16px 12px 32px;
+  }
+
+  .auth-field-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .auth-portal-switcher a {
+    font-size: 11.5px;
+    padding: 0 6px;
+  }
+}

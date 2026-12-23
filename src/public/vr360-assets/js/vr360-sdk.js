@@ -155,7 +155,7 @@
       if (readOnly === true) qs.set("readonly", "1");
       else if (readOnly === false) qs.set("readonly", "0");
       if (chromeless) qs.set("chromeless", "1");
-      return `${this.baseUrl}/vr360-embed.html?${qs.toString()}`;
+      return `${this.baseUrl}/vr360-nhung.html?${qs.toString()}`;
     }
 
     /**

@@ -1,0 +1,2675 @@
+/* ==========================================================================
+   NGHỆ AN TOURISM — UNIFIED PORTAL THEME (ALL MENU PAGES & ALL 3 PORTALS)
+   Loaded last across every non-homepage page:
+   1. Cổng Du khách / Công khai (Emerald #0f826c + Ivory #fbfaf6 + Amber + Sky + Coral)
+   2. Cổng Quản trị Trung tâm (Forest Emerald #0b4a3e + Sunlit Gold #d97706)
+   3. Cổng Quản lý Khu vực (Coastal Deep Teal #0c5870 + Cửa Lò Sky #0284c7)
+   ========================================================================== */
+
+:root {
+  --na-emerald: #0f826c;
+  --na-emerald-hover: #0c6e5b;
+  --na-emerald-dark: #0b5848;
+  --na-emerald-deep: #0b3d34;
+  --na-emerald-soft: #eaf7f2;
+  --na-emerald-border: #bce4d6;
+  --na-teal: #14b8a6;
+  --na-amber: #d97706;
+  --na-amber-soft: #fef7e6;
+  --na-amber-border: #f6db9f;
+  --na-coral: #e05a47;
+  --na-coral-soft: #fff1ef;
+  --na-coral-border: #f8cfc9;
+  --na-sky: #0284c7;
+  --na-sky-dark: #0369a1;
+  --na-sky-soft: #eef8ff;
+  --na-sky-border: #bae6fd;
+  --na-ivory: #fbfaf6;
+  --na-sand: #fffaf2;
+  --na-ink: #103229;
+  --na-muted: #546c65;
+  --na-line: #dcebe4;
+  --na-line-strong: #c6e0d5;
+  --na-shadow-sm: 0 6px 18px rgba(13, 66, 55, 0.06);
+  --na-shadow: 0 14px 36px rgba(13, 66, 55, 0.09);
+  --na-shadow-lg: 0 22px 54px rgba(13, 66, 55, 0.13);
+  --na-ribbon: linear-gradient(90deg, #0f826c 0%, #14b8a6 34%, #f59e0b 68%, #e05a47 100%);
+}
+
+/* ==========================================================================
+   1. UNIFIED HOMEPAGE MENU ACROSS ALL PAGES & ALL 3 PORTALS
+      Matches trang-chu.ejs + trang-chu-mau.css pixel-for-pixel:
+      - Frosted deep-emerald navbar (:not(.scrolled)) -> crisp white glass (.scrolled)
+      - Exact homepage typography sizes (Brand 19px, Nav 15px, Login 16px, Account 17px, Lang 13px)
+      - Animated emerald bottom underline safely below text (never strikethrough)
+      - Compact 3-column desktop grid + circular map icon + pill controls
+   ========================================================================== */
+
+/* Main Header — Identical to Homepage (trang-chu-mau.css + atlas-dieu-huong.css) */
+header#navbar.site-header.atlas-navigation,
+header#navbar.site-header.atlas-navigation.template-navigation,
+header.site-header.atlas-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 80px !important;
+  min-height: 80px !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(11, 56, 48, 0.84) !important;
+  color: #ffffff !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  transition: background-color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+header#navbar.site-header.atlas-navigation .brand,
+header.site-header.atlas-navigation .brand {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+}
+
+header#navbar.site-header.atlas-navigation.vr-site-header,
+header.site-header.atlas-navigation.vr-site-header {
+  position: absolute;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: rgba(11, 56, 48, 0.84) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+/* Top State (:not(.scrolled)): Crisp White Ink on Frosted Deep Emerald */
+header#navbar.site-header.atlas-navigation:not(.scrolled) .brand,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .site-header-context,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .site-header-context p,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav .nav-link,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav > a,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav .admin-explore-toggle,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-map,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .site-language-switch,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .site-language-switch select,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-login,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-logout,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu-trigger,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu-name,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .admin-notifications-trigger,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .mobile-menu-toggle {
+  color: #ffffff !important;
+}
+
+header#navbar.site-header.atlas-navigation:not(.scrolled) .brand small {
+  color: #a7f3d0 !important;
+}
+
+header#navbar.site-header.atlas-navigation .brand-mark,
+header.site-header.atlas-navigation .brand-mark {
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  background: linear-gradient(135deg, #14b8a6, #0f826c) !important;
+  color: #ffffff !important;
+}
+
+/* Main Navigation Links — Identical Homepage Typography & Animated Bottom Underline */
+header#navbar.site-header.atlas-navigation .main-nav,
+header.site-header.atlas-navigation .main-nav {
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+
+header#navbar.site-header.atlas-navigation .main-nav .nav-link,
+header#navbar.site-header.atlas-navigation .main-nav > a,
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-toggle,
+header.site-header.atlas-navigation .main-nav .nav-link,
+header.site-header.atlas-navigation .main-nav > a,
+header.site-header.atlas-navigation .main-nav .admin-explore-toggle {
+  position: relative;
+  display: inline-flex !important;
+  height: auto !important;
+  min-height: 44px !important;
+  align-self: center !important;
+  align-items: center !important;
+  padding: 0 12px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: color 0.2s ease !important;
+}
+
+/* Homepage Animated Bottom Underline — Positioned at bottom: 4px (NEVER strikes through text) */
+header#navbar.site-header.atlas-navigation .main-nav .nav-link::after,
+header#navbar.site-header.atlas-navigation .main-nav > a::after,
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-toggle::after {
+  content: "" !important;
+  position: absolute !important;
+  display: block !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 4px !important;
+  width: auto !important;
+  height: 2.5px !important;
+  border-radius: 999px !important;
+  background: #34d399 !important;
+  transform: scaleX(0) !important;
+  transform-origin: left !important;
+  transition: transform 0.28s ease !important;
+}
+
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav .nav-link:hover,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav .nav-link:focus-visible,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav .nav-link[aria-current="page"],
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav > a:hover,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav > a[aria-current="page"],
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav .admin-explore-toggle:hover,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .main-nav .admin-explore-menu[open] > .admin-explore-toggle {
+  background: transparent !important;
+  color: #a7f3d0 !important;
+  box-shadow: none !important;
+}
+
+header#navbar.site-header.atlas-navigation .main-nav .nav-link:hover::after,
+header#navbar.site-header.atlas-navigation .main-nav .nav-link:focus-visible::after,
+header#navbar.site-header.atlas-navigation .main-nav .nav-link[aria-current="page"]::after,
+header#navbar.site-header.atlas-navigation .main-nav > a:hover::after,
+header#navbar.site-header.atlas-navigation .main-nav > a[aria-current="page"]::after,
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-toggle:hover::after,
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-menu[open] > .admin-explore-toggle::after {
+  transform: scaleX(1) !important;
+}
+
+/* Right-Side Pill Controls — Identical to Homepage Top State */
+header#navbar.site-header.atlas-navigation .header-actions,
+header#navbar.site-header.atlas-navigation .template-actions {
+  gap: 8px !important;
+}
+
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-map,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .site-language-switch,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-login,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-logout,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu-trigger,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .admin-notifications-trigger,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .mobile-menu-toggle {
+  min-height: 40px !important;
+  height: 40px !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-map:hover,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-login:hover,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .header-logout:hover,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu-trigger:hover,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu[open] .account-menu-trigger,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .admin-notifications-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+header#navbar.site-header.atlas-navigation:not(.scrolled) .site-language-switch select {
+  color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+}
+
+/* Scrolled State (.scrolled) — Identical Homepage Crisp Frosted White Navbar */
+header#navbar.site-header.atlas-navigation.scrolled,
+header#navbar.site-header.atlas-navigation.template-navigation.scrolled {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  color: #103229 !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+header#navbar.site-header.atlas-navigation.scrolled .brand,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .nav-link,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav > a,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .admin-explore-toggle,
+header#navbar.site-header.atlas-navigation.scrolled .header-map,
+header#navbar.site-header.atlas-navigation.scrolled .site-language-switch,
+header#navbar.site-header.atlas-navigation.scrolled .site-language-switch select,
+header#navbar.site-header.atlas-navigation.scrolled .header-login,
+header#navbar.site-header.atlas-navigation.scrolled .header-logout,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu-trigger,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu-name,
+header#navbar.site-header.atlas-navigation.scrolled .admin-notifications-trigger,
+header#navbar.site-header.atlas-navigation.scrolled .mobile-menu-toggle {
+  color: #103229 !important;
+}
+
+header#navbar.site-header.atlas-navigation.scrolled .brand small {
+  color: #546c65 !important;
+}
+
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .nav-link::after,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav > a::after,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .admin-explore-toggle::after {
+  background: #0f826c !important;
+}
+
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .nav-link:hover,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .nav-link:focus-visible,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .nav-link[aria-current="page"],
+header#navbar.site-header.atlas-navigation.scrolled .main-nav > a:hover,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav > a[aria-current="page"],
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .admin-explore-toggle:hover,
+header#navbar.site-header.atlas-navigation.scrolled .main-nav .admin-explore-menu[open] > .admin-explore-toggle {
+  background: transparent !important;
+  color: #0f826c !important;
+  box-shadow: none !important;
+}
+
+header#navbar.site-header.atlas-navigation.scrolled .header-map,
+header#navbar.site-header.atlas-navigation.scrolled .site-language-switch,
+header#navbar.site-header.atlas-navigation.scrolled .header-login,
+header#navbar.site-header.atlas-navigation.scrolled .header-logout,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu-trigger,
+header#navbar.site-header.atlas-navigation.scrolled .admin-notifications-trigger,
+header#navbar.site-header.atlas-navigation.scrolled .mobile-menu-toggle {
+  min-height: 40px !important;
+  height: 40px !important;
+  border: 1px solid #cde3da !important;
+  border-radius: 999px !important;
+  background: #f6fbf9 !important;
+  color: #103229 !important;
+  box-shadow: none !important;
+}
+
+header#navbar.site-header.atlas-navigation.scrolled .header-map:hover,
+header#navbar.site-header.atlas-navigation.scrolled .header-login:hover,
+header#navbar.site-header.atlas-navigation.scrolled .header-logout:hover,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu-trigger:hover,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu[open] .account-menu-trigger,
+header#navbar.site-header.atlas-navigation.scrolled .admin-notifications-trigger:hover {
+  border-color: #0f826c !important;
+  background: #eaf7f2 !important;
+  color: #0b5848 !important;
+}
+
+header#navbar.site-header.atlas-navigation.scrolled .site-language-switch select {
+  color: #103229 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23103229' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+}
+
+header#navbar.site-header.atlas-navigation .site-language-switch select option,
+header.site-header.atlas-navigation .site-language-switch select option {
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+}
+
+header#navbar.site-header.atlas-navigation .header-login,
+header#navbar.site-header.atlas-navigation .header-logout {
+  padding: 0 13px !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-trigger {
+  padding: 3px 8px 3px 12px !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-name {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+}
+
+header#navbar.site-header.atlas-navigation .site-language-switch select {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-initials {
+  background: linear-gradient(135deg, #14b8a6, #0f826c) !important;
+  color: #ffffff !important;
+}
+
+header#navbar.site-header.atlas-navigation .template-language-switch {
+  width: 86px !important;
+  min-width: 86px !important;
+  flex-basis: 86px !important;
+  gap: 4px !important;
+  padding: 0 7px !important;
+}
+
+header#navbar.site-header.atlas-navigation .template-language-switch select {
+  padding-right: 17px !important;
+  padding-left: 0 !important;
+  background-position: right 1px center !important;
+  text-align: left !important;
+  text-align-last: left !important;
+}
+
+/* Desktop 3-Column Centered Grid — Identical to Homepage */
+@media (min-width: 1200px) {
+  header#navbar.site-header.atlas-navigation.template-navigation {
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr) !important;
+    padding-right: 20px !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation .brand {
+    justify-self: start;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation .main-nav {
+    width: max-content !important;
+    max-width: 100%;
+    justify-self: center;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation .template-actions {
+    justify-self: end;
+    gap: 6px !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation .template-actions .header-map {
+    width: 40px !important;
+    min-width: 40px !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation .template-actions .header-map span {
+    display: none !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation .template-actions .template-language-switch {
+    width: 74px !important;
+    min-width: 74px !important;
+    flex-basis: 74px !important;
+    padding: 0 6px !important;
+  }
+}
+
+/* Crisp White Dropdown Panels (Explore, Account, Admin Notifications) */
+header#navbar.site-header.atlas-navigation .admin-explore-panel,
+header.site-header.atlas-navigation .admin-explore-panel,
+header#navbar.site-header.atlas-navigation .account-menu-panel,
+header.site-header.atlas-navigation .account-menu-panel,
+header#navbar.site-header.atlas-navigation .admin-notifications-panel,
+header.site-header.atlas-navigation .admin-notifications-panel {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+  box-shadow: var(--na-shadow-lg) !important;
+}
+
+header#navbar.site-header.atlas-navigation .admin-explore-panel {
+  top: calc(100% + 10px) !important;
+  padding: 8px !important;
+}
+
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-panel a,
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-panel a:visited,
+header#navbar.site-header.atlas-navigation .account-menu-panel a,
+header#navbar.site-header.atlas-navigation .account-menu-panel button,
+header#navbar.site-header.atlas-navigation .account-menu-panel label,
+header#navbar.site-header.atlas-navigation .account-menu-panel select,
+header#navbar.site-header.atlas-navigation .admin-notifications-panel a,
+header#navbar.site-header.atlas-navigation .admin-notifications-panel strong {
+  color: var(--na-ink) !important;
+}
+
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-panel a {
+  border-radius: 11px !important;
+  background: transparent !important;
+}
+
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-panel a:hover,
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-panel a:focus-visible,
+header#navbar.site-header.atlas-navigation .main-nav .admin-explore-panel a[aria-current="page"],
+header#navbar.site-header.atlas-navigation .account-menu-panel a:hover,
+header#navbar.site-header.atlas-navigation .account-menu-logout:hover,
+header#navbar.site-header.atlas-navigation .account-menu-language:hover {
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-identity,
+header#navbar.site-header.atlas-navigation .admin-notifications-status,
+header#navbar.site-header.atlas-navigation .admin-notifications-heading span {
+  color: var(--na-muted) !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu-panel .site-language-switch.account-menu-language,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu-panel .site-language-switch.account-menu-language,
+header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language {
+  border: 1px solid var(--na-line-strong) !important;
+  background: #f4faf7 !important;
+  color: var(--na-ink) !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language span,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu-panel .site-language-switch.account-menu-language span,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu-panel .site-language-switch.account-menu-language span,
+header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language span {
+  color: var(--na-ink) !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language select,
+header#navbar.site-header.atlas-navigation:not(.scrolled) .account-menu-panel .site-language-switch.account-menu-language select,
+header#navbar.site-header.atlas-navigation.scrolled .account-menu-panel .site-language-switch.account-menu-language select,
+header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language select {
+  color: var(--na-ink) !important;
+  background-color: transparent !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23103229' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+}
+
+header#navbar.site-header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language select option,
+header.atlas-navigation .account-menu-panel .site-language-switch.account-menu-language select option {
+  color: var(--na-ink) !important;
+  background: #ffffff !important;
+}
+
+/* Mobile Drawer (<= 1240px) — Always High-Contrast White Card */
+@media (max-width: 1240px) {
+  header#navbar.site-header.atlas-navigation .main-nav {
+    border: 1.5px solid var(--na-line-strong) !important;
+    background: #ffffff !important;
+    box-shadow: var(--na-shadow-lg) !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .main-nav .nav-link,
+  header#navbar.site-header.atlas-navigation .main-nav > a,
+  header#navbar.site-header.atlas-navigation .main-nav .admin-explore-toggle {
+    border-radius: 10px !important;
+    color: var(--na-ink) !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .main-nav .nav-link::after,
+  header#navbar.site-header.atlas-navigation .main-nav > a::after,
+  header#navbar.site-header.atlas-navigation .main-nav .admin-explore-toggle::after {
+    display: none !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .main-nav .nav-link:hover,
+  header#navbar.site-header.atlas-navigation .main-nav .admin-explore-toggle:hover,
+  header#navbar.site-header.atlas-navigation .main-nav .nav-link[aria-current="page"],
+  header#navbar.site-header.atlas-navigation .main-nav > a[aria-current="page"] {
+    background: var(--na-emerald-soft) !important;
+    color: var(--na-emerald-dark) !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .main-nav > .mobile-nav-actions .site-language-switch,
+  header#navbar.site-header.atlas-navigation .main-nav > .mobile-nav-actions .header-login,
+  header#navbar.site-header.atlas-navigation .main-nav > .mobile-nav-actions .header-logout,
+  header#navbar.site-header.atlas-navigation .main-nav > .mobile-nav-actions .account-menu-trigger {
+    border-color: #cde3da !important;
+    background: #f6fbf9 !important;
+    color: #103229 !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .main-nav > .mobile-nav-actions .site-language-switch select {
+    color: #103229 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23103229' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  }
+}
+
+/* ==========================================================================
+   2. KHÁM PHÁ (ĐIỂM ĐẾN, LỄ HỘI & SỰ KIỆN, VĂN HÓA, THƯ VIỆN)
+   ========================================================================== */
+.page-shell {
+  width: min(1280px, calc(100% - 40px));
+  margin: 28px auto 68px;
+}
+
+body.destination-view .destination-panorama-intro,
+.page-intro.destination-panorama-intro {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 26px !important;
+  background: #102a24 !important;
+  box-shadow: 0 22px 52px rgba(9, 45, 38, 0.16) !important;
+}
+
+.destination-panorama-background {
+  background: linear-gradient(125deg, #0d3a31 0%, #146353 56%, #1c8570 100%) !important;
+}
+
+/* Keep 360° panoramas, images, and videos razor-sharp with full natural colors */
+.destination-panorama-background .psv-canvas,
+.destination-panorama-background img,
+.destination-panorama-background video,
+.admin-login-panorama .psv-canvas,
+.admin-login-panorama img,
+.admin-login-panorama video {
+  opacity: 1 !important;
+  filter: contrast(1.04) saturate(1.06) !important;
+}
+
+/* Delicate left-only readability scrim — NO green fog washing out the photo/video */
+.destination-panorama-background::after {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 19, 16, 0.56) 0%,
+    rgba(7, 19, 16, 0.28) 38%,
+    rgba(7, 19, 16, 0.05) 68%,
+    rgba(7, 19, 16, 0) 100%
+  ) !important;
+}
+
+/* Apply crisp white/gold text on ALL sections of kham-pha (destinations, events, culture, media) */
+.page-intro.destination-panorama-intro .content-breadcrumb,
+body.destination-view .destination-panorama-intro .content-breadcrumb {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(8, 24, 20, 0.48);
+  backdrop-filter: blur(8px);
+  color: #f0fdf8 !important;
+}
+
+.page-intro.destination-panorama-intro .content-breadcrumb a,
+.page-intro.destination-panorama-intro .content-breadcrumb span,
+body.destination-view .destination-panorama-intro .content-breadcrumb a,
+body.destination-view .destination-panorama-intro .content-breadcrumb span:last-child {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.page-intro.destination-panorama-intro .eyebrow,
+body.destination-view .destination-panorama-intro .eyebrow,
+body.destination-view .page-intro .eyebrow {
+  color: #fde68a !important;
+  letter-spacing: 0.14em !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.page-intro.destination-panorama-intro h1,
+body.destination-view .destination-panorama-intro h1 {
+  color: #ffffff !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.45);
+}
+
+.page-intro.destination-panorama-intro > p:last-of-type,
+body.destination-view .destination-panorama-intro > p:last-of-type {
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+}
+
+.page-intro.destination-panorama-intro .resource-search input,
+body.destination-view .destination-panorama-intro .resource-search input {
+  min-height: 48px !important;
+  padding: 0 18px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.56) !important;
+  border-radius: 999px !important;
+  background: rgba(10, 26, 22, 0.54) !important;
+  backdrop-filter: blur(10px);
+  color: #ffffff !important;
+  font-size: 14px !important;
+}
+
+.page-intro.destination-panorama-intro .resource-search input::placeholder,
+body.destination-view .destination-panorama-intro .resource-search input::placeholder {
+  color: rgba(240, 253, 248, 0.86) !important;
+}
+
+body.destination-view .destination-panorama-intro .resource-search input::placeholder {
+  color: rgba(236, 253, 245, 0.82) !important;
+}
+
+body.destination-view .destination-panorama-intro .resource-search input:focus {
+  border-color: #fde68a !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 0 0 4px rgba(253, 230, 138, 0.22) !important;
+}
+
+.destination-hero-primary {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  box-shadow: 0 10px 24px rgba(217, 119, 6, 0.34) !important;
+}
+
+.destination-panorama-edit-button {
+  border-radius: 999px !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  background: rgba(9, 45, 38, 0.65) !important;
+  backdrop-filter: blur(10px);
+}
+
+/* Section Headings, View Tabs, Filter Bar & Cards inside Khám phá */
+.destination-discover-shell {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 30px;
+  padding: 24px 26px 22px;
+  border: 1.5px solid #cfe5dc;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.1) 0%, transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba(20, 184, 166, 0.1) 0%, transparent 46%),
+    linear-gradient(180deg, #ffffff 0%, #f6fcf9 100%);
+  box-shadow: 0 14px 36px rgba(13, 66, 55, 0.08);
+}
+
+.destination-discover-shell::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--na-ribbon);
+  content: "";
+}
+
+.destination-discover-header {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end !important;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 0 0 18px !important;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed #d3e7df;
+}
+
+.destination-discover-copy {
+  max-width: 720px;
+}
+
+.destination-discover-header .eyebrow,
+body.destination-view .section-heading .eyebrow,
+.destination-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px !important;
+  padding: 5px 12px;
+  border: 1px solid #bce4d6;
+  border-radius: 999px;
+  background: #eaf7f2;
+  color: #0b6b57 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em;
+}
+
+.discover-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.destination-discover-header h2,
+body.destination-view .section-heading h2,
+body.destination-view .destination-category-heading h3,
+body.destination-view .feed-heading h3 {
+  color: var(--na-ink) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+}
+
+.destination-discover-header h2 {
+  margin: 0 0 6px !important;
+  font-size: clamp(24px, 2.8vw, 32px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+
+.destination-discover-header p:last-child {
+  margin: 0 !important;
+  color: var(--na-muted) !important;
+  font-size: 14px !important;
+  line-height: 1.55;
+}
+
+.destination-discover-stat {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border: 1.5px solid #bfe3d5 !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: #0b5848 !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(13, 66, 55, 0.07);
+}
+
+body.destination-view .destination-discover-shell .destination-toolbar-row,
+.destination-discover-shell .destination-toolbar-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px 16px !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  border: 1px solid #d7eae2;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+body.destination-view .destination-view-tabs {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0 !important;
+  border: 1.5px solid #cfe5dc !important;
+  border-radius: 999px !important;
+  background: #f2faf6 !important;
+  padding: 4px !important;
+  box-shadow: none !important;
+}
+
+body.destination-view .destination-view-tabs button {
+  min-height: 36px;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  color: #365c52 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+body.destination-view .destination-view-tabs button:hover:not(.active) {
+  background: #e1f3ec !important;
+  color: #0b5848 !important;
+}
+
+body.destination-view .destination-view-tabs button.active {
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(15, 130, 108, 0.26) !important;
+}
+
+body.destination-view .destination-discover-shell .destination-ai-filters,
+.destination-discover-shell .destination-ai-filters {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 0 1 auto !important;
+  gap: 8px 10px !important;
+  margin: 0 0 0 auto !important;
+}
+
+body.destination-view .destination-discover-shell .destination-ai-filters label,
+body.destination-view .destination-discover-shell .destination-ai-filters label:first-child,
+body.destination-view .destination-discover-shell .destination-ai-filters label:last-of-type,
+.destination-discover-shell .destination-filter-field {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  gap: 6px !important;
+  padding: 4px 5px 4px 11px !important;
+  border: 1.5px solid #cfe5dc;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(13, 66, 55, 0.05);
+}
+
+.destination-discover-shell .destination-filter-field span {
+  color: #46665d !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+body.destination-view .destination-discover-shell .destination-ai-filters select,
+.destination-discover-shell .destination-filter-field select {
+  width: auto !important;
+  min-width: 112px !important;
+  max-width: 175px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 26px 0 10px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background-color: #eef8f4 !important;
+  color: #0b5848 !important;
+  font-size: 12.5px !important;
+  font-weight: 750 !important;
+  cursor: pointer;
+  outline: none;
+}
+
+@media (max-width: 1120px) {
+  body.destination-view .destination-discover-shell .destination-toolbar-row,
+  .destination-discover-shell .destination-toolbar-row,
+  body.destination-view .destination-discover-shell .destination-ai-filters,
+  .destination-discover-shell .destination-ai-filters {
+    flex-wrap: wrap !important;
+  }
+}
+
+.destination-discover-shell .destination-filter-field select:focus {
+  box-shadow: 0 0 0 2px rgba(15, 130, 108, 0.28);
+}
+
+.destination-discover-shell .destination-auto-location-status {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  padding: 7px 13px !important;
+  border: 1px solid #f7d99c !important;
+  border-radius: 999px !important;
+  background: #fffbeb !important;
+  color: #9a4a06 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+body.destination-view .destination-category-heading {
+  padding: 14px 18px !important;
+  margin-bottom: 18px !important;
+  border: 1px solid #dbece5;
+  border-left: 5px solid #0f826c;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f3faf7 0%, #ffffff 72%);
+}
+
+body.destination-view .destination-category-heading > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+body.destination-view .destination-category-heading h3 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}
+
+body.destination-view .destination-category-count {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 !important;
+  padding: 4px 11px;
+  border: 1px solid #bfe3d5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0d6e5b !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+
+body.destination-view .destination-category-controls button {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid #bfe3d5 !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: #0b5848 !important;
+  box-shadow: 0 4px 12px rgba(13, 66, 55, 0.08);
+}
+
+body.destination-view .destination-category-controls button:hover:not(:disabled) {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald) !important;
+  color: #ffffff !important;
+}
+
+body.destination-view .destination-mini-card {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--na-shadow-sm) !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.destination-view .destination-mini-card:hover {
+  border-color: #9dd4c2 !important;
+  box-shadow: var(--na-shadow) !important;
+  transform: translateY(-2px);
+}
+
+body.destination-view .destination-mini-card small {
+  color: var(--na-emerald) !important;
+}
+
+body.destination-view .destination-mini-card strong {
+  color: var(--na-ink) !important;
+}
+
+body.destination-view .destination-image-placeholder,
+body.destination-view .destination-mini-card .destination-image-placeholder {
+  background:
+    radial-gradient(circle at 75% 28%, rgba(245, 158, 11, 0.3), transparent 40%),
+    linear-gradient(145deg, #0f6b58, #093c33) !important;
+}
+
+body.destination-view .destination-card,
+.resource-card {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  box-shadow: var(--na-shadow-sm) !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+body.destination-view .destination-card::before,
+.resource-card::before,
+.journey-place-card::before,
+.season-place-card::before,
+.media-card::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 4;
+  height: 4px;
+  background: linear-gradient(90deg, #0f826c 0%, #14b8a6 55%, #34d399 100%);
+  pointer-events: none;
+  content: "";
+}
+
+body.destination-view .destination-card:nth-child(4n + 2)::before,
+.resource-card:nth-child(4n + 2)::before,
+.journey-place-card:nth-child(4n + 2)::before,
+.season-place-card:nth-child(4n + 2)::before,
+.media-card:nth-child(4n + 2)::before {
+  background: linear-gradient(90deg, #f59e0b 0%, #fb923c 55%, #e05a47 100%);
+}
+
+body.destination-view .destination-card:nth-child(4n + 3)::before,
+.resource-card:nth-child(4n + 3)::before,
+.journey-place-card:nth-child(4n + 3)::before,
+.season-place-card:nth-child(4n + 3)::before,
+.media-card:nth-child(4n + 3)::before {
+  background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 55%, #22d3ee 100%);
+}
+
+body.destination-view .destination-card:nth-child(4n + 4)::before,
+.resource-card:nth-child(4n + 4)::before,
+.journey-place-card:nth-child(4n + 4)::before,
+.season-place-card:nth-child(4n + 4)::before,
+.media-card:nth-child(4n + 4)::before {
+  background: linear-gradient(90deg, #e05a47 0%, #f43f5e 55%, #f59e0b 100%);
+}
+
+body.destination-view .destination-card:hover,
+.resource-card:hover {
+  border-color: #9dd4c2 !important;
+  box-shadow: var(--na-shadow) !important;
+  transform: translateY(-4px);
+}
+
+body.destination-view .destination-card .card-meta {
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+  border: 1px solid var(--na-emerald-border);
+  font-weight: 750 !important;
+}
+
+body.destination-view .destination-card small {
+  color: var(--na-emerald) !important;
+}
+
+body.destination-view .destination-card strong,
+body.destination-view .destination-card h4,
+.resource-card h4 {
+  color: var(--na-ink) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+}
+
+body.destination-view .destination-card:hover em,
+body.destination-view .destination-card:focus-visible em {
+  color: var(--na-emerald) !important;
+}
+
+body.destination-view .destination-card .card-link {
+  border: 1px solid var(--na-emerald-border) !important;
+  border-radius: 999px !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+  font-weight: 750 !important;
+}
+
+body.destination-view .destination-card .card-link:hover {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald) !important;
+  color: #ffffff !important;
+}
+
+body.destination-view .destination-card-actions > button:hover {
+  border-color: var(--na-emerald-border) !important;
+  background: var(--na-emerald-soft) !important;
+}
+
+body.destination-view .destination-like-button[aria-pressed="true"] {
+  border-color: var(--na-coral-border) !important;
+  background: var(--na-coral-soft) !important;
+  color: #c2413b !important;
+}
+
+.destination-comment-reply-button {
+  color: var(--na-emerald-dark) !important;
+}
+
+.destination-comments-login button,
+.destination-comment-form-actions button[type="submit"] {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+body.destination-view .destination-pinned-section {
+  border: 1.5px solid var(--na-amber-border) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, #fffdf5 0%, #ffffff 60%, #f3fbf7 100%) !important;
+  box-shadow: var(--na-shadow-sm);
+}
+
+/* ==========================================================================
+   3. MÙA THAM QUAN & CHI TIẾT MÙA (/mua-tham-quan, /mua-tham-quan/:id)
+   ========================================================================== */
+.best-time-public-page {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(15, 130, 108, 0.09) 0%, transparent 40%),
+    radial-gradient(ellipse at 92% 6%, rgba(245, 158, 11, 0.09) 0%, transparent 38%),
+    var(--na-ivory) !important;
+  color: var(--na-ink) !important;
+}
+
+.best-time-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--na-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--na-muted);
+}
+
+.best-time-breadcrumb a {
+  color: var(--na-emerald-dark);
+  font-weight: 700;
+}
+
+.best-time-breadcrumb a:hover,
+.best-time-breadcrumb a.page-back-arrow {
+  color: var(--na-emerald);
+}
+
+.best-time-intro {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 26px !important;
+  background: linear-gradient(145deg, #ffffff 0%, #f1faf6 54%, #fffaf0 100%) !important;
+  box-shadow: var(--na-shadow-lg) !important;
+  color: var(--na-ink) !important;
+}
+
+.best-time-intro::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5px;
+  background: var(--na-ribbon);
+}
+
+.best-time-intro::after {
+  display: none !important;
+}
+
+.best-time-intro .best-time-eyebrow,
+.best-time-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1px solid var(--na-emerald-border);
+  border-radius: 999px;
+  background: var(--na-emerald-soft);
+  color: var(--na-emerald-dark) !important;
+}
+
+.best-time-intro h1,
+.best-time-toolbar h2,
+.best-time-card h2 {
+  color: var(--na-ink) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+}
+
+.best-time-intro > .best-time-intro-copy > p:last-of-type {
+  color: var(--na-muted) !important;
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+}
+
+.best-time-intro-link,
+.best-time-detail-link {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(15, 130, 108, 0.24) !important;
+}
+
+.best-time-intro-link:hover,
+.best-time-detail-link:hover {
+  background: linear-gradient(135deg, #12997f 0%, #0d7461 100%) !important;
+  transform: translateY(-2px);
+}
+
+/* Season Guide Box & High-Contrast Natural Season Tiles */
+.best-time-season-guide {
+  padding: 20px !important;
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 22px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 12px 32px rgba(13, 66, 55, 0.08) !important;
+  color: var(--na-ink) !important;
+}
+
+.best-time-season-guide > p:first-child {
+  color: var(--na-emerald-dark) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+}
+
+.best-time-season-tile {
+  border-radius: 16px !important;
+  border-width: 1.5px !important;
+  color: var(--na-ink) !important;
+  padding: 11px 12px !important;
+}
+
+.best-time-season-tile:hover,
+.best-time-season-tile.is-selected {
+  border-color: var(--na-emerald) !important;
+  box-shadow: 0 10px 22px rgba(15, 130, 108, 0.14) !important;
+  transform: translateY(-2px);
+}
+
+.best-time-season-tile-title {
+  color: var(--na-ink) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+}
+
+.best-time-season-tile-description {
+  color: var(--na-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+.best-time-season-guide .best-time-season-note {
+  color: var(--na-muted) !important;
+  font-size: 12px !important;
+}
+
+.best-time-season-tile-spring { border-color: #a7f3d0 !important; background: linear-gradient(145deg, #ecfdf5 0%, #ffffff 100%) !important; }
+.best-time-season-tile-spring .best-time-season-icon { background: #d1fae5 !important; color: #047857 !important; }
+.best-time-season-tile-summer { border-color: #bae6fd !important; background: linear-gradient(145deg, #f0f9ff 0%, #ffffff 100%) !important; }
+.best-time-season-tile-summer .best-time-season-icon { background: #e0f2fe !important; color: #0284c7 !important; }
+.best-time-season-tile-autumn { border-color: #fde68a !important; background: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%) !important; }
+.best-time-season-tile-autumn .best-time-season-icon { background: #fef3c7 !important; color: #b45309 !important; }
+.best-time-season-tile-winter { border-color: #c7d2fe !important; background: linear-gradient(145deg, #eef2ff 0%, #ffffff 100%) !important; }
+.best-time-season-tile-winter .best-time-season-icon { background: #e0e7ff !important; color: #4338ca !important; }
+.best-time-season-tile-festival { border-color: #fecdd3 !important; background: linear-gradient(145deg, #fff1f2 0%, #fffaf2 100%) !important; }
+.best-time-season-tile-festival .best-time-season-icon { background: #ffe4e6 !important; color: #c2413b !important; }
+
+/* Expanded Season Panel — Clean White-Mint Surface with Crisp Dark Text */
+.best-time-season-panel {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+  box-shadow: var(--na-shadow-sm);
+}
+
+.best-time-season-panel-kicker,
+.best-time-season-panel-items-title {
+  color: var(--na-emerald-dark) !important;
+}
+
+.best-time-season-panel-heading h2 {
+  color: var(--na-ink) !important;
+}
+
+.best-time-season-panel-close {
+  border-color: var(--na-line-strong) !important;
+  background: #f5fbf8 !important;
+  color: var(--na-ink) !important;
+}
+
+.best-time-season-panel-close:hover {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+.best-time-season-panel-description,
+.best-time-season-empty {
+  color: var(--na-muted) !important;
+}
+
+.best-time-season-result,
+.best-time-festival-card {
+  border: 1.5px solid var(--na-line) !important;
+  background: #f9fcfb !important;
+  color: var(--na-ink) !important;
+}
+
+.best-time-season-result:hover,
+.best-time-festival-card:hover {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald-soft) !important;
+}
+
+.best-time-season-result h4,
+.best-time-festival-card h4 {
+  color: var(--na-ink) !important;
+}
+
+.best-time-season-result-location,
+.best-time-festival-card-date,
+.best-time-festival-card-location,
+.best-time-season-result-recommendation,
+.best-time-festival-card-body > p:last-child {
+  color: var(--na-muted) !important;
+}
+
+.best-time-season-result > span {
+  color: var(--na-emerald-dark) !important;
+}
+
+.best-time-season-panel-link {
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+/* Remove dark tint on card photos so images stay vivid */
+.best-time-card-media::after {
+  background: linear-gradient(transparent 55%, rgba(10, 32, 26, 0.24)) !important;
+}
+
+/* Mùa tham quan detail page remaining red/blue accents */
+.best-time-detail-action:hover,
+.best-time-detail-action.is-active {
+  border-color: var(--na-emerald) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+.best-time-edit-save,
+.best-time-detail-save {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+.best-time-search input,
+.best-time-search select {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 999px !important;
+  padding: 0 16px !important;
+}
+
+.best-time-search input:focus,
+.best-time-search select:focus {
+  border-color: var(--na-emerald) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 4px rgba(15, 130, 108, 0.14) !important;
+}
+
+.best-time-card {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--na-shadow-sm) !important;
+}
+
+.best-time-card:hover {
+  border-color: #9dd4c2 !important;
+  box-shadow: var(--na-shadow) !important;
+  transform: translateY(-4px);
+}
+
+.best-time-card-type {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--na-amber-soft);
+  color: #b45309 !important;
+}
+
+.best-time-card h2 a:hover,
+.best-time-footer a {
+  color: var(--na-emerald-dark) !important;
+}
+
+.best-time-recommendation {
+  border: 1px solid var(--na-emerald-border) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #f3fbf7 0%, #fffdf8 100%) !important;
+}
+
+/* ==========================================================================
+   4. BẮT ĐẦU HÀNH TRÌNH & TOUR DỊCH VỤ (/bat-dau-hanh-trinh)
+   ========================================================================== */
+.journey-body {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(15, 130, 108, 0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 88% 8%, rgba(245, 158, 11, 0.08) 0%, transparent 38%),
+    var(--na-ivory) !important;
+  color: var(--na-ink) !important;
+}
+
+.journey-hero {
+  background: linear-gradient(120deg, #093c33 0%, #0f6b58 54%, #189079 100%) !important;
+}
+
+.journey-button {
+  border-radius: 999px !important;
+  padding: 0 22px !important;
+}
+
+.journey-button-primary {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.34) !important;
+}
+
+.journey-catalog {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 22px !important;
+  background: #ffffff !important;
+  box-shadow: var(--na-shadow) !important;
+}
+
+/* Fix sidebar clipping: allow full smooth expansion downward with zero scroll trap */
+.journey-itinerary {
+  position: sticky !important;
+  top: 92px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  border: 1.5px solid var(--na-line) !important;
+  border-top: 4px solid var(--na-emerald) !important;
+  border-radius: 22px !important;
+  background: #ffffff !important;
+  box-shadow: var(--na-shadow) !important;
+}
+
+.journey-ai-list {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Make journey hero background photo crisp & natural */
+.journey-hero-image {
+  opacity: 0.42 !important;
+}
+
+.journey-search {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 999px !important;
+  background: #f8fcfa !important;
+}
+
+.journey-group-filters button {
+  border-radius: 999px !important;
+  border: 1.5px solid var(--na-line) !important;
+  background: #ffffff !important;
+  color: var(--na-muted) !important;
+}
+
+.journey-group-filters button:hover {
+  border-color: var(--na-emerald-border) !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+.journey-group-filters button[aria-pressed="true"] {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(15, 130, 108, 0.24) !important;
+}
+
+.journey-view-tabs {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 999px !important;
+  background: #f5fbf8 !important;
+}
+
+.journey-view-tabs button {
+  border-radius: 999px !important;
+  color: var(--na-muted) !important;
+}
+
+.journey-view-tabs button.active {
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(15, 130, 108, 0.24) !important;
+}
+
+.journey-place-card,
+.season-place-card,
+.media-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.journey-place-card {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 18px !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.journey-place-card:hover {
+  border-color: #9dd4c2 !important;
+  box-shadow: var(--na-shadow) !important;
+  transform: translateY(-3px);
+}
+
+.journey-place-card-detail-link:focus-visible {
+  outline-color: var(--na-emerald) !important;
+}
+
+.journey-place-details-toggle,
+.journey-place-details a,
+.journey-empty-results a,
+.journey-visited-open-button {
+  color: var(--na-emerald-dark) !important;
+}
+
+.journey-place-details-toggle:hover,
+.journey-visited-open-button:hover {
+  color: var(--na-emerald) !important;
+}
+
+/* Fix real button classes .journey-add-stop & .journey-ai-add-btn & .journey-load-more */
+.journey-add-stop,
+.journey-ai-add-btn,
+.journey-visited-revisit-button {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  border-radius: 11px !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+  font-weight: 750 !important;
+}
+
+.journey-add-stop:hover:not(:disabled),
+.journey-ai-add-btn:hover:not(:disabled),
+.journey-visited-revisit-button:hover:not(:disabled) {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+.journey-add-stop[aria-pressed="true"],
+.journey-add-stop.is-added {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+.journey-load-more {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: var(--na-emerald-dark) !important;
+  padding: 0 24px !important;
+}
+
+.journey-load-more:hover {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald-soft) !important;
+}
+
+.journey-stop-controls button:hover:not(:disabled),
+.journey-stop-visit:hover:not(:disabled),
+.travel-visit-add-button:hover:not(:disabled) {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+.journey-continue,
+.journey-itinerary .journey-continue {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(15, 130, 108, 0.26) !important;
+}
+
+.journey-continue:hover:not(:disabled) {
+  background: linear-gradient(135deg, #12997f 0%, #0d7461 100%) !important;
+}
+
+/* ==========================================================================
+   5. CHI TIẾT ĐỊA ĐIỂM & BẢN ĐỒ DU LỊCH
+   ========================================================================== */
+body.detail-page {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(15, 130, 108, 0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 4%, rgba(245, 158, 11, 0.08) 0%, transparent 38%),
+    var(--na-ivory) !important;
+}
+
+.detail-article {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--na-shadow-lg) !important;
+}
+
+.detail-heading {
+  background: linear-gradient(125deg, #0b4a3e 0%, #0f7662 60%, #159780 100%) !important;
+  border-radius: 22px !important;
+}
+
+.detail-action-button,
+body.detail-page .detail-actions .detail-action-button {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  border-radius: 999px !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.detail-action-button:hover,
+body.detail-page .detail-actions .detail-action-button:hover {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald) !important;
+  color: #ffffff !important;
+}
+
+.detail-action-button[aria-expanded="true"],
+body.detail-page .detail-actions .detail-action-button[aria-expanded="true"] {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+body.detail-page .detail-360-link {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #d97706 0%, #e05a47 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(217, 119, 6, 0.24) !important;
+}
+
+body.detail-page .detail-360-icon {
+  background: #ffffff !important;
+  color: #b45309 !important;
+}
+
+body.detail-page .detail-card-label {
+  color: var(--na-emerald-dark) !important;
+}
+
+body.detail-page .map-link {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+  font-weight: 700 !important;
+}
+
+body.detail-page .map-link:hover {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald) !important;
+  color: #ffffff !important;
+}
+
+body.detail-page .detail-summary-card,
+body.detail-page .detail-info-card {
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+}
+
+body.detail-page .detail-summary-card h1,
+body.detail-page .detail-aside h2 {
+  color: var(--na-ink) !important;
+}
+
+body.detail-page .detail-summary-card .detail-address,
+body.detail-page .detail-fact span {
+  color: var(--na-muted) !important;
+}
+
+/* ==========================================================================
+   6. BẢN ĐỒ DU LỊCH NGHỆ AN (/ban-do — body.map-atlas-page)
+   ========================================================================== */
+body.map-atlas-page {
+  background: #e9f3ee !important;
+  color: var(--na-ink) !important;
+}
+
+/* Luminous Emerald-Teal Map Toolbar matching site-wide navigation */
+body.map-atlas-page .map-search-toolbar {
+  height: 76px !important;
+  min-height: 76px !important;
+  padding: 0 20px !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: linear-gradient(110deg, #0b3d34 0%, #0f5c4d 54%, #12715e 100%) !important;
+  box-shadow: 0 10px 28px rgba(10, 48, 41, 0.22) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .map-brand {
+  color: #ffffff !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+}
+
+body.map-atlas-page .map-brand-logo {
+  width: 46px !important;
+  height: 46px !important;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 12px rgba(7, 36, 30, 0.28);
+}
+
+body.map-atlas-page .map-brand-name small {
+  color: #a7f3d0 !important;
+  font-weight: 700;
+}
+
+/* Crisp Frosted-White AI Search Pill inside Emerald Toolbar */
+body.map-atlas-page .map-search-toolbar .search {
+  height: 46px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 8px 24px rgba(8, 38, 32, 0.18) !important;
+  padding: 0 5px 0 16px !important;
+}
+
+body.map-atlas-page .map-search-toolbar .search:focus-within {
+  border-color: #fde68a !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(253, 230, 138, 0.28), 0 10px 28px rgba(8, 38, 32, 0.22) !important;
+}
+
+body.map-atlas-page .map-search-toolbar .search svg {
+  color: var(--na-emerald) !important;
+}
+
+body.map-atlas-page .map-search-toolbar .search input {
+  color: var(--na-ink) !important;
+  font-weight: 500;
+}
+
+body.map-atlas-page .map-search-toolbar .search input::placeholder {
+  color: #6b8179 !important;
+}
+
+body.map-atlas-page .map-search-toolbar .search button {
+  min-height: 36px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #ffffff !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-weight: 750 !important;
+  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.34) !important;
+}
+
+body.map-atlas-page .map-search-toolbar .search button:hover {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+  transform: translateY(-1px);
+}
+
+body.map-atlas-page .search-results {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 20px 48px rgba(10, 48, 41, 0.22) !important;
+}
+
+/* Crisp Glass Buttons on Emerald Map Toolbar */
+body.map-atlas-page .map-search-toolbar #locateButton {
+  height: 42px !important;
+  min-height: 42px !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .map-search-toolbar #locateButton:hover {
+  border-color: #a7f3d0 !important;
+  background: rgba(20, 184, 166, 0.32) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .map-search-toolbar > .header-right > a.location-button,
+body.map-atlas-page .map-search-toolbar .header-right > a.location-button {
+  height: 42px !important;
+  min-height: 42px !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.map-atlas-page .map-search-toolbar .header-right > a.location-button:hover {
+  border-color: #fde68a !important;
+  background: rgba(245, 158, 11, 0.28) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .map-search-toolbar .site-language-switch {
+  height: 42px !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .map-search-toolbar .site-language-switch select {
+  background-color: transparent !important;
+  color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3C/svg%3E") !important;
+}
+
+body.map-atlas-page .map-search-toolbar .site-language-switch select option {
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+}
+
+body.map-atlas-page .map-search-toolbar .header-login,
+body.map-atlas-page .map-search-toolbar .header-logout {
+  min-height: 42px !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: var(--na-emerald-dark) !important;
+  font-weight: 750 !important;
+}
+
+body.map-atlas-page .map-search-toolbar .header-login:hover,
+body.map-atlas-page .map-search-toolbar .header-logout:hover {
+  border-color: #fde68a !important;
+  background: #fffbeb !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+body.map-atlas-page .map-search-toolbar .account-menu-trigger {
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .map-search-toolbar .account-menu-name {
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .map-search-toolbar .account-menu-panel {
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+}
+
+body.map-atlas-page .map-search-toolbar .account-menu-panel a,
+body.map-atlas-page .map-search-toolbar .account-menu-panel button,
+body.map-atlas-page .map-search-toolbar .account-menu-panel label,
+body.map-atlas-page .map-search-toolbar .account-menu-panel select {
+  color: var(--na-ink) !important;
+}
+
+body.map-atlas-page .map-mobile-menu-toggle {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 720px) {
+  body.map-atlas-page .map-mobile-menu-panel .header-right > a.location-button,
+  body.map-atlas-page .map-mobile-menu-panel .site-language-switch,
+  body.map-atlas-page .map-mobile-menu-panel .site-language-switch select {
+    background: #f5fbf8 !important;
+    border-color: var(--na-line-strong) !important;
+    color: var(--na-ink) !important;
+  }
+  body.map-atlas-page .map-mobile-menu-panel .site-language-switch select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23103229' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  }
+}
+
+/* Rich Editorial Glass Explore Drawer */
+body.map-atlas-page .explore-panel {
+  width: 378px !important;
+  border: 1.5px solid rgba(198, 224, 213, 0.92) !important;
+  border-radius: 24px !important;
+  background: rgba(251, 250, 246, 0.96) !important;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgba(10, 48, 41, 0.22) !important;
+}
+
+body.map-atlas-page .panel-top {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 20px 16px !important;
+  border-bottom: 0 !important;
+  background: linear-gradient(135deg, #0b4a3e 0%, #0f7662 62%, #17947d 100%) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .panel-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--na-ribbon);
+}
+
+body.map-atlas-page .panel-top .eyebrow {
+  color: #fde68a !important;
+  margin-bottom: 6px !important;
+}
+
+body.map-atlas-page .panel-top .eyebrow::before {
+  background: #fde68a !important;
+}
+
+body.map-atlas-page .panel-top h1 {
+  color: #ffffff !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  margin-bottom: 6px !important;
+}
+
+body.map-atlas-page .panel-top > p:not(.eyebrow) {
+  color: rgba(236, 253, 245, 0.9) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+}
+
+/* Quick Category Filter Pills inside Map Drawer Header */
+.map-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 13px;
+}
+
+.map-quick-chip {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.map-quick-chip:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.map-quick-chip.is-active {
+  border-color: #fde68a;
+  background: #ffffff;
+  color: var(--na-emerald-dark);
+  box-shadow: 0 4px 12px rgba(8, 36, 30, 0.2);
+}
+
+body.map-atlas-page .panel-content {
+  padding: 15px 14px 16px !important;
+}
+
+body.map-atlas-page .category-filter {
+  margin: 0 2px 13px !important;
+}
+
+body.map-atlas-page .category-filter select {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+  font-weight: 600;
+}
+
+/* Elevated Itinerary Planner & Legend Accordion inside Drawer */
+body.map-atlas-page .itinerary-planner {
+  margin: 0 2px 13px !important;
+  border: 1.5px solid var(--na-emerald-border) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(160deg, #ffffff 0%, #f3fbf7 100%) !important;
+  box-shadow: 0 8px 22px rgba(15, 130, 108, 0.08) !important;
+}
+
+body.map-atlas-page .itinerary-count {
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+  border: 1px solid var(--na-emerald-border);
+}
+
+body.map-atlas-page .itinerary-mode-tabs button[aria-pressed="true"] {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(15, 130, 108, 0.24) !important;
+}
+
+body.map-atlas-page .itinerary-actions button:nth-child(2) {
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .itinerary-actions button:nth-child(3) {
+  background: var(--na-amber-soft) !important;
+  color: #b45309 !important;
+  border-color: var(--na-amber-border) !important;
+}
+
+body.map-atlas-page .itinerary-actions button:last-child {
+  background: var(--na-sky-soft) !important;
+  color: #0369a1 !important;
+  border-color: var(--na-sky-border) !important;
+}
+
+body.map-atlas-page .source-key {
+  margin: 0 2px 13px !important;
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+}
+
+body.map-atlas-page .list-label {
+  margin: 4px 2px 10px !important;
+  padding: 8px 12px !important;
+  border-left: 3.5px solid var(--na-emerald) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(90deg, #eaf7f2 0%, #fffaf2 100%) !important;
+  color: var(--na-emerald-dark) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* Vibrant Place Cards inside Drawer */
+body.map-atlas-page .place {
+  padding: 11px !important;
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(13, 66, 55, 0.06) !important;
+}
+
+body.map-atlas-page .place:hover {
+  border-color: #9dd4c2 !important;
+  background: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(13, 66, 55, 0.12) !important;
+  transform: translateY(-2px);
+}
+
+body.map-atlas-page .place.active {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(145deg, #eefaf5 0%, #ffffff 100%) !important;
+  box-shadow: 0 0 0 3px rgba(15, 130, 108, 0.14) !important;
+}
+
+body.map-atlas-page .place-thumb {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 14px !important;
+  border-color: var(--na-line) !important;
+}
+
+body.map-atlas-page .place-text strong {
+  color: var(--na-ink) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+
+body.map-atlas-page .panel-bottom {
+  border-top: 1px solid var(--na-line) !important;
+  background: linear-gradient(90deg, #f3fbf7 0%, #fffaf2 100%) !important;
+  color: var(--na-muted) !important;
+}
+
+/* Floating Map Controls, Legend, Popups & Modals */
+body.map-atlas-page .map-region-button {
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  color: var(--na-emerald-dark) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 750 !important;
+  box-shadow: 0 8px 22px rgba(10, 48, 41, 0.18) !important;
+}
+
+body.map-atlas-page .map-region-button:hover {
+  border-color: var(--na-emerald) !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+body.map-atlas-page .leaflet-control-zoom {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 22px rgba(10, 48, 41, 0.18) !important;
+}
+
+body.map-atlas-page .map-source-control > summary,
+body.map-atlas-page .map-legend > .legend-item {
+  width: 40px !important;
+  height: 40px !important;
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 8px 22px rgba(10, 48, 41, 0.18) !important;
+}
+
+body.map-atlas-page .map-tip {
+  left: 414px !important;
+  border: 1px solid rgba(198, 224, 213, 0.9) !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(10px);
+  color: var(--na-muted) !important;
+  box-shadow: 0 8px 22px rgba(10, 48, 41, 0.14) !important;
+}
+
+@media (max-width: 850px) {
+  body.map-atlas-page .explore-panel {
+    width: 300px !important;
+  }
+  body.map-atlas-page .map-tip {
+    left: 336px !important;
+  }
+}
+
+@media (max-width: 650px) {
+  body.map-atlas-page .explore-panel {
+    width: auto !important;
+  }
+  body.map-atlas-page .map-quick-chips {
+    margin-top: 8px;
+  }
+}
+
+/* Polished Leaflet Popups & Toast */
+body.map-atlas-page .leaflet-popup-content-wrapper {
+  overflow: hidden;
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-top: 4px solid var(--na-emerald) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 50px rgba(10, 48, 41, 0.24) !important;
+}
+
+body.map-atlas-page .popup-title {
+  color: var(--na-ink) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  font-size: 16px !important;
+}
+
+body.map-atlas-page .popup-action-button {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .popup-action-button.directions {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+body.map-atlas-page .popup-detail-button {
+  border-radius: 999px !important;
+  border-color: var(--na-emerald-border) !important;
+  background: #f5fbf8 !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+body.map-atlas-page .popup-detail-button:hover {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald) !important;
+  color: #ffffff !important;
+}
+
+body.map-atlas-page .toast {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0b4a3e 0%, #0f7662 100%) !important;
+  color: #ffffff !important;
+  padding: 11px 20px !important;
+  box-shadow: 0 12px 28px rgba(10, 48, 41, 0.28) !important;
+}
+
+/* ==========================================================================
+   6. TÀI KHOẢN & ĐĂNG NHẬP / ĐĂNG KÝ
+   ========================================================================== */
+.account-profile-page,
+body.login-page:not(.admin-login-page) {
+  background:
+    radial-gradient(ellipse at 12% 10%, rgba(15, 130, 108, 0.13) 0%, transparent 42%),
+    radial-gradient(ellipse at 88% 84%, rgba(245, 158, 11, 0.13) 0%, transparent 40%),
+    var(--na-ivory) !important;
+}
+
+.account-profile-card,
+body.login-page .login-card {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-top: 0 !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: var(--na-shadow-lg) !important;
+}
+
+.account-profile-card::before,
+body.login-page .login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5px;
+  background: var(--na-ribbon);
+}
+
+.account-profile-eyebrow {
+  display: inline-flex;
+  padding: 5px 12px;
+  border: 1px solid var(--na-emerald-border);
+  border-radius: 999px;
+  background: var(--na-emerald-soft);
+  color: var(--na-emerald-dark) !important;
+}
+
+.account-avatar-preview {
+  border: 3px solid #ffffff;
+  background: linear-gradient(135deg, #0f826c 0%, #14b8a6 100%) !important;
+}
+
+.account-profile-actions button[type="submit"],
+body.login-page .login-card form > button[type="submit"] {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(15, 130, 108, 0.26) !important;
+}
+
+.admin-login-panorama {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(20, 184, 166, 0.34), transparent 38%),
+    radial-gradient(circle at 86% 82%, rgba(245, 158, 11, 0.28), transparent 36%),
+    linear-gradient(130deg, #082d26 0%, #0d4b3f 54%, #135e54 100%) !important;
+}
+
+.admin-login-panorama::after {
+  background: linear-gradient(
+    120deg,
+    rgba(6, 20, 17, 0.34),
+    rgba(6, 20, 17, 0.16) 52%,
+    rgba(6, 20, 17, 0.34)
+  ) !important;
+}
+
+/* ==========================================================================
+   7. CỔNG QUẢN TRỊ, KHU VỰC, THỐNG KÊ, NGÔN NGỮ & BẢNG CSDL
+   ========================================================================== */
+.cardiocare-dashboard,
+.area-manager-page,
+.admin-statistics-page,
+.admin-language-page,
+.admin-database-page {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(15, 130, 108, 0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 92% 4%, rgba(245, 158, 11, 0.08) 0%, transparent 38%),
+    var(--na-ivory) !important;
+  color: var(--na-ink) !important;
+}
+
+.admin-hero {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 26px !important;
+  background: linear-gradient(120deg, #093830 0%, #0e5a4b 54%, #157d69 100%) !important;
+  box-shadow: 0 24px 56px rgba(9, 56, 48, 0.22) !important;
+}
+
+.area-manager-dashboard .admin-hero {
+  background: linear-gradient(120deg, #093548 0%, #0d5875 54%, #0f7696 100%) !important;
+  box-shadow: 0 24px 56px rgba(9, 53, 72, 0.22) !important;
+}
+
+.admin-hero-glow-red { background: rgba(245, 158, 11, 0.34) !important; }
+.admin-hero-glow-secondary { background: rgba(20, 184, 166, 0.32) !important; }
+.area-manager-dashboard .admin-hero-glow-red { background: rgba(56, 189, 248, 0.34) !important; }
+
+.admin-hero-tag {
+  border-color: rgba(253, 230, 138, 0.34) !important;
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fef3c7 !important;
+}
+.admin-hero-tag svg { color: #fbbf24 !important; }
+
+.area-manager-dashboard .admin-hero-tag {
+  border-color: rgba(186, 230, 253, 0.36) !important;
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #e0f2fe !important;
+}
+.area-manager-dashboard .admin-hero-tag svg { color: #38bdf8 !important; }
+
+.admin-hero h1 span:not(.admin-hero-title-prefix) { color: #fde68a !important; }
+.area-manager-dashboard .area-manager-hero-region { color: #bae6fd !important; }
+.admin-hero-content > p { color: rgba(236, 253, 245, 0.9) !important; }
+
+.admin-hero-actions button,
+.admin-hero-statistics { border-radius: 999px !important; padding: 0 18px !important; }
+
+.admin-hero-primary {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(217, 119, 6, 0.32) !important;
+}
+
+.area-manager-dashboard .admin-hero-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.34) !important;
+}
+
+.admin-hero-statistics,
+.admin-hero-statistics svg { color: #fef3c7 !important; }
+.area-manager-dashboard .admin-hero-statistics,
+.area-manager-dashboard .admin-hero-statistics svg { color: #bae6fd !important; }
+
+.admin-hero-visual-top > span:first-child { background: #34d399 !important; }
+.admin-hero-visual-top > span:nth-child(2) { background: #fbbf24 !important; }
+.admin-hero-visual-top > span:nth-child(3) { background: #38bdf8 !important; }
+
+.area-manager-map-visual path { fill: rgba(56, 189, 248, 0.14) !important; stroke: rgba(125, 211, 252, 0.85) !important; }
+.area-manager-map-visual circle { fill: #fef3c7 !important; stroke: #38bdf8 !important; }
+
+/* Color-Coded Admin & Statistics Summary Cards */
+.admin-summary-card,
+.summary-card,
+.chart-card {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  box-shadow: var(--na-shadow-sm) !important;
+}
+
+.admin-summary-card:hover,
+.summary-card-drilldown:hover {
+  border-color: #9dd4c2 !important;
+  box-shadow: var(--na-shadow) !important;
+  transform: translateY(-3px);
+}
+
+.admin-hero-visual-icon {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #a7f3d0 !important;
+}
+
+.admin-hero-visual-caption strong {
+  color: #ffffff !important;
+}
+
+.admin-hero-visual-caption small {
+  color: #d1fae5 !important;
+}
+
+.admin-hero-float-card {
+  background: #ffffff !important;
+  color: var(--na-ink) !important;
+}
+
+.admin-hero-float-card strong {
+  color: var(--na-ink) !important;
+}
+
+.admin-hero-float-card small {
+  color: var(--na-muted) !important;
+}
+
+.admin-hero-float-icon {
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald) !important;
+}
+
+.admin-summary-card {
+  --summary-accent: #0f826c !important;
+  --summary-tint: #eaf7f2 !important;
+  --summary-border: #bce4d6 !important;
+}
+
+.admin-summary-card[data-summary-kind="destinations"] {
+  --summary-accent: #0284c7 !important;
+  --summary-tint: #eef8ff !important;
+  --summary-border: #bae6fd !important;
+}
+
+.admin-summary-card[data-summary-kind="festivals"] {
+  --summary-accent: #b45309 !important;
+  --summary-tint: #fef7e6 !important;
+  --summary-border: #f6db9f !important;
+}
+
+.admin-summary-card[data-summary-kind="users"] {
+  --summary-accent: #c2413b !important;
+  --summary-tint: #fff1ef !important;
+  --summary-border: #f8cfc9 !important;
+}
+
+.admin-summary-card strong {
+  color: var(--na-ink) !important;
+}
+
+.admin-summary-card small {
+  color: var(--na-muted) !important;
+}
+
+.admin-summary-card[data-summary-kind="areas"] .admin-summary-icon,
+.summary-icon-red { background: var(--na-emerald-soft) !important; color: var(--na-emerald) !important; border: 1px solid var(--na-emerald-border); }
+.admin-summary-card[data-summary-kind="destinations"] .admin-summary-icon,
+.summary-icon-blue { background: var(--na-sky-soft) !important; color: var(--na-sky) !important; border: 1px solid var(--na-sky-border); }
+.admin-summary-card[data-summary-kind="festivals"] .admin-summary-icon,
+.summary-icon-orange { background: var(--na-amber-soft) !important; color: var(--na-amber) !important; border: 1px solid var(--na-amber-border); }
+.admin-summary-card[data-summary-kind="users"] .admin-summary-icon,
+.summary-icon-dark { background: var(--na-coral-soft) !important; color: var(--na-coral) !important; border: 1px solid var(--na-coral-border); }
+
+.admin-section-kicker,
+.statistics-heading .eyebrow,
+.language-management-eyebrow {
+  color: var(--na-emerald) !important;
+}
+
+.area-manager-dashboard .admin-section-kicker,
+.area-manager-statistics-page .statistics-heading .eyebrow {
+  color: var(--na-sky) !important;
+}
+
+.admin-workspace,
+.language-management-card {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 22px !important;
+  background: #ffffff !important;
+  box-shadow: var(--na-shadow) !important;
+}
+
+/* Override ALL remaining CardioCare red buttons/tabs/checkboxes inside Admin & Area Manager */
+.cardiocare-dashboard .admin-tabs .tab,
+.cardiocare-dashboard .tabs .tab {
+  color: #3f5a52 !important;
+}
+
+.cardiocare-dashboard .admin-tabs .tab:hover:not(.active):not(:disabled),
+.cardiocare-dashboard .tabs .tab:hover:not(.active):not(:disabled) {
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+.cardiocare-dashboard .admin-tabs .tab.active,
+.cardiocare-dashboard .tabs .tab.active,
+.cardiocare-dashboard .editor-language-tab.active,
+.cardiocare-dashboard .tourism-editor-submit,
+.cardiocare-dashboard .user-editor-submit,
+.cardiocare-dashboard .admin-pagination button[aria-current="page"],
+.cardiocare-dashboard .admin-primary-button,
+.admin-management .form-actions button[type="submit"],
+.admin-management .admin-table-wrap td.actions button:not(.button-secondary),
+.database-primary-button,
+.admin-language-page .language-save-button,
+.statistics-tab[aria-selected="true"] {
+  border-color: transparent !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(15, 130, 108, 0.24) !important;
+}
+
+.cardiocare-dashboard .admin-tabs .tab.active svg,
+.cardiocare-dashboard .tabs .tab.active svg {
+  color: #ffffff !important;
+}
+
+.cardiocare-dashboard .button-secondary,
+.admin-management .form-actions .button-secondary,
+.admin-management .admin-table-wrap td.actions .button-secondary {
+  border: 1.5px solid var(--na-line-strong) !important;
+  background: #f5fbf8 !important;
+  color: var(--na-ink) !important;
+  box-shadow: none !important;
+}
+
+.cardiocare-dashboard .button-secondary:hover:not(:disabled),
+.admin-management .form-actions .button-secondary:hover:not(:disabled),
+.admin-management .admin-table-wrap td.actions .button-secondary:hover:not(:disabled) {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+.admin-management .status,
+.admin-management .admin-table-wrap .status {
+  color: var(--na-emerald-dark) !important;
+  font-weight: 700;
+}
+
+.admin-management .status.inactive,
+.admin-management .admin-table-wrap .status.inactive {
+  color: #64748b !important;
+}
+
+.area-manager-dashboard .tabs .tab.active,
+.area-manager-statistics-page .statistics-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24) !important;
+}
+
+.cardiocare-dashboard .admin-workspace input[type="checkbox"],
+.area-manager-page input[type="checkbox"],
+.manager-permission-picker input {
+  accent-color: var(--na-emerald) !important;
+}
+
+.cardiocare-dashboard .dashboard-statistics-link {
+  border: 1.5px solid var(--na-amber-border) !important;
+  border-radius: 999px !important;
+  background: var(--na-amber-soft) !important;
+  color: #b45309 !important;
+}
+
+.cardiocare-dashboard .dashboard-statistics-link:hover {
+  border-color: var(--na-amber) !important;
+  background: var(--na-amber) !important;
+  color: #ffffff !important;
+}
+
+.statistics-heading,
+.language-management-heading {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1.5px solid var(--na-line-strong);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #ffffff 0%, #f3fbf7 56%, #fffaf2 100%);
+  box-shadow: var(--na-shadow);
+}
+
+.statistics-heading::before,
+.language-management-heading::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--na-ribbon);
+}
+
+.statistics-refresh {
+  border: 1.5px solid var(--na-line-strong) !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+.statistics-refresh:hover:not(:disabled) {
+  border-color: var(--na-emerald) !important;
+  background: var(--na-emerald-soft) !important;
+}
+
+.summary-card-highlight {
+  border-color: var(--na-emerald-border) !important;
+  background: linear-gradient(145deg, #f0fbf6 0%, #ffffff 100%) !important;
+}
+
+.summary-card-engagement {
+  border-top: 3px solid var(--na-emerald) !important;
+}
+
+.language-management-total {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  border-radius: 16px !important;
+  background: var(--na-emerald-soft) !important;
+}
+
+.language-management-total strong {
+  color: var(--na-emerald-dark) !important;
+}
+
+.language-management-toolbar {
+  border-bottom: 1px solid var(--na-line) !important;
+  background: #f5fbf8 !important;
+}
+
+.table-wrap,
+.table-card {
+  border: 1.5px solid var(--na-line) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--na-shadow-sm) !important;
+}
+
+table th {
+  background: #f2faf6 !important;
+  color: var(--na-emerald-dark) !important;
+}
+
+table tbody tr:hover {
+  background: #f8fcfa !important;
+}
+
+/* Admin Database Page (/admin/database — src/test/chi-muc.html) */
+body.admin-database-page .layout aside {
+  border-right: 1.5px solid var(--na-line) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f6fbf8 100%) !important;
+}
+
+body.admin-database-page .table-link.active,
+body.admin-database-page .table-link:hover {
+  background: var(--na-emerald-soft) !important;
+  color: var(--na-emerald-dark) !important;
+  font-weight: 700;
+}
+
+body.admin-database-page .page-heading {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
+  border: 1.5px solid var(--na-line-strong);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffffff 0%, #f3fbf7 56%, #fffaf2 100%);
+  box-shadow: var(--na-shadow);
+}
+
+body.admin-database-page .page-heading::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--na-ribbon);
+}
+
+body.admin-database-page .stat {
+  border: 1.5px solid var(--na-emerald-border) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+body.admin-database-page .stat strong {
+  color: var(--na-emerald-dark);
+}
+
+body.admin-database-page .button.primary {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(15, 130, 108, 0.22);
+}
+
+/* Proposal Detail Accent Override */
+.proposal-detail-section,
+.proposal-change-card {
+  border-left-color: var(--na-emerald) !important;
+}
+
+/* ==========================================================================
+   8. BACK-TO-TOP & IMMERSIVE VR 360° GUARD
+   ========================================================================== */
+#backToTopButton {
+  background: linear-gradient(135deg, #0f826c 0%, #0b6654 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 10px 26px rgba(15, 130, 108, 0.34) !important;
+}
+
+#backToTopButton:hover {
+  background: linear-gradient(135deg, #12997f 0%, #0d7461 100%) !important;
+  transform: translateY(-2px);
+}
+
+html:has(.vr360-page),
+body:has(.vr360-page),
+html:has(#viewer-container),
+body:has(#viewer-container) {
+  background: #091814 !important;
+  color: #eff8f4 !important;
+}

@@ -1,0 +1,189 @@
+<link rel="stylesheet" href="/css/du-lich-tro-ly.css" />
+<div class="tourism-assistant">
+  <button
+    id="aiNarrationButton"
+    class="ai-narration-button"
+    type="button"
+    aria-pressed="false"
+    aria-label="Bật thuyết minh AI nội dung trang chi tiết"
+    hidden
+  >
+    <svg class="ai-narration-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+      <line x1="12" x2="12" y1="19" y2="22" />
+    </svg>
+    <span id="aiNarrationLabel">Thuyết minh AI</span>
+  </button>
+
+  <button
+    id="tourismAssistantLauncher"
+    class="tourism-assistant-launcher"
+    type="button"
+    aria-expanded="false"
+    aria-controls="tourismAssistantPanel"
+    aria-label="Mở trợ lý du lịch Nghệ An"
+  >
+    <span class="tourism-assistant-launcher-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2zm7 13l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1 1.1-3z" />
+      </svg>
+    </span>
+    <span class="tourism-assistant-launcher-label">Trợ lý AI Du lịch</span>
+  </button>
+
+  <section
+    id="tourismAssistantPanel"
+    class="tourism-assistant-panel"
+    role="dialog"
+    aria-labelledby="tourismAssistantTitle"
+    hidden
+  >
+    <header class="tourism-assistant-header">
+      <div class="tourism-assistant-brand">
+        <span class="tourism-assistant-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2z" />
+          </svg>
+        </span>
+        <div class="tourism-assistant-heading-copy">
+          <p class="tourism-assistant-kicker">
+            <span class="tourism-assistant-live-dot" aria-hidden="true"></span>
+            <span class="tourism-assistant-brand-label">DU LỊCH NGHỆ AN</span>
+          </p>
+          <h2 id="tourismAssistantTitle">Trợ lý ảo Du lịch AI</h2>
+          <span class="tourism-assistant-subtitle">Hỏi đáp thông minh từ CSDL du lịch Nghệ An</span>
+        </div>
+      </div>
+      <button
+        id="tourismAssistantClose"
+        class="tourism-assistant-close"
+        type="button"
+        aria-label="Đóng cửa sổ trò chuyện"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="tourism-assistant-toolbar" role="group" aria-label="Tùy chỉnh trợ lý AI">
+      <label class="tourism-assistant-control tourism-assistant-length">
+        <span class="tourism-assistant-control-label">Độ dài</span>
+        <select id="tourismAssistantLength" aria-label="Chọn độ dài câu trả lời">
+          <option value="short">Tóm tắt</option>
+          <option value="standard" selected>Thông thường</option>
+          <option value="detailed">Chi tiết</option>
+        </select>
+      </label>
+
+      <label class="tourism-assistant-control tourism-assistant-speed">
+        <span class="tourism-assistant-control-label">Giọng đọc</span>
+        <select id="tourismAssistantSpeed" aria-label="Chọn tốc độ giọng đọc">
+          <option value="0.8">0.8x Êm chậm</option>
+          <option value="0.9">0.9x Ấm dịu</option>
+          <option value="1" selected>1.0x Tự nhiên</option>
+          <option value="1.15">1.15x Nhanh nhẹ</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2.0x</option>
+        </select>
+      </label>
+
+      <div class="tourism-assistant-more" id="tourismAssistantMore">
+        <button
+          id="tourismAssistantMoreButton"
+          class="tourism-assistant-more-button"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="tourismAssistantMoreMenu"
+          aria-label="Tùy chọn thêm cho trợ lý AI"
+          title="Tùy chọn thêm"
+        >⋯</button>
+        <div
+          id="tourismAssistantMoreMenu"
+          class="tourism-assistant-more-menu"
+          role="menu"
+          hidden
+        >
+          <button
+            id="tourismAssistantClearHistory"
+            class="tourism-assistant-more-item is-danger"
+            type="button"
+            role="menuitem"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span id="tourismAssistantClearLabel">Xóa tin nhắn cũ</span>
+          </button>
+        </div>
+      </div>
+
+      <button
+        id="tourismAssistantVoice"
+        class="tourism-assistant-voice"
+        type="button"
+        aria-pressed="false"
+        aria-label="Bật đọc câu trả lời bằng giọng tiếng Việt ấm áp"
+      >🔊 Tự đọc: Tắt</button>
+    </div>
+
+    <div
+      id="tourismAssistantMessages"
+      class="tourism-assistant-messages"
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions text"
+    >
+      <article class="tourism-assistant-message is-assistant">
+        <p>Xin chào bạn! Mình là Trợ lý ảo Du lịch Nghệ An. Bạn có thể hỏi mình bất kỳ điều gì về điểm đến, di tích, lễ hội, giá vé, mùa tham quan đẹp hoặc nhờ mình gợi ý lộ trình du lịch từ cơ sở dữ liệu nhé!</p>
+      </article>
+      <div class="tourism-assistant-suggestions" aria-label="Câu hỏi gợi ý">
+        <button type="button" data-assistant-question="Khu di tích Kim Liên ở đâu?">Khu di tích Kim Liên ở đâu?</button>
+        <button type="button" data-assistant-question="Gợi ý các điểm du lịch đẹp ở Nghệ An">Gợi ý điểm đến đẹp</button>
+        <button type="button" data-assistant-question="Giá vé tham quan Khu di tích Kim Liên là bao nhiêu?">Giá vé Kim Liên</button>
+        <button type="button" data-assistant-question="Ở Nghệ An có bao nhiêu điểm du lịch và lễ hội?">Tổng quan CSDL Nghệ An</button>
+      </div>
+    </div>
+
+    <div class="tourism-assistant-composer">
+      <form id="tourismAssistantForm" class="tourism-assistant-form">
+        <button
+          id="tourismAssistantMic"
+          class="tourism-assistant-mic"
+          type="button"
+          aria-label="Nhập câu hỏi bằng giọng nói"
+          title="Nhập câu hỏi bằng giọng nói"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" x2="12" y1="19" y2="22" />
+          </svg>
+        </button>
+        <label class="visually-hidden" for="tourismAssistantQuestion">Nội dung câu hỏi</label>
+        <textarea
+          id="tourismAssistantQuestion"
+          name="question"
+          maxlength="500"
+          rows="1"
+          placeholder="Hỏi bất kỳ điều gì về du lịch Nghệ An..."
+          required
+        ></textarea>
+        <button class="tourism-assistant-send" type="submit" aria-label="Gửi câu hỏi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4Z" />
+            <path d="M22 2 11 13" />
+          </svg>
+        </button>
+      </form>
+      <p id="tourismAssistantStatus" class="tourism-assistant-status" role="status"></p>
+    </div>
+  </section>
+</div>
+<script src="/js/du-lich-tro-ly.js" defer></script>
+<script src="/js/ai-tim-kiem-goi-y.js" defer></script>

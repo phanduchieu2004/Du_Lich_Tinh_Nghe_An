@@ -323,6 +323,18 @@ async function initializeMap() {
   const itineraryRecommendations = document.getElementById(
     'itineraryRecommendations',
   );
+  const itineraryThemeFilter = document.getElementById(
+    'itineraryThemeFilter',
+  );
+  const itineraryPlaceFilter = document.getElementById(
+    'itineraryPlaceFilter',
+  );
+  const itineraryRadiusFilter = document.getElementById(
+    'itineraryRadiusFilter',
+  );
+  const itineraryUseLocation = document.getElementById(
+    'itineraryUseLocation',
+  );
   const itineraryPlaceIds = [];
   const MAX_ITINERARY_STOPS = 10;
   const SAVED_ITINERARY_KEY = 'atlas-nghe-an-itinerary';
@@ -332,6 +344,7 @@ async function initializeMap() {
   let directionsRequestId = 0;
   let routeRequestController;
   let itineraryMarkerMode = false;
+  let itineraryOriginCoordinates = null;
 
   if (catalog.failures.length > 0) {
     catalogErrors.hidden = false;
@@ -418,6 +431,136 @@ async function initializeMap() {
     itineraryPlanner.open = true;
     itineraryPlanner.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     startDirections(stops);
+  }
+
+  function openPlannedDirections(placeIds) {
+    const stops = placeIds
+      .map((id) => ({
+        place: placesById.get(id),
+        coordinates: coordinatesById.get(id),
+      }))
+      .filter(
+        ({ place, coordinates }) => place && coordinates,
+      );
+    if (stops.length < 2) {
+      showToast(
+        'Lộ trình cần ít nhất 2 địa điểm có tọa độ để vẽ tuyến.',
+      );
+      return;
+    }
+    itineraryPlanner.open = true;
+    itineraryPlanner.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    void drawPlannedDirections(stops);
+  }
+
+  async function drawPlannedDirections(stops) {
+    const requestId = directionsRequestId + 1;
+    clearDirections();
+    directionsRequestId = requestId;
+    const points = stops.map(({ coordinates }) => ({
+      lat: coordinates.lat,
+      lng: coordinates.lng,
+    }));
+    const controller = new AbortController();
+    routeRequestController = controller;
+    showToast('Đang vẽ lộ trình đúng theo thứ tự Ngày 1, Ngày 2...');
+    try {
+      const response = await fetch(window.siteApiUrl('/api/map/route'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          points,
+          profile: routeProfile.value,
+        }),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(
+          typeof errorBody.message === 'string'
+            ? errorBody.message
+            : 'Không thể tạo tuyến lộ trình.',
+        );
+      }
+      const result = await response.json();
+      if (
+        !Array.isArray(result.coordinates) ||
+        result.coordinates.length < 2 ||
+        !Number.isFinite(result.distanceMeters) ||
+        !Number.isFinite(result.durationSeconds)
+      ) {
+        throw new Error('Dữ liệu tuyến lộ trình không hợp lệ.');
+      }
+      if (requestId !== directionsRequestId) return false;
+
+      const routeCoordinates = result.coordinates.map(([lng, lat]) => [
+        lat,
+        lng,
+      ]);
+      L.polyline(routeCoordinates, {
+        color: '#fff',
+        weight: 12,
+        opacity: 0.95,
+        lineJoin: 'round',
+      }).addTo(directionsLayer);
+      const routeLine = L.polyline(routeCoordinates, {
+        color: '#1a73e8',
+        weight: 7,
+        opacity: 0.95,
+        lineJoin: 'round',
+      }).addTo(directionsLayer);
+
+      stops.forEach(({ place, coordinates }, index) => {
+        L.circleMarker([coordinates.lat, coordinates.lng], {
+          radius: 8,
+          color: '#fff',
+          weight: 2,
+          fillColor: '#14836e',
+          fillOpacity: 1,
+        })
+          .bindTooltip(String(index + 1), {
+            permanent: true,
+            direction: 'center',
+            className: 'route-stop-number',
+          })
+          .bindPopup(`${index + 1}. ${place.name}`)
+          .addTo(directionsLayer);
+      });
+
+      const mobile = window.matchMedia('(max-width: 650px)').matches;
+      map.fitBounds(routeLine.getBounds(), {
+        paddingTopLeft: mobile ? [18, 18] : [350, 22],
+        paddingBottomRight: mobile ? [18, 290] : [22, 24],
+        maxZoom: 15,
+      });
+      const distance = new Intl.NumberFormat('vi-VN', {
+        maximumFractionDigits: 1,
+      }).format(result.distanceMeters / 1000);
+      const duration = Math.max(1, Math.ceil(result.durationSeconds / 60));
+      routeSummary.textContent =
+        `${distance} km · khoảng ${duration} phút ${routeProfile.value === 'walking' ? 'đi bộ' : 'lái xe'} · ${stops.length} điểm theo lộ trình AI`;
+      routeSummary.hidden = false;
+      renderRouteSteps(result.steps);
+      clearRouteButton.disabled = false;
+      showToast('Đã vẽ đúng tuyến của giải pháp AI đang chọn.');
+      return true;
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return false;
+      if (requestId !== directionsRequestId) return false;
+      console.error('Không thể vẽ tuyến lộ trình AI:', error);
+      showToast(
+        error instanceof Error
+          ? error.message
+          : 'Không thể vẽ tuyến lộ trình AI.',
+      );
+      return false;
+    } finally {
+      if (routeRequestController === controller) {
+        routeRequestController = undefined;
+      }
+    }
   }
 
   async function drawDirections(stops, origin, requestId) {
@@ -647,10 +790,56 @@ async function initializeMap() {
     clearDirections();
     itineraryPlaceIds.push(place.id);
     renderItinerary();
+    persistItinerary();
     setItineraryMode('manual');
     itineraryPlanner.open = true;
     itineraryPlanner.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     showToast(`Đã thêm ${place.name} vào lộ trình tham quan.`);
+  }
+
+  function persistItinerary() {
+    try {
+      const payload = {
+        placeIds: itineraryPlaceIds,
+        profile: routeProfile.value,
+      };
+      const store = window.AccountItineraryStore;
+      if (store && typeof store.writeItinerary === 'function') {
+        store.writeItinerary(payload);
+        return;
+      }
+      window.localStorage.setItem(SAVED_ITINERARY_KEY, JSON.stringify(payload));
+    } catch (error) {
+      console.error('Không thể lưu lộ trình:', error);
+    }
+  }
+
+  function replaceItinerary(placeIds, options = {}) {
+    clearDirections();
+    const validIds = [...new Set(
+      (Array.isArray(placeIds) ? placeIds : [])
+        .filter(
+          (id) =>
+            typeof id === 'string' &&
+            placesById.has(id) &&
+            coordinatesById.has(id),
+        )
+        .slice(0, MAX_ITINERARY_STOPS),
+    )];
+    itineraryPlaceIds.splice(
+      0,
+      itineraryPlaceIds.length,
+      ...validIds,
+    );
+    if (options.profile === 'driving' || options.profile === 'walking') {
+      routeProfile.value = options.profile;
+    }
+    renderItinerary();
+    if (options.openPlanner !== false) {
+      itineraryPlanner.open = true;
+      setItineraryMode('manual');
+    }
+    persistItinerary();
   }
 
   function renderItinerary() {
@@ -692,6 +881,7 @@ async function initializeMap() {
             clearDirections();
             itineraryPlaceIds.splice(index, 1);
             renderItinerary();
+            persistItinerary();
           },
         },
       ].forEach(({ label, disabled, action }) => {
@@ -723,6 +913,7 @@ async function initializeMap() {
       itineraryPlaceIds[index],
     ];
     renderItinerary();
+    persistItinerary();
   }
 
   function setItineraryMode(mode) {
@@ -734,6 +925,39 @@ async function initializeMap() {
     );
     manualItineraryPanel.hidden = showSuggestions;
     suggestedItineraryPanel.hidden = !showSuggestions;
+  }
+
+  function normalizeRecommendationText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/gu, '')
+      .toLocaleLowerCase('vi')
+      .replace(/[^a-z0-9]+/gu, ' ')
+      .trim();
+  }
+
+  function recommendationDistanceKm(place) {
+    if (
+      !itineraryOriginCoordinates ||
+      !Number.isFinite(place.lat) ||
+      !Number.isFinite(place.lng)
+    ) {
+      return null;
+    }
+    const radians = (value) => (value * Math.PI) / 180;
+    const latitudeDelta = radians(place.lat - itineraryOriginCoordinates.lat);
+    const longitudeDelta = radians(place.lng - itineraryOriginCoordinates.lng);
+    const originLatitude = radians(itineraryOriginCoordinates.lat);
+    const placeLatitude = radians(place.lat);
+    const haversine =
+      Math.sin(latitudeDelta / 2) ** 2 +
+      Math.cos(originLatitude) *
+        Math.cos(placeLatitude) *
+        Math.sin(longitudeDelta / 2) ** 2;
+    return 6371 * 2 * Math.atan2(
+      Math.sqrt(haversine),
+      Math.sqrt(1 - haversine),
+    );
   }
 
   function findRecommendationPlaces(tokens, group) {
@@ -751,52 +975,61 @@ async function initializeMap() {
   }
 
   function renderItineraryRecommendations() {
-    const definitions = [
-      {
-        title: 'Điểm đến & di sản',
-        group: 'destinations',
-        tokens: [''],
-      },
-      {
+    const theme = itineraryThemeFilter?.value || 'all';
+    const placeQuery = normalizeRecommendationText(
+      itineraryPlaceFilter?.value,
+    );
+    const radius =
+      itineraryRadiusFilter?.value === 'all'
+        ? null
+        : Number(itineraryRadiusFilter?.value);
+    const themeDefinitions = {
+      heritage: {
         title: 'Di tích & tâm linh',
+        group: 'destinations',
         tokens: ['di tich', 'den ', 'chua ', 'tam linh', 'lang mo'],
       },
-      {
+      nature: {
         title: 'Thiên nhiên & sinh thái',
+        group: 'destinations',
         tokens: ['thien nhien', 'sinh thai', 'vuon quoc gia', 'thac ', 'rung '],
       },
-      {
+      sea: {
         title: 'Biển & nghỉ dưỡng',
+        group: 'destinations',
         tokens: ['bien', 'dao ', 'cua lo', 'bai tam'],
       },
-      {
-        title: 'Lễ hội & sự kiện',
-        group: 'events',
-        tokens: [''],
-      },
-      {
+      culture: {
         title: 'Văn hóa Xứ Nghệ',
         group: 'culture',
         tokens: [''],
       },
-      {
+      festival: {
+        title: 'Lễ hội & sự kiện',
+        group: 'events',
+        tokens: [''],
+      },
+      service: {
         title: 'Tour & dịch vụ',
         group: 'services',
         tokens: [''],
       },
-      {
+      vinh: {
         title: 'Khám phá thành phố Vinh',
+        group: 'destinations',
         tokens: ['vinh'],
       },
-      {
-        title: 'Làng nghề & đặc sản',
-        tokens: ['lang nghe', 'ocop', 'dac san', 'am thuc'],
-      },
-      {
-        title: 'Khám phá Nghệ An',
-        tokens: [''],
-      },
-    ];
+    };
+    const definitions =
+      theme === 'all'
+        ? [
+            {
+              title: 'Điểm đến gần bạn',
+              group: 'destinations',
+              tokens: [''],
+            },
+          ]
+        : [themeDefinitions[theme]].filter(Boolean);
     itineraryRecommendations.replaceChildren();
     const routes = definitions
       .map((definition) => {
@@ -811,7 +1044,32 @@ async function initializeMap() {
         const distinctStops = [
           ...new Map(candidates.map((place) => [place.id, place])).values(),
         ];
-        const stops = distinctStops.slice(0, 5);
+        const filteredStops = distinctStops
+          .filter((place) => {
+            if (!placeQuery) return true;
+            const searchable = normalizeRecommendationText(
+              `${place.name} ${place.type ?? ''} ${place.address ?? ''} ${place.description ?? ''}`,
+            );
+            return placeQuery
+              .split(' ')
+              .every((word) => searchable.includes(word));
+          })
+          .filter((place) => {
+            if (!radius || !itineraryOriginCoordinates) return true;
+            const distance = recommendationDistanceKm(place);
+            return distance !== null && distance <= radius;
+          })
+          .sort((left, right) => {
+            if (!itineraryOriginCoordinates) {
+              return left.name.localeCompare(right.name);
+            }
+            const leftDistance = recommendationDistanceKm(left);
+            const rightDistance = recommendationDistanceKm(right);
+            if (leftDistance === null) return 1;
+            if (rightDistance === null) return -1;
+            return leftDistance - rightDistance;
+          });
+        const stops = filteredStops.slice(0, 5);
         return stops.length >= 2 ? { ...definition, stops } : null;
       })
       .filter((route) => route !== null);
@@ -823,20 +1081,15 @@ async function initializeMap() {
       button.className = 'itinerary-recommendation';
       button.type = 'button';
       title.textContent = route.title;
-      summary.textContent = `${route.stops.length} điểm · ${route.stops
-        .map(({ name }) => name)
-        .join(' → ')}`;
+      summary.textContent =
+        `${route.stops.length} điểm` +
+        (itineraryOriginCoordinates
+          ? ` · điểm gần nhất khoảng ${recommendationDistanceKm(route.stops[0])?.toFixed(1) ?? '?'} km`
+          : '') +
+        ` · ${route.stops.map(({ name }) => name).join(' → ')}`;
       button.append(title, summary);
       button.addEventListener('click', () => {
-        clearDirections();
-        itineraryPlaceIds.splice(
-          0,
-          itineraryPlaceIds.length,
-          ...route.stops.map(({ id }) => id),
-        );
-        renderItinerary();
-        itineraryPlanner.open = true;
-        setItineraryMode('manual');
+        replaceItinerary(route.stops.map(({ id }) => id));
         showToast(`Đã tải gợi ý “${route.title}” vào lộ trình.`);
       });
       itineraryRecommendations.append(button);
@@ -910,6 +1163,7 @@ async function initializeMap() {
         ...optimizedIds,
       );
       renderItinerary();
+      persistItinerary();
       clearDirections();
       showToast(
         `Đã tối ưu thứ tự theo quãng đường ngắn nhất. Bấm "Vẽ tuyến trên bản đồ" để hiển thị tuyến.`,
@@ -931,28 +1185,79 @@ async function initializeMap() {
   }
 
   function saveItinerary() {
-    try {
-      window.localStorage.setItem(
-        SAVED_ITINERARY_KEY,
-        JSON.stringify({
-          placeIds: itineraryPlaceIds,
-          profile: routeProfile.value,
-        }),
-      );
-      showToast('Đã lưu lộ trình trên thiết bị này.');
-    } catch (error) {
-      console.error('Không thể lưu lộ trình trên thiết bị:', error);
-      showToast('Không thể lưu lộ trình trên trình duyệt này.');
-    }
+    persistItinerary();
+    showToast('Đã lưu lộ trình trên thiết bị này.');
   }
 
-  function restoreItinerary() {
+  async function restoreItinerary() {
     try {
-      const saved = window.localStorage.getItem(SAVED_ITINERARY_KEY);
-      if (!saved) return;
-      const parsed = JSON.parse(saved);
+      const store = window.AccountItineraryStore;
+      if (store && typeof store.resolveAccountScope === 'function') {
+        await store.resolveAccountScope();
+      }
+      const query = new URLSearchParams(window.location.search);
+      const requestedPlaceIds = (query.get('placeIds') || '')
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean);
+      if (requestedPlaceIds.length) {
+        await Promise.all(
+          requestedPlaceIds.map(async (id) => {
+            if (coordinatesById.has(id)) return;
+            const place = placesById.get(id);
+            if (place) await locatePlace(place, false);
+          }),
+        );
+        const validRequestedIds = [
+          ...new Set(
+            requestedPlaceIds
+              .filter(
+                (id) =>
+                  typeof id === 'string' &&
+                  placesById.has(id) &&
+                  coordinatesById.has(id),
+              )
+              .slice(0, MAX_ITINERARY_STOPS),
+          ),
+        ];
+        const requestedProfile = query.get('profile');
+        if (
+          requestedProfile === 'driving' ||
+          requestedProfile === 'walking'
+        ) {
+          routeProfile.value = requestedProfile;
+        }
+        if (validRequestedIds.length) {
+          replaceItinerary(validRequestedIds, {
+            profile:
+              requestedProfile === 'driving' ||
+              requestedProfile === 'walking'
+                ? requestedProfile
+                : routeProfile.value,
+          });
+          showToast(
+            'Đã tạo lộ trình từ gợi ý AI. Bấm “Vẽ tuyến trên bản đồ” để xem lộ trình di chuyển.',
+          );
+          if (validRequestedIds.length >= 2) {
+            openPlannedDirections(validRequestedIds);
+          }
+          return;
+        }
+        replaceItinerary([], { openPlanner: true });
+        showToast(
+          'Các điểm của lộ trình AI chưa có tọa độ trong CSDL. Chưa thể tạo tuyến di chuyển.',
+        );
+        return;
+      }
+      let parsed = null;
+      if (store && typeof store.readItinerary === 'function') {
+        parsed = store.readItinerary();
+      } else {
+        const saved = window.localStorage.getItem(SAVED_ITINERARY_KEY);
+        parsed = saved ? JSON.parse(saved) : null;
+      }
+      if (!parsed) return;
       if (
-        !parsed ||
         !Array.isArray(parsed.placeIds) ||
         (parsed.profile !== 'driving' && parsed.profile !== 'walking')
       ) {
@@ -978,6 +1283,50 @@ async function initializeMap() {
   manualItineraryMode.addEventListener('click', () =>
     setItineraryMode('manual'),
   );
+  itineraryThemeFilter.addEventListener('change', () =>
+    renderItineraryRecommendations(),
+  );
+  itineraryPlaceFilter.addEventListener('input', () =>
+    renderItineraryRecommendations(),
+  );
+  itineraryRadiusFilter.addEventListener('change', () =>
+    renderItineraryRecommendations(),
+  );
+  itineraryUseLocation.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      showToast('Trình duyệt không hỗ trợ lấy vị trí hiện tại.');
+      return;
+    }
+    itineraryUseLocation.disabled = true;
+    itineraryUseLocation.textContent = '📍 Đang xác định vị trí...';
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        itineraryOriginCoordinates = {
+          lat: coords.latitude,
+          lng: coords.longitude,
+        };
+        itineraryUseLocation.disabled = false;
+        itineraryUseLocation.classList.add('is-active');
+        itineraryUseLocation.textContent = '📍 Đang dùng vị trí của tôi';
+        renderItineraryRecommendations();
+        showToast('Đã lọc địa điểm theo vị trí hiện tại.');
+      },
+      (error) => {
+        itineraryUseLocation.disabled = false;
+        itineraryUseLocation.textContent = '📍 Dùng vị trí của tôi';
+        showToast(
+          error.code === 1
+            ? 'Hãy cấp quyền vị trí để lọc địa điểm gần bạn.'
+            : 'Không lấy được vị trí hiện tại.',
+        );
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 30000,
+        timeout: 12000,
+      },
+    );
+  });
   suggestedItineraryMode.addEventListener('click', () => {
     setItineraryMode('suggested');
     renderItineraryRecommendations();
@@ -988,6 +1337,7 @@ async function initializeMap() {
     .addEventListener('click', saveItinerary);
   routeProfile.addEventListener('change', () => {
     clearDirections();
+    persistItinerary();
     showToast('Phương tiện đã đổi. Vẽ lại tuyến để cập nhật chỉ dẫn.');
   });
   clearItineraryButton.addEventListener('click', () => {
@@ -995,6 +1345,7 @@ async function initializeMap() {
     itineraryPlaceIds.length = 0;
     itineraryMarkerMode = false;
     renderItinerary();
+    persistItinerary();
   });
   openItineraryButton.addEventListener('click', () =>
     openDirections(itineraryPlaceIds),
@@ -1005,8 +1356,9 @@ async function initializeMap() {
       itineraryPlanner.open && itineraryPlaceIds.length > 0;
     applyItineraryMarkerVisibility();
   });
-  restoreItinerary();
-  renderItinerary();
+  void restoreItinerary().finally(() => {
+    renderItinerary();
+  });
   if (new URLSearchParams(window.location.search).get('itinerary') === '1') {
     itineraryPlanner.open = true;
   }
@@ -1555,7 +1907,72 @@ async function initializeMap() {
     lastSearchAt = Date.now();
     searchController?.abort();
     searchController = new AbortController();
-    resultMessage('Đang tìm địa điểm...');
+    resultMessage('AI đang phân tích câu hỏi và CSDL...');
+    try {
+      const assistantResponse = await fetch(
+        window.siteApiUrl('/api/tro-ly-du-lich/chat'),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            question: query,
+            length: 'standard',
+            language: window.siteLanguage || 'vi',
+          }),
+          signal: searchController.signal,
+        },
+      );
+      const assistant = await assistantResponse.json();
+      if (assistantResponse.ok) {
+        const aiSources = Array.isArray(assistant.sources)
+          ? assistant.sources
+              .map((source) => ({
+                id: source.id,
+                name: source.name,
+                address: source.address,
+                place: placesById.get(source.id),
+              }))
+              .filter((item) => item.place)
+              .slice(0, 5)
+          : [];
+        resultsBox.replaceChildren();
+        if (typeof assistant.answer === 'string' && assistant.answer.trim()) {
+          const answer = document.createElement('p');
+          answer.className = 'search-ai-answer';
+          answer.textContent = assistant.answer;
+          resultsBox.append(answer);
+        }
+        if (aiSources.length) {
+          aiSources.forEach(({ place }) => {
+            const button = document.createElement('button');
+            button.className = 'ai-search-suggestion';
+            button.type = 'button';
+            const title = document.createElement('strong');
+            title.textContent = place.name;
+            const detail = document.createElement('span');
+            detail.textContent =
+              place.address || place.type || 'Điểm trong CSDL';
+            button.append(title, detail);
+            button.addEventListener('click', () => {
+              document.dispatchEvent(
+                new CustomEvent('ai-search-place-selected', {
+                  detail: { place, inputId: 'searchInput' },
+                }),
+              );
+              searchInput.value = place.name;
+              resultsBox.classList.remove('open');
+            });
+            resultsBox.append(button);
+          });
+          resultsBox.classList.add('open');
+          return;
+        }
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+    }
     try {
       const url = new URL('https://nominatim.openstreetmap.org/search');
       url.search = new URLSearchParams({
@@ -1616,6 +2033,33 @@ async function initializeMap() {
   searchInput.addEventListener('input', () =>
     resultsBox.classList.remove('open'),
   );
+  document.addEventListener('ai-search-place-selected', (event) => {
+    if (event.detail?.inputId !== 'searchInput') return;
+    const place = event.detail.place;
+    if (!place) return;
+    const existingMarker = markersById.get(place.id);
+    if (existingMarker) {
+      if (!sourceVisibility.get(place.source)) {
+        setSourceVisibility(place.source, true);
+      }
+      const coordinates = coordinatesById.get(place.id);
+      selectedPlaceId = place.id;
+      showPlaceDetails(place);
+      map.flyTo([coordinates.lat, coordinates.lng], 15, {
+        duration: 1.2,
+      });
+      setTimeout(() => existingMarker.openPopup(), 1100);
+      searchInput.value = place.name;
+      resultsBox.classList.remove('open');
+      showToast(`Đang đưa bản đồ đến ${place.name}.`);
+      return;
+    }
+    if (place.address) {
+      void locatePlace(place, true);
+      searchInput.value = place.name;
+      resultsBox.classList.remove('open');
+    }
+  });
   document.addEventListener('click', (event) => {
     if (!event.target.closest('.search-area')) {
       resultsBox.classList.remove('open');

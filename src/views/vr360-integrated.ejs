@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b1714" />
   <title>VR 360° | Du lịch Nghệ An</title>
-  <link rel="stylesheet" href="/css/atlas-navigation.css" />
-  <link rel="stylesheet" href="/css/atlas-typography.css" />
-  <link rel="stylesheet" href="/css/vietiso-inspired.css" />
+  <link rel="stylesheet" href="/css/atlas-dieu-huong.css" />
+  <link rel="stylesheet" href="/css/atlas-kieu-chu.css" />
+  <link rel="stylesheet" href="/css/vietiso-cam-hung.css" />
+  <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css" />
   <style>
     :root { color-scheme: dark; --vr-bg:#091210; --vr-panel:#10201c; --vr-line:rgba(220,245,235,.13); --vr-ink:#eff8f4; --vr-muted:#9bb2a8; --vr-green:#16866e; --vr-mint:#75e0bf; }
     * { box-sizing:border-box; }
@@ -70,7 +71,7 @@
   </style>
 </head>
 <body>
-  <%- include('./partials/site-navigation', { navigationVariant: isAreaManager ? 'area-manager' : 'vr', isVrNavigationPage: true, isAdmin, navigationActive: '/vr360' }) %>
+  <%- include('./partials/trang-dieu-huong', { navigationVariant: isAreaManager ? 'area-manager' : 'vr', isVrNavigationPage: true, isAdmin, navigationActive: '/vr360' }) %>
   <main class="vr360-page" id="vr360Page">
     <header class="vr360-heading">
       <div>

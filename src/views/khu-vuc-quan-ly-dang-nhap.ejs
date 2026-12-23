@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a364a">
+  <title>Đăng nhập cán bộ khu vực | Du lịch Nghệ An</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/quan-tri.css">
+  <link rel="stylesheet" href="/css/atlas-dieu-huong.css">
+  <link rel="stylesheet" href="/css/atlas-kieu-chu.css">
+  <link rel="stylesheet" href="/css/vietiso-cam-hung.css">
+  <link rel="stylesheet" href="/css/khu-vuc-quan-ly.css">
+  <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css">
+  <link rel="stylesheet" href="/css/xac-thuc-cong.css">
+</head>
+<body class="login-page area-manager-login-page">
+  <%- include('./partials/trang-dieu-huong', { navigationVariant: 'public' }) %>
+  <div class="auth-viewport">
+    <div class="auth-split-shell">
+      <aside class="auth-showcase" aria-label="Cổng cán bộ quản lý khu vực">
+        <img class="auth-showcase-bg" src="/api/public/destinations/4316/image" alt="" aria-hidden="true" onerror="this.remove()">
+        <div class="auth-showcase-scrim" aria-hidden="true"></div>
+        <div class="auth-showcase-top">
+          <a class="auth-brand-pill" href="/">
+            <img src="/images/logo-nghe-an.png" alt="" aria-hidden="true">
+            <span>DU LỊCH <small>NGHỆ AN</small></span>
+          </a>
+          <span class="auth-portal-badge">🗺 Cổng cán bộ khu vực</span>
+        </div>
+        <div class="auth-showcase-body">
+          <p class="auth-showcase-kicker">ĐIỀU PHỐI ĐỊA PHƯƠNG · PHÂN QUYỀN RÕ RÀNG</p>
+          <h2>Quản lý khu vực &amp; cập nhật dữ liệu du lịch trực thuộc</h2>
+          <p>Không gian làm việc chuyên biệt dành cho cán bộ phụ trách địa bàn theo dõi điểm đến, sự kiện, hiện vật và báo cáo thống kê theo khu vực được giao.</p>
+          <ul class="auth-highlights">
+            <li><span class="auth-hl-icon" aria-hidden="true">📍</span><span>Quản lý điểm đến, khu vực con và nội dung đa ngôn ngữ</span></li>
+            <li><span class="auth-hl-icon" aria-hidden="true">📊</span><span>Theo dõi thống kê tương tác du khách theo phạm vi khu vực</span></li>
+            <li><span class="auth-hl-icon" aria-hidden="true">🛡</span><span>Phân cấp cán bộ cấp dưới &amp; gửi đề xuất duyệt minh bạch</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="login-card">
+        <nav class="auth-portal-switcher" aria-label="Chọn cổng đăng nhập">
+          <a href="/dang-nhap">Du khách</a>
+          <a href="/khu-vuc/dang-nhap" aria-current="page">Khu vực</a>
+          <a href="/admin/login">Quản trị</a>
+        </nav>
+        <span class="eyebrow auth-card-eyebrow">CỔNG CÁN BỘ KHU VỰC</span>
+        <h1>Đăng nhập cán bộ</h1>
+        <p class="auth-lead">Đăng nhập để quản lý khu vực được giao và nội dung du lịch trực thuộc.</p>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <form id="area-manager-login-form">
+          <label>Email cán bộ
+            <input name="email" type="email" autocomplete="username" maxlength="254" required placeholder="canbo@nghean.gov.vn">
+          </label>
+          <label>Mật khẩu
+            <span class="auth-password-wrap">
+              <input id="areaManagerPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required placeholder="Nhập mật khẩu">
+              <button class="auth-password-toggle" type="button" data-toggle-password="areaManagerPassword" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                <svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+              </button>
+            </span>
+          </label>
+          <button type="submit">Đăng nhập khu vực →</button>
+        </form>
+        <p class="portal-link"><a href="/admin/login">Dành cho quản trị viên trung tâm</a></p>
+        <nav class="portal-links" aria-label="Liên kết cổng">
+          <a href="/">Về trang chủ</a>
+          <a href="/dang-nhap">Cổng người dùng</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.togglePassword);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu');
+      });
+    });
+
+    const form = document.querySelector('#area-manager-login-form');
+    const error = document.querySelector('#login-error');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      error.textContent = '';
+      const values = Object.fromEntries(new FormData(form));
+      try {
+        const response = await fetch('/api/area-manager/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(values),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          error.textContent = result.message || 'Không thể đăng nhập.';
+          return;
+        }
+        location.assign('/khu-vuc');
+      } catch {
+        error.textContent = 'Không thể kết nối đến máy chủ.';
+      }
+    });
+  </script>
+</body>
+</html>
