@@ -511,8 +511,11 @@
     <main class="map-layout" aria-label="Bản đồ OpenStreetMap">
       <div id="map" aria-label="Bản đồ du lịch Nghệ An"></div>
       <button class="map-region-button" id="provinceViewButton" type="button" data-site-i18n="map.province-view">Toàn Nghệ An</button>
-      <aside class="explore-panel" aria-labelledby="panelTitle">
-        <div class="panel-top">
+      <aside class="explore-panel" id="explorePanel" aria-labelledby="panelTitle">
+        <div class="panel-top" id="explorePanelHandle">
+          <div class="explore-sheet-handle" role="button" tabindex="0" aria-label="Kéo lên để xem thêm hoặc kéo xuống để xem toàn bản đồ" title="Kéo lên/xuống">
+            <span class="explore-sheet-pill" aria-hidden="true"></span>
+          </div>
           <p class="eyebrow" data-site-i18n="map.database-label">DỮ LIỆU TỪ CSDL DỰ ÁN</p>
           <h1 id="panelTitle" data-site-i18n="map.panel-title">Khám phá Nghệ An.</h1>
           <p data-site-i18n="map.description">Điểm đến, tọa độ, mô tả và hình ảnh được đọc từ CSDL PostgreSQL của dự án.</p>
@@ -669,6 +672,128 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
   <script src="/js/ban-do.js"></script>
+  <script>
+    (() => {
+      const panel = document.getElementById('explorePanel');
+      const handle = document.getElementById('explorePanelHandle');
+      const pillBtn = handle?.querySelector('.explore-sheet-handle');
+      const layout = document.querySelector('.map-layout');
+      if (!panel || !handle || !layout) return;
+
+      const MOBILE_MAX = 720;
+      const MIN_HEIGHT = 48;
+
+      function isMobile() {
+        return window.innerWidth <= MOBILE_MAX;
+      }
+
+      function getMaxHeight() {
+        return Math.max(240, Math.round(layout.clientHeight * 0.86));
+      }
+
+      function getMidHeight() {
+        return Math.max(210, Math.min(300, Math.round(layout.clientHeight * 0.42)));
+      }
+
+      function applyHeight(px, animate) {
+        const clamped = Math.max(MIN_HEIGHT, Math.min(getMaxHeight(), Math.round(px)));
+        panel.style.transition = animate ? 'height 220ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        panel.style.height = `${clamped}px`;
+        panel.classList.toggle('is-collapsed', clamped <= MIN_HEIGHT + 16);
+        panel.classList.toggle('is-expanded', clamped >= getMaxHeight() - 32);
+      }
+
+      function syncMode() {
+        if (!isMobile()) {
+          panel.style.height = '';
+          panel.style.transition = '';
+          panel.classList.remove('is-collapsed', 'is-expanded', 'is-dragging');
+          return;
+        }
+        if (!panel.style.height) {
+          applyHeight(getMidHeight(), false);
+        } else {
+          applyHeight(parseFloat(panel.style.height) || getMidHeight(), false);
+        }
+      }
+
+      let dragging = false;
+      let startY = 0;
+      let startHeight = 0;
+      let moved = false;
+
+      function onPointerDown(e) {
+        if (!isMobile()) return;
+        if (e.target.closest('button:not(.explore-sheet-handle), a, input, select')) return;
+        dragging = true;
+        moved = false;
+        startY = e.clientY;
+        startHeight = panel.getBoundingClientRect().height;
+        panel.classList.add('is-dragging');
+        panel.style.transition = 'none';
+        handle.setPointerCapture?.(e.pointerId);
+      }
+
+      function onPointerMove(e) {
+        if (!dragging) return;
+        const deltaY = startY - e.clientY;
+        if (Math.abs(deltaY) > 4) moved = true;
+        applyHeight(startHeight + deltaY, false);
+      }
+
+      function onPointerUp(e) {
+        if (!dragging) return;
+        dragging = false;
+        panel.classList.remove('is-dragging');
+        handle.releasePointerCapture?.(e.pointerId);
+        const currentH = panel.getBoundingClientRect().height;
+        const maxH = getMaxHeight();
+        if (!moved) return;
+        if (currentH < MIN_HEIGHT + 52) {
+          applyHeight(MIN_HEIGHT, true);
+        } else if (currentH > maxH * 0.76) {
+          applyHeight(maxH, true);
+        } else {
+          applyHeight(currentH, true);
+        }
+      }
+
+      function cycleSheet() {
+        if (!isMobile()) return;
+        const currentH = panel.getBoundingClientRect().height;
+        const maxH = getMaxHeight();
+        if (currentH <= MIN_HEIGHT + 24) {
+          applyHeight(getMidHeight(), true);
+        } else if (currentH < maxH * 0.72) {
+          applyHeight(maxH, true);
+        } else {
+          applyHeight(MIN_HEIGHT, true);
+        }
+      }
+
+      handle.addEventListener('pointerdown', onPointerDown);
+      handle.addEventListener('pointermove', onPointerMove);
+      handle.addEventListener('pointerup', onPointerUp);
+      handle.addEventListener('pointercancel', onPointerUp);
+
+      pillBtn?.addEventListener('click', () => {
+        if (moved) {
+          moved = false;
+          return;
+        }
+        cycleSheet();
+      });
+      pillBtn?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cycleSheet();
+        }
+      });
+
+      window.addEventListener('resize', syncMode);
+      syncMode();
+    })();
+  </script>
   <script>
     (() => {
       const catSelect = document.getElementById('categoryFilter');

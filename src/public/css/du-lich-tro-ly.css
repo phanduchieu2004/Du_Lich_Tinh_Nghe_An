@@ -1005,11 +1005,15 @@
 
 .ai-search-suggestions .ai-search-suggestion,
 .search-results .search-result {
-  background: #fff !important;
+  background: #ffffff !important;
   color: #111827 !important;
-  border: 1px solid #fff !important;
+  border: 0 !important;
   border-bottom: 1px solid #eef2f0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
+  font-weight: 400 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
   opacity: 1;
   -webkit-text-fill-color: #111827;
   text-shadow: none;
@@ -1020,14 +1024,17 @@
 .search-results .search-result {
   color: #111827 !important;
   -webkit-text-fill-color: #111827;
+  font-weight: 400 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
   text-shadow: none;
 }
 
 .ai-search-suggestions .ai-search-suggestion:hover,
 .search-results .search-result:hover {
-  background: #f7faf8 !important;
+  background: #f8fafc !important;
   color: #111827 !important;
-  border-color: #dfe9e4 !important;
+  border-color: #eef2f0 !important;
 }
 
 .ai-search-empty {
