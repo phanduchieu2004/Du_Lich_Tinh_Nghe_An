@@ -298,7 +298,6 @@ export class MapCatalogService implements OnModuleDestroy {
                 ELSE e.cap_do END AS level,
            CASE WHEN $1::text = 'en' THEN e.localized_json->>'dia_chi_hien_hanh_en'
                 WHEN $1::text = 'lo' THEN ${localizedLaoValue('e.localized_json', 'dia_chi_hien_hanh')}
-  // ..
                 ELSE e.dia_chi_hien_hanh END AS address,
            e.vi_do::text AS latitude,
            e.kinh_do::text AS longitude,

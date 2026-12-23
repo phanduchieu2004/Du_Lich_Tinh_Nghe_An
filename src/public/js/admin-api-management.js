@@ -5,8 +5,9 @@
   const list = panel.querySelector('#api-management-list');
   const summary = panel.querySelector('#api-management-summary');
   const errorMessage = panel.querySelector('#api-management-error');
-  const closeAllButton = panel.querySelector('#api-management-close-all');
-  const openAllButton = panel.querySelector('#api-management-open-all');
+  const docsStatus = panel.querySelector('#api-management-docs-status');
+  const closeDocsButton = panel.querySelector('#api-management-close-docs');
+  const openDocsButton = panel.querySelector('#api-management-open-docs');
 
   function showError(message) {
     errorMessage.textContent = message;
@@ -35,6 +36,10 @@
 
   function render(status) {
     summary.textContent = `Đang mở ${status.enabledCount} / ${status.apis.length} API · Đã đóng ${status.disabledCount}.`;
+    docsStatus.textContent = status.docsAccessClosed ? 'Đã khóa' : 'Đang mở';
+    docsStatus.className = `api-management-state ${status.docsAccessClosed ? 'is-disabled' : 'is-enabled'}`;
+    closeDocsButton.hidden = status.docsAccessClosed;
+    openDocsButton.hidden = !status.docsAccessClosed;
     list.replaceChildren();
 
     for (const api of status.apis) {
@@ -84,8 +89,8 @@
 
   async function update(url, options) {
     errorMessage.hidden = true;
-    closeAllButton.disabled = true;
-    openAllButton.disabled = true;
+    closeDocsButton.disabled = true;
+    openDocsButton.disabled = true;
     try {
       render(await request(url, options));
     } catch (error) {
@@ -93,17 +98,23 @@
         error instanceof Error ? error.message : 'Không thể cập nhật API.',
       );
     } finally {
-      closeAllButton.disabled = false;
-      openAllButton.disabled = false;
+      closeDocsButton.disabled = false;
+      openDocsButton.disabled = false;
     }
   }
 
-  closeAllButton.addEventListener('click', () => {
-    if (!window.confirm('Đóng tất cả API trong tài liệu OpenAPI?')) return;
-    void update('/api/admin/api-management/close-all', { method: 'POST' });
+  closeDocsButton.addEventListener('click', () => {
+    if (
+      !window.confirm(
+        'Đóng trang /docs? Các API dữ liệu vẫn tiếp tục hoạt động.',
+      )
+    ) {
+      return;
+    }
+    void update('/api/admin/api-management/docs/close', { method: 'POST' });
   });
-  openAllButton.addEventListener('click', () => {
-    void update('/api/admin/api-management/open-all', { method: 'POST' });
+  openDocsButton.addEventListener('click', () => {
+    void update('/api/admin/api-management/docs/open', { method: 'POST' });
   });
 
   request('/api/admin/api-management')

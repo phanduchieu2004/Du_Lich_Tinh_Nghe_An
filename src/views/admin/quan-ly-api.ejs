@@ -3,14 +3,16 @@
     <div>
       <span class="admin-section-kicker">QUẢN LÝ HỆ THỐNG</span>
       <h2 id="apiManagementTitle">Quản lý API</h2>
-      <p>Bật hoặc tắt từng API được khai báo trong tài liệu OpenAPI. Khi tắt API tài liệu, trang /docs cũng sẽ tạm thời không truy cập được.</p>
+      <p>Bật hoặc tắt từng API riêng biệt. Đóng trang tài liệu chỉ chặn người khác truy cập /docs và không làm ngừng các API dữ liệu.</p>
     </div>
   </div>
   <div class="api-management-toolbar">
     <p id="api-management-summary" role="status" aria-live="polite">Đang tải trạng thái API…</p>
-    <div class="api-management-actions">
-      <button id="api-management-close-all" class="button-secondary api-management-close-all" type="button">Đóng toàn bộ API</button>
-      <button id="api-management-open-all" class="database-primary-button" type="button">Mở lại toàn bộ API</button>
+    <div class="api-management-docs-control">
+      <span>Trang tài liệu API</span>
+      <span id="api-management-docs-status" class="api-management-state is-enabled">Đang mở</span>
+      <button id="api-management-close-docs" class="button-secondary api-management-close-docs" type="button">Đóng trang docs</button>
+      <button id="api-management-open-docs" class="database-primary-button" type="button" hidden>Mở lại trang docs</button>
     </div>
   </div>
   <p id="api-management-error" class="api-management-error" role="alert" hidden></p>

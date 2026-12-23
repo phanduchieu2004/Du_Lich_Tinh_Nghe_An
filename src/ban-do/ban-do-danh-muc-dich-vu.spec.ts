@@ -333,6 +333,17 @@ describe('MapCatalogService', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('does not insert source comments into the PostgreSQL catalog query', async () => {
+    const { service, query } = createService([]);
+
+    await service.getCatalog();
+
+    expect(query.mock.calls[0]?.[0]).not.toMatch(/^\s*\/\//mu);
+    expect(query.mock.calls[0]?.[0]).toContain(
+      'ELSE e.dia_chi_hien_hanh END AS address',
+    );
+  });
+
   it('keeps public panorama URLs for destination covers and galleries', async () => {
     const panoramaUrl = '/api/public/panoramas/360/42/image';
     const { service, query } = createService([

@@ -33,15 +33,15 @@ export class ApiManagementController {
     return this.apiManagement.getStatus();
   }
 
-  @Post('close-all')
-  async closeAll(): Promise<ApiManagementStatus> {
-    await this.apiManagement.setAllEnabled(false);
+  @Post('docs/close')
+  async closeDocsPage(): Promise<ApiManagementStatus> {
+    await this.apiManagement.setDocsAccessClosed(true);
     return this.apiManagement.getStatus();
   }
 
-  @Post('open-all')
-  async openAll(): Promise<ApiManagementStatus> {
-    await this.apiManagement.setAllEnabled(true);
+  @Post('docs/open')
+  async openDocsPage(): Promise<ApiManagementStatus> {
+    await this.apiManagement.setDocsAccessClosed(false);
     return this.apiManagement.getStatus();
   }
 

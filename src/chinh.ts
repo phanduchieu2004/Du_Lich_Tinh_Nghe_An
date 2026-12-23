@@ -16,6 +16,13 @@ async function bootstrap() {
   });
   const apiManagement = app.get(ApiManagementService);
   app.use((request: Request, response: Response, next: NextFunction) => {
+    if (
+      apiManagement.isDocsResource(request.path) &&
+      apiManagement.isDocsAccessClosedNow()
+    ) {
+      response.sendStatus(404);
+      return;
+    }
     if (!apiManagement.isRequestEnabled(request.method, request.path)) {
       response.status(503).json({
         statusCode: 503,

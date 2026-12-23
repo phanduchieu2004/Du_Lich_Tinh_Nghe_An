@@ -13,18 +13,19 @@
   font-weight: 700;
 }
 
-.api-management-actions {
+.api-management-docs-control {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
 
-.api-management-actions button,
+.api-management-docs-control button,
 .api-management-toggle {
   min-height: 40px;
 }
 
-.api-management-close-all,
+.api-management-close-docs,
 .api-management-toggle.is-close {
   border-color: #fecaca;
   background: #fff1f2;
@@ -77,11 +78,11 @@
 }
 
 @media (max-width: 720px) {
-  .api-management-actions {
+  .api-management-docs-control {
     width: 100%;
   }
 
-  .api-management-actions button {
+  .api-management-docs-control button {
     flex: 1 1 180px;
   }
 }
