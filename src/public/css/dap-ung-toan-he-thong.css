@@ -277,28 +277,48 @@ dialog[open] {
     width: 100% !important;
   }
 
-  /* Compact icon-only submit button */
+  /* Compact icon-only submit button: white background, thin black border, perfectly centered icon */
+  body.map-atlas-page .map-search-toolbar .search > button[type='submit'],
   .map-search-toolbar .search > button[type='submit'] {
-    display: inline-grid !important;
-    place-items: center !important;
-    width: 34px !important;
-    min-width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
     padding: 0 !important;
+    margin: 0 !important;
+    border: 1px solid #111827 !important;
     border-radius: 50% !important;
-    flex: 0 0 34px !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    flex: 0 0 32px !important;
+    transform: none !important;
   }
 
+  body.map-atlas-page .map-search-toolbar .search > button[type='submit']:hover,
+  .map-search-toolbar .search > button[type='submit']:hover {
+    background: #f3f4f6 !important;
+    border-color: #111827 !important;
+    color: #111827 !important;
+    transform: none !important;
+  }
+
+  body.map-atlas-page .map-search-toolbar .search > button[type='submit'] span,
   .map-search-toolbar .search > button[type='submit'] span {
     display: none !important;
   }
 
+  body.map-atlas-page .map-search-toolbar .search > button[type='submit'] svg,
   .map-search-toolbar .search > button[type='submit'] svg {
     display: block !important;
-    width: 16px !important;
-    height: 16px !important;
-    color: #ffffff !important;
+    width: 15px !important;
+    height: 15px !important;
+    margin: 0 !important;
+    color: #111827 !important;
+    stroke: #111827 !important;
   }
 
   /* Compact icon-only "Vị trí của tôi" button */

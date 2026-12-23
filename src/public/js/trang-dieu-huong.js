@@ -130,4 +130,19 @@
     window.addEventListener('scroll', syncNavbarScroll, { passive: true });
     syncNavbarScroll();
   }
+
+  // Re-initialize deferred Lucide icons and enable async image decoding
+  const hydrateIconsAndImages = () => {
+    if (typeof window.lucide !== 'undefined') {
+      window.lucide.createIcons();
+    }
+    document.querySelectorAll('img:not([decoding])').forEach((img) => {
+      img.setAttribute('decoding', 'async');
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hydrateIconsAndImages, { once: true });
+  } else {
+    hydrateIconsAndImages();
+  }
 })();

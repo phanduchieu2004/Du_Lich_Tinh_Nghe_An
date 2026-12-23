@@ -32,7 +32,7 @@
         }
       }
     </script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
   </head>
   <body<% if (isFestivalPage) { %> data-initial-section="events" data-festival-page="true"<% } %>>
     <%- include('./partials/trang-dieu-huong', { navigationVariant: typeof navigationVariant === 'string' ? navigationVariant : isAdmin ? 'admin' : 'public', navigationActive: isFestivalPage ? '/le-hoi' : '/kham-pha', templateNavigation: true, templateNavigationHome: false }) %>

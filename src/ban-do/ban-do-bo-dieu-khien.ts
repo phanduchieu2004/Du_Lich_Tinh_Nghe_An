@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Post,
   Query,
@@ -22,6 +23,7 @@ export class BanDoController {
   ) {}
 
   @Get('places')
+  @Header('Cache-Control', 'public, max-age=15, stale-while-revalidate=60')
   async getPlaces(@Query('lang') lang?: string) {
     return (await this.mapCatalogService.getCatalog(parseSiteLanguage(lang)))
       .places;
@@ -39,11 +41,13 @@ export class BanDoController {
   }
 
   @Get('catalog')
+  @Header('Cache-Control', 'public, max-age=15, stale-while-revalidate=60')
   getCatalog(@Query('lang') lang?: string) {
     return this.mapCatalogService.getCatalog(parseSiteLanguage(lang));
   }
 
   @Get('destination-images')
+  @Header('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
   getDestinationImages() {
     return this.mapCatalogService.getDestinationImages();
   }
@@ -75,6 +79,7 @@ export class BanDoController {
   }
 
   @Get('heritage')
+  @Header('Cache-Control', 'public, max-age=15, stale-while-revalidate=60')
   async getHeritageSites(@Query('lang') lang?: string) {
     const { places } = await this.mapCatalogService.getCatalog(
       parseSiteLanguage(lang),

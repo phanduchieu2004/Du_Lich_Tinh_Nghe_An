@@ -210,15 +210,69 @@ interface MapPlaceRecordsRow extends MapPlaceRecords {
 
 @Injectable()
 export class MapCatalogService implements OnModuleDestroy {
+  private static readonly CATALOG_CACHE_TTL_MS = 30_000;
+  private static readonly IMAGES_CACHE_TTL_MS = 60_000;
   private pool: Pool | undefined;
   private readonly knownPlaces = new Map<string, MapPlace>();
   private readonly geocodeCache = new Map<string, Promise<MapCoordinates>>();
+  private readonly catalogCache = new Map<
+    SiteLanguage,
+    { data: MapCatalog; expiresAt: number }
+  >();
+  private readonly catalogInFlight = new Map<
+    SiteLanguage,
+    Promise<MapCatalog>
+  >();
+  private destinationImagesCache:
+    | { data: MapDestinationImage[]; expiresAt: number }
+    | undefined;
+  private destinationImagesInFlight:
+    | Promise<MapDestinationImage[]>
+    | undefined;
   private geocodeQueue: Promise<void> = Promise.resolve();
   private lastGeocodeAt = 0;
 
   constructor(private readonly configService: ConfigService) {}
 
+  private shouldUseResponseCache(): boolean {
+    return !process.env.VITEST && process.env.NODE_ENV !== 'test';
+  }
+
+  invalidateCache(): void {
+    this.catalogCache.clear();
+    this.destinationImagesCache = undefined;
+  }
+
   async getDestinationImages(): Promise<MapDestinationImage[]> {
+    if (this.shouldUseResponseCache()) {
+      const now = Date.now();
+      if (
+        this.destinationImagesCache &&
+        this.destinationImagesCache.expiresAt > now
+      ) {
+        return this.destinationImagesCache.data;
+      }
+      if (this.destinationImagesInFlight) {
+        return this.destinationImagesInFlight;
+      }
+      const pending = this.fetchDestinationImages()
+        .then((data) => {
+          this.destinationImagesCache = {
+            data,
+            expiresAt: Date.now() + MapCatalogService.IMAGES_CACHE_TTL_MS,
+          };
+          return data;
+        })
+        .finally(() => {
+          this.destinationImagesInFlight = undefined;
+        });
+      this.destinationImagesInFlight = pending;
+      return pending;
+    }
+    return this.fetchDestinationImages();
+  }
+
+  private async fetchDestinationImages(): Promise<MapDestinationImage[]> {
     const result = await this.getPool().query<MapDestinationImage>(
       `SELECT
          e.id::text AS id,
@@ -264,6 +318,36 @@ export class MapCatalogService implements OnModuleDestroy {
   }
 
   async getCatalog(language: SiteLanguage = 'vi'): Promise<MapCatalog> {
+    if (this.shouldUseResponseCache()) {
+      const now = Date.now();
+      const cached = this.catalogCache.get(language);
+      if (cached && cached.expiresAt > now) {
+        return cached.data;
+      }
+      const inFlight = this.catalogInFlight.get(language);
+      if (inFlight) {
+        return inFlight;
+      }
+      const pending = this.fetchCatalog(language)
+        .then((data) => {
+          this.catalogCache.set(language, {
+            data,
+            expiresAt: Date.now() + MapCatalogService.CATALOG_CACHE_TTL_MS,
+          });
+          return data;
+        })
+        .finally(() => {
+          this.catalogInFlight.delete(language);
+        });
+      this.catalogInFlight.set(language, pending);
+      return pending;
+    }
+    return this.fetchCatalog(language);
+  }
+
+  private async fetchCatalog(
+    language: SiteLanguage = 'vi',
+  ): Promise<MapCatalog> {
     const result = await this.getPool().query<MapCatalogRow>(
       `WITH destination_rows AS MATERIALIZED (
          SELECT destination.*, to_jsonb(destination) AS localized_json

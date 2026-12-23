@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="/css/vietiso-cam-hung.css" />
     <link rel="stylesheet" href="/css/trang-chu-mau.css" />
     <link rel="stylesheet" href="/css/nghe-an-cong-khai-chu-de.css" />
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
   </head>
   <body class="font-body detail-page" data-place-id="<%= placeId %>" data-area-manager="<%= isAreaManager === true %>" data-admin="<%= navigationVariant === 'admin' %>">
     <%- include('./partials/trang-dieu-huong', { navigationActive: '/chi-tiet', navigationVariant: navigationVariant, templateNavigation: true, templateNavigationHome: false, templateNavigationScrolled: true }) %>
