@@ -1435,6 +1435,7 @@ export class MapCatalogService implements OnModuleDestroy {
     const sectionMedia = this.readSectionMedia(
       row.sectionMedia ?? row.sectionImages,
     );
+    const coverImages = this.readImageUrls(row.coverImages, null);
 
     return {
       id: String(row.id),
@@ -1446,14 +1447,14 @@ export class MapCatalogService implements OnModuleDestroy {
       address: row.address,
       lat: lat === null || lng === null ? null : lat,
       lng: lat === null || lng === null ? null : lng,
-      imageUrl: publicImageUrl,
+      imageUrl: coverImages[0] ?? publicImageUrl,
       bestTime: row.bestTime,
       seasonDescription: row.seasonDescription,
       photoSpots: row.photoSpots,
       seasonalActivities: row.seasonalActivities,
       weatherNotes: row.weatherNotes,
       images: this.readImageUrls(row.images, publicImageUrl),
-      coverImages: this.readImageUrls(row.coverImages, null),
+      coverImages,
       media: this.readMedia(row.media),
       sectionImages: sectionMedia
         .filter((item) => item.type === 'image')

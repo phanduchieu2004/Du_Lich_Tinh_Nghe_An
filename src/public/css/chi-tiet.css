@@ -2015,6 +2015,16 @@ body.detail-page .detail-rich-text {
   line-height: 1.8;
 }
 
+body.detail-page .detail-description,
+body.detail-page .detail-rich-text p,
+body.detail-page .detail-toc-section p,
+body.detail-page .related-record-card p {
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  overflow-wrap: anywhere;
+}
+
 .detail-section-media {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2637,16 +2647,6 @@ body.detail-page .detail-toc-section {
   body.detail-page .detail-toc-section:has(> .inline-detail-edit-button),
   body.detail-page .detail-fact:has(> .inline-detail-edit-button) {
     padding-right: 42px;
-  }
-
-  body.detail-page .detail-description,
-  body.detail-page .detail-rich-text,
-  body.detail-page .detail-toc-section p,
-  body.detail-page .related-record-card p {
-    text-align: justify;
-    text-align-last: left;
-    text-justify: inter-word;
-    overflow-wrap: break-word;
   }
 
   body.detail-page .detail-actions-row {

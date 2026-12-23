@@ -866,6 +866,25 @@ body.destination-view .destination-discover-shell .destination-ai-filters select
   }
 }
 
+@media (max-width: 760px) {
+  body.destination-view .destination-discover-shell .destination-toolbar-row,
+  .destination-discover-shell .destination-toolbar-row {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.destination-view .destination-discover-shell .destination-ai-filters,
+  .destination-discover-shell .destination-ai-filters {
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    margin: 0 !important;
+  }
+}
+
 .destination-discover-shell .destination-filter-field select:focus {
   box-shadow: 0 0 0 2px rgba(15, 130, 108, 0.28);
 }

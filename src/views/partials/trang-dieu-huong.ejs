@@ -23,6 +23,7 @@
   const activeNavigation = typeof navigationActive === 'string' ? navigationActive : '';
   const webAppHref = typeof webAppUrl === 'string' ? webAppUrl : '/app/';
 %>
+<link rel="stylesheet" href="/css/dap-ung-toan-he-thong.css" />
 <header class="site-header atlas-navigation<% if (isVrNavigation) { %> vr-site-header<% } %><% if (isTemplateNavigation) { %> template-navigation<% } %><% if (isTemplateNavigationScrolled) { %> scrolled<% } %>"<% if (isTemplateNavigation) { %> id="navbar"<% } %> data-site-navigation>
   <a class="brand" href="<% if (isTemplateHomeNavigation) { %>#home<% } else { %>/<% } %>" aria-label="Du lịch Nghệ An - Trang chủ">
     <img class="site-logo" src="/images/logo-nghe-an.png" alt="" aria-hidden="true">

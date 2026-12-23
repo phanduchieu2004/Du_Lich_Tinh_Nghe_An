@@ -1,0 +1,509 @@
+/* ==========================================================================
+   Global Responsive & Cross-Device Layout Polish
+   Applies across ALL portals (Public, User, Area Manager, Admin) & ALL pages
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img:not(.leaflet-tile):not(.leaflet-marker-icon):not(.leaflet-marker-shadow),
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+.leaflet-container img {
+  max-width: none !important;
+}
+
+/* Universal Dialog / Modal Responsiveness */
+dialog[open] {
+  max-width: min(96vw, calc(100vw - 20px));
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+/* Universal Scrollable Table Wrappers (Admin, Area Manager, Statistics, Languages, DB) */
+.table-wrap,
+.table-card,
+.tourism-table-wrap,
+.admin-table-wrap,
+.database-rows-wrap,
+.statistics-table-scroll,
+.language-table-wrap,
+.manager-review-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   1. Small Laptop / Large Tablet (<= 1360px & <= 1240px)
+   ========================================================================== */
+@media (max-width: 1360px) {
+  header#navbar.site-header.atlas-navigation .site-language-switch {
+    width: 132px;
+    min-width: 120px;
+    flex: 0 1 132px;
+  }
+
+  header#navbar.site-header.atlas-navigation .main-nav {
+    gap: clamp(8px, 1.1vw, 18px);
+  }
+}
+
+@media (max-width: 1240px) {
+  /* Keep Map button visible on tablet & mobile navbar like desktop */
+  header#navbar.site-header.atlas-navigation .header-map {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  header#navbar.site-header.atlas-navigation .header-map span {
+    display: none !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav {
+    max-height: calc(100dvh - 74px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #ffffff !important;
+    color: #172033 !important;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+  }
+
+  /* Fix white-on-white text in mobile menu when navbar is unscrolled on homepage */
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .nav-link,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav a,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .admin-explore-toggle,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .admin-explore-chevron,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .nav-link,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav a,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .admin-explore-toggle {
+    color: #172033 !important;
+    background: transparent !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .web-app-link,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .web-app-link {
+    color: #0f826c !important;
+    font-weight: 700 !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav a:hover,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav a:focus-visible,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav a[aria-current='page'],
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .admin-explore-toggle:hover,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav a:hover,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav a[aria-current='page'] {
+    background: #eaf7f2 !important;
+    color: #0b5848 !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .mobile-nav-actions .site-language-switch,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .mobile-nav-actions .header-login,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .mobile-nav-actions .header-logout,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .mobile-nav-actions .account-menu-trigger,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .mobile-nav-actions .site-language-switch,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .mobile-nav-actions .header-login,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .mobile-nav-actions .header-logout,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .mobile-nav-actions .account-menu-trigger {
+    border: 1px solid #cde3da !important;
+    background: #f4faf7 !important;
+    color: #172033 !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .mobile-nav-actions .account-menu-name,
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .mobile-nav-actions .site-language-switch select,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .mobile-nav-actions .account-menu-name,
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .mobile-nav-actions .site-language-switch select {
+    color: #172033 !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.template-navigation:not(.scrolled).menu-open .main-nav .mobile-nav-actions .site-language-switch select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23172033' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.menu-open .main-nav .mobile-nav-actions .account-menu-name {
+    display: inline !important;
+  }
+
+  header#navbar.site-header.atlas-navigation.menu-open .admin-explore-menu {
+    width: 100%;
+  }
+
+  header#navbar.site-header.atlas-navigation.menu-open
+    .admin-explore-menu[open]
+    > .admin-explore-panel {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-top: 6px;
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ==========================================================================
+   2. Tablet & Medium Screens (<= 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  /* Khám phá & Trang chủ grids: 3 cols -> 2 cols */
+  .destination-category-grid,
+  .explore-grid,
+  .featured-destinations-grid,
+  .home-journey-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Statistics KPI summary grids */
+  .statistics-summary-grid,
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ==========================================================================
+   3. Tablet Portrait / Split View Collapse (<= 960px)
+   ========================================================================== */
+@media (max-width: 960px) {
+  /* Detail page (/chi-tiet/:id): stack sidebar above main content */
+  body.detail-page .detail-content {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 18px !important;
+    padding: 0 16px 28px !important;
+  }
+
+  body.detail-page .detail-aside {
+    position: static !important;
+    top: auto !important;
+  }
+
+  body.detail-page .detail-actions-row {
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+
+  /* Journey planner (/bat-dau-hanh-trinh): stack 2 columns -> 1 column */
+  .journey-builder-layout,
+  .journey-workspace-grid,
+  .journey-planner-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Admin Database (/admin/database): stack sidebar + main */
+  body.admin-database-page .layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.admin-database-page .layout aside {
+    position: static !important;
+    height: auto !important;
+    max-height: 240px;
+    overflow-y: auto;
+    border-right: 0 !important;
+    border-bottom: 1.5px solid #d7e6df !important;
+  }
+
+  /* Map page (/ban-do): ensure usable map height & stacked layout */
+  .map-search-toolbar {
+    height: auto !important;
+    min-height: 64px !important;
+    flex-wrap: wrap !important;
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+
+  .map-search-toolbar .search-area {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  body.map-page .map-layout,
+  .map-workspace,
+  .atlas-map-shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+    flex-direction: column !important;
+  }
+
+  #map,
+  .map-canvas,
+  .leaflet-container {
+    min-height: 52vh;
+  }
+
+  /* Auth split pages */
+  .auth-split-shell,
+  .auth-portal-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* ==========================================================================
+   4. Mobile Landscape & Large Phones (<= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Keep header panels inside viewport */
+  header.atlas-navigation .account-menu-panel,
+  header.atlas-navigation .admin-notifications-panel {
+    right: 0 !important;
+    left: auto !important;
+    max-width: min(320px, calc(100vw - 24px)) !important;
+  }
+
+  /* Khám phá filter controls: never squash selects */
+  .destination-filter-bar,
+  .destination-filters,
+  .explore-controls,
+  .discover-toolbar,
+  .discover-filter-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .destination-filter-bar select,
+  .destination-filters select,
+  .discover-filter-row select,
+  .explore-controls select {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Admin & Area Manager tab strips: smooth horizontal scroll */
+  .cardiocare-dashboard .tabs,
+  .cardiocare-dashboard .admin-tabs,
+  .area-manager-dashboard .tabs,
+  .statistics-tabs,
+  .season-tabs,
+  .best-time-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+  }
+
+  .cardiocare-dashboard .tabs > *,
+  .cardiocare-dashboard .admin-tabs > *,
+  .area-manager-dashboard .tabs > *,
+  .statistics-tabs > *,
+  .season-tabs > *,
+  .best-time-tabs > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap;
+  }
+
+  /* Admin & Area Manager headers, toolbars, and forms */
+  .admin-hero,
+  .statistics-heading,
+  .language-management-heading,
+  .manager-review-detail > header,
+  .detail-summary-card,
+  .detail-collections-header,
+  .admin-detail-editor-header,
+  .section-heading {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .admin-management .admin-editor,
+  .destination-survey-grid,
+  .festival-detail-fields,
+  .detail-cover-admin-columns,
+  .admin-detail-editor-fields,
+  .related-crud-fields,
+  .proposal-comparison-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Detail page Drive pickers & media management */
+  .detail-drive-media-picker-tools,
+  .detail-section-heading {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .detail-drive-media-picker-tools input[type='search'] {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Related records modal on mobile */
+  .related-crud-dialog,
+  #relatedRecordCrudDialog,
+  #journeyCheckinDialog {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    margin: auto !important;
+    border-radius: 16px !important;
+  }
+}
+
+/* ==========================================================================
+   5. Mobile Portrait (<= 640px)
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* Prevent iOS Safari input auto-zoom */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Compact Navbar */
+  header#navbar.site-header.atlas-navigation {
+    padding-inline: 12px !important;
+    gap: 8px !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .brand span {
+    font-size: 14px !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .brand .site-logo {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .header-map,
+  header#navbar.site-header.atlas-navigation .admin-notifications-trigger {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .header-map span {
+    display: none !important;
+  }
+
+  header#navbar.site-header.atlas-navigation .header-map svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  /* Single-column cards on phones */
+  .destination-category-grid,
+  .explore-grid,
+  .featured-destinations-grid,
+  .home-journey-grid,
+  .statistics-summary-grid,
+  .summary-grid,
+  .related-record-list,
+  .detail-videos,
+  .detail-audios,
+  .detail-section-media {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Detail page cover & floating Audio / AI Narrator controls */
+  body.detail-page .detail-cover {
+    min-height: 240px;
+  }
+
+  body.detail-page .floating-audio {
+    top: 74px !important;
+    right: 10px !important;
+    padding: 6px 11px !important;
+    font-size: 12px !important;
+  }
+
+  body.detail-page .ai-narrator-fab,
+  .ai-narrator-fab {
+    top: 122px !important;
+    right: 10px !important;
+    padding: 7px 12px !important;
+    font-size: 12px !important;
+  }
+
+  /* AI Assistant FAB, Panel & Back-to-top spacing */
+  .tourism-assistant-trigger,
+  .tourism-assistant-fab {
+    right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+  }
+
+  .tourism-assistant-panel {
+    right: 10px !important;
+    left: 10px !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 88px) !important;
+  }
+
+  .back-to-top-button {
+    right: 12px !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  /* Full-width primary action buttons in forms & modals */
+  .related-crud-footer,
+  .admin-detail-editor-actions,
+  .form-actions {
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+  }
+
+  .related-crud-footer button,
+  .admin-detail-editor-actions button,
+  .form-actions button {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   6. Small Phones (<= 420px)
+   ========================================================================== */
+@media (max-width: 420px) {
+  header#navbar.site-header.atlas-navigation .brand small {
+    display: none;
+  }
+
+  header#navbar.site-header.atlas-navigation .header-actions .account-menu-name {
+    display: none !important;
+  }
+
+  body.detail-page .detail-actions .detail-action-button,
+  body.detail-page .detail-360-link {
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
+  }
+}

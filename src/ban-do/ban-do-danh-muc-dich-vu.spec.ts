@@ -216,7 +216,7 @@ describe('MapCatalogService', () => {
           address: 'Xóm Làng Sen, xã Kim Liên',
           lat: 18.6815,
           lng: 105.5662,
-          imageUrl: '/api/public/destinations/854/image',
+          imageUrl: '/api/public/media/drive/QwErTy1234567890',
           bestTime: 'Quanh năm',
           seasonDescription: 'Cảnh sắc đẹp quanh năm.',
           photoSpots: 'Bờ hồ, vườn cây.',

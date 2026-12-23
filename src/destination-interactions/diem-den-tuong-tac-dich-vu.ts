@@ -81,7 +81,6 @@ export class DestinationInteractionsService implements OnModuleDestroy {
            action.ma_diem_den AS destination_id,
            COUNT(*) FILTER (WHERE action.loai_tuong_tac = 'like') AS like_count,
            COUNT(*) FILTER (WHERE action.loai_tuong_tac = 'rating') AS rating_count,
-      //  
            AVG(action.so_sao) FILTER (WHERE action.loai_tuong_tac = 'rating') AS average_rating,
            MAX(action.so_sao) FILTER (
              WHERE action.loai_tuong_tac = 'rating' AND action.nguoi_dung_id::text = $3

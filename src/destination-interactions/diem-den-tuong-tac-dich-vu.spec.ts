@@ -30,8 +30,8 @@ describe('DestinationInteractionsService', () => {
       service.getStats([{ source: 'database', id: '4289' }], null),
     ).resolves.toMatchObject([{ visitCount: 3, visited: true }]);
 
-    expect(query.mock.calls[0]?.[0]).toContain(
-      'FROM public.luot_tham_quan AS visit',
-    );
+    const sql = query.mock.calls[0]?.[0];
+    expect(sql).toContain('FROM public.luot_tham_quan AS visit');
+    expect(sql).not.toContain('//');
   });
 });
